@@ -7105,7 +7105,13 @@
       document.getElementById('menuOverlay').classList.remove('hidden');
     }
 
-    function getHeartCompletionBonus(lives) {
+    function getHeartCompletionBonus(lives, isBoss = false) {
+      if (isBoss) {
+        if (lives >= 3) return 100;
+        if (lives === 2) return 75;
+        if (lives === 1) return 50;
+        return 0;
+      }
       if (lives >= 3) return 30;
       if (lives === 2) return 20;
       if (lives === 1) return 10;
@@ -7147,7 +7153,8 @@
         return;
       }
 
-      const heartBonus = won ? getHeartCompletionBonus(player.lives) : 0;
+      const isBossZone = Boolean(zone.isBoss || zone.boss);
+      const heartBonus = won ? getHeartCompletionBonus(player.lives, isBossZone) : 0;
       if (heartBonus > 0) {
         player.hotDogs += heartBonus;
         saveData.hotDogBank += heartBonus;
@@ -7156,10 +7163,10 @@
 
       document.getElementById('resLabel1').textContent = 'Collected';
       document.getElementById('resLabel2').textContent = 'Bones';
-      document.getElementById('resultEmoji').textContent = won ? '🏆' : '💔';
-      document.getElementById('resultTitle').textContent = won ? 'Zone Complete!' : 'Out of Hearts!';
+      document.getElementById('resultEmoji').textContent = won ? (isBossZone ? '👑' : '🏆') : '💔';
+      document.getElementById('resultTitle').textContent = won ? (isBossZone ? 'Boss Defeated!' : 'Zone Complete!') : 'Out of Hearts!';
       document.getElementById('resultDesc').textContent = won
-        ? ('Awesome job clearing ' + zone.shortName + '! ' + '❤️'.repeat(Math.max(0, player.lives)) + ' Heart Bonus: +' + heartBonus + ' 🌭!')
+        ? ('Awesome job clearing ' + zone.shortName + '! ' + '❤️'.repeat(Math.max(0, player.lives)) + (isBossZone ? ' Boss Heart Bonus: +' : ' Heart Bonus: +') + heartBonus + ' 🌭!')
         : 'Give ' + zone.shortName + ' another try — you got this!';
       document.getElementById('resHotDogs').textContent = player.hotDogs + ' 🌭';
       document.getElementById('resBones').textContent = player.bones + '/' + zone.bones.length + ' 🦴';
