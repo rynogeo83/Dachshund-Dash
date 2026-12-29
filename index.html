@@ -3596,6 +3596,8 @@
         if (b.invuln > 0) b.invuln = Math.max(0, b.invuln - dt);
         if (b.platJumpCooldown == null) b.platJumpCooldown = 0;
         if (b.platJumpCooldown > 0) b.platJumpCooldown = Math.max(0, b.platJumpCooldown - dt);
+        if (b.specialCooldown == null) b.specialCooldown = 0;
+        if (b.specialCooldown > 0) b.specialCooldown = Math.max(0, b.specialCooldown - dt);
         if (b.lastGapIdx == null) b.lastGapIdx = -1;
 
         b.stateTimer -= dt;
@@ -3638,10 +3640,11 @@
               startBossPlatformJump(true);
             } else if (b.kind === 'squirrelKing') {
               const activeMinions = zone.enemies.filter(e => !e.defeated && e.summonedByBoss).length;
-              if (roll < 0.42 && activeMinions <= 2) {
-                // SIGNATURE: Summon 2 non-acorn squirrels at once!
+              if (roll < 0.42 && activeMinions <= 2 && b.specialCooldown <= 0) {
+                // SIGNATURE: Summon 2 non-acorn squirrels at once! (5s special cooldown)
                 b.state = 'summon';
                 b.stateTimer = 0.8;
+                b.specialCooldown = 5.0;
                 sfx.playBossRoar();
                 addShake(5, 0.2);
                 spawnPopup(bcx, b.y - 16, '🐿️ SUMMON SQUIRRELS!', '#fde047');
@@ -3677,10 +3680,11 @@
                 startBossPlatformJump(playerHigher);
               }
             } else if (b.kind === 'ringmaster') {
-              if (roll < 0.44 && fireHoops.length <= 2) {
-                // SIGNATURE: Summon moving fire hoops (+15🌭 each when jumped through!)
+              if (roll < 0.44 && fireHoops.length <= 2 && b.specialCooldown <= 0) {
+                // SIGNATURE: Summon moving fire hoops (+15🌭 each when jumped through!) (5s special cooldown)
                 b.state = 'fireHoops';
                 b.stateTimer = 0.85;
+                b.specialCooldown = 5.0;
                 sfx.playPowerUp();
                 spawnPopup(bcx, b.y - 16, '🔥 JUMP THE FIRE HOOPS! (+15🌭)', '#fde047');
                 const fromRight = bcx > zone.width / 2;
@@ -3723,23 +3727,30 @@
                 sfx.playPop();
               }
             } else if (b.kind === 'tony') {
-              if (roll < 0.38) {
-                // SIGNATURE 1: Blazing Speed Burst!
+              if (roll < 0.38 && b.specialCooldown <= 0) {
+                // SIGNATURE 1: Blazing Speed Burst! (5s special cooldown)
                 b.state = 'speedBurstWindup';
                 b.stateTimer = 0.42;
+                b.specialCooldown = 5.0;
                 b.vx = 0;
                 sfx.playBossRoar();
                 spawnPopup(bcx, b.y - 16, '⚡ SPEED BURST!', '#facc15');
                 spawnParticles(bcx, bBottom - 10, '#facc15', 14, 150, 4);
-              } else if (roll < 0.74) {
-                // SIGNATURE 2: Gapped Bark Soundwave Walls!
+              } else if (roll < 0.74 && b.specialCooldown <= 0) {
+                // SIGNATURE 2: Gapped Bark Soundwave Walls! (5s special cooldown)
                 b.state = 'soundwave';
                 b.waveShotsLeft = phase2 ? 3 : 2;
                 b.waveShotTimer = 0.38;
                 b.stateTimer = (phase2 ? 2.8 : 1.95);
+                b.specialCooldown = 5.0;
                 b.vx = 0;
                 sfx.playBark();
                 spawnPopup(bcx, b.y - 16, '🔊 SOUNDWAVE! GET IN THE GAP!', '#fb923c');
+              } else if (roll < 0.52) {
+                b.state = 'charge';
+                b.stateTimer = phase2 ? 1.05 : 1.2;
+                b.vx = b.facing * (phase2 ? 275 : 215);
+                sfx.playBossRoar();
               } else if (roll < 0.88 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
@@ -3785,6 +3796,7 @@
           if (b.stateTimer <= 0) {
             b.state = 'idle';
             b.stateTimer = phase2 ? 0.55 : 0.85;
+            b.specialCooldown = 5.0;
           }
         } else if (b.state === 'soundwave') {
           b.vx *= 0.82;
@@ -3813,6 +3825,7 @@
           if (b.stateTimer <= 0 && b.waveShotsLeft <= 0) {
             b.state = 'idle';
             b.stateTimer = phase2 ? 0.6 : 0.9;
+            b.specialCooldown = 5.0;
           }
         } else if (b.state === 'charge') {
           if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.55 : 0.85; }
