@@ -398,6 +398,9 @@
       <button id="btnDino" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-orange-500 to-red-700 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-950 shadow ring-2 ring-amber-300">
         🦖 GROW
       </button>
+      <button id="btnSalsa" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-900 shadow ring-2 ring-lime-300">
+        🌮 SALSA (3)
+      </button>
       <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
         STAND
       </button>
@@ -552,6 +555,7 @@
     const FESTIVE_CRATE_COST = 50;
     const DINO_CRATE_COST = 50;
     const LONGHAIR_CRATE_COST = 250;
+    const FOOD_CRATE_COST = 500;
     const TOTAL_ZONES = 22;
 
     const FUNHOUSE_TIER_ODDS = {
@@ -601,6 +605,7 @@
       festiveMythic: { label: '1% NEW YEAR', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 text-slate-950', borderClass: 'border-amber-400 mythic-glow', refund: 250 },
       dinoMythic: { label: '1% PREHISTORIC', pillClass: 'bg-gradient-to-r from-red-400 via-orange-300 to-yellow-300 text-slate-950', borderClass: 'border-orange-500 mythic-glow', refund: 250 },
       longhair: { label: 'LONG-HAIRED', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
+      food: { label: 'FOOD CRATE', pillClass: 'bg-gradient-to-r from-orange-400 via-amber-300 to-lime-300 text-slate-950', borderClass: 'border-orange-500 legendary-glow', refund: 0 },
       reward: { label: 'Map Reward', pillClass: 'bg-gradient-to-r from-teal-200 to-emerald-200 text-teal-950', borderClass: 'border-emerald-400', refund: 0 }
     };
 
@@ -680,6 +685,12 @@
       { id: 'lh_blackBrown', name: 'Black & Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blackBrown', perkName: 'Silky Sprint', perkDesc: '3 Air Jumps + Slow Glide + +18% Speed, Flame Dash & Fast Stamina!', body: '#1e293b', head: '#0f172a', belly: '#b45309', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 55%,#b45309 55%,#d97706 100%)' },
       { id: 'lh_brown', name: 'Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'brown', perkName: 'Cozy Toughness', perkDesc: '3 Air Jumps + Slow Glide + 4 Hearts, Auto-Dig & Puddle-Proof!', body: '#7c2d12', head: '#5c1d0c', belly: '#c2410c', ear: '#431407', swatch: 'linear-gradient(135deg,#431407,#7c2d12,#c2410c)' },
       { id: 'lh_dappled', name: 'Dappled Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, dapple: true, lhStyle: 'dappled', perkName: 'Dapple Charm', perkDesc: '3 Air Jumps + Slow Glide + Snack Magnet, Super Stretch & +2🌭 KO!', body: '#94a3b8', head: '#64748b', belly: '#f1f5f9', ear: '#334155', swatch: 'radial-gradient(circle at 28% 32%,#1e293b 16%,transparent 18%),radial-gradient(circle at 70% 62%,#334155 18%,transparent 20%),linear-gradient(135deg,#e2e8f0,#94a3b8)' },
+
+      // Exclusive Food Crate Skins (500 🌭 unlocks ALL 4!)
+      { id: 'fd_sub', name: 'Sub Sandwich', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'sub', perkName: 'Footlong Feast', perkDesc: '+20% Speed + 5 Hearts, Free Shield & Footlong +60% Stretch!', body: '#d97706', head: '#b45309', belly: '#fef3c7', ear: '#92400e', swatch: 'linear-gradient(180deg,#f59e0b 26%,#22c55e 26%,#22c55e 44%,#ef4444 44%,#ef4444 62%,#facc15 62%,#facc15 74%,#d97706 74%)' },
+      { id: 'fd_fry', name: 'French Fry', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'fry', perkName: 'Crispy Fry Rush', perkDesc: '+20% Speed + Triple Jump, Cheap Flame Dash, Fast Stamina & 2x Hot Dogs!', body: '#facc15', head: '#eab308', belly: '#fef08a', ear: '#ca8a04', swatch: 'linear-gradient(180deg,#fde047 50%,#dc2626 50%,#b91c1c 100%)' },
+      { id: 'fd_pickle', name: 'Pickle', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'pickle', perkName: 'Brine Bounce', perkDesc: '+20% Speed + +18% Super Springy Jump, Low-Gravity Glide, Auto-Dig & Puddle-Proof!', body: '#16a34a', head: '#15803d', belly: '#86efac', ear: '#166534', swatch: 'radial-gradient(circle at 28% 34%,#14532d 13%,transparent 15%),radial-gradient(circle at 72% 64%,#14532d 13%,transparent 15%),linear-gradient(135deg,#22c55e,#15803d)' },
+      { id: 'fd_taco', name: 'Taco', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'taco', perkName: 'Spicy Salsa Blast', perkDesc: '+20% Speed + Snack Magnet, +2🌭 KO & Shift: 3 Spicy Salsa Blasts (12s CD)!', body: '#f59e0b', head: '#d97706', belly: '#fde68a', ear: '#b45309', swatch: 'linear-gradient(180deg,#22c55e 22%,#ef4444 22%,#ef4444 38%,#facc15 38%,#facc15 52%,#f59e0b 52%)' },
 
       // EXCLUSIVE FESTIVE CRATE SKINS (Holidays all year + 1% The New Year's Dachshund!)
       { id: 'fe_valentine', name: 'Valentine Pup', rarity: 'common', crateOnly: 'festive', cost: null, festiveStyle: 'valentine', perkName: 'Sweetheart Zoom', perkDesc: '+12% run speed & faster stamina regen!', body: '#f472b6', head: '#ec4899', belly: '#fce7f3', ear: '#be185d', swatch: 'radial-gradient(circle at 32% 35%,#ef4444 18%,transparent 20%),linear-gradient(135deg,#f472b6,#fbcfe8)' },
@@ -2054,7 +2065,7 @@
       player.h = 30;
       player.facing = 1;
       player.onGround = false;
-      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
+      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry'].includes(coat.id) ? 3 : 2);
       player.crawling = false;
       player.standing = false;
       keys.standToggle = false;
@@ -2062,10 +2073,10 @@
       player.stretchAmount = 0;
       player.dashTimer = 0;
       player.stamina = 100;
-      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber'].includes(coat.id) ? 4 : 3));
+      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien', 'fd_sub'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber'].includes(coat.id) ? 4 : 3));
       player.invulnTimer = 0;
       player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber'].includes(coat.id);
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber', 'fd_sub'].includes(coat.id);
       player.hotDogs = 0;
       player.bones = 0;
       player.ridingBall = false;
@@ -2078,6 +2089,8 @@
       player.fwCooldown = 0;
       player.dinoGrowTimer = 0;
       player.dinoGrowCooldown = 0;
+      player.salsaCharges = 3;
+      player.salsaCooldown = 0;
     }
 
     const keys = {
@@ -2099,7 +2112,8 @@
       ballTimer: 0, ballCooldown: 0,
       ufoTimer: 0, ufoCooldown: 0,
       fwCharges: 3, fwCooldown: 0,
-      dinoGrowTimer: 0, dinoGrowCooldown: 0
+      dinoGrowTimer: 0, dinoGrowCooldown: 0,
+      salsaCharges: 3, salsaCooldown: 0
     };
 
     function addShake(intensity, duration) {
@@ -2203,6 +2217,7 @@
       }
       updateFireworkButtonVisual();
       updateDinoButtonVisual();
+      updateSalsaButtonVisual();
     }
 
     function updateFireworkButtonVisual() {
@@ -2240,6 +2255,86 @@
       } else {
         btn.classList.add('hidden');
       }
+    }
+
+    function updateSalsaButtonVisual() {
+      const btn = document.getElementById('btnSalsa');
+      if (!btn) return;
+      if (getEquippedCoat().id === 'fd_taco') {
+        btn.classList.remove('hidden');
+        if (player.salsaCooldown > 0) {
+          btn.textContent = '🌮 ' + Math.ceil(player.salsaCooldown) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[10px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
+        } else {
+          btn.textContent = '🌮 SALSA (' + player.salsaCharges + ')';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-900 shadow ring-2 ring-lime-300';
+        }
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function activateTacoSalsa() {
+      if (gameState !== 'playing' || !zone || getEquippedCoat().id !== 'fd_taco') return;
+      if (player.salsaCooldown > 0 || player.salsaCharges <= 0) {
+        sfx.playHurt();
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🌮 READY IN ' + Math.ceil(player.salsaCooldown) + 's', '#94a3b8');
+        return;
+      }
+      player.salsaCharges -= 1;
+      if (player.salsaCharges <= 0) {
+        player.salsaCooldown = 12.0;
+      }
+      const bx = player.x + player.w / 2 + player.facing * 68;
+      const by = player.y + player.h / 2 - 8;
+      sfx.playSlam();
+      sfx.playPowerUp();
+      addShake(8, 0.25);
+      for (const col of ['#ef4444', '#f97316', '#22c55e', '#facc15']) {
+        spawnParticles(bx, by, col, 11, 200, 4.5);
+      }
+      spawnPopup(bx, by - 18, player.salsaCharges > 0 ? ('🌮 SPICY SALSA! (' + player.salsaCharges + ' left)') : '🌮 FIESTA BLAST! (12s CD)', '#fb923c');
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        if (Math.hypot(projectiles[i].x - bx, projectiles[i].y - by) < 185) {
+          spawnParticles(projectiles[i].x, projectiles[i].y, '#ef4444', 5, 90, 3);
+          projectiles.splice(i, 1);
+        }
+      }
+      for (const e of zone.enemies) {
+        if (e.defeated) continue;
+        const ecx = e.x + e.w / 2, ecy = e.y + e.h / 2;
+        if (Math.hypot(ecx - bx, ecy - by) < 190) {
+          e.defeated = true;
+          spawnParticles(ecx, ecy, '#ef4444', 14, 160, 4.5);
+          spawnPopup(ecx, e.y - 10, '🌮 SALSA KO!', '#fb923c');
+          rewardKO(ecx, e.y);
+        }
+      }
+      if (zone.boss && !zone.boss.defeated && zone.boss.invuln <= 0) {
+        const b = zone.boss;
+        const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+        if (Math.hypot(bcx - bx, bcy - by) < 210) {
+          b.hp = Math.max(0, b.hp - 10);
+          b.hitFlash = 0.35;
+          b.invuln = 0.65;
+          spawnPopup(bcx, b.y - 14, '🌮 SPICY HIT! -10 HP', '#fb923c');
+          if (b.hp <= 0) {
+            b.defeated = true;
+            fireHoops = [];
+            barkWaves = [];
+            for (const m of zone.enemies) { if (m.summonedByBoss && !m.defeated) m.defeated = true; }
+            const bonus = b.kind === 'tony' ? 30 : (b.kind === 'ringmaster' ? 25 : 15);
+            player.hotDogs += bonus;
+            saveData.hotDogBank += bonus;
+            persistSave();
+            sfx.playWin();
+            addShake(11, 0.4);
+            spawnPopup(bcx, b.y - 22, 'BOSS DEFEATED! +' + bonus + '🌭', '#fef08a');
+          }
+        }
+      }
+      updateSalsaButtonVisual();
     }
 
     function activateNewYearFirework() {
@@ -3064,7 +3159,7 @@
       if (infiniteState.active) infiniteState.enemiesDefeated += 1;
       const coat = getEquippedCoat();
       let bonus = 0;
-      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil'].includes(coat.id)) bonus = 2;
+      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil', 'fd_taco'].includes(coat.id)) bonus = 2;
       else if (['goldenPup', 'zone_boss', 'zone_halloween', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo'].includes(coat.id)) bonus = 1;
       if (bonus > 0) {
         player.hotDogs += bonus;
@@ -3104,7 +3199,7 @@
       if (player.dashTimer > 0) player.dashTimer = Math.max(0, player.dashTimer - dt);
 
       // Stamina regen
-      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown', 'fe_valentine'].includes(coat.id) ? 1.55 : 1.0;
+      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown', 'fe_valentine', 'fd_fry'].includes(coat.id) ? 1.55 : 1.0;
       if (!player.stretching && player.dashTimer <= 0) {
         player.stamina = Math.min(100, player.stamina + 26 * regenBoost * dt);
       }
@@ -3211,6 +3306,18 @@
         }
       }
 
+      // Taco Spicy Salsa 12s cooldown recharge
+      if (player.salsaCooldown > 0) {
+        player.salsaCooldown = Math.max(0, player.salsaCooldown - dt);
+        if (player.salsaCooldown === 0) {
+          player.salsaCharges = 3;
+          if (coat.id === 'fd_taco') {
+            sfx.playPop();
+            spawnPopup(player.x + player.w / 2, player.y - 14, '🌮 3 SALSA BLASTS READY!', '#fb923c');
+          }
+        }
+      }
+
       const inUfo = player.ufoTimer > 0;
       const isDinoGiant = player.dinoGrowTimer > 0;
       const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo && !isDinoGiant;
@@ -3241,12 +3348,13 @@
         }
       }
 
-      // Stretch Bridge mechanic (Prehistoric Dachshund gets +50% more stretch = 96!)
+      // Stretch Bridge mechanic (Sub Sandwich = Footlong 102!, Prehistoric Dachshund = 96!)
+      const footlongStretch = coat.id === 'fd_sub';
       const dinoStretch = coat.id === 'dn_prehistoric';
       const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled', 'dn_bronto'].includes(coat.id);
       const funhouseStretch = coat.id === 'fh_funhose';
-      const maxStretch = dinoStretch ? 96 : (superStretch ? 92 : (funhouseStretch ? 80 : 64));
-      const stretchDrain = (dinoStretch || superStretch) ? 16 : 32;
+      const maxStretch = footlongStretch ? 102 : (dinoStretch ? 96 : (superStretch ? 92 : (funhouseStretch ? 80 : 64)));
+      const stretchDrain = (footlongStretch || dinoStretch || superStretch) ? 16 : 32;
       if (keys.stretch && player.stamina > 4 && !player.standing && !inUfo) {
         if (!player.stretching) sfx.playStretch();
         player.stretching = true;
@@ -3258,8 +3366,8 @@
       }
 
       // Dash mechanic
-      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor'].includes(coat.id);
-      const flameDash = ['inferno', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric'].includes(coat.id);
+      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor', 'fd_fry'].includes(coat.id);
+      const flameDash = ['inferno', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric', 'fd_fry'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
       if (keys.dashJustPressed) {
         keys.dashJustPressed = false;
@@ -3275,6 +3383,7 @@
 
       // Horizontal Movement
       let speedMult = 1.0;
+      if (coat.crateOnly === 'food') speedMult *= 1.20;
       if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown' || coat.id === 'dn_raptor') speedMult *= 1.18;
       if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'zone_hotel' || coat.id === 'dn_spino') speedMult *= 1.15;
       if (coat.id === 'dalmatian' || coat.id === 'zone_forest' || coat.id === 'zone_prehistoric') speedMult *= 1.14;
@@ -3285,7 +3394,7 @@
       if (player.ridingBall) speedMult *= 1.24;
       if (isDinoGiant) speedMult *= 1.14;
 
-      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric'].includes(coat.id);
+      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric', 'fd_pickle'].includes(coat.id);
       let inPuddle = false;
       if (!ignorePuddle) {
         for (const pud of zone.puddles) {
@@ -3329,9 +3438,10 @@
         }
       } else {
         // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
-        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
+        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry'].includes(coat.id) ? 3 : 2);
         let jumpPower = 470;
         if (coat.id === 'fh_funhose') jumpPower *= 1.25;
+        else if (coat.id === 'fd_pickle') jumpPower *= 1.18;
         else if (['fh_clown', 'fe_easter', 'dn_ptero'].includes(coat.id)) jumpPower *= 1.14;
         else if (['zone_city', 'fh_polka', 'sp_moon', 'sp_saturn'].includes(coat.id)) jumpPower *= 1.12;
         else if (['fawn', 'bumblepup', 'zone_parkRoom', 'fe_stpat'].includes(coat.id)) jumpPower *= 1.10;
@@ -3369,8 +3479,8 @@
         }
 
         // Gravity & Glide
-        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil'].includes(coat.id);
-        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero'].includes(coat.id);
+        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil', 'fd_pickle'].includes(coat.id);
+        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero', 'fd_pickle'].includes(coat.id);
         let grav = lowGrav ? 880 : 1220;
         if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
           if (coat.longHair) {
@@ -3388,7 +3498,7 @@
       }
 
       // Digging through soft dirt blocks
-      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo'].includes(coat.id);
+      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo', 'fd_pickle'].includes(coat.id);
       const digBox = { x: player.x - 10, y: player.y - 4, w: player.w + 20, h: player.h + 8 };
       for (const d of zone.dirtBlocks) {
         if (!d.dug && rectOverlap(digBox, d) && (keys.down || player.dashTimer > 0 || autoDig)) {
@@ -3451,8 +3561,8 @@
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
-      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto'].includes(coat.id);
-      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber'].includes(coat.id) ? 2 : 1;
+      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto', 'fd_taco'].includes(coat.id);
+      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry'].includes(coat.id) ? 2 : 1;
       const pcx = player.x + player.w / 2;
       const pcy = player.y + player.h / 2;
 
@@ -9375,6 +9485,44 @@
         ctx.beginPath(); ctx.moveTo(headX + 2, headY - 7); ctx.lineTo(headX + 12, headY - 14); ctx.lineTo(headX + 6, headY - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(headX + 12, headY - 2); ctx.lineTo(headX + 17, headY - 8); ctx.lineTo(headX + 15, headY - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
+
+      // Special Food Crate Headgear & Delicious Toppings!
+      if (coat.foodStyle === 'sub') {
+        // Cocktail toothpick skewering a green olive with red pimento on top of the head!
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(headX, headY - 8); ctx.lineTo(headX, headY - 21); ctx.stroke();
+        ctx.fillStyle = '#65a30d'; ctx.strokeStyle = '#365314'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.ellipse(headX, headY - 15.5, 4.8, 3.6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(headX + 2.2, headY - 16, 1.4, 0, Math.PI * 2); ctx.fill();
+      } else if (coat.foodStyle === 'fry') {
+        // Crispy golden French fry crown & glossy red ketchup dollop on top!
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.2;
+        drawRoundedRect(headX - 6, headY - 16, 3.2, 8, 1.2); ctx.stroke();
+        drawRoundedRect(headX - 1.5, headY - 18, 3.2, 10, 1.2); ctx.stroke();
+        drawRoundedRect(headX + 3, headY - 15.5, 3.2, 7.5, 1.2); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(headX, headY - 10, 4.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(headX - 1.5, headY - 12, 1.2, 0, Math.PI * 2); ctx.fill();
+      } else if (coat.foodStyle === 'pickle') {
+        // Curly green pickle vine stem & tiny cucumber blossom leaf!
+        ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(headX - 1, headY - 9); ctx.quadraticCurveTo(headX - 4, headY - 17, headX + 3, headY - 18); ctx.stroke();
+        ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(headX + 4.5, headY - 13, 4.5, 2.3, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (coat.foodStyle === 'taco') {
+        // Mini colorful fiesta sombrero on top of Taco Dachshund!
+        ctx.save(); ctx.translate(headX, headY - 8.5);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 0, 12.5, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(-6, -1); ctx.quadraticCurveTo(0, -13, 6, -1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(-5.5, -3.5, 11, 2.4);
+        ctx.fillStyle = '#fde047';
+        for (const px of [-9, -4.5, 0, 4.5, 9]) {
+          ctx.beginPath(); ctx.arc(px, 2.5, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
     }
 
     function drawPlayer() {
@@ -9792,6 +9940,88 @@
           ctx.fillRect(-16, bodyY + hBody - 4.5, bodyLen - 8, 4);
           ctx.fillStyle = '#0f172a'; ctx.fillRect(-4, bodyY + 1, 5, hBody - 2);
           ctx.fillStyle = '#facc15'; ctx.fillRect(-3.5, bodyY + 6, 4, 4.5);
+        } else if (coat.foodStyle === 'sub') {
+          // Footlong Sub Sandwich: Toasted sesame baguette top/bottom + ruffled lettuce, juicy tomatoes & cheddar triangles!
+          const endX = -18 + bodyLen - 6;
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.3;
+          drawRoundedRect(-16, bodyY - 2.5, bodyLen - 4, 6, 3); ctx.stroke();
+          drawRoundedRect(-16, bodyY + hBody - 3.5, bodyLen - 4, 5.5, 2.5); ctx.stroke();
+          // Sesame seeds on the top baguette
+          ctx.fillStyle = '#fef9c3';
+          for (let sx = -12; sx < endX - 2; sx += 7) ctx.fillRect(sx, bodyY - 1, 2.4, 1.3);
+          // Wavy green lettuce, red tomato slices & yellow cheddar cheese triangles!
+          ctx.fillStyle = '#22c55e';
+          for (let lx = -13; lx < endX; lx += 6.5) {
+            ctx.beginPath(); ctx.arc(lx, bodyY + 4.5, 3.3, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#ef4444';
+          for (let tx = -11; tx < endX - 2; tx += 10) {
+            drawRoundedRect(tx, bodyY + 6.5, 7.5, 3.2, 1.5);
+          }
+          ctx.fillStyle = '#facc15';
+          for (let cx2 = -13; cx2 < endX - 3; cx2 += 9) {
+            ctx.beginPath(); ctx.moveTo(cx2, bodyY + 9); ctx.lineTo(cx2 + 4.5, bodyY + hBody - 2.5); ctx.lineTo(cx2 + 9, bodyY + 9); ctx.closePath(); ctx.fill();
+          }
+        } else if (coat.foodStyle === 'fry') {
+          // Crispy Golden French Fries poking up out of a classic Red & Yellow Fry Carton!
+          const endX = -18 + bodyLen - 7;
+          ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.2;
+          for (let fx = -14; fx < endX; fx += 5.2) {
+            const fh = 6 + ((Math.abs(Math.floor(fx)) % 3) * 2.2);
+            drawRoundedRect(fx, bodyY - fh + 2, 3.8, fh + 2, 1.2); ctx.stroke();
+          }
+          // Classic red fast-food fry box wrapped around the body
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.6;
+          drawRoundedRect(-16, bodyY + 2.5, bodyLen - 6, hBody - 3, 4); ctx.stroke();
+          // Golden yellow smile-arch stripe on the fry carton
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-12, bodyY + 7); ctx.quadraticCurveTo(-18 + bodyLen * 0.45, bodyY + hBody - 1, endX + 1, bodyY + 7);
+          ctx.stroke();
+          // Sparkling salt grains on the fries
+          ctx.fillStyle = '#ffffff';
+          for (let sx = -12; sx < endX; sx += 8) ctx.fillRect(sx, bodyY - 2, 1.5, 1.5);
+        } else if (coat.foodStyle === 'pickle') {
+          // Bumpy crunchy Dill Pickle hide with darker pickle bumps, glossy highlight & pale cucumber belly!
+          const endX = -18 + bodyLen - 7;
+          ctx.fillStyle = '#86efac';
+          drawRoundedRect(-13, bodyY + hBody - 5, bodyLen - 12, 3.8, 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          drawRoundedRect(-13, bodyY + 2, bodyLen - 14, 2.5, 1.2);
+          ctx.fillStyle = '#14532d'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 0.9;
+          for (let px = -13, pi = 0; px < endX; px += 7.5, pi++) {
+            const py = bodyY + 4.5 + (pi % 2) * 5.2;
+            ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        } else if (coat.foodStyle === 'taco') {
+          // Crispy Golden Hard-Shell Taco wrapped around the body, overflowing with lettuce, salsa & cheese!
+          const endX = -18 + bodyLen - 6;
+          // Overflowing toppings along the top of the taco shell
+          ctx.fillStyle = '#22c55e';
+          for (let lx = -14; lx < endX; lx += 5.5) {
+            ctx.beginPath(); ctx.arc(lx, bodyY + 1, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#ef4444';
+          for (let rx = -12; rx < endX - 2; rx += 8.5) {
+            ctx.fillRect(rx, bodyY - 1.5, 3.5, 3.2);
+          }
+          ctx.fillStyle = '#fde047';
+          for (let cx2 = -13; cx2 < endX - 2; cx2 += 7) {
+            ctx.fillRect(cx2, bodyY + 1.5, 4.5, 1.8);
+          }
+          // Crispy golden folded taco shell cradling the dachshund's belly!
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(-17, bodyY + 4);
+          ctx.lineTo(endX + 4, bodyY + 4);
+          ctx.quadraticCurveTo(endX + 3, bodyY + hBody + 2, -18 + bodyLen * 0.45, bodyY + hBody + 2);
+          ctx.quadraticCurveTo(-17, bodyY + hBody + 2, -17, bodyY + 4);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Toasted tortilla brown speckles
+          ctx.fillStyle = '#b45309';
+          for (let tx = -12, ti = 0; tx < endX; tx += 7.5, ti++) {
+            ctx.beginPath(); ctx.arc(tx, bodyY + 8 + (ti % 2) * 4, 1.4, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (coat.galaxy) {
           ctx.fillStyle = '#fde047';
           ctx.beginPath(); ctx.arc(-10, bodyY + 6, 1.5, 0, Math.PI * 2); ctx.arc(0, bodyY + 10, 1.6, 0, Math.PI * 2); ctx.arc(8, bodyY + 5, 1.4, 0, Math.PI * 2); ctx.fill();
@@ -10201,6 +10431,45 @@
         return;
       }
 
+      if (crateType === 'food') {
+        const fdSkins = COATS.filter(c => c.crateOnly === 'food');
+        const allOwned = fdSkins.every(c => saveData.unlockedCoats.includes(c.id));
+        if (allOwned) { sfx.playPop(); return; }
+        if (saveData.hotDogBank < FOOD_CRATE_COST) { sfx.playHurt(); return; }
+        saveData.hotDogBank -= FOOD_CRATE_COST;
+        lastCrateType = 'food';
+
+        for (const s of fdSkins) {
+          if (!saveData.unlockedCoats.includes(s.id)) saveData.unlockedCoats.push(s.id);
+        }
+        saveData.equippedCoat = fdSkins[0].id;
+        persistSave();
+        sfx.playCrateOpen('mythic');
+
+        const meta = RARITY_META.food;
+        const card = document.getElementById('crateRevealCard');
+        card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
+        const badge = document.getElementById('crateRarityBadge');
+        badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
+        badge.textContent = '🍔 ALL 4 FOOD SKINS UNLOCKED!';
+        const sw = document.getElementById('crateRevealSwatch');
+        sw.style.background = '#0f172a';
+        sw.innerHTML =
+          '<div class="grid grid-cols-2 w-full h-full rounded-xl overflow-hidden">' +
+            fdSkins.map(s => '<div style="background:' + s.swatch + '"></div>').join('') +
+          '</div>';
+        document.getElementById('crateRevealName').textContent = 'Food Crate 4-Pack!';
+        document.getElementById('crateRevealPerk').textContent = '+20% Speed + 4 Unique Food Powers';
+        document.getElementById('crateRevealDesc').textContent = 'Unlocked Sub Sandwich, French Fry, Pickle, and Taco! Switch between all 4 anytime in the Food tab of your Kennel.';
+        document.getElementById('btnCrateAgain').classList.add('hidden');
+        document.getElementById('crateRevealOverlay').classList.remove('hidden');
+
+        openWardrobe();
+        updateHUD();
+        updateBallButtonVisual();
+        return;
+      }
+
       const cost = crateType === 'funhouse' ? FUNHOUSE_CRATE_COST
         : (crateType === 'space' ? SPACE_CRATE_COST
         : (crateType === 'festive' ? FESTIVE_CRATE_COST
@@ -10295,7 +10564,8 @@
           { id: 'space', label: '🚀 Space', activeClass: 'bg-indigo-600 text-white border-indigo-900', filter: c => c.crateOnly === 'space' },
           { id: 'festive', label: '🎉 Festive', activeClass: 'bg-rose-600 text-white border-rose-900', filter: c => c.crateOnly === 'festive' },
           { id: 'dino', label: '🦖 Dino', activeClass: 'bg-emerald-600 text-white border-emerald-900', filter: c => c.crateOnly === 'dino' },
-          { id: 'longhair', label: '✨ Long-Haired', activeClass: 'bg-orange-500 text-white border-orange-800', filter: c => c.crateOnly === 'longhair' }
+          { id: 'longhair', label: '✨ Long-Haired', activeClass: 'bg-orange-500 text-white border-orange-800', filter: c => c.crateOnly === 'longhair' },
+          { id: 'food', label: '🍔 Food', activeClass: 'bg-red-600 text-white border-red-950', filter: c => c.crateOnly === 'food' }
         ];
 
         for (const sec of sections) {
@@ -10419,6 +10689,25 @@
             '<button id="btnOpenLhCrate" class="' + lhBtnClass + '">' + (allLhOwned ? '✓ All 4 Owned' : 'Unlock All ' + LONGHAIR_CRATE_COST + '🌭') + '</button>';
           grid.appendChild(lhCard);
           lhCard.querySelector('#btnOpenLhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('longhair'); });
+        } else if (activeCoatSection === 'food') {
+          const fdSkins = COATS.filter(c => c.crateOnly === 'food');
+          const allFdOwned = fdSkins.every(c => saveData.unlockedCoats.includes(c.id));
+          const canAffordFd = !allFdOwned && saveData.hotDogBank >= FOOD_CRATE_COST;
+          const fdBtnClass = allFdOwned
+            ? 'shrink-0 bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-900 cursor-default'
+            : (canAffordFd
+                ? 'shrink-0 bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-red-950'
+                : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed');
+          const fdCard = document.createElement('div');
+          fdCard.className = 'col-span-2 bg-gradient-to-r from-orange-100 via-amber-100 to-lime-100 border-2 border-orange-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+          fdCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-orange-950">🍔 Exclusive Food Crate</div>' +
+              '<div class="text-[10px] text-orange-900 font-semibold">Unlocks <b>ALL 4</b> exclusive food skins (Sub Sandwich, French Fry, Pickle, Taco) · +20% Speed + unique powers!</div>' +
+            '</div>' +
+            '<button id="btnOpenFdCrate" class="' + fdBtnClass + '">' + (allFdOwned ? '✓ All 4 Owned' : 'Unlock All ' + FOOD_CRATE_COST + '🌭') + '</button>';
+          grid.appendChild(fdCard);
+          fdCard.querySelector('#btnOpenFdCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('food'); });
         }
 
         // Render Only the Active Section's Coats!
@@ -10449,6 +10738,8 @@
             actionHtml = '<div class="text-center text-[10px] font-bold text-emerald-800 bg-emerald-100 rounded-xl py-1 mt-1.5">🦖 Dino Crate (' + crateChance + ')</div>';
           } else if (c.crateOnly === 'longhair') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-amber-100 rounded-xl py-1 mt-1.5">✨ Long-Haired Crate (' + LONGHAIR_CRATE_COST + '🌭)</div>';
+          } else if (c.crateOnly === 'food') {
+            actionHtml = '<div class="text-center text-[10px] font-bold text-orange-900 bg-orange-100 rounded-xl py-1 mt-1.5">🍔 Food Crate (' + FOOD_CRATE_COST + '🌭)</div>';
           } else if (c.rarity === 'reward') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-teal-800 bg-teal-100 rounded-xl py-1 mt-1.5">🏆 Beat Zone ' + (c.rewardZone + 1) + '</div>';
           } else {
@@ -10663,6 +10954,7 @@
         else if (cid === 'fh_funhose') toggleCircusBall();
         else if (cid === 'fe_newyear') activateNewYearFirework();
         else if (cid === 'dn_prehistoric') activateDinoGrow();
+        else if (cid === 'fd_taco') activateTacoSalsa();
       }
     }
 
@@ -10695,6 +10987,7 @@
     bindHoldButton('btnUfo', () => { activateAlienUfo(); });
     bindHoldButton('btnFirework', () => { activateNewYearFirework(); });
     bindHoldButton('btnDino', () => { activateDinoGrow(); });
+    bindHoldButton('btnSalsa', () => { activateTacoSalsa(); });
 
     // ---------- Main Animation Loop ----------
     let lastTime = 0;
