@@ -219,7 +219,7 @@
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
-          Desktop: <b>WASD/Arrows</b> Move · <b>Space/W</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand · <b>E</b> Stretch · <b>F</b> Dash · <b>B</b> Ball · <b>U</b> UFO
+          Desktop: <b>WASD/Arrows</b> Move · <b>Space/W</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stretch · <b>E</b> Dash · <b>R</b> Stand · <b>B</b> Ball · <b>U</b> UFO
         </div>
       </div>
     </div>
@@ -7105,6 +7105,13 @@
       document.getElementById('menuOverlay').classList.remove('hidden');
     }
 
+    function getHeartCompletionBonus(lives) {
+      if (lives >= 3) return 30;
+      if (lives === 2) return 20;
+      if (lives === 1) return 10;
+      return 0;
+    }
+
     function showResult(won) {
       gameState = 'result';
       hideAllOverlays();
@@ -7140,12 +7147,19 @@
         return;
       }
 
+      const heartBonus = won ? getHeartCompletionBonus(player.lives) : 0;
+      if (heartBonus > 0) {
+        player.hotDogs += heartBonus;
+        saveData.hotDogBank += heartBonus;
+        updateHUD();
+      }
+
       document.getElementById('resLabel1').textContent = 'Collected';
       document.getElementById('resLabel2').textContent = 'Bones';
       document.getElementById('resultEmoji').textContent = won ? '🏆' : '💔';
       document.getElementById('resultTitle').textContent = won ? 'Zone Complete!' : 'Out of Hearts!';
       document.getElementById('resultDesc').textContent = won
-        ? 'Awesome job clearing ' + zone.shortName + '!'
+        ? ('Awesome job clearing ' + zone.shortName + '! ' + '❤️'.repeat(Math.max(0, player.lives)) + ' Heart Bonus: +' + heartBonus + ' 🌭!')
         : 'Give ' + zone.shortName + ' another try — you got this!';
       document.getElementById('resHotDogs').textContent = player.hotDogs + ' 🌭';
       document.getElementById('resBones').textContent = player.bones + '/' + zone.bones.length + ' 🦴';
@@ -7585,11 +7599,11 @@
         if (down && !keys.jump) keys.jumpJustPressed = true;
         keys.jump = down;
       }
-      if (code === 'KeyE' || k === 'e') keys.stretch = down;
-      if (code === 'KeyF' || k === 'f') {
+      if (code === 'KeyQ' || k === 'q') keys.stretch = down;
+      if (code === 'KeyE' || k === 'e') {
         if (down) keys.dashJustPressed = true;
       }
-      if (code === 'KeyQ' || k === 'q') keys.standHold = down;
+      if (code === 'KeyR' || k === 'r') keys.standHold = down;
       if (down && (code === 'KeyB' || k === 'b')) {
         if (getEquippedCoat().id === 'sp_alien') activateAlienUfo();
         else toggleCircusBall();
