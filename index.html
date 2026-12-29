@@ -3598,6 +3598,8 @@
         if (b.platJumpCooldown > 0) b.platJumpCooldown = Math.max(0, b.platJumpCooldown - dt);
         if (b.specialCooldown == null) b.specialCooldown = 0;
         if (b.specialCooldown > 0) b.specialCooldown = Math.max(0, b.specialCooldown - dt);
+        if (b.tossCooldown == null) b.tossCooldown = 0;
+        if (b.tossCooldown > 0) b.tossCooldown = Math.max(0, b.tossCooldown - dt);
         if (b.lastGapIdx == null) b.lastGapIdx = -1;
 
         b.stateTimer -= dt;
@@ -3664,12 +3666,26 @@
                   zone.enemies.push(sq);
                   spawnParticles(sx + dim.w / 2, 370 - dim.h / 2, '#facc15', 12, 135, 4);
                 }
-              } else if (roll < 0.68) {
+              } else if (roll < 0.62) {
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 285 : 225);
                 sfx.playBossRoar();
-              } else if (roll < 0.86 || b.platJumpCooldown > 0) {
+              } else if (roll < 0.78 && b.tossCooldown <= 0) {
+                // Acorn projectile toss (10-second cooldown!)
+                b.state = 'toss';
+                b.stateTimer = 0.9;
+                b.tossCooldown = 10.0;
+                const shots = phase2 ? 4 : 3;
+                for (let s = 0; s < shots; s++) {
+                  projectiles.push({
+                    x: bcx, y: b.y + 14,
+                    vx: b.facing * (120 + s * 65), vy: -300 - s * 28,
+                    r: 7, kind: 'acorn', life: 3.0
+                  });
+                }
+                sfx.playPop();
+              } else if (roll < 0.9 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -530;
@@ -3706,7 +3722,7 @@
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 290 : 230);
                 sfx.playBossRoar();
-              } else if (roll < 0.84) {
+              } else if (roll < 0.84 || b.tossCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -540;
@@ -3714,8 +3730,10 @@
                 b.stateTimer = 1.6;
                 sfx.playJump();
               } else {
+                // Juggling balls projectile toss (10-second cooldown!)
                 b.state = 'toss';
                 b.stateTimer = 0.9;
+                b.tossCooldown = 10.0;
                 const shots = phase2 ? 4 : 3;
                 for (let s = 0; s < shots; s++) {
                   projectiles.push({
