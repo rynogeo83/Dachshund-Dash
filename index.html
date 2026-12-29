@@ -488,6 +488,7 @@
     const CRATE_COST = 35;
     const FUNHOUSE_CRATE_COST = 50;
     const SPACE_CRATE_COST = 50;
+    const LONGHAIR_CRATE_COST = 250;
     const TOTAL_ZONES = 18;
 
     const FUNHOUSE_TIER_ODDS = {
@@ -516,6 +517,7 @@
       legendary: { label: 'Legendary', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-yellow-400 legendary-glow', refund: 120 },
       mythic: { label: '0.1% MYTHIC', pillClass: 'bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 text-slate-950', borderClass: 'border-cyan-400 mythic-glow', refund: 250 },
       spaceMythic: { label: '0.5% ALIEN', pillClass: 'bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-300 text-slate-950', borderClass: 'border-lime-400 mythic-glow', refund: 220 },
+      longhair: { label: 'LONG-HAIRED', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
       reward: { label: 'Map Reward', pillClass: 'bg-gradient-to-r from-teal-200 to-emerald-200 text-teal-950', borderClass: 'border-emerald-400', refund: 0 }
     };
 
@@ -584,7 +586,13 @@
       { id: 'sp_nova', name: 'Supernova Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Solar Flare', perkDesc: 'Flame Dash, Free Shield & +1 🌭 per KO!', body: '#f97316', head: '#ea580c', belly: '#fef08a', ear: '#dc2626', inferno: true, spaceStyle: 'nova', swatch: 'radial-gradient(circle,#fef08a 20%,#f97316 60%,#dc2626 100%)' },
       { id: 'sp_astrobot', name: 'Galactic Mecha-Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Cyber Thrusters', perkDesc: 'Triple Jump, Free Shield & cyber visor!', body: '#cbd5e1', head: '#94a3b8', belly: '#22d3ee', ear: '#334155', cyber: true, spaceStyle: 'mecha', swatch: 'linear-gradient(135deg,#e2e8f0 48%,#22d3ee 48%,#0f172a 100%)' },
       { id: 'sp_blackhole', name: 'Black Hole Wiener', rarity: 'legendary', crateOnly: 'space', cost: null, perkName: 'Event Horizon', perkDesc: '4 Lives, Snack Magnet, 2x 🌭 & Triple Jump!', body: '#09090b', head: '#18181b', belly: '#f97316', ear: '#7c3aed', spaceStyle: 'blackhole', swatch: 'radial-gradient(circle,#020617 35%,#f97316 58%,#7c3aed 100%)' },
-      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '0.5% Space Rare! 5 Hearts, Low-G Triple Jump, Free Shield, Magnet, 2x 🌭 & +2 🌭 KO!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' }
+      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '0.5% Space Rare! 5 Hearts, Low-G Triple Jump, Free Shield, Magnet, 2x 🌭 & +2 🌭 KO!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
+
+      // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 250🌭!)
+      { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
+      { id: 'lh_blackBrown', name: 'Black & Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blackBrown', perkName: 'Silky Sprint', perkDesc: '3 Air Jumps + Slow Glide + +18% Speed, Flame Dash & Fast Stamina!', body: '#1e293b', head: '#0f172a', belly: '#b45309', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 55%,#b45309 55%,#d97706 100%)' },
+      { id: 'lh_brown', name: 'Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'brown', perkName: 'Cozy Toughness', perkDesc: '3 Air Jumps + Slow Glide + 4 Hearts, Auto-Dig & Puddle-Proof!', body: '#7c2d12', head: '#5c1d0c', belly: '#c2410c', ear: '#431407', swatch: 'linear-gradient(135deg,#431407,#7c2d12,#c2410c)' },
+      { id: 'lh_dappled', name: 'Dappled Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, dapple: true, lhStyle: 'dappled', perkName: 'Dapple Charm', perkDesc: '3 Air Jumps + Slow Glide + Snack Magnet, Super Stretch & +2🌭 KO!', body: '#94a3b8', head: '#64748b', belly: '#f1f5f9', ear: '#334155', swatch: 'radial-gradient(circle at 28% 32%,#1e293b 16%,transparent 18%),radial-gradient(circle at 70% 62%,#334155 18%,transparent 20%),linear-gradient(135deg,#e2e8f0,#94a3b8)' }
     ];
 
     function getCrateSkinChance(coat) {
@@ -1693,7 +1701,7 @@
       player.h = 30;
       player.facing = 1;
       player.onGround = false;
-      player.jumpsLeft = ['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2;
+      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2);
       player.crawling = false;
       player.standing = false;
       keys.standToggle = false;
@@ -1701,10 +1709,10 @@
       player.stretchAmount = 0;
       player.dashTimer = 0;
       player.stamina = 100;
-      player.lives = ['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole'].includes(coat.id) ? 4 : 3);
+      player.lives = ['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown'].includes(coat.id) ? 4 : 3);
       player.invulnTimer = 0;
       player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien'].includes(coat.id);
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde'].includes(coat.id);
       player.hotDogs = 0;
       player.bones = 0;
       player.ridingBall = false;
@@ -2338,7 +2346,7 @@
       if (infiniteState.active) infiniteState.enemiesDefeated += 1;
       const coat = getEquippedCoat();
       let bonus = 0;
-      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien'].includes(coat.id)) bonus = 2;
+      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled'].includes(coat.id)) bonus = 2;
       else if (['goldenPup', 'zone_boss', 'fh_magic', 'fh_jester', 'sp_nova'].includes(coat.id)) bonus = 1;
       if (bonus > 0) {
         player.hotDogs += bonus;
@@ -2375,7 +2383,7 @@
       if (player.dashTimer > 0) player.dashTimer = Math.max(0, player.dashTimer - dt);
 
       // Stamina regen
-      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova'].includes(coat.id) ? 1.55 : 1.0;
+      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown'].includes(coat.id) ? 1.55 : 1.0;
       if (!player.stretching && player.dashTimer <= 0) {
         player.stamina = Math.min(100, player.stamina + 26 * regenBoost * dt);
       }
@@ -2413,7 +2421,7 @@
       }
 
       // Stretch Bridge mechanic
-      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula'].includes(coat.id);
+      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled'].includes(coat.id);
       const funhouseStretch = coat.id === 'fh_funhose';
       const maxStretch = superStretch ? 92 : (funhouseStretch ? 80 : 64);
       const stretchDrain = superStretch ? 16 : 32;
@@ -2429,7 +2437,7 @@
 
       // Dash mechanic
       const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'fh_magic', 'sp_comet'].includes(coat.id);
-      const flameDash = ['inferno', 'zone_volcano', 'fh_ringmaster', 'sp_nova'].includes(coat.id);
+      const flameDash = ['inferno', 'zone_volcano', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
       if (keys.dashJustPressed) {
         keys.dashJustPressed = false;
@@ -2445,7 +2453,7 @@
 
       // Horizontal Movement
       let speedMult = 1.0;
-      if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel') speedMult *= 1.18;
+      if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown') speedMult *= 1.18;
       if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3') speedMult *= 1.15;
       if (coat.id === 'dalmatian' || coat.id === 'zone_forest') speedMult *= 1.14;
       if (coat.id === 'zone_backyard' || coat.id === 'sp_star') speedMult *= 1.12;
@@ -2454,7 +2462,7 @@
       if (player.zoomiesTimer > 0) speedMult *= 1.42;
       if (player.ridingBall) speedMult *= 1.24;
 
-      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'fh_funhose', 'sp_mars'].includes(coat.id);
+      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'fh_funhose', 'sp_mars', 'lh_brown'].includes(coat.id);
       let inPuddle = false;
       if (!ignorePuddle) {
         for (const pud of zone.puddles) {
@@ -2483,8 +2491,8 @@
         player.vy *= 0.85;
       }
 
-      // Jump / Double Jump / Triple Jump
-      const maxJumps = ['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2;
+      // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
+      const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2);
       let jumpPower = 470;
       if (coat.id === 'fh_funhose') jumpPower *= 1.25;
       else if (coat.id === 'fh_clown') jumpPower *= 1.14;
@@ -2525,16 +2533,24 @@
 
       // Gravity & Glide
       const lowGrav = ['galaxy', 'zone_space', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien'].includes(coat.id);
-      const canGlide = ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet'].includes(coat.id);
+      const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet'].includes(coat.id);
       let grav = lowGrav ? 880 : 1220;
       if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
-        grav = 260;
-        player.vy = Math.min(player.vy, 115);
+        if (coat.longHair) {
+          grav = 165;
+          player.vy = Math.min(player.vy, 70);
+          if (Math.random() < 12 * dt) {
+            spawnParticles(player.x + player.w / 2, player.y + player.h, coat.belly, 1, 36, 2.5);
+          }
+        } else {
+          grav = 260;
+          player.vy = Math.min(player.vy, 115);
+        }
       }
       player.vy = Math.min(720, player.vy + grav * dt);
 
       // Digging through soft dirt blocks
-      const autoDig = ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'fh_funhose', 'sp_mars'].includes(coat.id);
+      const autoDig = ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'fh_funhose', 'sp_mars', 'lh_brown'].includes(coat.id);
       const digBox = { x: player.x - 10, y: player.y - 4, w: player.w + 20, h: player.h + 8 };
       for (const d of zone.dirtBlocks) {
         if (!d.dug && rectOverlap(digBox, d) && (keys.down || player.dashTimer > 0 || autoDig)) {
@@ -2594,8 +2610,8 @@
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
-      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien'].includes(coat.id);
-      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'fh_ringmaster', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 2 : 1;
+      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled'].includes(coat.id);
+      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde'].includes(coat.id) ? 2 : 1;
       const pcx = player.x + player.w / 2;
       const pcy = player.y + player.h / 2;
 
@@ -6288,19 +6304,39 @@
       const bodyColor = coat.rainbow ? `hsl(${(timeElapsed * 140) % 360}, 85%, 58%)` : coat.body;
       const headColor = coat.rainbow ? `hsl(${(timeElapsed * 140 + 40) % 360}, 85%, 52%)` : coat.head;
       const step = Math.sin(player.runAnim) * 4.5;
-      const earFlap = !player.onGround ? -0.35 : Math.sin(player.runAnim) * 0.14;
+      const isLongHairGliding = Boolean(coat.longHair && keys.jump && player.vy > 0 && !player.onGround);
+      const earFlap = isLongHairGliding
+        ? (-1.05 + Math.sin(timeElapsed * 14) * 0.14)
+        : (!player.onGround ? -0.35 : Math.sin(player.runAnim) * 0.14);
 
       if (player.standing) {
         // Reworked Stand Up (Tall Mode)
+        if (coat.longHair) {
+          // Lush feathered long-haired plume tail
+          const wag = Math.sin(timeElapsed * 16) * 3;
+          ctx.fillStyle = coat.belly; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-7, -14);
+          ctx.quadraticCurveTo(-22, -12, -23, -23 + wag);
+          ctx.quadraticCurveTo(-16, -24 + wag, -14, -17);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
         ctx.strokeStyle = headColor; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-7, -14); ctx.quadraticCurveTo(-17, -16, -18, -24 + Math.sin(timeElapsed * 16) * 3); ctx.stroke();
-        ctx.fillStyle = headColor; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
+        ctx.fillStyle = coat.lhStyle === 'blackBrown' ? '#b45309' : headColor; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
         drawRoundedRect(-8, -13, 7, 13, 3.5); ctx.stroke();
         drawRoundedRect(1, -13, 7, 13, 3.5); ctx.stroke();
         ctx.fillStyle = bodyColor; drawRoundedRect(-10, -41, 20, 31, 9); ctx.stroke();
         ctx.fillStyle = coat.belly; drawRoundedRect(-2, -37, 9.5, 22, 4.5);
+        if (coat.longHair) {
+          // Fluffy chest fur ruff
+          ctx.fillStyle = coat.belly;
+          ctx.beginPath();
+          ctx.moveTo(4, -36); ctx.lineTo(10, -32); ctx.lineTo(5, -28); ctx.lineTo(9.5, -24); ctx.lineTo(4, -20);
+          ctx.closePath(); ctx.fill();
+        }
         // Cute begging front paws
-        ctx.fillStyle = headColor;
+        ctx.fillStyle = coat.lhStyle === 'blackBrown' ? '#b45309' : headColor;
         drawRoundedRect(6, -31, 9, 5, 2.5); ctx.stroke();
         // Red collar + gold tag
         ctx.fillStyle = '#ef4444'; ctx.fillRect(-9, -39, 18, 4.5);
@@ -6314,7 +6350,15 @@
         ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(7.5, -48, 1.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(8, -48.8, 0.7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = coat.ear; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
-        drawRoundedRect(-6.5, -48, 7, 13.5, 3.5); ctx.stroke();
+        if (coat.longHair) {
+          drawRoundedRect(-7.5, -48, 8.5, 19, 4.2); ctx.stroke();
+          ctx.fillStyle = coat.belly;
+          ctx.beginPath();
+          ctx.moveTo(-7, -33); ctx.lineTo(-9, -27); ctx.lineTo(-4.5, -29); ctx.lineTo(-3, -26); ctx.lineTo(0.5, -31);
+          ctx.closePath(); ctx.fill();
+        } else {
+          drawRoundedRect(-6.5, -48, 7, 13.5, 3.5); ctx.stroke();
+        }
         if (coat.rarity === 'reward') drawZoneRewardHeadDetails(coat, 2, -46);
         drawEquippedHat(2, -55);
       } else {
@@ -6323,12 +6367,23 @@
         const bodyLen = 36 + player.stretchAmount;
         const bodyY = player.crawling ? -14.5 : -23.5;
 
-        // Wagging tail
+        // Wagging tail (with lush feathered plume for Long-Haired coats!)
+        const tailWag = Math.sin(timeElapsed * 16) * 4;
+        if (coat.longHair) {
+          ctx.fillStyle = coat.belly; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-16, bodyY + 6);
+          ctx.quadraticCurveTo(-24, bodyY + 11, -31, bodyY + 2 + tailWag * 0.8);
+          ctx.lineTo(-27, bodyY + 1 + tailWag * 0.9);
+          ctx.lineTo(-32, bodyY - 4 + tailWag);
+          ctx.quadraticCurveTo(-24, bodyY - 2 + tailWag * 0.6, -16, bodyY + 3);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
         ctx.strokeStyle = headColor; ctx.lineWidth = 4; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(-17, bodyY + 5); ctx.quadraticCurveTo(-25, bodyY + 1, -27, bodyY - 5 + Math.sin(timeElapsed * 16) * 4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-17, bodyY + 5); ctx.quadraticCurveTo(-25, bodyY + 1, -27, bodyY - 5 + tailWag); ctx.stroke();
 
         // Back-side legs
-        ctx.fillStyle = coat.ear; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+        ctx.fillStyle = coat.lhStyle === 'blackBrown' ? '#92400e' : coat.ear; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
         drawRoundedRect(-12 + step, -8.5, 6.5, 8.5, 3); ctx.stroke();
         drawRoundedRect(bodyLen - 25 + step, -8.5, 6.5, 8.5, 3); ctx.stroke();
 
@@ -6419,8 +6474,41 @@
           drawRoundedRect(-12, bodyY + hBody - 5.5, bodyLen - 12, 4.2, 2);
         }
 
+        // Silky flowing belly & chest feathering for Long-Haired Dachshunds!
+        if (coat.longHair) {
+          const furWave = Math.sin(timeElapsed * 12) * 1.8;
+          // Glossy silky highlight wave along top of back
+          ctx.strokeStyle = coat.lhStyle === 'blackBrown' ? 'rgba(148,163,184,0.38)' : 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-13, bodyY + 3.5);
+          ctx.quadraticCurveTo(-18 + bodyLen * 0.45, bodyY + 1.5, -18 + bodyLen - 10, bodyY + 3.5);
+          ctx.stroke();
+
+          // Flowing silky belly fringe tufts
+          ctx.fillStyle = coat.belly; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          const fStart = -14;
+          const fEnd = -18 + bodyLen - 5;
+          ctx.moveTo(fStart, bodyY + hBody - 3);
+          for (let fx = fStart; fx < fEnd; fx += 7) {
+            ctx.lineTo(fx + 2, bodyY + hBody + 4 + ((fx % 14 === 0) ? furWave : -furWave));
+            ctx.lineTo(fx + 6.5, bodyY + hBody - 1.5);
+          }
+          ctx.lineTo(fEnd, bodyY + hBody - 3);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Fluffy silky chest ruff under neck
+          ctx.fillStyle = coat.belly;
+          ctx.beginPath();
+          ctx.moveTo(-18 + bodyLen - 11, bodyY + hBody - 4);
+          ctx.lineTo(-18 + bodyLen - 1, bodyY + hBody + 4 + furWave * 0.5);
+          ctx.lineTo(-18 + bodyLen + 3, bodyY + hBody - 4);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
         // Front-side legs
-        ctx.fillStyle = headColor; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+        ctx.fillStyle = coat.lhStyle === 'blackBrown' ? '#b45309' : headColor; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
         drawRoundedRect(-16 - step, -8.5, 6.5, 8.5, 3); ctx.stroke();
         drawRoundedRect(bodyLen - 29 - step, -8.5, 6.5, 8.5, 3); ctx.stroke();
 
@@ -6492,12 +6580,27 @@
           ctx.fillStyle = coat.belly; ctx.beginPath(); ctx.ellipse(headX + 4.5, headY - 7, 2.6, 1.2, 0, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Animated Floppy Ear
+        // Animated Floppy Ear (extra-long wavy silky feathered ears for Long-Haired coats!)
         ctx.save();
         ctx.translate(headX - 4.5, headY - 1);
         ctx.rotate(earFlap);
         ctx.fillStyle = coat.ear; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.7;
-        drawRoundedRect(-4, -1, 7.5, 14, 3.8); ctx.stroke();
+        if (coat.longHair) {
+          drawRoundedRect(-5, -1, 9, 19.5, 4.5); ctx.stroke();
+          // Feathered silky fur strands at ear tips
+          ctx.fillStyle = coat.belly;
+          ctx.beginPath();
+          ctx.moveTo(-4.5, 13.5);
+          ctx.lineTo(-6.5, 20);
+          ctx.lineTo(-2, 17.5);
+          ctx.lineTo(0, 21.5);
+          ctx.lineTo(2.8, 17.5);
+          ctx.lineTo(5.2, 19.5);
+          ctx.lineTo(3.8, 13.5);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          drawRoundedRect(-4, -1, 7.5, 14, 3.8); ctx.stroke();
+        }
         ctx.restore();
 
         // Map-Reward Skin Unique Headgear & Accessories
@@ -6673,6 +6776,45 @@
     }
 
     function rollCrate(crateType) {
+      if (crateType === 'longhair') {
+        const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
+        const allOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
+        if (allOwned) { sfx.playPop(); return; }
+        if (saveData.hotDogBank < LONGHAIR_CRATE_COST) { sfx.playHurt(); return; }
+        saveData.hotDogBank -= LONGHAIR_CRATE_COST;
+        lastCrateType = 'longhair';
+
+        for (const s of lhSkins) {
+          if (!saveData.unlockedCoats.includes(s.id)) saveData.unlockedCoats.push(s.id);
+        }
+        saveData.equippedCoat = lhSkins[0].id;
+        persistSave();
+        sfx.playCrateOpen('mythic');
+
+        const meta = RARITY_META.longhair;
+        const card = document.getElementById('crateRevealCard');
+        card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
+        const badge = document.getElementById('crateRarityBadge');
+        badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
+        badge.textContent = '✨ ALL 4 LONG-HAIRED UNLOCKED!';
+        const sw = document.getElementById('crateRevealSwatch');
+        sw.style.background = '#0f172a';
+        sw.innerHTML =
+          '<div class="grid grid-cols-2 w-full h-full rounded-xl overflow-hidden">' +
+            lhSkins.map(s => '<div style="background:' + s.swatch + '"></div>').join('') +
+          '</div>';
+        document.getElementById('crateRevealName').textContent = 'Long-Haired 4-Pack!';
+        document.getElementById('crateRevealPerk').textContent = '3 Air Jumps + Slow Glide + 4 Unique Powers';
+        document.getElementById('crateRevealDesc').textContent = 'Unlocked Blonde, Black & Brown, Brown, and Dappled Long-Haired Dachshunds! Switch between all 4 anytime in your Kennel.';
+        document.getElementById('btnCrateAgain').classList.add('hidden');
+        document.getElementById('crateRevealOverlay').classList.remove('hidden');
+
+        openWardrobe();
+        updateHUD();
+        updateBallButtonVisual();
+        return;
+      }
+
       const cost = crateType === 'funhouse' ? FUNHOUSE_CRATE_COST : (crateType === 'space' ? SPACE_CRATE_COST : CRATE_COST);
       if (saveData.hotDogBank < cost) { sfx.playHurt(); return; }
       saveData.hotDogBank -= cost;
@@ -6723,11 +6865,14 @@
       const badge = document.getElementById('crateRarityBadge');
       badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
       badge.textContent = isDuplicate ? meta.label + ' (Duplicate +' + meta.refund + '🌭)' : meta.label + ' — NEW!';
-      document.getElementById('crateRevealSwatch').style.background = chosen.swatch;
+      const sw = document.getElementById('crateRevealSwatch');
+      sw.innerHTML = '';
+      sw.style.background = chosen.swatch;
       document.getElementById('crateRevealName').textContent = chosen.name;
       document.getElementById('crateRevealPerk').textContent = chosen.perkName;
       document.getElementById('crateRevealDesc').textContent = chosen.perkDesc;
       const btnAgain = document.getElementById('btnCrateAgain');
+      btnAgain.classList.remove('hidden');
       const canAffordAgain = saveData.hotDogBank >= cost;
       btnAgain.className = canAffordAgain
         ? 'flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 rounded-2xl border-b-4 border-amber-600 text-sm'
@@ -6801,6 +6946,26 @@
         grid.appendChild(spCard);
         spCard.querySelector('#btnOpenSpCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('space'); });
 
+        // Exclusive Long-Haired Dachshund Crate (Unlocks All 4 Variants for 250🌭!)
+        const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
+        const allLhOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
+        const canAffordLh = !allLhOwned && saveData.hotDogBank >= LONGHAIR_CRATE_COST;
+        const lhBtnClass = allLhOwned
+          ? 'shrink-0 bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-900 cursor-default'
+          : (canAffordLh
+              ? 'shrink-0 bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-900'
+              : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed');
+        const lhCard = document.createElement('div');
+        lhCard.className = 'col-span-2 bg-gradient-to-r from-amber-100 via-orange-100 to-yellow-100 border-2 border-amber-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+        lhCard.innerHTML =
+          '<div>' +
+            '<div class="text-sm font-extrabold text-amber-950">✨ Long-Haired Dachshund Crate</div>' +
+            '<div class="text-[10px] text-amber-900 font-semibold">Unlocks <b>ALL 4</b> exclusive variants (Blonde, Black &amp; Brown, Brown, Dappled) · 3 Air Jumps + Slow Glide + unique powers!</div>' +
+          '</div>' +
+          '<button id="btnOpenLhCrate" class="' + lhBtnClass + '">' + (allLhOwned ? '✓ All 4 Owned' : 'Unlock All ' + LONGHAIR_CRATE_COST + '🌭') + '</button>';
+        grid.appendChild(lhCard);
+        lhCard.querySelector('#btnOpenLhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('longhair'); });
+
         // Render All Coats
         for (const c of COATS) {
           const unlocked = saveData.unlockedCoats.includes(c.id);
@@ -6820,6 +6985,8 @@
             actionHtml = '<div class="text-center text-[10px] font-bold text-fuchsia-800 bg-fuchsia-100 rounded-xl py-1 mt-1.5">🎪 Funhouse Crate (' + crateChance + ')</div>';
           } else if (c.crateOnly === 'space') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-indigo-800 bg-indigo-100 rounded-xl py-1 mt-1.5">🚀 Space Crate (' + crateChance + ')</div>';
+          } else if (c.crateOnly === 'longhair') {
+            actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-amber-100 rounded-xl py-1 mt-1.5">✨ Long-Haired Crate (' + LONGHAIR_CRATE_COST + '🌭)</div>';
           } else if (c.rarity === 'reward') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-teal-800 bg-teal-100 rounded-xl py-1 mt-1.5">🏆 Beat Zone ' + (c.rewardZone + 1) + '</div>';
           } else {
