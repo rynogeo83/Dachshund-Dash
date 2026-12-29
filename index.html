@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Dachshund Dash</title>
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dachshund Dash">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -23,10 +25,32 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #0f172a;
       font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
       touch-action: none;
+    }
+    .game-header {
+      padding-top: max(0.35rem, env(safe-area-inset-top));
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+    .game-footer {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+    #zoneList, #wardrobeGrid {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .landscape-hide { display: none !important; }
+      .game-header { padding-top: max(0.2rem, env(safe-area-inset-top)); padding-bottom: 0.2rem; }
+      .game-footer { padding-top: 0.25rem; padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
+      .ctrl-btn { height: 2.45rem !important; font-size: 11px !important; }
     }
     #gameCanvas {
       display: block;
@@ -70,10 +94,10 @@
     .mythic-glow { animation: mythicPulse 0.95s ease-in-out infinite; }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen overflow-hidden text-white">
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden text-white">
 
   <!-- TOP HUD BAR -->
-  <header class="shrink-0 bg-slate-900/95 border-b border-slate-700/80 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-20">
+  <header class="game-header shrink-0 bg-slate-900/95 border-b border-slate-700/80 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 z-20">
     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button id="btnMenu" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl border-b-2 border-slate-950 shrink-0">
         ☰ Maps
@@ -121,7 +145,7 @@
     </div>
 
     <!-- Boss Health Bar Overlay -->
-    <div id="bossHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[88%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+    <div id="bossHud" class="hidden absolute top-9 sm:top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
       <div class="flex justify-between items-center text-xs font-bold mb-1">
         <span id="bossNameLabel" class="text-amber-300">👑 Squirrel King</span>
         <span id="bossHpLabel" class="text-rose-300">100 / 100 HP</span>
@@ -132,7 +156,7 @@
     </div>
 
     <!-- Infinite Survival HUD Overlay -->
-    <div id="infiniteHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+    <div id="infiniteHud" class="hidden absolute top-9 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
       <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1 gap-2">
         <span class="text-cyan-300">♾️ <span id="infTimeLabel">00:00</span></span>
         <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">20s</span></span>
@@ -155,7 +179,7 @@
           </div>
 
           <!-- Custom Vibrant Dachshund Mascot Illustration -->
-          <div class="flex items-center justify-center gap-2 my-1">
+          <div class="landscape-hide flex items-center justify-center gap-2 my-1">
             <svg viewBox="0 0 180 78" class="w-40 sm:w-44 h-auto drop-shadow-lg" aria-label="Dachshund mascot">
               <ellipse cx="90" cy="70" rx="64" ry="6" fill="rgba(124,45,18,0.35)" />
               <path d="M 32 42 Q 16 32 20 18" stroke="#92400e" stroke-width="6" stroke-linecap="round" fill="none" />
@@ -349,33 +373,33 @@
     </div>
   </main>
 
-  <!-- BOTTOM TOUCH CONTROLS BAR -->
-  <footer class="shrink-0 bg-slate-900/95 border-t border-slate-700/80 px-2 sm:px-4 py-2 flex items-center justify-between gap-2 z-20">
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="btnLeft" class="ctrl-btn w-12 h-12 sm:w-14 sm:h-12 rounded-2xl bg-slate-700 text-white font-bold text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">◀</button>
-      <button id="btnRight" class="ctrl-btn w-12 h-12 sm:w-14 sm:h-12 rounded-2xl bg-slate-700 text-white font-bold text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">▶</button>
-      <button id="btnCrawl" class="ctrl-btn px-2.5 h-12 rounded-2xl bg-amber-600 text-white font-bold text-[11px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight">
+  <!-- BOTTOM TOUCH CONTROLS BAR (Adapts cleanly to Portrait Phones, Landscape Phones, Tablets & Desktop!) -->
+  <footer class="game-footer shrink-0 bg-slate-900/95 border-t border-slate-700/80 px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2 z-20">
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <button id="btnLeft" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">◀</button>
+      <button id="btnRight" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">▶</button>
+      <button id="btnCrawl" class="ctrl-btn px-2 sm:px-2.5 h-11 sm:h-12 rounded-2xl bg-amber-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight">
         CRAWL<br>DIG
       </button>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="btnBall" class="hidden ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 text-yellow-200 font-extrabold text-[11px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300">
+    <div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1 sm:gap-2 min-w-0">
+      <button id="btnBall" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300">
         🎪 BALL
       </button>
-      <button id="btnUfo" class="hidden ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[11px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300">
+      <button id="btnUfo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300">
         🛸 UFO
       </button>
-      <button id="btnStand" class="ctrl-btn px-2.5 h-12 rounded-2xl bg-sky-600 text-white font-bold text-[11px] sm:text-xs border-b-4 border-sky-900 shadow">
+      <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
         STAND
       </button>
-      <button id="btnStretch" class="ctrl-btn px-2.5 h-12 rounded-2xl bg-fuchsia-600 text-white font-bold text-[11px] sm:text-xs border-b-4 border-fuchsia-900 shadow">
+      <button id="btnStretch" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-fuchsia-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-fuchsia-900 shadow">
         STRETCH
       </button>
-      <button id="btnDash" class="ctrl-btn px-2.5 h-12 rounded-2xl bg-orange-500 text-white font-bold text-[11px] sm:text-xs border-b-4 border-orange-800 shadow">
+      <button id="btnDash" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-orange-500 text-white font-bold text-[10px] sm:text-xs border-b-4 border-orange-800 shadow">
         DASH
       </button>
-      <button id="btnJump" class="ctrl-btn w-14 sm:w-16 h-12 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-emerald-900 shadow">
+      <button id="btnJump" class="ctrl-btn w-12 sm:w-16 md:w-20 h-11 sm:h-12 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-emerald-900 shadow">
         JUMP
       </button>
     </div>
@@ -390,16 +414,42 @@
     const ctx = canvas.getContext('2d');
     const LOGICAL_HEIGHT = 440;
     let viewWidth = 800;
+    let viewHeight = LOGICAL_HEIGHT;
+    let worldOffsetY = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
+      const rw = Math.max(1, rect.width);
+      const rh = Math.max(1, rect.height);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      viewWidth = (rect.width / Math.max(1, rect.height)) * LOGICAL_HEIGHT;
+      canvas.width = Math.max(1, Math.floor(rw * dpr));
+      canvas.height = Math.max(1, Math.floor(rh * dpr));
+      const aspect = rw / rh;
+      if (aspect < 1.0) {
+        // Portrait phones & vertical tablets: keep a generous 460px horizontal view so jumps & foes are easy to see!
+        viewWidth = Math.max(460, aspect * LOGICAL_HEIGHT);
+        viewHeight = viewWidth / aspect;
+        worldOffsetY = Math.max(0, Math.floor((viewHeight - LOGICAL_HEIGHT) * 0.62));
+      } else {
+        // Landscape phones, horizontal tablets & desktop: full-height widescreen framing
+        viewHeight = LOGICAL_HEIGHT;
+        viewWidth = aspect * LOGICAL_HEIGHT;
+        worldOffsetY = 0;
+      }
     }
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => {
+      resizeCanvas();
+      setTimeout(resizeCanvas, 160);
+      setTimeout(resizeCanvas, 380);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', resizeCanvas);
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+    }
 
     // Rounded rectangle helper with iOS Safari fallback
     function drawRoundedRect(x, y, w, h, r) {
@@ -577,7 +627,7 @@
       { id: 'fh_jester', name: 'Jester Dachshund', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Springy Prankster', perkDesc: 'Triple Jump, +15% speed & +1 🌭 per KO!', body: '#7c3aed', head: '#5b21b6', belly: '#facc15', ear: '#10b981', themeStyle: 'jester', swatch: 'linear-gradient(135deg,#7c3aed 33%,#facc15 33%,#facc15 66%,#10b981 66%)' },
       { id: 'fh_carousel', name: 'Carousel Prince', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Royal Gallop', perkDesc: '+18% speed, Free Shield & Triple Jump!', body: '#fffbeb', head: '#fef3c7', belly: '#f59e0b', ear: '#14b8a6', themeStyle: 'carousel', swatch: 'linear-gradient(135deg,#fffbeb 40%,#f59e0b 40%,#f59e0b 70%,#14b8a6 70%)' },
       { id: 'fh_ringmaster', name: 'Neon Ringmaster', rarity: 'legendary', crateOnly: 'funhouse', cost: null, perkName: 'Center Ring', perkDesc: '4 Lives, Free Shield, 2x 🌭 & Flame Dash!', body: '#be123c', head: '#4c0519', belly: '#fde047', ear: '#f43f5e', inferno: true, swatch: 'linear-gradient(135deg,#be123c,#fde047,#a855f7)' },
-      { id: 'fh_funhose', name: 'The Funhouse Dog', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Spawn & Ride a Circus Ball (Shift)!', body: '#ec4899', head: '#a855f7', belly: '#fde047', ear: '#38bdf8', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ec4899,#ec4899 6px,#fde047 6px,#fde047 12px,#38bdf8 12px,#38bdf8 18px)' },
+      { id: 'fh_funhose', name: 'The Fun Sausage', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Ride a Circus Ball for 15s (Shift, 15s CD) + Rainbow Beanie!', body: '#ef4444', head: '#a855f7', belly: '#facc15', ear: '#3b82f6', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ef4444,#ef4444 5px,#facc15 5px,#facc15 10px,#3b82f6 10px,#3b82f6 15px,#a855f7 15px,#a855f7 20px)' },
 
       // EXCLUSIVE SPACE CRATE SKINS
       { id: 'sp_moon', name: 'Moon Rock Pup', rarity: 'common', crateOnly: 'space', cost: null, perkName: 'Lunar Hop', perkDesc: '+12% jump height & low-gravity leaps!', body: '#94a3b8', head: '#64748b', belly: '#e2e8f0', ear: '#475569', spaceStyle: 'moon', swatch: 'radial-gradient(circle at 30% 35%,#475569 16%,transparent 18%),radial-gradient(circle at 70% 62%,#64748b 18%,transparent 20%),#cbd5e1' },
@@ -1724,6 +1774,8 @@
       player.bones = 0;
       player.ridingBall = false;
       player.ballSpin = 0;
+      player.ballTimer = 0;
+      player.ballCooldown = 0;
       player.ufoTimer = 0;
       player.ufoCooldown = 0;
     }
@@ -1744,6 +1796,7 @@
       lives: 3, invulnTimer: 0, zoomiesTimer: 0, hasShield: false,
       hotDogs: 0, bones: 0, runAnim: 0,
       ridingBall: false, ballSpin: 0,
+      ballTimer: 0, ballCooldown: 0,
       ufoTimer: 0, ufoCooldown: 0
     };
 
@@ -1812,12 +1865,15 @@
       const btn = document.getElementById('btnBall');
       if (getEquippedCoat().id === 'fh_funhose') {
         btn.classList.remove('hidden');
-        if (player.ridingBall) {
-          btn.classList.add('from-yellow-400', 'to-orange-500', 'text-red-950');
-          btn.classList.remove('from-pink-500', 'to-rose-600', 'text-yellow-200');
+        if (player.ridingBall && player.ballTimer > 0) {
+          btn.textContent = '🎪 ' + Math.ceil(player.ballTimer) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-400 to-orange-500 text-red-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300';
+        } else if (player.ballCooldown > 0) {
+          btn.textContent = '🎪 ' + Math.ceil(player.ballCooldown) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[10px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
         } else {
-          btn.classList.add('from-pink-500', 'to-rose-600', 'text-yellow-200');
-          btn.classList.remove('from-yellow-400', 'to-orange-500', 'text-red-950');
+          btn.textContent = '🎪 BALL';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300';
         }
       } else {
         btn.classList.add('hidden');
@@ -1832,13 +1888,13 @@
         btn.classList.remove('hidden');
         if (player.ufoTimer > 0) {
           btn.textContent = '🛸 ' + Math.ceil(player.ufoTimer) + 's';
-          btn.className = 'ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-cyan-300 to-sky-500 text-slate-950 font-extrabold text-[11px] sm:text-xs border-b-4 border-sky-900 shadow ring-2 ring-yellow-300';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-cyan-300 to-sky-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow ring-2 ring-yellow-300';
         } else if (player.ufoCooldown > 0) {
           btn.textContent = '🛸 ' + Math.ceil(player.ufoCooldown) + 's';
-          btn.className = 'ctrl-btn px-2.5 h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[11px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[10px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
         } else {
           btn.textContent = '🛸 UFO';
-          btn.className = 'ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[11px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300';
         }
       } else {
         btn.classList.add('hidden');
@@ -1873,21 +1929,24 @@
 
     function toggleCircusBall() {
       if (gameState !== 'playing' || !zone || getEquippedCoat().id !== 'fh_funhose') return;
-      if (player.ridingBall) {
-        player.ridingBall = false;
-        setPlayerPose(44, 30);
-        sfx.playPop();
-        spawnParticles(player.x + player.w / 2, player.y + player.h, '#fde047', 10, 120, 4);
-      } else if (canFitHeight(52)) {
+      if (player.ridingBall) return;
+      if (player.ballCooldown > 0) {
+        sfx.playHurt();
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🎪 READY IN ' + Math.ceil(player.ballCooldown) + 's', '#94a3b8');
+        return;
+      }
+      if (canFitHeight(52)) {
         player.standing = false;
         keys.standToggle = false;
         player.crawling = false;
         player.ridingBall = true;
+        player.ballTimer = 15.0;
+        player.ballCooldown = 0;
         setPlayerPose(44, 52);
         player.vy = Math.min(player.vy, -180);
         sfx.playPowerUp();
         spawnParticles(player.x + player.w / 2, player.y + player.h, '#ec4899', 14, 150, 4.5);
-        spawnPopup(player.x + player.w / 2, player.y - 10, '🎪 CIRCUS BALL!', '#fde047');
+        spawnPopup(player.x + player.w / 2, player.y - 10, '🎪 CIRCUS BALL! (15s)', '#fde047');
         updateStandButtonVisual();
       } else {
         sfx.playHurt();
@@ -2461,10 +2520,10 @@
       let badges = '';
       if (player.hasShield) badges += '<span class="bg-lime-500/80 text-slate-950 px-1.5 py-0.5 rounded-full">🎾</span>';
       if (player.zoomiesTimer > 0) badges += '<span class="bg-red-500/80 text-white px-1.5 py-0.5 rounded-full">🌶️</span>';
-      if (player.ridingBall) badges += '<span class="bg-pink-500/80 text-yellow-200 px-1.5 py-0.5 rounded-full">🎪</span>';
+      if (player.ridingBall) badges += '<span class="bg-pink-500/80 text-yellow-200 px-1.5 py-0.5 rounded-full">🎪 ' + Math.ceil(player.ballTimer) + 's</span>';
       if (player.ufoTimer > 0) badges += '<span class="bg-cyan-400/90 text-slate-950 px-1.5 py-0.5 rounded-full">🛸 ' + Math.ceil(player.ufoTimer) + 's</span>';
       mobP.innerHTML = badges;
-      updateUfoButtonVisual();
+      updateBallButtonVisual();
 
       const bossHud = document.getElementById('bossHud');
       if (zone.boss && !zone.boss.defeated) {
@@ -2620,9 +2679,31 @@
       }
 
       // Pose management (Crawl vs Stand vs Ball vs UFO vs Normal)
-      if (player.ridingBall && coat.id !== 'fh_funhose') {
-        player.ridingBall = false;
-        setPlayerPose(44, 30);
+      if (player.ridingBall) {
+        if (coat.id !== 'fh_funhose') {
+          player.ridingBall = false;
+          player.ballTimer = 0;
+          setPlayerPose(44, 30);
+          updateBallButtonVisual();
+        } else {
+          player.ballTimer -= dt;
+          if (player.ballTimer <= 0) {
+            player.ridingBall = false;
+            player.ballTimer = 0;
+            player.ballCooldown = 15.0;
+            setPlayerPose(44, 30);
+            sfx.playPop();
+            spawnParticles(player.x + player.w / 2, player.y + player.h, '#fde047', 12, 130, 4);
+            spawnPopup(player.x + player.w / 2, player.y - 12, '🎪 BALL DONE! (15s CD)', '#f472b6');
+            updateBallButtonVisual();
+          }
+        }
+      } else if (player.ballCooldown > 0) {
+        player.ballCooldown = Math.max(0, player.ballCooldown - dt);
+        if (player.ballCooldown === 0 && coat.id === 'fh_funhose') {
+          sfx.playPop();
+          spawnPopup(player.x + player.w / 2, player.y - 12, '🎪 BALL READY!', '#fde047');
+        }
       }
 
       if (player.ufoTimer > 0) {
@@ -7005,6 +7086,43 @@
       ctx.restore();
     }
 
+    function drawRainbowBeanie(hx, hy) {
+      // Cozy knit rainbow-striped beanie with a fluffy bouncing pompom on top!
+      ctx.save();
+      ctx.translate(hx, hy);
+      // Clip beanie dome to paint crisp rainbow bands
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 2, 10.5, Math.PI, 0);
+      ctx.closePath();
+      ctx.clip();
+      const rainbowCols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+      const bandH = 2.1;
+      for (let i = 0; i < rainbowCols.length; i++) {
+        ctx.fillStyle = rainbowCols[i];
+        ctx.fillRect(-12, -9 + i * bandH, 24, bandH + 0.5);
+      }
+      ctx.restore();
+      // Beanie dome outline
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 2, 10.5, Math.PI, 0); ctx.closePath(); ctx.stroke();
+      // Ribbed folded cuff brim
+      ctx.fillStyle = '#a855f7'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+      drawRoundedRect(-11.5, -0.5, 23, 4.5, 2.2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.1;
+      for (let rx = -8; rx <= 8; rx += 4) {
+        ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx, 3.5); ctx.stroke();
+      }
+      // Fluffy bouncing rainbow/gold pompom on top!
+      const pomBob = Math.sin(timeElapsed * 14) * 1.2;
+      ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, -10.5 + pomBob, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-1.8, -11.5 + pomBob, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(1.9, -10.2 + pomBob, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(0, -9 + pomBob, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawPlayer() {
       const coat = getEquippedCoat();
       ctx.save();
@@ -7027,7 +7145,7 @@
         ctx.beginPath(); ctx.arc(cx, player.y + player.h / 2, Math.max(player.w, player.h) * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
 
-      // Detailed Spinning Circus Ball under The Funhouse Dog!
+      // Detailed Spinning Circus Ball under The Fun Sausage!
       let dogOffsetY = 0;
       if (player.ridingBall) {
         dogOffsetY = -25;
@@ -7036,7 +7154,7 @@
         ctx.rotate(player.ballSpin);
         ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        const ballCols = ['#ec4899', '#38bdf8', '#fde047', '#ef4444'];
+        const ballCols = ['#ef4444', '#facc15', '#3b82f6', '#a855f7'];
         for (let s = 0; s < 4; s++) {
           ctx.fillStyle = ballCols[s];
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 13.5, (s * Math.PI) / 2, (s * Math.PI) / 2 + Math.PI / 2); ctx.closePath(); ctx.fill();
@@ -7044,6 +7162,15 @@
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(-4, -5, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Compact 15s Circus Ball timer bar above The Fun Sausage!
+        const bPct = Math.max(0, Math.min(1, player.ballTimer / 15));
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        drawRoundedRect(cx - 20, player.y - 16, 40, 5, 2.5);
+        ctx.fillStyle = player.ballTimer <= 3 ? '#f97316' : '#facc15';
+        drawRoundedRect(cx - 19, player.y - 15, 38 * bPct, 3, 1.5);
         ctx.restore();
       }
 
@@ -7145,7 +7272,21 @@
         drawRoundedRect(-8, -13, 7, 13, 3.5); ctx.stroke();
         drawRoundedRect(1, -13, 7, 13, 3.5); ctx.stroke();
         ctx.fillStyle = bodyColor; drawRoundedRect(-10, -41, 20, 31, 9); ctx.stroke();
-        ctx.fillStyle = coat.belly; drawRoundedRect(-2, -37, 9.5, 22, 4.5);
+        if (coat.funHose) {
+          // Red, yellow, blue & purple stripes in Stand Up pose!
+          const fsCols = ['#ef4444', '#facc15', '#3b82f6', '#a855f7'];
+          for (let sy = -38, si = 0; sy < -13; sy += 6, si++) {
+            ctx.fillStyle = fsCols[si % fsCols.length];
+            ctx.fillRect(-8.5, sy, 17, 5);
+          }
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(-10, -41, 20, 31, 9);
+          else ctx.rect(-10, -41, 20, 31);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = coat.belly; drawRoundedRect(-2, -37, 9.5, 22, 4.5);
+        }
         if (coat.longHair) {
           // Fluffy chest fur ruff
           ctx.fillStyle = coat.belly;
@@ -7178,7 +7319,8 @@
           drawRoundedRect(-6.5, -48, 7, 13.5, 3.5); ctx.stroke();
         }
         if (coat.rarity === 'reward') drawZoneRewardHeadDetails(coat, 2, -46);
-        drawEquippedHat(2, -55);
+        if (coat.funHose) drawRainbowBeanie(2, -53);
+        drawEquippedHat(2, coat.funHose ? -61 : -55);
       } else {
         // Reworked Normal / Crawling / Stretching Dachshund
         const hBody = player.crawling ? 12.5 : 17;
@@ -7260,11 +7402,23 @@
             ctx.beginPath(); ctx.moveTo(-14, bodyY + 5); ctx.lineTo(6, bodyY + 5); ctx.moveTo(-12, bodyY + 10); ctx.lineTo(2, bodyY + 10); ctx.stroke();
           }
         } else if (coat.funHose) {
-          const fCols = ['#fde047', '#38bdf8', '#f472b6'];
-          for (let fx = -14, fi = 0; fx < -18 + bodyLen - 8; fx += 7, fi++) {
+          // Red, yellow, blue & purple vertical stripes across The Fun Sausage!
+          const fCols = ['#ef4444', '#facc15', '#3b82f6', '#a855f7'];
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(-17.5, bodyY + 0.5, bodyLen - 1, hBody - 1, 7.5);
+          else ctx.rect(-17.5, bodyY + 0.5, bodyLen - 1, hBody - 1);
+          ctx.clip();
+          for (let fx = -18, fi = 0; fx < -18 + bodyLen; fx += 6.5, fi++) {
             ctx.fillStyle = fCols[fi % fCols.length];
-            ctx.fillRect(fx, bodyY + 2, 4.5, hBody - 4);
+            ctx.fillRect(fx, bodyY, 6.8, hBody);
           }
+          ctx.restore();
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(-18, bodyY, bodyLen, hBody, 8);
+          else ctx.rect(-18, bodyY, bodyLen, hBody);
+          ctx.stroke();
         } else if (coat.bunSuit) {
           ctx.fillStyle = '#f59e0b';
           drawRoundedRect(-15, bodyY - 1, bodyLen - 6, 5, 2.5);
@@ -7424,25 +7578,51 @@
         // Map-Reward Skin Unique Headgear & Accessories
         if (coat.rarity === 'reward') drawZoneRewardHeadDetails(coat, headX, headY);
 
+        // The Fun Sausage's Rainbow Beanie with Pompom!
+        if (coat.funHose) drawRainbowBeanie(headX, headY - 7);
+
         // Equipped Hat
-        drawEquippedHat(headX, headY - 9.5);
+        drawEquippedHat(headX, coat.funHose ? (headY - 16) : (headY - 9.5));
       }
       ctx.restore();
     }
 
     function render() {
       ctx.save();
-      const scale = canvas.height / LOGICAL_HEIGHT;
+      const scale = canvas.width / Math.max(1, viewWidth);
       ctx.scale(scale, scale);
 
       if (!zone) {
         ctx.fillStyle = '#ea580c';
-        ctx.fillRect(0, 0, viewWidth, LOGICAL_HEIGHT);
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
         ctx.restore();
         return;
       }
 
+      if (worldOffsetY > 0) {
+        // Fill extended sky & deep earth smoothly on portrait phones / vertical tablets
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+        ctx.save();
+        ctx.translate(0, worldOffsetY);
+      }
+
       drawBackground();
+
+      if (worldOffsetY > 0) {
+        // Extend top sky color upward cleanly above y=0
+        const topSkyMap = {
+          backyard: '#0ea5e9', bossTony: '#0ea5e9', burrow: '#1c0f07', parkRoom: '#38bdf8',
+          beach: '#0284c7', carnival: '#0f172a', funhouse: '#450a0a', bossFunhouse: '#450a0a',
+          snow: '#0f172a', city: '#312e81', bakery: '#f9a8d4', jungle: '#064e3b',
+          space: '#020617', volcano: '#1c0505', forest: '#064e3b', desert: '#ea580c',
+          yellowRooms: '#a16207', boss: '#052e16'
+        };
+        ctx.fillStyle = topSkyMap[zone.theme] || '#0ea5e9';
+        ctx.fillRect(0, -worldOffsetY - 4, viewWidth, worldOffsetY + 6);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, LOGICAL_HEIGHT - 2, viewWidth, viewHeight - LOGICAL_HEIGHT + 8);
+      }
 
       ctx.save();
       let sx = 0, sy = 0;
@@ -7484,6 +7664,9 @@
       ctx.restore();
 
       drawForeground();
+      if (worldOffsetY > 0) {
+        ctx.restore();
+      }
       drawTonyOffscreenWarning();
       ctx.restore();
     }
@@ -7771,7 +7954,7 @@
         fhCard.innerHTML =
           '<div>' +
             '<div class="text-sm font-extrabold text-fuchsia-950">🎪 Exclusive Funhouse Crate</div>' +
-            '<div class="text-[10px] text-fuchsia-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Funhouse Dog!</b></div>' +
+            '<div class="text-[10px] text-fuchsia-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Fun Sausage!</b></div>' +
           '</div>' +
           '<button id="btnOpenFhCrate" class="' + fhBtnClass + '">Open ' + FUNHOUSE_CRATE_COST + '🌭</button>';
         grid.appendChild(fhCard);
