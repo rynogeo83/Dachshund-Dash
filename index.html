@@ -243,7 +243,7 @@
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
-          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO)
+          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow)
         </div>
       </div>
     </div>
@@ -389,6 +389,12 @@
       </button>
       <button id="btnUfo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300">
         🛸 UFO
+      </button>
+      <button id="btnFirework" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-yellow-400 to-fuchsia-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-cyan-300">
+        🎆 BLAST (3)
+      </button>
+      <button id="btnDino" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-orange-500 to-red-700 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-950 shadow ring-2 ring-amber-300">
+        🦖 GROW
       </button>
       <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
         STAND
@@ -541,6 +547,8 @@
     const CRATE_COST = 35;
     const FUNHOUSE_CRATE_COST = 50;
     const SPACE_CRATE_COST = 50;
+    const FESTIVE_CRATE_COST = 50;
+    const DINO_CRATE_COST = 50;
     const LONGHAIR_CRATE_COST = 250;
     const TOTAL_ZONES = 18;
 
@@ -562,6 +570,24 @@
       spaceMythic: 1.0
     };
 
+    const FESTIVE_TIER_ODDS = {
+      common: 46.0,
+      uncommon: 28.0,
+      rare: 14.0,
+      epic: 7.5,
+      legendary: 3.5,
+      festiveMythic: 1.0
+    };
+
+    const DINO_TIER_ODDS = {
+      common: 46.0,
+      uncommon: 28.0,
+      rare: 14.0,
+      epic: 7.5,
+      legendary: 3.5,
+      dinoMythic: 1.0
+    };
+
     const RARITY_META = {
       common: { label: 'Common', pillClass: 'bg-emerald-100 text-emerald-800', borderClass: 'border-emerald-400', refund: 15 },
       uncommon: { label: 'Uncommon', pillClass: 'bg-sky-100 text-sky-800', borderClass: 'border-sky-400', refund: 25 },
@@ -570,6 +596,8 @@
       legendary: { label: 'Legendary', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-yellow-400 legendary-glow', refund: 120 },
       mythic: { label: '1% MYTHIC', pillClass: 'bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 text-slate-950', borderClass: 'border-cyan-400 mythic-glow', refund: 250 },
       spaceMythic: { label: '1% ALIEN', pillClass: 'bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-300 text-slate-950', borderClass: 'border-lime-400 mythic-glow', refund: 220 },
+      festiveMythic: { label: '1% NEW YEAR', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 text-slate-950', borderClass: 'border-amber-400 mythic-glow', refund: 250 },
+      dinoMythic: { label: '1% PREHISTORIC', pillClass: 'bg-gradient-to-r from-red-400 via-orange-300 to-yellow-300 text-slate-950', borderClass: 'border-orange-500 mythic-glow', refund: 250 },
       longhair: { label: 'LONG-HAIRED', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
       reward: { label: 'Map Reward', pillClass: 'bg-gradient-to-r from-teal-200 to-emerald-200 text-teal-950', borderClass: 'border-emerald-400', refund: 0 }
     };
@@ -627,7 +655,7 @@
       { id: 'fh_jester', name: 'Jester Dachshund', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Springy Prankster', perkDesc: 'Triple Jump, +15% speed & +1 🌭 per KO!', body: '#7c3aed', head: '#5b21b6', belly: '#facc15', ear: '#10b981', themeStyle: 'jester', swatch: 'linear-gradient(135deg,#7c3aed 33%,#facc15 33%,#facc15 66%,#10b981 66%)' },
       { id: 'fh_carousel', name: 'Carousel Prince', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Royal Gallop', perkDesc: '+18% speed, Free Shield & Triple Jump!', body: '#fffbeb', head: '#fef3c7', belly: '#f59e0b', ear: '#14b8a6', themeStyle: 'carousel', swatch: 'linear-gradient(135deg,#fffbeb 40%,#f59e0b 40%,#f59e0b 70%,#14b8a6 70%)' },
       { id: 'fh_ringmaster', name: 'Neon Ringmaster', rarity: 'legendary', crateOnly: 'funhouse', cost: null, perkName: 'Center Ring', perkDesc: '4 Lives, Free Shield, 2x 🌭 & Flame Dash!', body: '#be123c', head: '#4c0519', belly: '#fde047', ear: '#f43f5e', inferno: true, swatch: 'linear-gradient(135deg,#be123c,#fde047,#a855f7)' },
-      { id: 'fh_funhose', name: 'The Fun Sausage', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Ride a Circus Ball for 15s (Shift, 15s CD) + Rainbow Beanie!', body: '#ef4444', head: '#a855f7', belly: '#facc15', ear: '#3b82f6', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ef4444,#ef4444 5px,#facc15 5px,#facc15 10px,#3b82f6 10px,#3b82f6 15px,#a855f7 15px,#a855f7 20px)' },
+      { id: 'fh_funhose', name: 'The Fun Sausage', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Ride a Circus Ball for 15s (Shift, 15s CD) + Jester Hat!', body: '#ef4444', head: '#a855f7', belly: '#facc15', ear: '#3b82f6', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ef4444,#ef4444 5px,#facc15 5px,#facc15 10px,#3b82f6 10px,#3b82f6 15px,#a855f7 15px,#a855f7 20px)' },
 
       // EXCLUSIVE SPACE CRATE SKINS
       { id: 'sp_moon', name: 'Moon Rock Pup', rarity: 'common', crateOnly: 'space', cost: null, perkName: 'Lunar Hop', perkDesc: '+12% jump height & low-gravity leaps!', body: '#94a3b8', head: '#64748b', belly: '#e2e8f0', ear: '#475569', spaceStyle: 'moon', swatch: 'radial-gradient(circle at 30% 35%,#475569 16%,transparent 18%),radial-gradient(circle at 70% 62%,#64748b 18%,transparent 20%),#cbd5e1' },
@@ -645,7 +673,31 @@
       { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
       { id: 'lh_blackBrown', name: 'Black & Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blackBrown', perkName: 'Silky Sprint', perkDesc: '3 Air Jumps + Slow Glide + +18% Speed, Flame Dash & Fast Stamina!', body: '#1e293b', head: '#0f172a', belly: '#b45309', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 55%,#b45309 55%,#d97706 100%)' },
       { id: 'lh_brown', name: 'Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'brown', perkName: 'Cozy Toughness', perkDesc: '3 Air Jumps + Slow Glide + 4 Hearts, Auto-Dig & Puddle-Proof!', body: '#7c2d12', head: '#5c1d0c', belly: '#c2410c', ear: '#431407', swatch: 'linear-gradient(135deg,#431407,#7c2d12,#c2410c)' },
-      { id: 'lh_dappled', name: 'Dappled Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, dapple: true, lhStyle: 'dappled', perkName: 'Dapple Charm', perkDesc: '3 Air Jumps + Slow Glide + Snack Magnet, Super Stretch & +2🌭 KO!', body: '#94a3b8', head: '#64748b', belly: '#f1f5f9', ear: '#334155', swatch: 'radial-gradient(circle at 28% 32%,#1e293b 16%,transparent 18%),radial-gradient(circle at 70% 62%,#334155 18%,transparent 20%),linear-gradient(135deg,#e2e8f0,#94a3b8)' }
+      { id: 'lh_dappled', name: 'Dappled Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, dapple: true, lhStyle: 'dappled', perkName: 'Dapple Charm', perkDesc: '3 Air Jumps + Slow Glide + Snack Magnet, Super Stretch & +2🌭 KO!', body: '#94a3b8', head: '#64748b', belly: '#f1f5f9', ear: '#334155', swatch: 'radial-gradient(circle at 28% 32%,#1e293b 16%,transparent 18%),radial-gradient(circle at 70% 62%,#334155 18%,transparent 20%),linear-gradient(135deg,#e2e8f0,#94a3b8)' },
+
+      // EXCLUSIVE FESTIVE CRATE SKINS (Holidays all year + 1% The New Year's Dachshund!)
+      { id: 'fe_valentine', name: 'Valentine Pup', rarity: 'common', crateOnly: 'festive', cost: null, festiveStyle: 'valentine', perkName: 'Sweetheart Zoom', perkDesc: '+12% run speed & faster stamina regen!', body: '#f472b6', head: '#ec4899', belly: '#fce7f3', ear: '#be185d', swatch: 'radial-gradient(circle at 32% 35%,#ef4444 18%,transparent 20%),linear-gradient(135deg,#f472b6,#fbcfe8)' },
+      { id: 'fe_stpat', name: 'Lucky Clover Pup', rarity: 'common', crateOnly: 'festive', cost: null, festiveStyle: 'stpat', perkName: 'Pot of Treats', perkDesc: 'Snack Magnet & +10% jump height!', body: '#16a34a', head: '#15803d', belly: '#facc15', ear: '#14532d', swatch: 'linear-gradient(135deg,#16a34a 60%,#facc15 60%,#fef08a 100%)' },
+      { id: 'fe_easter', name: 'Easter Bunny Pup', rarity: 'uncommon', crateOnly: 'festive', cost: null, festiveStyle: 'easter', perkName: 'Springtime Hop', perkDesc: '+14% jump height & mid-air Glide!', body: '#c4b5fd', head: '#a78bfa', belly: '#fef9c3', ear: '#f9a8d4', swatch: 'linear-gradient(135deg,#c4b5fd 35%,#bbf7d0 35%,#bbf7d0 68%,#fbcfe8 68%)' },
+      { id: 'fe_july4', name: 'Fourth of July Pup', rarity: 'uncommon', crateOnly: 'festive', cost: null, festiveStyle: 'july4', perkName: 'Star-Spangled Dash', perkDesc: 'Cheaper, faster Dash & +12% run speed!', body: '#dc2626', head: '#1d4ed8', belly: '#f8fafc', ear: '#1e3a8a', swatch: 'repeating-linear-gradient(135deg,#dc2626,#dc2626 6px,#ffffff 6px,#ffffff 12px,#1d4ed8 12px,#1d4ed8 18px)' },
+      { id: 'fe_halloween', name: 'Spooky Pumpkin Pup', rarity: 'rare', crateOnly: 'festive', cost: null, festiveStyle: 'halloween', perkName: 'Haunted Leap', perkDesc: 'Low-Gravity leaps, Auto-Dig & +1🌭 per KO!', body: '#ea580c', head: '#c2410c', belly: '#facc15', ear: '#0f172a', swatch: 'linear-gradient(135deg,#0f172a 38%,#ea580c 38%,#facc15 100%)' },
+      { id: 'fe_thanksgiving', name: 'Harvest Turkey Pup', rarity: 'rare', crateOnly: 'festive', cost: null, festiveStyle: 'thanksgiving', perkName: 'Feast Fortitude', perkDesc: '4 Hearts & ignores puddles!', body: '#92400e', head: '#78350f', belly: '#f59e0b', ear: '#dc2626', swatch: 'linear-gradient(135deg,#78350f 40%,#f59e0b 40%,#dc2626 75%,#facc15 100%)' },
+      { id: 'fe_hanukkah', name: 'Festival of Lights Pup', rarity: 'epic', crateOnly: 'festive', cost: null, festiveStyle: 'hanukkah', perkName: 'Radiant Glow', perkDesc: 'Free Shield, Triple Jump & Snack Magnet!', body: '#1d4ed8', head: '#1e40af', belly: '#e0f2fe', ear: '#facc15', swatch: 'linear-gradient(135deg,#1d4ed8 45%,#f8fafc 45%,#f8fafc 60%,#facc15 60%)' },
+      { id: 'fe_christmas', name: 'Santa Paws Pup', rarity: 'epic', crateOnly: 'festive', cost: null, festiveStyle: 'christmas', perkName: 'Holiday Cheer', perkDesc: '4 Hearts, Free Shield & 2x Hot Dogs!', body: '#dc2626', head: '#b91c1c', belly: '#f8fafc', ear: '#16a34a', swatch: 'linear-gradient(135deg,#dc2626 55%,#f8fafc 55%,#f8fafc 72%,#16a34a 72%)' },
+      { id: 'fe_kwanzaa', name: 'Holiday Gala Pup', rarity: 'legendary', crateOnly: 'festive', cost: null, festiveStyle: 'gala', perkName: 'Golden Celebration', perkDesc: '4 Hearts, Free Shield, Triple Jump, Flame Dash & +2🌭 KO!', body: '#111827', head: '#dc2626', belly: '#facc15', ear: '#15803d', inferno: true, swatch: 'linear-gradient(135deg,#dc2626 33%,#111827 33%,#111827 55%,#facc15 55%,#16a34a 78%)' },
+      { id: 'fe_newyear', name: "The New Year's Dachshund", rarity: 'festiveMythic', crateOnly: 'festive', cost: null, festiveStyle: 'newyear', perkName: 'MIDNIGHT FIREWORKS!', perkDesc: '1% Festive Mythic! Firework Aura, 4 Hearts, Triple Jump + Glide, 2x 🌭 & 3 Firework Blasts (Shift, 15s CD after all 3)!', body: '#0f172a', head: '#1e1b4b', belly: '#fde047', ear: '#f59e0b', swatch: 'radial-gradient(circle at 30% 30%,#fde047 16%,transparent 18%),radial-gradient(circle at 72% 60%,#38bdf8 16%,transparent 18%),linear-gradient(135deg,#0f172a,#312e81,#f59e0b)' },
+
+      // EXCLUSIVE DINO CRATE SKINS (Dinosaurs + 1% Prehistoric Dachshund!)
+      { id: 'dn_stego', name: 'Stego-Wiener', rarity: 'common', crateOnly: 'dino', cost: null, dinoStyle: 'stego', perkName: 'Plate Sprint', perkDesc: '+12% run speed & ignores puddles!', body: '#16a34a', head: '#15803d', belly: '#bbf7d0', ear: '#ea580c', swatch: 'linear-gradient(135deg,#16a34a 60%,#ea580c 60%,#facc15 100%)' },
+      { id: 'dn_trike', name: 'Tricera-Pup', rarity: 'common', crateOnly: 'dino', cost: null, dinoStyle: 'trike', perkName: 'Three-Horn Charge', perkDesc: '4 Hearts & Auto-Digs dirt walls!', body: '#0f766e', head: '#115e59', belly: '#fde68a', ear: '#134e4a', swatch: 'linear-gradient(135deg,#0f766e 58%,#fde68a 58%,#f59e0b 100%)' },
+      { id: 'dn_raptor', name: 'Veloci-Wiener', rarity: 'uncommon', crateOnly: 'dino', cost: null, dinoStyle: 'raptor', perkName: 'Raptor Pounce', perkDesc: '+18% run speed & cheaper, faster Dash!', body: '#65a30d', head: '#4d7c0f', belly: '#ecfccb', ear: '#365314', swatch: 'repeating-linear-gradient(90deg,#65a30d,#65a30d 7px,#1e293b 7px,#1e293b 11px)' },
+      { id: 'dn_ptero', name: 'Ptero-Pup', rarity: 'uncommon', crateOnly: 'dino', cost: null, dinoStyle: 'ptero', perkName: 'Sky Soarer', perkDesc: 'Mid-air Glide & +14% jump height!', body: '#0284c7', head: '#0369a1', belly: '#fde047', ear: '#f97316', swatch: 'linear-gradient(135deg,#0284c7 50%,#f97316 50%,#fde047 100%)' },
+      { id: 'dn_ankylo', name: 'Ankylo-Hound', rarity: 'rare', crateOnly: 'dino', cost: null, dinoStyle: 'ankylo', perkName: 'Armored Club', perkDesc: 'Free Shield, Auto-Dig & +1🌭 per KO!', body: '#78716c', head: '#57534e', belly: '#d6d3d1', ear: '#b45309', swatch: 'linear-gradient(135deg,#57534e 50%,#b45309 50%,#fde68a 100%)' },
+      { id: 'dn_bronto', name: 'Bronto-Long Dog', rarity: 'rare', crateOnly: 'dino', cost: null, dinoStyle: 'bronto', perkName: 'Dino Neck Stretch', perkDesc: 'Super Stretch (+45%) & Snack Magnet!', body: '#0d9488', head: '#0f766e', belly: '#99f6e4', ear: '#115e59', swatch: 'linear-gradient(135deg,#0d9488,#5eead4,#134e4a)' },
+      { id: 'dn_spino', name: 'Spino-Sausage', rarity: 'epic', crateOnly: 'dino', cost: null, dinoStyle: 'spino', perkName: 'Apex Sail', perkDesc: 'Triple Jump, +15% speed & ignores puddles!', body: '#991b1b', head: '#7f1d1d', belly: '#fca5a5', ear: '#f59e0b', swatch: 'linear-gradient(135deg,#7f1d1d 45%,#f59e0b 45%,#ef4444 100%)' },
+      { id: 'dn_fossil', name: 'Fossil Bone Pup', rarity: 'epic', crateOnly: 'dino', cost: null, dinoStyle: 'fossil', perkName: 'Ancient Bones', perkDesc: 'Low-Gravity leaps, Free Shield & +2🌭 per KO!', body: '#f1f5f9', head: '#e2e8f0', belly: '#94a3b8', ear: '#cbd5e1', swatch: 'repeating-linear-gradient(135deg,#f8fafc,#f8fafc 7px,#475569 7px,#475569 11px)' },
+      { id: 'dn_amber', name: 'Amber Dino King', rarity: 'legendary', crateOnly: 'dino', cost: null, dinoStyle: 'amber', perkName: 'Jurassic Majesty', perkDesc: '4 Hearts, Free Shield, Triple Jump, 2x 🌭 & Flame Dash!', body: '#d97706', head: '#b45309', belly: '#fef08a', ear: '#78350f', inferno: true, swatch: 'radial-gradient(circle,#fef08a 20%,#f59e0b 55%,#78350f 100%)' },
+      { id: 'dn_prehistoric', name: 'Prehistoric Dachshund', rarity: 'dinoMythic', crateOnly: 'dino', cost: null, dinoStyle: 'prehistoric', inferno: true, perkName: 'FIERY T-REX TITAN!', perkDesc: '1% Dino Mythic! 6 Hearts, +50% Stretch & Grow GIANT to squish enemies for 15s (Shift, 15s CD)!', body: '#991b1b', head: '#7f1d1d', belly: '#fb923c', ear: '#450a0a', swatch: 'linear-gradient(135deg,#450a0a,#dc2626,#f97316,#facc15)' }
     ];
 
     function getCrateSkinChance(coat) {
@@ -657,6 +709,16 @@
       if (coat.crateOnly === 'space') {
         const tierChance = SPACE_TIER_ODDS[coat.rarity] || 0;
         const sameTierCount = COATS.filter(c => c.crateOnly === 'space' && c.rarity === coat.rarity).length || 1;
+        return Number((tierChance / sameTierCount).toFixed(2)) + '%';
+      }
+      if (coat.crateOnly === 'festive') {
+        const tierChance = FESTIVE_TIER_ODDS[coat.rarity] || 0;
+        const sameTierCount = COATS.filter(c => c.crateOnly === 'festive' && c.rarity === coat.rarity).length || 1;
+        return Number((tierChance / sameTierCount).toFixed(2)) + '%';
+      }
+      if (coat.crateOnly === 'dino') {
+        const tierChance = DINO_TIER_ODDS[coat.rarity] || 0;
+        const sameTierCount = COATS.filter(c => c.crateOnly === 'dino' && c.rarity === coat.rarity).length || 1;
         return Number((tierChance / sameTierCount).toFixed(2)) + '%';
       }
       return null;
@@ -1758,7 +1820,7 @@
       player.h = 30;
       player.facing = 1;
       player.onGround = false;
-      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2);
+      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
       player.crawling = false;
       player.standing = false;
       keys.standToggle = false;
@@ -1766,10 +1828,10 @@
       player.stretchAmount = 0;
       player.dashTimer = 0;
       player.stamina = 100;
-      player.lives = ['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown'].includes(coat.id) ? 4 : 3);
+      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber'].includes(coat.id) ? 4 : 3));
       player.invulnTimer = 0;
       player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde'].includes(coat.id);
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber'].includes(coat.id);
       player.hotDogs = 0;
       player.bones = 0;
       player.ridingBall = false;
@@ -1778,6 +1840,10 @@
       player.ballCooldown = 0;
       player.ufoTimer = 0;
       player.ufoCooldown = 0;
+      player.fwCharges = 3;
+      player.fwCooldown = 0;
+      player.dinoGrowTimer = 0;
+      player.dinoGrowCooldown = 0;
     }
 
     const keys = {
@@ -1797,7 +1863,9 @@
       hotDogs: 0, bones: 0, runAnim: 0,
       ridingBall: false, ballSpin: 0,
       ballTimer: 0, ballCooldown: 0,
-      ufoTimer: 0, ufoCooldown: 0
+      ufoTimer: 0, ufoCooldown: 0,
+      fwCharges: 3, fwCooldown: 0,
+      dinoGrowTimer: 0, dinoGrowCooldown: 0
     };
 
     function addShake(intensity, duration) {
@@ -1899,6 +1967,134 @@
       } else {
         btn.classList.add('hidden');
       }
+      updateFireworkButtonVisual();
+      updateDinoButtonVisual();
+    }
+
+    function updateFireworkButtonVisual() {
+      const btn = document.getElementById('btnFirework');
+      if (!btn) return;
+      if (getEquippedCoat().id === 'fe_newyear') {
+        btn.classList.remove('hidden');
+        if (player.fwCooldown > 0) {
+          btn.textContent = '🎆 ' + Math.ceil(player.fwCooldown) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[10px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
+        } else {
+          btn.textContent = '🎆 BLAST (' + player.fwCharges + ')';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-yellow-400 to-fuchsia-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-cyan-300';
+        }
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function updateDinoButtonVisual() {
+      const btn = document.getElementById('btnDino');
+      if (!btn) return;
+      if (getEquippedCoat().id === 'dn_prehistoric') {
+        btn.classList.remove('hidden');
+        if (player.dinoGrowTimer > 0) {
+          btn.textContent = '🦖 ' + Math.ceil(player.dinoGrowTimer) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-400 to-red-600 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-950 shadow ring-2 ring-yellow-300';
+        } else if (player.dinoGrowCooldown > 0) {
+          btn.textContent = '🦖 ' + Math.ceil(player.dinoGrowCooldown) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[10px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
+        } else {
+          btn.textContent = '🦖 GROW';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-orange-500 to-red-700 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-950 shadow ring-2 ring-amber-300';
+        }
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function activateNewYearFirework() {
+      if (gameState !== 'playing' || !zone || getEquippedCoat().id !== 'fe_newyear') return;
+      if (player.fwCooldown > 0 || player.fwCharges <= 0) {
+        sfx.playHurt();
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🎆 READY IN ' + Math.ceil(player.fwCooldown) + 's', '#94a3b8');
+        return;
+      }
+      player.fwCharges -= 1;
+      if (player.fwCharges <= 0) {
+        player.fwCooldown = 15.0; // 15-second cooldown once all 3 charges are used!
+      }
+      const bx = player.x + player.w / 2 + player.facing * 72;
+      const by = player.y + player.h / 2 - 12;
+      sfx.playSlam();
+      sfx.playPowerUp();
+      addShake(9, 0.28);
+      const fwCols = ['#fde047', '#38bdf8', '#ec4899', '#4ade80', '#f97316', '#ffffff'];
+      for (const col of fwCols) {
+        spawnParticles(bx, by, col, 10, 210, 4.5);
+      }
+      spawnPopup(bx, by - 18, player.fwCharges > 0 ? ('🎆 FIREWORK BOOM! (' + player.fwCharges + ' left)') : '🎆 FINAL BLAST! (15s CD)', '#fde047');
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        if (Math.hypot(projectiles[i].x - bx, projectiles[i].y - by) < 195) {
+          spawnParticles(projectiles[i].x, projectiles[i].y, '#fde047', 5, 90, 3);
+          projectiles.splice(i, 1);
+        }
+      }
+      for (const e of zone.enemies) {
+        if (e.defeated) continue;
+        const ecx = e.x + e.w / 2, ecy = e.y + e.h / 2;
+        if (Math.hypot(ecx - bx, ecy - by) < 200) {
+          e.defeated = true;
+          spawnParticles(ecx, ecy, '#fde047', 14, 165, 4.5);
+          spawnPopup(ecx, e.y - 10, '🎆 BLAST KO!', '#fde047');
+          rewardKO(ecx, e.y);
+        }
+      }
+      if (zone.boss && !zone.boss.defeated && zone.boss.invuln <= 0) {
+        const b = zone.boss;
+        const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+        if (Math.hypot(bcx - bx, bcy - by) < 220) {
+          b.hp = Math.max(0, b.hp - 10);
+          b.hitFlash = 0.35;
+          b.invuln = 0.65;
+          spawnPopup(bcx, b.y - 14, '🎆 FIREWORK HIT! -10 HP', '#fde047');
+          if (b.hp <= 0) {
+            b.defeated = true;
+            fireHoops = [];
+            barkWaves = [];
+            for (const m of zone.enemies) { if (m.summonedByBoss && !m.defeated) m.defeated = true; }
+            const bonus = b.kind === 'tony' ? 30 : (b.kind === 'ringmaster' ? 25 : 15);
+            player.hotDogs += bonus;
+            saveData.hotDogBank += bonus;
+            persistSave();
+            sfx.playWin();
+            addShake(11, 0.4);
+            spawnPopup(bcx, b.y - 22, 'BOSS DEFEATED! +' + bonus + '🌭', '#fef08a');
+          }
+        }
+      }
+      updateFireworkButtonVisual();
+    }
+
+    function activateDinoGrow() {
+      if (gameState !== 'playing' || !zone || getEquippedCoat().id !== 'dn_prehistoric') return;
+      if (player.dinoGrowTimer > 0) return;
+      if (player.dinoGrowCooldown > 0) {
+        sfx.playHurt();
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🦖 READY IN ' + Math.ceil(player.dinoGrowCooldown) + 's', '#94a3b8');
+        return;
+      }
+      player.standing = false;
+      keys.standToggle = false;
+      player.crawling = false;
+      player.ridingBall = false;
+      player.dinoGrowTimer = 15.0;
+      player.dinoGrowCooldown = 0;
+      setPlayerPose(72, 48);
+      sfx.playBossRoar();
+      sfx.playSlam();
+      addShake(9, 0.3);
+      spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f97316', 22, 190, 5.5);
+      spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#facc15', 16, 170, 4.5);
+      spawnPopup(player.x + player.w / 2, player.y - 16, "🦖 GIANT T-REX! SQUISH 'EM! (15s)", '#fde047');
+      updateStandButtonVisual();
+      updateDinoButtonVisual();
     }
 
     function activateAlienUfo() {
@@ -2522,6 +2718,7 @@
       if (player.zoomiesTimer > 0) badges += '<span class="bg-red-500/80 text-white px-1.5 py-0.5 rounded-full">🌶️</span>';
       if (player.ridingBall) badges += '<span class="bg-pink-500/80 text-yellow-200 px-1.5 py-0.5 rounded-full">🎪 ' + Math.ceil(player.ballTimer) + 's</span>';
       if (player.ufoTimer > 0) badges += '<span class="bg-cyan-400/90 text-slate-950 px-1.5 py-0.5 rounded-full">🛸 ' + Math.ceil(player.ufoTimer) + 's</span>';
+      if (player.dinoGrowTimer > 0) badges += '<span class="bg-orange-500/90 text-yellow-200 px-1.5 py-0.5 rounded-full">🦖 ' + Math.ceil(player.dinoGrowTimer) + 's</span>';
       mobP.innerHTML = badges;
       updateBallButtonVisual();
 
@@ -2633,8 +2830,8 @@
       if (infiniteState.active) infiniteState.enemiesDefeated += 1;
       const coat = getEquippedCoat();
       let bonus = 0;
-      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled'].includes(coat.id)) bonus = 2;
-      else if (['goldenPup', 'zone_boss', 'fh_magic', 'fh_jester', 'sp_nova'].includes(coat.id)) bonus = 1;
+      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil'].includes(coat.id)) bonus = 2;
+      else if (['goldenPup', 'zone_boss', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo'].includes(coat.id)) bonus = 1;
       if (bonus > 0) {
         player.hotDogs += bonus;
         saveData.hotDogBank += bonus;
@@ -2673,7 +2870,7 @@
       if (player.dashTimer > 0) player.dashTimer = Math.max(0, player.dashTimer - dt);
 
       // Stamina regen
-      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown'].includes(coat.id) ? 1.55 : 1.0;
+      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown', 'fe_valentine'].includes(coat.id) ? 1.55 : 1.0;
       if (!player.stretching && player.dashTimer <= 0) {
         player.stamina = Math.min(100, player.stamina + 26 * regenBoost * dt);
       }
@@ -2735,9 +2932,55 @@
         }
       }
 
+      // New Year's Dachshund Firework Blast 15s cooldown & sparkling Firework Aura particles
+      if (player.fwCooldown > 0) {
+        player.fwCooldown = Math.max(0, player.fwCooldown - dt);
+        if (player.fwCooldown === 0) {
+          player.fwCharges = 3;
+          if (coat.id === 'fe_newyear') {
+            sfx.playPop();
+            spawnPopup(player.x + player.w / 2, player.y - 14, '🎆 3 FIREWORKS READY!', '#fde047');
+          }
+        }
+      }
+      if (coat.id === 'fe_newyear' && Math.random() < 12 * dt) {
+        const auraCols = ['#fde047', '#38bdf8', '#ec4899', '#4ade80'];
+        spawnParticles(player.x + player.w / 2 + (Math.random() - 0.5) * 32, player.y + player.h / 2 + (Math.random() - 0.5) * 24, auraCols[Math.floor(Math.random() * auraCols.length)], 1, 45, 2.6);
+      }
+
+      // Prehistoric Dachshund 15s Giant Dino Squish timer & 15s cooldown
+      if (player.dinoGrowTimer > 0) {
+        if (coat.id !== 'dn_prehistoric') {
+          player.dinoGrowTimer = 0;
+          setPlayerPose(44, 30);
+          updateDinoButtonVisual();
+        } else {
+          player.dinoGrowTimer -= dt;
+          if (Math.random() < 14 * dt) {
+            spawnParticles(player.x + player.w / 2 + (Math.random() - 0.5) * 44, player.y + player.h - 4, Math.random() < 0.5 ? '#f97316' : '#facc15', 1, 75, 3.6);
+          }
+          if (player.dinoGrowTimer <= 0) {
+            player.dinoGrowTimer = 0;
+            player.dinoGrowCooldown = 15.0;
+            setPlayerPose(44, 30);
+            sfx.playPop();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#f97316', 16, 150, 4.5);
+            spawnPopup(player.x + player.w / 2, player.y - 14, '🦖 SHRINK! (15s CD)', '#fb923c');
+            updateDinoButtonVisual();
+          }
+        }
+      } else if (player.dinoGrowCooldown > 0) {
+        player.dinoGrowCooldown = Math.max(0, player.dinoGrowCooldown - dt);
+        if (player.dinoGrowCooldown === 0 && coat.id === 'dn_prehistoric') {
+          sfx.playPop();
+          spawnPopup(player.x + player.w / 2, player.y - 14, '🦖 GROW READY!', '#fde047');
+        }
+      }
+
       const inUfo = player.ufoTimer > 0;
-      const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo;
-      if (!inUfo) {
+      const isDinoGiant = player.dinoGrowTimer > 0;
+      const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo && !isDinoGiant;
+      if (!inUfo && !isDinoGiant) {
         if (keys.down && !player.ridingBall) {
           if (!player.crawling) {
             player.crawling = true;
@@ -2764,11 +3007,12 @@
         }
       }
 
-      // Stretch Bridge mechanic
-      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled'].includes(coat.id);
+      // Stretch Bridge mechanic (Prehistoric Dachshund gets +50% more stretch = 96!)
+      const dinoStretch = coat.id === 'dn_prehistoric';
+      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled', 'dn_bronto'].includes(coat.id);
       const funhouseStretch = coat.id === 'fh_funhose';
-      const maxStretch = superStretch ? 92 : (funhouseStretch ? 80 : 64);
-      const stretchDrain = superStretch ? 16 : 32;
+      const maxStretch = dinoStretch ? 96 : (superStretch ? 92 : (funhouseStretch ? 80 : 64));
+      const stretchDrain = (dinoStretch || superStretch) ? 16 : 32;
       if (keys.stretch && player.stamina > 4 && !player.standing && !inUfo) {
         if (!player.stretching) sfx.playStretch();
         player.stretching = true;
@@ -2780,8 +3024,8 @@
       }
 
       // Dash mechanic
-      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'fh_magic', 'sp_comet'].includes(coat.id);
-      const flameDash = ['inferno', 'zone_volcano', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown'].includes(coat.id);
+      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor'].includes(coat.id);
+      const flameDash = ['inferno', 'zone_volcano', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
       if (keys.dashJustPressed) {
         keys.dashJustPressed = false;
@@ -2797,16 +3041,17 @@
 
       // Horizontal Movement
       let speedMult = 1.0;
-      if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown') speedMult *= 1.18;
-      if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3') speedMult *= 1.15;
+      if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown' || coat.id === 'dn_raptor') speedMult *= 1.18;
+      if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'dn_spino') speedMult *= 1.15;
       if (coat.id === 'dalmatian' || coat.id === 'zone_forest') speedMult *= 1.14;
-      if (coat.id === 'zone_backyard' || coat.id === 'sp_star') speedMult *= 1.12;
+      if (coat.id === 'zone_backyard' || coat.id === 'sp_star' || coat.id === 'fe_valentine' || coat.id === 'fe_july4' || coat.id === 'dn_stego') speedMult *= 1.12;
       if (coat.id === 'zone_snow' || coat.id === 'fh_polka') speedMult *= 1.10;
       if (coat.id === 'fh_cotton') speedMult *= 1.08;
       if (player.zoomiesTimer > 0) speedMult *= 1.42;
       if (player.ridingBall) speedMult *= 1.24;
+      if (isDinoGiant) speedMult *= 1.14;
 
-      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'fh_funhose', 'sp_mars', 'lh_brown'].includes(coat.id);
+      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric'].includes(coat.id);
       let inPuddle = false;
       if (!ignorePuddle) {
         for (const pud of zone.puddles) {
@@ -2850,12 +3095,12 @@
         }
       } else {
         // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
-        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2);
+        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
         let jumpPower = 470;
         if (coat.id === 'fh_funhose') jumpPower *= 1.25;
-        else if (coat.id === 'fh_clown') jumpPower *= 1.14;
+        else if (['fh_clown', 'fe_easter', 'dn_ptero'].includes(coat.id)) jumpPower *= 1.14;
         else if (['zone_city', 'fh_polka', 'sp_moon', 'sp_saturn'].includes(coat.id)) jumpPower *= 1.12;
-        else if (['fawn', 'bumblepup', 'zone_parkRoom'].includes(coat.id)) jumpPower *= 1.10;
+        else if (['fawn', 'bumblepup', 'zone_parkRoom', 'fe_stpat'].includes(coat.id)) jumpPower *= 1.10;
 
         if (player.onGround) {
           player.coyoteTimer = 0.11;
@@ -2890,8 +3135,8 @@
         }
 
         // Gravity & Glide
-        const lowGrav = ['galaxy', 'zone_space', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien'].includes(coat.id);
-        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet'].includes(coat.id);
+        const lowGrav = ['galaxy', 'zone_space', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil'].includes(coat.id);
+        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero'].includes(coat.id);
         let grav = lowGrav ? 880 : 1220;
         if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
           if (coat.longHair) {
@@ -2909,7 +3154,7 @@
       }
 
       // Digging through soft dirt blocks
-      const autoDig = ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'fh_funhose', 'sp_mars', 'lh_brown'].includes(coat.id);
+      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo'].includes(coat.id);
       const digBox = { x: player.x - 10, y: player.y - 4, w: player.w + 20, h: player.h + 8 };
       for (const d of zone.dirtBlocks) {
         if (!d.dug && rectOverlap(digBox, d) && (keys.down || player.dashTimer > 0 || autoDig)) {
@@ -2972,8 +3217,8 @@
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
-      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled'].includes(coat.id);
-      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde'].includes(coat.id) ? 2 : 1;
+      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto'].includes(coat.id);
+      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber'].includes(coat.id) ? 2 : 1;
       const pcx = player.x + player.w / 2;
       const pcy = player.y + player.h / 2;
 
@@ -3563,12 +3808,12 @@
           const dashing = player.dashTimer > 0;
           const ballRolling = player.ridingBall && Math.abs(player.vx) > 90;
 
-          if (ballRolling || dashing) {
+          if (isDinoGiant || ballRolling || dashing) {
             e.defeated = true;
-            sfx.playBark();
-            addShake(5, 0.14);
-            spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#fde047', 16, 170, 4.5);
-            spawnPopup(e.x + e.w / 2, e.y - 10, ballRolling ? 'BALL ROLL KO!' : 'DASH SMASH!', '#fde047');
+            sfx.playSlam();
+            addShake(isDinoGiant ? 7 : 5, 0.16);
+            spawnParticles(e.x + e.w / 2, e.y + e.h / 2, isDinoGiant ? '#f97316' : '#fde047', 16, 175, 4.5);
+            spawnPopup(e.x + e.w / 2, e.y - 10, isDinoGiant ? '🦖 SQUISH!' : (ballRolling ? 'BALL ROLL KO!' : 'DASH SMASH!'), isDinoGiant ? '#f97316' : '#fde047');
             rewardKO(e.x + e.w / 2, e.y);
           } else if (stomping) {
             if ((e.type === 'crab' || e.type === 'cactus') && e.state === 'guard') {
@@ -4010,9 +4255,9 @@
             hitBoss('STRETCH HIT!');
           } else if (rectOverlap(player, b)) {
             const stomping = player.vy > 30 && (player.y + player.h - player.vy * dt) <= b.y + 24;
-            if (stomping || player.dashTimer > 0 || (player.ridingBall && Math.abs(player.vx) > 90)) {
+            if (isDinoGiant || stomping || player.dashTimer > 0 || (player.ridingBall && Math.abs(player.vx) > 90)) {
               player.vy = -420;
-              hitBoss(player.ridingBall ? 'BALL SLAM!' : 'BOSS BONK!');
+              hitBoss(isDinoGiant ? '🦖 DINO CRUSH!' : (player.ridingBall ? 'BALL SLAM!' : 'BOSS BONK!'));
             } else if (!bossAirborne) {
               damagePlayer(false);
             }
@@ -7086,41 +7331,124 @@
       ctx.restore();
     }
 
-    function drawRainbowBeanie(hx, hy) {
-      // Cozy knit rainbow-striped beanie with a fluffy bouncing pompom on top!
+    function drawFunSausageJesterHat(hx, hy) {
+      // Vibrant 3-prong Jester Hat in red, yellow, blue & purple with golden jingle bells!
       ctx.save();
       ctx.translate(hx, hy);
-      // Clip beanie dome to paint crisp rainbow bands
-      ctx.save();
+      const bellWag = Math.sin(timeElapsed * 12) * 1.8;
+
+      // Left drooping prong (Blue)
+      ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(0, 2, 10.5, Math.PI, 0);
-      ctx.closePath();
-      ctx.clip();
-      const rainbowCols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
-      const bandH = 2.1;
-      for (let i = 0; i < rainbowCols.length; i++) {
-        ctx.fillStyle = rainbowCols[i];
-        ctx.fillRect(-12, -9 + i * bandH, 24, bandH + 0.5);
-      }
+      ctx.moveTo(-4, 1);
+      ctx.quadraticCurveTo(-15, -9, -18, 2 + bellWag);
+      ctx.quadraticCurveTo(-11, -1, -7, 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Right drooping prong (Purple)
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath();
+      ctx.moveTo(4, 1);
+      ctx.quadraticCurveTo(15, -9, 18, 2 - bellWag);
+      ctx.quadraticCurveTo(11, -1, 7, 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Center tall curved prong (Red & Yellow split)
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(-6, 1);
+      ctx.quadraticCurveTo(-2, -16, 4 + bellWag * 0.5, -14);
+      ctx.quadraticCurveTo(7, -8, 6, 1);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(0, 1);
+      ctx.quadraticCurveTo(2, -12, 4 + bellWag * 0.5, -14);
+      ctx.quadraticCurveTo(7, -8, 6, 1);
+      ctx.closePath(); ctx.fill();
+
+      // Scalloped yellow jester headband cuff
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4;
+      drawRoundedRect(-10.5, -0.5, 21, 4.2, 2); ctx.stroke();
+
+      // Shiny golden jingle bells on all 3 tips!
+      ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(-18, 3 + bellWag, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(18, 3 - bellWag, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(4.5 + bellWag * 0.5, -14.5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
-      // Beanie dome outline
-      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 2, 10.5, Math.PI, 0); ctx.closePath(); ctx.stroke();
-      // Ribbed folded cuff brim
-      ctx.fillStyle = '#a855f7'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
-      drawRoundedRect(-11.5, -0.5, 23, 4.5, 2.2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.1;
-      for (let rx = -8; rx <= 8; rx += 4) {
-        ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx, 3.5); ctx.stroke();
+    }
+
+    function drawFestiveAndDinoExtras(coat, headX, headY, bodyY, bodyLen, hBody) {
+      // Special Festive Crate headwear & holiday flair!
+      if (coat.festiveStyle === 'newyear') {
+        // Golden New Year Top Hat with star sparkle!
+        ctx.save();
+        ctx.translate(headX, headY - 8.5);
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6;
+        drawRoundedRect(-11, -1, 22, 3.6, 1.8); ctx.stroke();
+        drawRoundedRect(-7.5, -13, 15, 13, 2.5); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-7.5, -4.5, 15, 3);
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -8.5, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (coat.festiveStyle === 'christmas') {
+        // Santa Hat!
+        ctx.save();
+        ctx.translate(headX, headY - 8);
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-9, 1); ctx.quadraticCurveTo(0, -14, 11, -6); ctx.lineTo(8, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; drawRoundedRect(-10, -1, 20, 4, 2);
+        ctx.beginPath(); ctx.arc(11.5, -5.5, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (coat.festiveStyle === 'easter') {
+        // Tall pastel Easter Bunny Ears!
+        ctx.save();
+        ctx.translate(headX, headY - 8);
+        ctx.fillStyle = '#e9d5ff'; ctx.strokeStyle = '#6b21a8'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(-4, -9, 3.4, 9.5, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(3, -9, 3.4, 9.5, 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath(); ctx.ellipse(-4, -9, 1.6, 6, -0.18, 0, Math.PI * 2); ctx.ellipse(3, -9, 1.6, 6, 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (coat.festiveStyle === 'halloween') {
+        // Little glowing pumpkin stem + leaf on top of head
+        ctx.fillStyle = '#15803d'; ctx.fillRect(headX - 1.5, headY - 14, 3.5, 6);
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(headX + 4, headY - 12, 4, 2, -0.3, 0, Math.PI * 2); ctx.fill();
+      } else if (coat.festiveStyle === 'stpat') {
+        // Green Leprechaun Hat with gold buckle!
+        ctx.save();
+        ctx.translate(headX, headY - 8.5);
+        ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-11, -1, 22, 3.5, 1.5); ctx.stroke();
+        drawRoundedRect(-7, -11, 14, 11, 2); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-7, -4, 14, 2.5);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-2.5, -4.5, 5, 3.5);
+        ctx.restore();
       }
-      // Fluffy bouncing rainbow/gold pompom on top!
-      const pomBob = Math.sin(timeElapsed * 14) * 1.2;
-      ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, -10.5 + pomBob, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-1.8, -11.5 + pomBob, 1.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(1.9, -10.2 + pomBob, 1.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(0, -9 + pomBob, 1.4, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+
+      // Special Dino Crate horns, crests & T-Rex jaws!
+      if (coat.dinoStyle === 'prehistoric') {
+        // Fiery T-Rex jaw fangs, blazing volcanic eyebrow ridge & horn spikes!
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9;
+        for (let tx = headX + 7; tx <= headX + 14; tx += 3.4) {
+          ctx.beginPath(); ctx.moveTo(tx, headY + 4.2); ctx.lineTo(tx + 1.5, headY + 7.6); ctx.lineTo(tx + 3, headY + 4.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // Blazing T-Rex brow horn crest
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(headX - 4, headY - 8); ctx.lineTo(headX - 9, headY - 17); ctx.lineTo(headX + 1, headY - 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.moveTo(headX + 1, headY - 9); ctx.lineTo(headX + 4, headY - 16); ctx.lineTo(headX + 7, headY - 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing fiery T-Rex eye!
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(headX + 5, headY - 3, 2.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(headX + 5.6, headY - 3, 1.3, 0, Math.PI * 2); ctx.fill();
+      } else if (coat.dinoStyle === 'trike') {
+        // Triceratops bony frill & 3 horns!
+        ctx.fillStyle = '#0d9488'; ctx.strokeStyle = '#134e4a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(headX - 6, headY - 3, 11, Math.PI * 0.65, Math.PI * 1.55); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(headX + 2, headY - 7); ctx.lineTo(headX + 12, headY - 14); ctx.lineTo(headX + 6, headY - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(headX + 12, headY - 2); ctx.lineTo(headX + 17, headY - 8); ctx.lineTo(headX + 15, headY - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
     }
 
     function drawPlayer() {
@@ -7135,6 +7463,47 @@
       if (player.onGround) {
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
         ctx.beginPath(); ctx.ellipse(cx, bottomY + 1, player.w * 0.48 + player.stretchAmount * 0.2, 4, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // New Year's Dachshund shimmering Firework Aura!
+      if (coat.id === 'fe_newyear') {
+        ctx.save();
+        const pyCenter = player.y + player.h / 2;
+        const fwAuraCols = ['#fde047', '#38bdf8', '#ec4899', '#4ade80', '#f97316'];
+        const auraGrad = ctx.createRadialGradient(cx, pyCenter, 6, cx, pyCenter, 36);
+        auraGrad.addColorStop(0, 'rgba(250, 204, 21, 0.34)');
+        auraGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath(); ctx.arc(cx, pyCenter, 36, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 6; k++) {
+          const ang = timeElapsed * 2.6 + (k * Math.PI) / 3;
+          const rad = 24 + Math.sin(timeElapsed * 7 + k) * 6;
+          const sx = cx + Math.cos(ang) * rad;
+          const sy = pyCenter + Math.sin(ang) * (rad * 0.72);
+          ctx.fillStyle = fwAuraCols[k % fwAuraCols.length];
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 4.5); ctx.lineTo(sx + 1.4, sy - 1.4); ctx.lineTo(sx + 4.5, sy);
+          ctx.lineTo(sx + 1.4, sy + 1.4); ctx.lineTo(sx, sy + 4.5); ctx.lineTo(sx - 1.4, sy + 1.4);
+          ctx.lineTo(sx - 4.5, sy); ctx.lineTo(sx - 1.4, sy - 1.4); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Prehistoric Dachshund Giant T-Rex fiery aura + 15s Grow timer bar!
+      if (player.dinoGrowTimer > 0) {
+        ctx.save();
+        const pyCenter = player.y + player.h / 2;
+        const dinoGrad = ctx.createRadialGradient(cx, pyCenter, 10, cx, pyCenter, 58);
+        dinoGrad.addColorStop(0, 'rgba(249, 115, 22, 0.36)');
+        dinoGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = dinoGrad;
+        ctx.beginPath(); ctx.arc(cx, pyCenter, 58, 0, Math.PI * 2); ctx.fill();
+        const gPct = Math.max(0, Math.min(1, player.dinoGrowTimer / 15));
+        ctx.fillStyle = 'rgba(15,23,42,0.84)';
+        drawRoundedRect(cx - 24, player.y - 26, 48, 6, 3);
+        ctx.fillStyle = player.dinoGrowTimer <= 3 ? '#ef4444' : '#f97316';
+        drawRoundedRect(cx - 23, player.y - 25, 46 * gPct, 4, 2);
+        ctx.restore();
       }
 
       // Shield bubble
@@ -7175,7 +7544,8 @@
       }
 
       ctx.translate(cx, bottomY + dogOffsetY);
-      ctx.scale(player.facing, 1);
+      const dinoScale = player.dinoGrowTimer > 0 ? 1.85 : 1.0;
+      ctx.scale(player.facing * dinoScale, dinoScale);
 
       const bodyColor = coat.rainbow ? `hsl(${(timeElapsed * 140) % 360}, 85%, 58%)` : coat.body;
       const headColor = coat.rainbow ? `hsl(${(timeElapsed * 140 + 40) % 360}, 85%, 52%)` : coat.head;
@@ -7319,8 +7689,9 @@
           drawRoundedRect(-6.5, -48, 7, 13.5, 3.5); ctx.stroke();
         }
         if (coat.rarity === 'reward') drawZoneRewardHeadDetails(coat, 2, -46);
-        if (coat.funHose) drawRainbowBeanie(2, -53);
-        drawEquippedHat(2, coat.funHose ? -61 : -55);
+        if (coat.funHose) drawFunSausageJesterHat(2, -54);
+        drawFestiveAndDinoExtras(coat, 2, -46, -41, 20, 31);
+        drawEquippedHat(2, coat.funHose ? -62 : -55);
       } else {
         // Reworked Normal / Crawling / Stretching Dachshund
         const hBody = player.crawling ? 12.5 : 17;
@@ -7355,11 +7726,30 @@
             ctx.beginPath(); ctx.moveTo(fx, bodyY + 1); ctx.lineTo(fx + 4, bodyY - fh); ctx.lineTo(fx + 8, bodyY + 1); ctx.fill();
           }
         }
-        if (coat.dragon || coat.themeStyle === 'bumblepup') {
+        if (coat.dragon || coat.themeStyle === 'bumblepup' || coat.dinoStyle === 'ptero') {
           const wFlap = Math.sin(timeElapsed * 18) * 5;
-          ctx.fillStyle = coat.dragon ? '#dc2626' : 'rgba(224,242,254,0.85)';
-          ctx.strokeStyle = coat.dragon ? '#7f1d1d' : '#38bdf8'; ctx.lineWidth = 1.5;
+          ctx.fillStyle = coat.dragon ? '#dc2626' : (coat.dinoStyle === 'ptero' ? '#f97316' : 'rgba(224,242,254,0.85)');
+          ctx.strokeStyle = coat.dragon ? '#7f1d1d' : (coat.dinoStyle === 'ptero' ? '#9a3412' : '#38bdf8'); ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(-2, bodyY + 3); ctx.lineTo(-14, bodyY - 12 + wFlap); ctx.lineTo(6, bodyY - 8 + wFlap * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // Dino Dorsal Plates / Sail / Spikes along back!
+        if (coat.dinoStyle === 'stego' || coat.dinoStyle === 'ankylo') {
+          ctx.fillStyle = coat.dinoStyle === 'stego' ? '#ea580c' : '#b45309';
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.3;
+          for (let dx = -12; dx < bodyLen - 22; dx += 8) {
+            ctx.beginPath(); ctx.moveTo(dx, bodyY + 1); ctx.lineTo(dx + 3.5, bodyY - 8); ctx.lineTo(dx + 7, bodyY + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        } else if (coat.dinoStyle === 'spino') {
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(-4, bodyY + 2, 14, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (coat.festiveStyle === 'thanksgiving') {
+          // Colorful Thanksgiving Turkey Tail Feathers!
+          const tCols = ['#dc2626', '#f97316', '#facc15', '#b45309'];
+          for (let tf = 0; tf < 4; tf++) {
+            const ang = -2.4 + tf * 0.35;
+            ctx.fillStyle = tCols[tf];
+            ctx.beginPath(); ctx.ellipse(-18 + Math.cos(ang) * 9, bodyY + 6 + Math.sin(ang) * 9, 8, 3.2, ang, 0, Math.PI * 2); ctx.fill();
+          }
         }
         if (coat.rarity === 'reward') drawZoneRewardBackProps(coat, bodyY, bodyLen, hBody);
 
@@ -7438,6 +7828,44 @@
         } else if (coat.piebald) {
           ctx.fillStyle = '#78350f';
           ctx.beginPath(); ctx.ellipse(-7, bodyY + 7, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (coat.dinoStyle === 'prehistoric') {
+          // Fiery volcanic T-Rex scales & glowing magma ribs!
+          ctx.fillStyle = '#450a0a';
+          for (let rx = -14; rx < -18 + bodyLen - 8; rx += 8) {
+            ctx.beginPath(); ctx.moveTo(rx, bodyY + 1); ctx.lineTo(rx + 4, bodyY + 8); ctx.lineTo(rx + 8, bodyY + 1); ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = '#fb923c';
+          drawRoundedRect(-14, bodyY + hBody - 5, bodyLen - 12, 4, 2);
+        } else if (coat.dinoStyle === 'fossil') {
+          // Museum Dino Skeleton Ribcage!
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+          for (let rx = -12; rx < -18 + bodyLen - 8; rx += 6) {
+            ctx.beginPath(); ctx.moveTo(rx, bodyY + 3); ctx.lineTo(rx, bodyY + hBody - 3); ctx.stroke();
+          }
+        } else if (coat.dinoStyle === 'raptor') {
+          ctx.fillStyle = '#1e293b';
+          for (let rx = -12; rx < -18 + bodyLen - 10; rx += 8) ctx.fillRect(rx, bodyY + 1, 3.2, hBody - 5);
+        } else if (coat.festiveStyle === 'newyear') {
+          // Sparkling golden New Year confetti & gold sash across midnight coat!
+          const nyCols = ['#fde047', '#38bdf8', '#ec4899', '#ffffff'];
+          for (let nx = -13, ni = 0; nx < -18 + bodyLen - 7; nx += 6.5, ni++) {
+            ctx.fillStyle = nyCols[ni % nyCols.length];
+            ctx.beginPath(); ctx.arc(nx, bodyY + 4 + (ni % 3) * 4, 1.9, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#facc15'; ctx.fillRect(-15, bodyY + hBody - 4.5, bodyLen - 12, 3);
+        } else if (coat.festiveStyle === 'valentine') {
+          ctx.fillStyle = '#ef4444';
+          for (let vx = -10; vx < -18 + bodyLen - 10; vx += 11) {
+            ctx.beginPath(); ctx.arc(vx - 1.8, bodyY + 7, 2.2, 0, Math.PI * 2); ctx.arc(vx + 1.8, bodyY + 7, 2.2, 0, Math.PI * 2); ctx.moveTo(vx - 3.8, bodyY + 8); ctx.lineTo(vx, bodyY + 12.5); ctx.lineTo(vx + 3.8, bodyY + 8); ctx.fill();
+          }
+        } else if (coat.festiveStyle === 'july4') {
+          ctx.fillStyle = '#ffffff';
+          for (let jx = -14; jx < -18 + bodyLen - 10; jx += 8) ctx.fillRect(jx, bodyY + 2, 3.5, hBody - 4);
+        } else if (coat.festiveStyle === 'christmas') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-16, bodyY + hBody - 4.5, bodyLen - 8, 4);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-4, bodyY + 1, 5, hBody - 2);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(-3.5, bodyY + 6, 4, 4.5);
         } else if (coat.galaxy) {
           ctx.fillStyle = '#fde047';
           ctx.beginPath(); ctx.arc(-10, bodyY + 6, 1.5, 0, Math.PI * 2); ctx.arc(0, bodyY + 10, 1.6, 0, Math.PI * 2); ctx.arc(8, bodyY + 5, 1.4, 0, Math.PI * 2); ctx.fill();
@@ -7578,11 +8006,12 @@
         // Map-Reward Skin Unique Headgear & Accessories
         if (coat.rarity === 'reward') drawZoneRewardHeadDetails(coat, headX, headY);
 
-        // The Fun Sausage's Rainbow Beanie with Pompom!
-        if (coat.funHose) drawRainbowBeanie(headX, headY - 7);
+        // The Fun Sausage's Jester Hat + Festive & Dino Custom Head Details!
+        if (coat.funHose) drawFunSausageJesterHat(headX, headY - 7);
+        drawFestiveAndDinoExtras(coat, headX, headY, bodyY, bodyLen, hBody);
 
         // Equipped Hat
-        drawEquippedHat(headX, coat.funHose ? (headY - 16) : (headY - 9.5));
+        drawEquippedHat(headX, coat.funHose ? (headY - 17) : (headY - 9.5));
       }
       ctx.restore();
     }
@@ -7845,22 +8274,21 @@
         return;
       }
 
-      const cost = crateType === 'funhouse' ? FUNHOUSE_CRATE_COST : (crateType === 'space' ? SPACE_CRATE_COST : CRATE_COST);
+      const cost = crateType === 'funhouse' ? FUNHOUSE_CRATE_COST
+        : (crateType === 'space' ? SPACE_CRATE_COST
+        : (crateType === 'festive' ? FESTIVE_CRATE_COST
+        : (crateType === 'dino' ? DINO_CRATE_COST : CRATE_COST)));
       if (saveData.hotDogBank < cost) { sfx.playHurt(); return; }
       saveData.hotDogBank -= cost;
       lastCrateType = crateType;
 
       const r = Math.random() * 100;
       let rarity = 'common';
-      if (crateType === 'funhouse') {
-        if (r < 1.0) rarity = 'mythic';
-        else if (r < 4.5) rarity = 'legendary';
-        else if (r < 12.0) rarity = 'epic';
-        else if (r < 26.0) rarity = 'rare';
-        else if (r < 54.0) rarity = 'uncommon';
-        else rarity = 'common';
-      } else if (crateType === 'space') {
-        if (r < 1.0) rarity = 'spaceMythic';
+      if (crateType === 'funhouse' || crateType === 'space' || crateType === 'festive' || crateType === 'dino') {
+        const mythicKey = crateType === 'funhouse' ? 'mythic'
+          : (crateType === 'space' ? 'spaceMythic'
+          : (crateType === 'festive' ? 'festiveMythic' : 'dinoMythic'));
+        if (r < 1.0) rarity = mythicKey;
         else if (r < 4.5) rarity = 'legendary';
         else if (r < 12.0) rarity = 'epic';
         else if (r < 26.0) rarity = 'rare';
@@ -7874,7 +8302,7 @@
         else rarity = 'common';
       }
 
-      const pool = (crateType === 'funhouse' || crateType === 'space')
+      const pool = (crateType === 'funhouse' || crateType === 'space' || crateType === 'festive' || crateType === 'dino')
         ? COATS.filter(c => c.crateOnly === crateType && c.rarity === rarity)
         : COATS.filter(c => !c.crateOnly && c.rarity !== 'reward' && c.rarity === rarity);
       const chosen = pool[Math.floor(Math.random() * pool.length)] || COATS[0];
@@ -7888,7 +8316,8 @@
         saveData.equippedCoat = chosen.id;
       }
       persistSave();
-      sfx.playCrateOpen(chosen.rarity === 'spaceMythic' ? 'mythic' : chosen.rarity);
+      const isMythicSfx = ['mythic', 'spaceMythic', 'festiveMythic', 'dinoMythic'].includes(chosen.rarity);
+      sfx.playCrateOpen(isMythicSfx ? 'mythic' : chosen.rarity);
 
       const card = document.getElementById('crateRevealCard');
       card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
@@ -7976,6 +8405,38 @@
         grid.appendChild(spCard);
         spCard.querySelector('#btnOpenSpCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('space'); });
 
+        // Exclusive Festive Crate Banner with Exact Odds
+        const canAffordFe = saveData.hotDogBank >= FESTIVE_CRATE_COST;
+        const feBtnClass = canAffordFe
+          ? 'shrink-0 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-rose-950'
+          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+        const feCard = document.createElement('div');
+        feCard.className = 'col-span-2 bg-gradient-to-r from-rose-100 via-amber-100 to-emerald-100 border-2 border-rose-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+        feCard.innerHTML =
+          '<div>' +
+            '<div class="text-sm font-extrabold text-rose-950">🎉 Exclusive Festive Crate</div>' +
+            '<div class="text-[10px] text-rose-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The New Year\'s Dachshund!</b></div>' +
+          '</div>' +
+          '<button id="btnOpenFeCrate" class="' + feBtnClass + '">Open ' + FESTIVE_CRATE_COST + '🌭</button>';
+        grid.appendChild(feCard);
+        feCard.querySelector('#btnOpenFeCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('festive'); });
+
+        // Exclusive Dino Crate Banner with Exact Odds
+        const canAffordDn = saveData.hotDogBank >= DINO_CRATE_COST;
+        const dnBtnClass = canAffordDn
+          ? 'shrink-0 bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-950'
+          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+        const dnCard = document.createElement('div');
+        dnCard.className = 'col-span-2 bg-gradient-to-r from-emerald-100 via-lime-100 to-orange-100 border-2 border-emerald-600 rounded-2xl p-3 flex items-center justify-between gap-2';
+        dnCard.innerHTML =
+          '<div>' +
+            '<div class="text-sm font-extrabold text-emerald-950">🦖 Exclusive Dino Crate</div>' +
+            '<div class="text-[10px] text-emerald-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% Prehistoric Dachshund!</b></div>' +
+          '</div>' +
+          '<button id="btnOpenDnCrate" class="' + dnBtnClass + '">Open ' + DINO_CRATE_COST + '🌭</button>';
+        grid.appendChild(dnCard);
+        dnCard.querySelector('#btnOpenDnCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('dino'); });
+
         // Exclusive Long-Haired Dachshund Crate (Unlocks All 4 Variants for 250🌭!)
         const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
         const allLhOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
@@ -8015,6 +8476,10 @@
             actionHtml = '<div class="text-center text-[10px] font-bold text-fuchsia-800 bg-fuchsia-100 rounded-xl py-1 mt-1.5">🎪 Funhouse Crate (' + crateChance + ')</div>';
           } else if (c.crateOnly === 'space') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-indigo-800 bg-indigo-100 rounded-xl py-1 mt-1.5">🚀 Space Crate (' + crateChance + ')</div>';
+          } else if (c.crateOnly === 'festive') {
+            actionHtml = '<div class="text-center text-[10px] font-bold text-rose-800 bg-rose-100 rounded-xl py-1 mt-1.5">🎉 Festive Crate (' + crateChance + ')</div>';
+          } else if (c.crateOnly === 'dino') {
+            actionHtml = '<div class="text-center text-[10px] font-bold text-emerald-800 bg-emerald-100 rounded-xl py-1 mt-1.5">🦖 Dino Crate (' + crateChance + ')</div>';
           } else if (c.crateOnly === 'longhair') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-amber-100 rounded-xl py-1 mt-1.5">✨ Long-Haired Crate (' + LONGHAIR_CRATE_COST + '🌭)</div>';
           } else if (c.rarity === 'reward') {
@@ -8218,8 +8683,11 @@
       }
       if (code === 'KeyQ' || k === 'q') keys.standHold = down;
       if (down && !e.repeat && (code === 'ShiftLeft' || code === 'ShiftRight' || k === 'shift')) {
-        if (getEquippedCoat().id === 'sp_alien') activateAlienUfo();
-        else if (getEquippedCoat().id === 'fh_funhose') toggleCircusBall();
+        const cid = getEquippedCoat().id;
+        if (cid === 'sp_alien') activateAlienUfo();
+        else if (cid === 'fh_funhose') toggleCircusBall();
+        else if (cid === 'fe_newyear') activateNewYearFirework();
+        else if (cid === 'dn_prehistoric') activateDinoGrow();
       }
     }
 
@@ -8250,6 +8718,8 @@
     bindHoldButton('btnStand', () => { keys.standToggle = !keys.standToggle; });
     bindHoldButton('btnBall', () => { toggleCircusBall(); });
     bindHoldButton('btnUfo', () => { activateAlienUfo(); });
+    bindHoldButton('btnFirework', () => { activateNewYearFirework(); });
+    bindHoldButton('btnDino', () => { activateDinoGrow(); });
 
     // ---------- Main Animation Loop ----------
     let lastTime = 0;
