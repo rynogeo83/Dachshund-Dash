@@ -5652,125 +5652,161 @@
             ctx.rect(clipL, 0, clipR - clipL, LOGICAL_HEIGHT);
             ctx.clip();
 
-            // Bright Indoor Atrium Skylight Ceiling
-            const skyCeil = ctx.createLinearGradient(0, 0, 0, 62);
-            skyCeil.addColorStop(0, '#bae6fd');
-            skyCeil.addColorStop(1, '#e2e8f0');
+            // Indoor Atrium Skylight Strip at the Top
+            const skyCeil = ctx.createLinearGradient(0, 0, 0, 30);
+            skyCeil.addColorStop(0, '#94a3b8');
+            skyCeil.addColorStop(1, '#cbd5e1');
             ctx.fillStyle = skyCeil;
-            ctx.fillRect(cLeft, 0, cW, 56);
-            // Skylight steel glass frame grid
-            ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
-            ctx.strokeRect(cLeft, 2, cW, 52);
+            ctx.fillRect(cLeft, 0, cW, 28);
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.strokeRect(cLeft, 1, cW, 26);
             for (let gx = cLeft + 80; gx < cRight; gx += 80) {
-              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 54); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 28); ctx.stroke();
             }
-            ctx.beginPath(); ctx.moveTo(cLeft, 28); ctx.lineTo(cRight, 28); ctx.stroke();
 
-            // Architectural Grey Courtyard Back Wall (Square Room Interior!)
-            const wallGrad = ctx.createLinearGradient(0, 54, 0, 294);
+            // Tall 5-Story Grey Courtyard Back Wall (Square Room Interior!)
+            const wallGrad = ctx.createLinearGradient(0, 28, 0, 294);
             wallGrad.addColorStop(0, '#94a3b8');
+            wallGrad.addColorStop(0.55, '#788496');
             wallGrad.addColorStop(1, '#64748b');
             ctx.fillStyle = wallGrad;
-            ctx.fillRect(cLeft, 54, cW, 240);
+            ctx.fillRect(cLeft, 28, cW, 266);
 
-            // Subtle grey stone ashlar masonry courses across the grey wall
-            ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)'; ctx.lineWidth = 1.4;
-            for (let wy = 78; wy < 294; wy += 24) {
+            // Subtle grey concrete/stone masonry grid across the 5-story grey walls
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.22)'; ctx.lineWidth = 1.2;
+            for (let wy = 52; wy < 294; wy += 24) {
               ctx.beginPath(); ctx.moveTo(cLeft, wy); ctx.lineTo(cRight, wy); ctx.stroke();
             }
             for (let wx = cLeft + 44; wx < cRight; wx += 44) {
-              ctx.beginPath(); ctx.moveTo(wx, 54); ctx.lineTo(wx, 294); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(wx, 28); ctx.lineTo(wx, 294); ctx.stroke();
             }
 
-            // Shaded Left & Right Perspective Grey Corner Side Walls (forming the square courtyard enclosure!)
-            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
-            // Left square side wall
+            // Shaded Left & Right Perspective Grey Corner Side Walls (5-story square courtyard enclosure!)
+            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(cLeft, 54); ctx.lineTo(cLeft + 150, 82); ctx.lineTo(cLeft + 150, 294); ctx.lineTo(cLeft, 342);
+            ctx.moveTo(cLeft, 28); ctx.lineTo(cLeft + 148, 36); ctx.lineTo(cLeft + 148, 294); ctx.lineTo(cLeft, 342);
             ctx.closePath(); ctx.fill(); ctx.stroke();
-            // Right square side wall
             ctx.beginPath();
-            ctx.moveTo(cRight, 54); ctx.lineTo(cRight - 150, 82); ctx.lineTo(cRight - 150, 294); ctx.lineTo(cRight, 342);
+            ctx.moveTo(cRight, 28); ctx.lineTo(cRight - 148, 36); ctx.lineTo(cRight - 148, 294); ctx.lineTo(cRight, 342);
             ctx.closePath(); ctx.fill(); ctx.stroke();
 
-            // Horizontal stone cornice & molding bands along the grey back wall
+            // 5-Story Horizontal Floor Molding Bands across the Grey Back Wall
+            const storyTops = [38, 89, 140, 191, 242];
             ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(cLeft + 150, 78, cW - 300, 7);
-            ctx.fillRect(cLeft + 150, 178, cW - 300, 6);
+            for (const sy of [31, 82, 133, 184, 235]) {
+              ctx.fillRect(cLeft + 148, sy, cW - 296, 4);
+            }
             ctx.fillStyle = '#334155';
-            ctx.fillRect(cLeft + 150, 288, cW - 300, 8);
+            ctx.fillRect(cLeft + 148, 288, cW - 296, 7);
 
-            // Crisp Square Windows along the Grey Back Wall (2 stories!)
-            const drawSquareWindow = (wx, wy, sz) => {
-              ctx.fillStyle = '#334155';
-              ctx.fillRect(wx - 4, wy - 4, sz + 8, sz + 8);
-              const gGrad = ctx.createLinearGradient(wx, wy, wx + sz, wy + sz);
-              gGrad.addColorStop(0, '#e0f2fe');
-              gGrad.addColorStop(0.55, '#bae6fd');
-              gGrad.addColorStop(1, '#7dd3fc');
-              ctx.fillStyle = gGrad;
-              ctx.fillRect(wx, wy, sz, sz);
-              // Glossy diagonal glass reflection
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-              ctx.beginPath(); ctx.moveTo(wx + 4, wy + sz - 4); ctx.lineTo(wx + sz - 12, wy + 4); ctx.lineTo(wx + sz - 4, wy + 4); ctx.lineTo(wx + 12, wy + sz - 4); ctx.closePath(); ctx.fill();
+            // Crisp 5-Story Square Windows — Mostly Pitch-Black with Scattered Warmly Lit Rooms!
+            const isWindowLit = (storyIdx, colIdx) => {
+              const hash = ((storyIdx * 17 + colIdx * 31 + 7) % 19 + 19) % 19;
+              return hash === 2 || hash === 9 || hash === 15;
+            };
+            const drawSquareWindow = (wx, wy, sz, lit) => {
+              if (lit) {
+                // Soft warm light glow spilling slightly onto the grey wall
+                const glow = ctx.createRadialGradient(wx + sz * 0.5, wy + sz * 0.5, sz * 0.2, wx + sz * 0.5, wy + sz * 0.5, sz * 0.95);
+                glow.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
+                glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(wx - 14, wy - 14, sz + 28, sz + 28);
+              }
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(wx - 3, wy - 3, sz + 6, sz + 6);
+              if (lit) {
+                const lGrad = ctx.createLinearGradient(wx, wy, wx, wy + sz);
+                lGrad.addColorStop(0, '#fef9c3');
+                lGrad.addColorStop(0.55, '#fde047');
+                lGrad.addColorStop(1, '#f59e0b');
+                ctx.fillStyle = lGrad;
+                ctx.fillRect(wx, wy, sz, sz);
+              } else {
+                // Pitch-black square window!
+                ctx.fillStyle = '#020617';
+                ctx.fillRect(wx, wy, sz, sz);
+              }
               // Crisp 4-pane square window mullions
-              ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.6;
+              ctx.strokeStyle = lit ? '#78350f' : '#1e293b';
+              ctx.lineWidth = 2;
               ctx.strokeRect(wx, wy, sz, sz);
               ctx.beginPath();
               ctx.moveTo(wx + sz * 0.5, wy); ctx.lineTo(wx + sz * 0.5, wy + sz);
               ctx.moveTo(wx, wy + sz * 0.5); ctx.lineTo(wx + sz, wy + sz * 0.5);
               ctx.stroke();
-              // Pale grey stone windowsill
-              ctx.fillStyle = '#cbd5e1';
-              ctx.fillRect(wx - 6, wy + sz + 2, sz + 12, 5);
+              // Grey stone windowsill
+              ctx.fillStyle = lit ? '#fde68a' : '#cbd5e1';
+              ctx.fillRect(wx - 4, wy + sz + 1, sz + 8, 3.5);
             };
 
-            for (let wx = cLeft + 185; wx <= cRight - 245; wx += 112) {
-              // Upper-story square windows across the entire grey back wall
-              drawSquareWindow(wx, 102, 56);
-              // Lower-story square windows (skipping only the centered back courtyard archway)
-              if (Math.abs((wx + 28) - cMid) > 75) {
-                drawSquareWindow(wx, 204, 56);
+            for (let s = 0; s < storyTops.length; s++) {
+              const wy = storyTops[s];
+              let col = 0;
+              for (let wx = cLeft + 178; wx <= cRight - 216; wx += 84, col++) {
+                // Leave room for the centered ground-floor courtyard archway on Story 1 (s === 4)
+                if (s === 4 && Math.abs((wx + 17) - cMid) < 58) continue;
+                drawSquareWindow(wx, wy, 34, isWindowLit(s, col));
               }
             }
 
-            // Foreshortened Square Windows on the Left & Right Grey Side Walls!
-            for (const rowY of [112, 206]) {
+            // 5 Stories of Foreshortened Square Windows on the Left & Right Grey Side Walls!
+            for (let s = 0; s < 5; s++) {
+              const rowY = 38 + s * 51;
+              const leftLit = (s === 1);
+              const rightLit = (s === 3);
               // Left grey wall square window
-              ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.4;
+              ctx.fillStyle = leftLit ? '#fde047' : '#020617';
+              ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
               ctx.beginPath();
-              ctx.moveTo(cLeft + 42, rowY); ctx.lineTo(cLeft + 108, rowY + 12);
-              ctx.lineTo(cLeft + 108, rowY + 62); ctx.lineTo(cLeft + 42, rowY + 56);
+              ctx.moveTo(cLeft + 44, rowY); ctx.lineTo(cLeft + 104, rowY + 8);
+              ctx.lineTo(cLeft + 104, rowY + 42); ctx.lineTo(cLeft + 44, rowY + 38);
               ctx.closePath(); ctx.fill(); ctx.stroke();
               ctx.beginPath();
-              ctx.moveTo(cLeft + 75, rowY + 6); ctx.lineTo(cLeft + 75, rowY + 59);
-              ctx.moveTo(cLeft + 42, rowY + 28); ctx.lineTo(cLeft + 108, rowY + 37);
+              ctx.moveTo(cLeft + 74, rowY + 4); ctx.lineTo(cLeft + 74, rowY + 40);
+              ctx.moveTo(cLeft + 44, rowY + 19); ctx.lineTo(cLeft + 104, rowY + 25);
               ctx.stroke();
               // Right grey wall square window
+              ctx.fillStyle = rightLit ? '#fde047' : '#020617';
               ctx.beginPath();
-              ctx.moveTo(cRight - 42, rowY); ctx.lineTo(cRight - 108, rowY + 12);
-              ctx.lineTo(cRight - 108, rowY + 62); ctx.lineTo(cRight - 42, rowY + 56);
+              ctx.moveTo(cRight - 44, rowY); ctx.lineTo(cRight - 104, rowY + 8);
+              ctx.lineTo(cRight - 104, rowY + 42); ctx.lineTo(cRight - 44, rowY + 38);
               ctx.closePath(); ctx.fill(); ctx.stroke();
               ctx.beginPath();
-              ctx.moveTo(cRight - 75, rowY + 6); ctx.lineTo(cRight - 75, rowY + 59);
-              ctx.moveTo(cRight - 42, rowY + 28); ctx.lineTo(cRight - 108, rowY + 37);
+              ctx.moveTo(cRight - 74, rowY + 4); ctx.lineTo(cRight - 74, rowY + 40);
+              ctx.moveTo(cRight - 44, rowY + 19); ctx.lineTo(cRight - 104, rowY + 25);
               ctx.stroke();
             }
 
-            // Centered Back Courtyard Glass Double-Door (where the rear limestone path begins!)
-            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-            ctx.fillRect(cMid - 34, 206, 68, 86); ctx.strokeRect(cMid - 34, 206, 68, 86);
-            ctx.fillStyle = '#bae6fd';
-            ctx.fillRect(cMid - 28, 212, 24, 74); ctx.fillRect(cMid + 4, 212, 24, 74);
+            // Centered Back Courtyard Double-Door on Story 1 (where the rear limestone path begins!)
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5;
+            ctx.fillRect(cMid - 28, 238, 56, 54); ctx.strokeRect(cMid - 28, 238, 56, 54);
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(cMid - 23, 243, 20, 44); ctx.fillRect(cMid + 3, 243, 20, 44);
 
-            // Perspective Square Courtyard Plaza Floor (y = 294..378)
-            ctx.fillStyle = '#64748b';
+            // Lush Green Grass Courtyard Lawn Floor (y = 294..378) surrounding the Limestone Paths & Wooden Circle!
+            const grassGrad = ctx.createLinearGradient(0, 294, 0, 378);
+            grassGrad.addColorStop(0, '#15803d');
+            grassGrad.addColorStop(0.55, '#16a34a');
+            grassGrad.addColorStop(1, '#22c55e');
+            ctx.fillStyle = grassGrad;
             ctx.fillRect(cLeft, 294, cW, 84);
-            // Subtle slate courtyard corner stone squares
-            ctx.fillStyle = '#78716c';
-            ctx.fillRect(cLeft + 148, 296, cW - 296, 80);
+            // Subtle mowed courtyard grass stripes & little grass tufts
+            ctx.fillStyle = 'rgba(20, 83, 45, 0.24)';
+            for (let gx = cLeft + 24; gx < cRight; gx += 72) {
+              ctx.fillRect(gx, 294, 36, 84);
+            }
+            ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.6;
+            for (let gx = cLeft + 38; gx < cRight - 30; gx += 62) {
+              ctx.beginPath();
+              ctx.moveTo(gx, 312); ctx.lineTo(gx - 3, 305);
+              ctx.moveTo(gx, 312); ctx.lineTo(gx + 3, 306);
+              ctx.moveTo(gx + 18, 368); ctx.lineTo(gx + 15, 361);
+              ctx.moveTo(gx + 18, 368); ctx.lineTo(gx + 21, 362);
+              ctx.stroke();
+            }
 
-            // Pale Limestone Paver Paths leading from Left, Right, Back & Front into the Center Wooden Circle!
+            // Pale Limestone Paver Paths cutting across the Grass Courtyard to the Central Wooden Circle!
             ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1.6;
             // Horizontal Limestone Path (Left Courtyard Wall -> Wooden Circle -> Right Courtyard Wall)
             ctx.fillRect(cLeft + 8, 320, cW - 16, 36);
@@ -5783,12 +5819,12 @@
 
             // Back-to-Front Perspective Limestone Path leading straight from the Back Doorway into the Wooden Circle!
             ctx.beginPath();
-            ctx.moveTo(cMid - 36, 294); ctx.lineTo(cMid + 36, 294);
-            ctx.lineTo(cMid + 64, 376); ctx.lineTo(cMid - 64, 376);
+            ctx.moveTo(cMid - 34, 294); ctx.lineTo(cMid + 34, 294);
+            ctx.lineTo(cMid + 62, 376); ctx.lineTo(cMid - 62, 376);
             ctx.closePath(); ctx.fill(); ctx.stroke();
             // Horizontal limestone slab lines across the vertical path
             for (const py of [306, 318, 362]) {
-              const halfW = 36 + ((py - 294) / 82) * 28;
+              const halfW = 34 + ((py - 294) / 82) * 28;
               ctx.beginPath(); ctx.moveTo(cMid - halfW, py); ctx.lineTo(cMid + halfW, py); ctx.stroke();
             }
 
