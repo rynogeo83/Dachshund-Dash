@@ -219,7 +219,7 @@
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
-          Desktop: <b>WASD/Arrows</b> Move · <b>Space/W</b> Jump · <b>S</b> Crawl/Dig · <b>Q/F</b> Stand · <b>E</b> Stretch · <b>Shift</b> Dash · <b>B</b> Ball
+          Desktop: <b>WASD/Arrows</b> Move · <b>Space/W</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand · <b>E</b> Stretch · <b>F</b> Dash · <b>B</b> Ball · <b>U</b> UFO
         </div>
       </div>
     </div>
@@ -362,6 +362,9 @@
     <div class="flex items-center gap-1.5 sm:gap-2">
       <button id="btnBall" class="hidden ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 text-yellow-200 font-extrabold text-[11px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300">
         🎪 BALL
+      </button>
+      <button id="btnUfo" class="hidden ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[11px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300">
+        🛸 UFO
       </button>
       <button id="btnStand" class="ctrl-btn px-2.5 h-12 rounded-2xl bg-sky-600 text-white font-bold text-[11px] sm:text-xs border-b-4 border-sky-900 shadow">
         STAND
@@ -586,7 +589,7 @@
       { id: 'sp_nova', name: 'Supernova Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Solar Flare', perkDesc: 'Flame Dash, Free Shield & +1 🌭 per KO!', body: '#f97316', head: '#ea580c', belly: '#fef08a', ear: '#dc2626', inferno: true, spaceStyle: 'nova', swatch: 'radial-gradient(circle,#fef08a 20%,#f97316 60%,#dc2626 100%)' },
       { id: 'sp_astrobot', name: 'Galactic Mecha-Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Cyber Thrusters', perkDesc: 'Triple Jump, Free Shield & cyber visor!', body: '#cbd5e1', head: '#94a3b8', belly: '#22d3ee', ear: '#334155', cyber: true, spaceStyle: 'mecha', swatch: 'linear-gradient(135deg,#e2e8f0 48%,#22d3ee 48%,#0f172a 100%)' },
       { id: 'sp_blackhole', name: 'Black Hole Wiener', rarity: 'legendary', crateOnly: 'space', cost: null, perkName: 'Event Horizon', perkDesc: '4 Lives, Snack Magnet, 2x 🌭 & Triple Jump!', body: '#09090b', head: '#18181b', belly: '#f97316', ear: '#7c3aed', spaceStyle: 'blackhole', swatch: 'radial-gradient(circle,#020617 35%,#f97316 58%,#7c3aed 100%)' },
-      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '1% Space Rare! 5 Hearts, Low-G Triple Jump, Free Shield, Magnet, 2x 🌭 & +2 🌭 KO!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
+      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '1% Space Rare! 5 Hearts, Low-G 3-Jump, Free Shield, Magnet, 2x 🌭, +2 🌭 KO & Fly a UFO for 10s (U, 20s CD)!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
 
       // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 250🌭!)
       { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
@@ -1719,6 +1722,8 @@
       player.bones = 0;
       player.ridingBall = false;
       player.ballSpin = 0;
+      player.ufoTimer = 0;
+      player.ufoCooldown = 0;
     }
 
     const keys = {
@@ -1736,7 +1741,8 @@
       stretchAmount: 0, dashTimer: 0, stamina: 100,
       lives: 3, invulnTimer: 0, zoomiesTimer: 0, hasShield: false,
       hotDogs: 0, bones: 0, runAnim: 0,
-      ridingBall: false, ballSpin: 0
+      ridingBall: false, ballSpin: 0,
+      ufoTimer: 0, ufoCooldown: 0
     };
 
     function addShake(intensity, duration) {
@@ -1814,6 +1820,53 @@
       } else {
         btn.classList.add('hidden');
       }
+      updateUfoButtonVisual();
+    }
+
+    function updateUfoButtonVisual() {
+      const btn = document.getElementById('btnUfo');
+      if (!btn) return;
+      if (getEquippedCoat().id === 'sp_alien') {
+        btn.classList.remove('hidden');
+        if (player.ufoTimer > 0) {
+          btn.textContent = '🛸 ' + Math.ceil(player.ufoTimer) + 's';
+          btn.className = 'ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-cyan-300 to-sky-500 text-slate-950 font-extrabold text-[11px] sm:text-xs border-b-4 border-sky-900 shadow ring-2 ring-yellow-300';
+        } else if (player.ufoCooldown > 0) {
+          btn.textContent = '🛸 ' + Math.ceil(player.ufoCooldown) + 's';
+          btn.className = 'ctrl-btn px-2.5 h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[11px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
+        } else {
+          btn.textContent = '🛸 UFO';
+          btn.className = 'ctrl-btn px-2.5 h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[11px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300';
+        }
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function activateAlienUfo() {
+      if (gameState !== 'playing' || !zone || getEquippedCoat().id !== 'sp_alien') return;
+      if (player.ufoTimer > 0) return;
+      if (player.ufoCooldown > 0) {
+        sfx.playHurt();
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🛸 READY IN ' + Math.ceil(player.ufoCooldown) + 's', '#94a3b8');
+        return;
+      }
+      player.standing = false;
+      keys.standToggle = false;
+      player.crawling = false;
+      player.ridingBall = false;
+      player.ufoTimer = 10.0;
+      player.ufoCooldown = 0;
+      setPlayerPose(44, 38);
+      player.y = Math.max(24, player.y - 14);
+      player.vy = -110;
+      sfx.playPowerUp();
+      sfx.playLaser();
+      spawnParticles(player.x + player.w / 2, player.y + player.h, '#bef264', 16, 160, 4.5);
+      spawnParticles(player.x + player.w / 2, player.y + player.h, '#38bdf8', 12, 145, 4);
+      spawnPopup(player.x + player.w / 2, player.y - 14, '🛸 UFO FLIGHT! (10s)', '#bef264');
+      updateStandButtonVisual();
+      updateUfoButtonVisual();
     }
 
     function toggleCircusBall() {
@@ -2403,7 +2456,9 @@
       if (player.hasShield) badges += '<span class="bg-lime-500/80 text-slate-950 px-1.5 py-0.5 rounded-full">🎾</span>';
       if (player.zoomiesTimer > 0) badges += '<span class="bg-red-500/80 text-white px-1.5 py-0.5 rounded-full">🌶️</span>';
       if (player.ridingBall) badges += '<span class="bg-pink-500/80 text-yellow-200 px-1.5 py-0.5 rounded-full">🎪</span>';
+      if (player.ufoTimer > 0) badges += '<span class="bg-cyan-400/90 text-slate-950 px-1.5 py-0.5 rounded-full">🛸 ' + Math.ceil(player.ufoTimer) + 's</span>';
       mobP.innerHTML = badges;
+      updateUfoButtonVisual();
 
       const bossHud = document.getElementById('bossHud');
       if (zone.boss && !zone.boss.defeated) {
@@ -2558,35 +2613,67 @@
         player.stamina = Math.min(100, player.stamina + 26 * regenBoost * dt);
       }
 
-      // Pose management (Crawl vs Stand vs Ball vs Normal)
+      // Pose management (Crawl vs Stand vs Ball vs UFO vs Normal)
       if (player.ridingBall && coat.id !== 'fh_funhose') {
         player.ridingBall = false;
         setPlayerPose(44, 30);
       }
 
-      const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall;
-      if (keys.down && !player.ridingBall) {
-        if (!player.crawling) {
-          player.crawling = true;
-          player.standing = false;
-          keys.standToggle = false;
-          setPlayerPose(48, 18);
-          updateStandButtonVisual();
-        }
-      } else if (wantStand) {
-        if (!player.standing && canFitHeight(52)) {
-          player.crawling = false;
-          player.standing = true;
-          setPlayerPose(28, 52);
-          sfx.playStand();
-          updateStandButtonVisual();
-        }
-      } else if (!player.ridingBall) {
-        if ((player.crawling || player.standing) && canFitHeight(30)) {
-          player.crawling = false;
-          player.standing = false;
+      if (player.ufoTimer > 0) {
+        if (coat.id !== 'sp_alien') {
+          player.ufoTimer = 0;
           setPlayerPose(44, 30);
-          updateStandButtonVisual();
+          updateUfoButtonVisual();
+        } else {
+          player.ufoTimer -= dt;
+          if (Math.random() < 14 * dt) {
+            spawnParticles(player.x + player.w / 2, player.y + player.h, '#bef264', 1, 45, 2.8);
+          }
+          if (player.ufoTimer <= 0) {
+            player.ufoTimer = 0;
+            player.ufoCooldown = 20.0;
+            setPlayerPose(44, 30);
+            player.jumpsLeft = 3;
+            sfx.playPop();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 14, 140, 4);
+            spawnPopup(player.x + player.w / 2, player.y - 14, '🛸 UFO DONE! (20s CD)', '#38bdf8');
+            updateUfoButtonVisual();
+          }
+        }
+      } else if (player.ufoCooldown > 0) {
+        player.ufoCooldown = Math.max(0, player.ufoCooldown - dt);
+        if (player.ufoCooldown === 0 && coat.id === 'sp_alien') {
+          sfx.playPop();
+          spawnPopup(player.x + player.w / 2, player.y - 14, '🛸 UFO READY!', '#bef264');
+        }
+      }
+
+      const inUfo = player.ufoTimer > 0;
+      const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo;
+      if (!inUfo) {
+        if (keys.down && !player.ridingBall) {
+          if (!player.crawling) {
+            player.crawling = true;
+            player.standing = false;
+            keys.standToggle = false;
+            setPlayerPose(48, 18);
+            updateStandButtonVisual();
+          }
+        } else if (wantStand) {
+          if (!player.standing && canFitHeight(52)) {
+            player.crawling = false;
+            player.standing = true;
+            setPlayerPose(28, 52);
+            sfx.playStand();
+            updateStandButtonVisual();
+          }
+        } else if (!player.ridingBall) {
+          if ((player.crawling || player.standing) && canFitHeight(30)) {
+            player.crawling = false;
+            player.standing = false;
+            setPlayerPose(44, 30);
+            updateStandButtonVisual();
+          }
         }
       }
 
@@ -2595,7 +2682,7 @@
       const funhouseStretch = coat.id === 'fh_funhose';
       const maxStretch = superStretch ? 92 : (funhouseStretch ? 80 : 64);
       const stretchDrain = superStretch ? 16 : 32;
-      if (keys.stretch && player.stamina > 4 && !player.standing) {
+      if (keys.stretch && player.stamina > 4 && !player.standing && !inUfo) {
         if (!player.stretching) sfx.playStretch();
         player.stretching = true;
         player.stretchAmount = Math.min(maxStretch, player.stretchAmount + 360 * dt);
@@ -2641,7 +2728,7 @@
       }
       if (inPuddle) speedMult *= 0.55;
 
-      const baseSpeed = player.crawling ? (coat.id === 'zone_burrow' ? 200 : 155) : (player.standing ? 145 : 235);
+      const baseSpeed = inUfo ? 310 : (player.crawling ? (coat.id === 'zone_burrow' ? 200 : 155) : (player.standing ? 145 : 235));
       const targetSpeed = baseSpeed * speedMult;
 
       if (player.dashTimer <= 0) {
@@ -2661,63 +2748,78 @@
         player.vy *= 0.85;
       }
 
-      // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
-      const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2);
-      let jumpPower = 470;
-      if (coat.id === 'fh_funhose') jumpPower *= 1.25;
-      else if (coat.id === 'fh_clown') jumpPower *= 1.14;
-      else if (['zone_city', 'fh_polka', 'sp_moon', 'sp_saturn'].includes(coat.id)) jumpPower *= 1.12;
-      else if (['fawn', 'bumblepup', 'zone_parkRoom'].includes(coat.id)) jumpPower *= 1.10;
-
-      if (player.onGround) {
-        player.coyoteTimer = 0.11;
-        player.jumpsLeft = maxJumps;
-      } else {
-        player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
-      }
-
-      if (keys.jumpJustPressed) {
+      if (inUfo) {
+        // Full 360-degree smooth UFO flight! (Jump/W/Up flies up, Crawl/S/Down flies down, hovers effortlessly)
         keys.jumpJustPressed = false;
-        player.jumpBuffer = 0.12;
-      } else {
-        player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
-      }
-
-      if (player.jumpBuffer > 0) {
-        if (player.coyoteTimer > 0) {
-          player.vy = -jumpPower;
-          player.onGround = false;
-          player.coyoteTimer = 0;
-          player.jumpBuffer = 0;
-          player.jumpsLeft = maxJumps - 1;
-          sfx.playJump();
-          spawnParticles(player.x + player.w / 2, player.y + player.h, '#e2e8f0', 6, 80, 3);
-        } else if (player.jumpsLeft > 0) {
-          player.vy = -jumpPower * 0.92;
-          player.jumpsLeft -= 1;
-          player.jumpBuffer = 0;
-          sfx.playDoubleJump();
-          spawnParticles(player.x + player.w / 2, player.y + player.h, '#fde047', 8, 105, 3.5);
-        }
-      }
-
-      // Gravity & Glide
-      const lowGrav = ['galaxy', 'zone_space', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien'].includes(coat.id);
-      const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet'].includes(coat.id);
-      let grav = lowGrav ? 880 : 1220;
-      if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
-        if (coat.longHair) {
-          grav = 165;
-          player.vy = Math.min(player.vy, 70);
-          if (Math.random() < 12 * dt) {
-            spawnParticles(player.x + player.w / 2, player.y + player.h, coat.belly, 1, 36, 2.5);
-          }
+        player.jumpBuffer = 0;
+        let flyDirY = 0;
+        if (keys.jump) flyDirY -= 1;
+        if (keys.down) flyDirY += 1;
+        if (flyDirY !== 0) {
+          player.vy += (flyDirY * 255 - player.vy) * Math.min(1, 12 * dt);
         } else {
-          grav = 260;
-          player.vy = Math.min(player.vy, 115);
+          player.vy *= Math.pow(0.002, dt);
+          if (Math.abs(player.vy) < 4) player.vy = 0;
         }
+      } else {
+        // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
+        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2);
+        let jumpPower = 470;
+        if (coat.id === 'fh_funhose') jumpPower *= 1.25;
+        else if (coat.id === 'fh_clown') jumpPower *= 1.14;
+        else if (['zone_city', 'fh_polka', 'sp_moon', 'sp_saturn'].includes(coat.id)) jumpPower *= 1.12;
+        else if (['fawn', 'bumblepup', 'zone_parkRoom'].includes(coat.id)) jumpPower *= 1.10;
+
+        if (player.onGround) {
+          player.coyoteTimer = 0.11;
+          player.jumpsLeft = maxJumps;
+        } else {
+          player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+        }
+
+        if (keys.jumpJustPressed) {
+          keys.jumpJustPressed = false;
+          player.jumpBuffer = 0.12;
+        } else {
+          player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+        }
+
+        if (player.jumpBuffer > 0) {
+          if (player.coyoteTimer > 0) {
+            player.vy = -jumpPower;
+            player.onGround = false;
+            player.coyoteTimer = 0;
+            player.jumpBuffer = 0;
+            player.jumpsLeft = maxJumps - 1;
+            sfx.playJump();
+            spawnParticles(player.x + player.w / 2, player.y + player.h, '#e2e8f0', 6, 80, 3);
+          } else if (player.jumpsLeft > 0) {
+            player.vy = -jumpPower * 0.92;
+            player.jumpsLeft -= 1;
+            player.jumpBuffer = 0;
+            sfx.playDoubleJump();
+            spawnParticles(player.x + player.w / 2, player.y + player.h, '#fde047', 8, 105, 3.5);
+          }
+        }
+
+        // Gravity & Glide
+        const lowGrav = ['galaxy', 'zone_space', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien'].includes(coat.id);
+        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet'].includes(coat.id);
+        let grav = lowGrav ? 880 : 1220;
+        if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
+          if (coat.longHair) {
+            grav = 165;
+            player.vy = Math.min(player.vy, 70);
+            if (Math.random() < 12 * dt) {
+              spawnParticles(player.x + player.w / 2, player.y + player.h, coat.belly, 1, 36, 2.5);
+            }
+          } else {
+            grav = 260;
+            player.vy = Math.min(player.vy, 115);
+          }
+        }
+        player.vy = Math.min(720, player.vy + grav * dt);
       }
-      player.vy = Math.min(720, player.vy + grav * dt);
 
       // Digging through soft dirt blocks
       const autoDig = ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'fh_funhose', 'sp_mars', 'lh_brown'].includes(coat.id);
@@ -2757,6 +2859,9 @@
             player.vy = 0;
           }
         }
+      }
+      if (inUfo) {
+        player.y = Math.max(22, Math.min(LOGICAL_HEIGHT - player.h - 18, player.y));
       }
 
       // Stretch Bridge support over gaps
@@ -6533,7 +6638,76 @@
         ? (-1.05 + Math.sin(timeElapsed * 14) * 0.14)
         : (!player.onGround ? -0.35 : Math.sin(player.runAnim) * 0.14);
 
-      if (player.standing) {
+      if (player.ufoTimer > 0) {
+        // THE ALIEN WIENER RIDING A FLYING UFO!
+        const hoverBob = Math.sin(timeElapsed * 8) * 3;
+        ctx.translate(0, -18 + hoverBob);
+        ctx.rotate(Math.max(-0.14, Math.min(0.14, player.vx * 0.00035)) * player.facing);
+
+        // Glowing green alien tractor beam below saucer
+        const beamGrad = ctx.createLinearGradient(0, 8, 0, 52);
+        beamGrad.addColorStop(0, 'rgba(190, 242, 100, 0.45)');
+        beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(-14, 8); ctx.lineTo(14, 8); ctx.lineTo(28, 52); ctx.lineTo(-28, 52);
+        ctx.closePath(); ctx.fill();
+
+        // Bottom thruster glow
+        ctx.fillStyle = '#22d3ee'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, 10, 14, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Alien Wiener sitting inside cockpit (head, antennae, eyes, cute green paws on rim)
+        ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(2, -9, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        drawRoundedRect(5, -11, 11, 6, 3); ctx.stroke();
+        // Bobbing glowing alien antennae
+        ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-1, -17); ctx.lineTo(-5, -26 + Math.sin(timeElapsed * 12) * 2);
+        ctx.moveTo(5, -17); ctx.lineTo(9, -26 + Math.cos(timeElapsed * 12) * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(-5, -26 + Math.sin(timeElapsed * 12) * 2, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -26 + Math.cos(timeElapsed * 12) * 2, 2.6, 0, Math.PI * 2); ctx.fill();
+        // Big glossy almond alien eye & wet nose
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.ellipse(6.5, -11, 3.2, 4.3, 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#bef264'; ctx.beginPath(); ctx.arc(7.4, -12.3, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(16.2, -8.5, 2.2, 0, Math.PI * 2); ctx.fill();
+        // Floppy green ear inside cockpit
+        ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-6.5, -10, 6.5, 11, 3); ctx.stroke();
+
+        // Translucent glowing glass cockpit dome
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.34)';
+        ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, -4, 21, 19, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glass highlight reflection
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(-6, -13, 8, Math.PI * 1.1, Math.PI * 1.65); ctx.stroke();
+
+        // Sleek metallic flying saucer body & rim
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 3, 32, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.ellipse(0, 5, 26, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Pulsing neon rim lights around the saucer
+        const ufoCols = ['#bef264', '#38bdf8', '#facc15', '#ec4899'];
+        for (let li = 0; li < 5; li++) {
+          const lx = -22 + li * 11;
+          ctx.fillStyle = ufoCols[(li + Math.floor(timeElapsed * 8)) % ufoCols.length];
+          ctx.beginPath(); ctx.arc(lx, 3, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Compact 10s UFO flight timer bar above the dome
+        const pct = Math.max(0, Math.min(1, player.ufoTimer / 10));
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        drawRoundedRect(-20, -34, 40, 5, 2.5);
+        ctx.fillStyle = player.ufoTimer <= 2.5 ? '#f97316' : '#bef264';
+        drawRoundedRect(-19, -33, 38 * pct, 3, 1.5);
+      } else if (player.standing) {
         // Reworked Stand Up (Tall Mode)
         if (coat.longHair) {
           // Lush feathered long-haired plume tail
@@ -7412,11 +7586,15 @@
         keys.jump = down;
       }
       if (code === 'KeyE' || k === 'e') keys.stretch = down;
-      if (code === 'ShiftLeft' || code === 'ShiftRight' || k === 'shift') {
+      if (code === 'KeyF' || k === 'f') {
         if (down) keys.dashJustPressed = true;
       }
-      if (code === 'KeyQ' || code === 'KeyF' || k === 'q' || k === 'f') keys.standHold = down;
-      if (down && (code === 'KeyB' || k === 'b')) toggleCircusBall();
+      if (code === 'KeyQ' || k === 'q') keys.standHold = down;
+      if (down && (code === 'KeyB' || k === 'b')) {
+        if (getEquippedCoat().id === 'sp_alien') activateAlienUfo();
+        else toggleCircusBall();
+      }
+      if (down && (code === 'KeyU' || k === 'u')) activateAlienUfo();
     }
 
     window.addEventListener('keydown', e => handleKey(e, true));
@@ -7445,6 +7623,7 @@
     bindHoldButton('btnJump', () => { keys.jump = true; keys.jumpJustPressed = true; }, () => { keys.jump = false; });
     bindHoldButton('btnStand', () => { keys.standToggle = !keys.standToggle; });
     bindHoldButton('btnBall', () => { toggleCircusBall(); });
+    bindHoldButton('btnUfo', () => { activateAlienUfo(); });
 
     // ---------- Main Animation Loop ----------
     let lastTime = 0;
