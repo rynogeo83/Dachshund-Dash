@@ -322,7 +322,7 @@
           </button>
         </div>
 
-        <div id="coatSectionTabs" class="grid grid-cols-3 gap-1.5 mb-2.5"></div>
+        <div id="coatSectionTabs" class="flex flex-wrap gap-1.5 mb-2.5"></div>
 
         <div id="wardrobeGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-1"></div>
       </div>
@@ -8365,7 +8365,8 @@
         sectionBar.innerHTML = '';
 
         const sections = [
-          { id: 'original', label: '🐶 Original', activeClass: 'bg-amber-500 text-slate-950 border-amber-700', filter: c => !c.crateOnly },
+          { id: 'original', label: '🐶 Original', activeClass: 'bg-amber-500 text-slate-950 border-amber-700', filter: c => !c.crateOnly && c.rarity !== 'reward' },
+          { id: 'rewards', label: '🏆 Map Rewards', activeClass: 'bg-teal-600 text-white border-teal-900', filter: c => c.rarity === 'reward' },
           { id: 'funhouse', label: '🎪 Funhouse', activeClass: 'bg-fuchsia-600 text-white border-fuchsia-900', filter: c => c.crateOnly === 'funhouse' },
           { id: 'space', label: '🚀 Space', activeClass: 'bg-indigo-600 text-white border-indigo-900', filter: c => c.crateOnly === 'space' },
           { id: 'festive', label: '🎉 Festive', activeClass: 'bg-rose-600 text-white border-rose-900', filter: c => c.crateOnly === 'festive' },
@@ -8379,8 +8380,8 @@
           const isActive = activeCoatSection === sec.id;
           const tabBtn = document.createElement('button');
           tabBtn.className = isActive
-            ? ('py-1.5 px-1.5 rounded-xl font-extrabold text-[11px] border-b-2 shadow ' + sec.activeClass)
-            : 'py-1.5 px-1.5 rounded-xl font-bold text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300';
+            ? ('flex-auto py-1.5 px-2 rounded-xl font-extrabold text-[11px] border-b-2 shadow ' + sec.activeClass)
+            : 'flex-auto py-1.5 px-2 rounded-xl font-bold text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300';
           tabBtn.innerHTML = sec.label + ' <span class="opacity-85">(' + ownedCount + '/' + secCoats.length + ')</span>';
           tabBtn.addEventListener('click', () => {
             sfx.unlock();
@@ -8408,6 +8409,13 @@
             '<button id="btnOpenStdCrate" class="' + stdBtnClass + '">Open ' + CRATE_COST + '🌭</button>';
           grid.appendChild(crateCard);
           crateCard.querySelector('#btnOpenStdCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('standard'); });
+        } else if (activeCoatSection === 'rewards') {
+          const rwCard = document.createElement('div');
+          rwCard.className = 'col-span-2 bg-gradient-to-r from-teal-100 via-emerald-100 to-cyan-100 border-2 border-teal-500 rounded-2xl p-3';
+          rwCard.innerHTML =
+            '<div class="text-sm font-extrabold text-teal-950">🏆 Map Reward Skins</div>' +
+            '<div class="text-[10px] text-teal-900 font-semibold">Beat each Zone and Boss Map in order to automatically unlock &amp; equip its themed dachshund skin!</div>';
+          grid.appendChild(rwCard);
         } else if (activeCoatSection === 'funhouse') {
           const canAffordFh = saveData.hotDogBank >= FUNHOUSE_CRATE_COST;
           const fhBtnClass = canAffordFh
