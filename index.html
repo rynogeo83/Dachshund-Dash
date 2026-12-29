@@ -2470,8 +2470,7 @@
       if (zone.boss && !zone.boss.defeated) {
         bossHud.classList.remove('hidden');
         document.getElementById('bossNameLabel').textContent = zone.boss.name;
-        const cdText = zone.boss.invuln > 0 ? ('🛡️ ' + zone.boss.invuln.toFixed(1) + 's · ') : '';
-        document.getElementById('bossHpLabel').textContent = cdText + zone.boss.hp + ' / ' + zone.boss.maxHp + ' HP';
+        document.getElementById('bossHpLabel').textContent = zone.boss.hp + ' / ' + zone.boss.maxHp + ' HP';
         document.getElementById('bossHpFill').style.width = Math.max(0, (zone.boss.hp / zone.boss.maxHp) * 100) + '%';
       } else {
         bossHud.classList.add('hidden');
@@ -3589,25 +3588,15 @@
         }
       }
 
-      // Boss AI & Combat (All bosses jump onto platforms, 3s hit cooldown, unique specials!)
+      // Boss AI & Combat (All bosses jump onto platforms with 5s cooldown, unique specials!)
       if (zone.boss && !zone.boss.defeated) {
         const b = zone.boss;
         const phase2 = b.hp <= Math.ceil(b.maxHp * 0.45);
         if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
-        if (b.touchGrace == null) b.touchGrace = 0;
-        if (b.touchGrace > 0) b.touchGrace = Math.max(0, b.touchGrace - dt);
-        if (b.cdPopupTimer == null) b.cdPopupTimer = 0;
-        if (b.cdPopupTimer > 0) b.cdPopupTimer = Math.max(0, b.cdPopupTimer - dt);
+        if (b.invuln > 0) b.invuln = Math.max(0, b.invuln - dt);
+        if (b.platJumpCooldown == null) b.platJumpCooldown = 0;
+        if (b.platJumpCooldown > 0) b.platJumpCooldown = Math.max(0, b.platJumpCooldown - dt);
         if (b.lastGapIdx == null) b.lastGapIdx = -1;
-
-        const prevInvuln = b.invuln;
-        if (b.invuln > 0) {
-          b.invuln = Math.max(0, b.invuln - dt);
-          if (prevInvuln > 0 && b.invuln === 0) {
-            spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#fde047', 10, 120, 3.5);
-            spawnPopup(b.x + b.w / 2, b.y - 14, '💥 OPEN!', '#fde047');
-          }
-        }
 
         b.stateTimer -= dt;
         const bcx = b.x + b.w / 2;
@@ -3620,6 +3609,7 @@
         const startBossPlatformJump = (aimAtPlayer = true) => {
           b.state = 'platJump';
           b.wantsDrop = false;
+          b.platJumpCooldown = 5.0; // 5-second cooldown between platform jumps!
           const targetY = aimAtPlayer ? playerBottom : 215;
           const heightDiff = Math.max(85, bBottom - targetY + 58);
           b.vy = Math.max(-760, Math.min(-490, -Math.sqrt(2 * 1120 * heightDiff)));
@@ -3643,8 +3633,8 @@
             const playerHigher = playerBottom < bBottom - 36;
             const roll = Math.random();
 
-            // Priority chance to jump right up onto the platform after the player!
-            if (playerHigher && roll < 0.52) {
+            // Jump up onto the platform after the player (respecting 5s platform-jump cooldown!)
+            if (playerHigher && roll < 0.52 && b.platJumpCooldown <= 0) {
               startBossPlatformJump(true);
             } else if (b.kind === 'squirrelKing') {
               const activeMinions = zone.enemies.filter(e => !e.defeated && e.summonedByBoss).length;
@@ -3671,12 +3661,12 @@
                   zone.enemies.push(sq);
                   spawnParticles(sx + dim.w / 2, 370 - dim.h / 2, '#facc15', 12, 135, 4);
                 }
-              } else if (roll < 0.66) {
+              } else if (roll < 0.68) {
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 285 : 225);
                 sfx.playBossRoar();
-              } else if (roll < 0.84) {
+              } else if (roll < 0.86 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -530;
@@ -3750,7 +3740,7 @@
                 b.vx = 0;
                 sfx.playBark();
                 spawnPopup(bcx, b.y - 16, '🔊 SOUNDWAVE! GET IN THE GAP!', '#fb923c');
-              } else if (roll < 0.88) {
+              } else if (roll < 0.88 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -545;
@@ -3784,8 +3774,9 @@
           // Bounce cleanly off arena walls during speed burst!
           if (b.x <= 26 && b.vx < 0) { b.facing = 1; b.vx = Math.abs(b.vx); addShake(4, 0.1); }
           if (b.x + b.w >= zone.width - 26 && b.vx > 0) { b.facing = -1; b.vx = -Math.abs(b.vx); addShake(4, 0.1); }
-          // Leap up if player is above Tony during speed burst!
-          if (b.onGround && Math.abs(pcx - bcx) < 165 && playerBottom < bBottom - 36) {
+          // Leap up if player is above Tony during speed burst (respecting 5s platform-jump cooldown!)
+          if (b.onGround && b.platJumpCooldown <= 0 && Math.abs(pcx - bcx) < 165 && playerBottom < bBottom - 36) {
+            b.platJumpCooldown = 5.0;
             const hd = Math.max(80, bBottom - playerBottom + 50);
             b.vy = Math.max(-720, -Math.sqrt(2 * 1120 * hd));
             b.onGround = false;
@@ -3875,8 +3866,7 @@
         const hitBoss = (label) => {
           b.hp -= 1;
           b.hitFlash = 0.35;
-          b.invuln = 2.0; // 2-second cooldown between bonks!
-          b.touchGrace = 0.55;
+          b.invuln = 0.65;
           sfx.playBark();
           addShake(7, 0.22);
           spawnParticles(b.x + b.w / 2, b.y + 24, '#fde047', 16, 170, 4.5);
@@ -3911,21 +3901,6 @@
               player.vy = -420;
               hitBoss(player.ridingBall ? 'BALL SLAM!' : 'BOSS BONK!');
             } else {
-              damagePlayer(false);
-            }
-          }
-        } else {
-          // During 3s hit cooldown: boss cannot be bonked again, but still bounces stompers & hurts careless touches!
-          if (rectOverlap(player, b)) {
-            const stomping = player.vy > 30 && (player.y + player.h - player.vy * dt) <= b.y + 26;
-            if (stomping) {
-              player.vy = -360;
-              if (b.cdPopupTimer <= 0) {
-                b.cdPopupTimer = 0.45;
-                sfx.playPop();
-                spawnPopup(b.x + b.w / 2, b.y - 14, '🛡️ COOLDOWN ' + Math.ceil(b.invuln) + 's', '#94a3b8');
-              }
-            } else if (b.touchGrace <= 0) {
               damagePlayer(false);
             }
           }
@@ -6257,20 +6232,6 @@
         ctx.strokeStyle = isRingmaster ? 'rgba(250, 204, 21, 0.78)' : 'rgba(251, 146, 60, 0.8)';
         ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 46 + Math.cos(timeElapsed * 16) * 4, 0, Math.PI * 2); ctx.stroke();
-      }
-
-      // 2-Second Bonk Cooldown Shield Ring!
-      if (b.invuln > 0) {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.9)';
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 48 + Math.sin(timeElapsed * 14) * 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.font = 'bold 12px Fredoka, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
-        ctx.strokeText('🛡️ ' + b.invuln.toFixed(1) + 's', cx, b.y - 24);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText('🛡️ ' + b.invuln.toFixed(1) + 's', cx, b.y - 24);
       }
 
       ctx.translate(cx, bottomY);
