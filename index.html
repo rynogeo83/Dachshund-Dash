@@ -175,7 +175,7 @@
       <div class="modal-pop w-full max-w-md max-h-[94%] bg-gradient-to-b from-red-600 via-orange-500 to-amber-500 border-4 border-yellow-300 rounded-3xl p-4 shadow-2xl flex flex-col">
         <div class="text-center mb-2.5">
           <div class="inline-flex items-center gap-2 bg-yellow-300 text-red-900 border-2 border-white px-3 py-0.5 rounded-full text-xs font-extrabold mb-1.5 shadow">
-            🌭 18 ZONES · 3 BOSSES · ♾️ INFINITE MODE · CRATES
+            🌭 22 ZONES · 3 BOSSES · ♾️ INFINITE MODE · CRATES
           </div>
 
           <!-- Custom Vibrant Dachshund Mascot Illustration -->
@@ -552,7 +552,7 @@
     const FESTIVE_CRATE_COST = 50;
     const DINO_CRATE_COST = 50;
     const LONGHAIR_CRATE_COST = 250;
-    const TOTAL_ZONES = 18;
+    const TOTAL_ZONES = 22;
 
     const FUNHOUSE_TIER_ODDS = {
       common: 46.0,
@@ -645,7 +645,11 @@
       { id: 'zone_forest', name: 'Forest Ranger Pup', rarity: 'reward', rewardZone: 14, cost: null, perkName: 'Woodland Stride', perkDesc: '+14% run speed, ignores puddles & ranger hat!', body: '#15803d', head: '#166534', belly: '#bbf7d0', ear: '#78350f', swatch: 'linear-gradient(135deg,#14532d 42%,#22c55e 42%,#22c55e 68%,#92400e 68%)' },
       { id: 'zone_desert', name: 'Desert Cactus Pup', rarity: 'reward', rewardZone: 15, cost: null, perkName: 'Oasis Survivor', perkDesc: '4 Lives, Auto-Dig sand & blooming sombrero!', body: '#d97706', head: '#b45309', belly: '#fef08a', ear: '#15803d', swatch: 'linear-gradient(135deg,#f59e0b 45%,#16a34a 45%,#16a34a 75%,#f472b6 75%)' },
       { id: 'zone_yellowRooms', name: 'Backrooms Explorer', rarity: 'reward', rewardZone: 16, cost: null, perkName: 'Liminal Dash', perkDesc: 'Triple Jump, Snack Magnet & glowing headlamp!', body: '#eab308', head: '#ca8a04', belly: '#fef9c3', ear: '#854d0e', swatch: 'repeating-linear-gradient(90deg,#facc15,#facc15 7px,#fef08a 7px,#fef08a 14px)' },
-      { id: 'zone_boss3', name: 'Shepherd Champ Pup', rarity: 'reward', rewardZone: 17, cost: null, perkName: 'Yard Guardian', perkDesc: '4 Lives, Free Shield, +15% speed & +2 🌭 KO!', body: '#d97706', head: '#b45309', belly: '#fde68a', ear: '#1e293b', swatch: 'linear-gradient(135deg,#1e293b 42%,#d97706 42%,#d97706 74%,#fde68a 74%)' },
+      { id: 'zone_prehistoric', name: 'Jurassic Explorer Pup', rarity: 'reward', rewardZone: 17, cost: null, perkName: 'Dino Tracker', perkDesc: '+14% run speed, Auto-Dig & ignores puddles!', body: '#a16207', head: '#854d0e', belly: '#fef08a', ear: '#15803d', swatch: 'linear-gradient(135deg,#854d0e 45%,#22c55e 45%,#fef08a 100%)' },
+      { id: 'zone_hotel', name: 'Grand Bellhop Pup', rarity: 'reward', rewardZone: 18, cost: null, perkName: 'VIP Express', perkDesc: '+15% speed, Snack Magnet & cheaper Dashes!', body: '#b91c1c', head: '#991b1b', belly: '#facc15', ear: '#450a0a', swatch: 'linear-gradient(135deg,#b91c1c 55%,#facc15 55%,#7f1d1d 100%)' },
+      { id: 'zone_halloween', name: 'Phantom Witch Pup', rarity: 'reward', rewardZone: 19, cost: null, perkName: 'Spooky Broomstick', perkDesc: 'Low-Gravity leaps, Triple Jump & +1🌭 per KO!', body: '#4c1d95', head: '#3b0764', belly: '#f97316', ear: '#1e1b4b', swatch: 'linear-gradient(135deg,#3b0764 50%,#f97316 50%,#a855f7 100%)' },
+      { id: 'zone_firework', name: 'Starburst Festival Pup', rarity: 'reward', rewardZone: 20, cost: null, perkName: 'Grand Finale', perkDesc: '4 Hearts, Free Shield, Flame Dash & 2x Hot Dogs!', body: '#1e3a8a', head: '#1e1b4b', belly: '#fde047', ear: '#ec4899', inferno: true, swatch: 'radial-gradient(circle at 32% 35%,#fde047 18%,transparent 20%),linear-gradient(135deg,#1e3a8a,#ec4899,#facc15)' },
+      { id: 'zone_boss3', name: 'Shepherd Champ Pup', rarity: 'reward', rewardZone: 21, cost: null, perkName: 'Yard Guardian', perkDesc: '4 Lives, Free Shield, +15% speed & +2 🌭 KO!', body: '#d97706', head: '#b45309', belly: '#fde68a', ear: '#1e293b', swatch: 'linear-gradient(135deg,#1e293b 42%,#d97706 42%,#d97706 74%,#fde68a 74%)' },
 
       // EXCLUSIVE FUNHOUSE CRATE SKINS
       { id: 'fh_polka', name: 'Polka-Dot Pup', rarity: 'common', crateOnly: 'funhouse', cost: null, perkName: 'Bouncy Dots', perkDesc: '+12% jump height & +10% speed', body: '#f8fafc', head: '#f1f5f9', belly: '#fbcfe8', ear: '#ec4899', themeStyle: 'polka', swatch: 'radial-gradient(circle at 28% 35%,#ec4899 18%,transparent 20%),radial-gradient(circle at 72% 65%,#38bdf8 18%,transparent 20%),#ffffff' },
@@ -746,19 +750,29 @@
         equippedHat: 'none',
         highestUnlockedZone: 0,
         completedZones: [],
-        bestInfiniteTime: 0
+        bestInfiniteTime: 0,
+        migratedZones22: true
       };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        return {
+        const data = {
           ...defaults,
           ...parsed,
           unlockedCoats: Array.isArray(parsed.unlockedCoats) && parsed.unlockedCoats.length ? parsed.unlockedCoats : ['classic'],
           bonesFound: Array.isArray(parsed.bonesFound) ? parsed.bonesFound : [],
           completedZones: Array.isArray(parsed.completedZones) ? parsed.completedZones : []
         };
+        // Smoothly migrate old Zone 18 (index 17 = Tony's Backyard) to new Grand Finale Zone 22 (index 21)
+        if (!parsed.migratedZones22) {
+          if (data.completedZones.includes(17) && data.unlockedCoats.includes('zone_boss3')) {
+            data.completedZones = data.completedZones.filter(z => z !== 17);
+            if (!data.completedZones.includes(21)) data.completedZones.push(21);
+          }
+          data.migratedZones22 = true;
+        }
+        return data;
       } catch (e) {
         return defaults;
       }
@@ -790,7 +804,11 @@
       { id: 14, name: 'Zone 15: Whispering Pine Forest', shortName: 'Pine Forest', desc: 'Skunks, hopping rabbits & charging bears', emoji: '🌲', theme: 'forest', btnClass: 'from-emerald-700 to-green-900 border-green-950', ground: 'forestMoss', crawl: 'log', ledge: 'wood', enemies: ['skunk', 'rabbit', 'bear'], dig: true },
       { id: 15, name: 'Zone 16: Scorching Cactus Desert', shortName: 'Cactus Desert', desc: 'Tumbleweeds, spiky cacti & sand-moles', emoji: '🌵', theme: 'desert', btnClass: 'from-amber-500 to-orange-700 border-orange-950', ground: 'desertSand', crawl: 'cactusArch', ledge: 'sandstone', enemies: ['tumbleweed', 'cactus', 'sandMole'], dig: true },
       { id: 16, name: 'Zone 17: The Yellow Rooms', shortName: 'Yellow Rooms', desc: 'Endless yellow halls & rival enemy dachshunds!', emoji: '🟨', theme: 'yellowRooms', btnClass: 'from-yellow-500 to-amber-600 border-amber-900', ground: 'yellowCarpet', crawl: 'yellowWall', ledge: 'yellowWall', enemies: ['evilDachshund', 'evilDachshund', 'evilDachshund'], dig: false },
-      { id: 17, name: "Zone 18: BOSS — Tony's Backyard", shortName: "Tony's Yard", desc: 'Battle Tony the German Shepherd (100 HP)!', emoji: '🐕', theme: 'bossTony', isBoss: true, btnClass: 'from-slate-700 via-amber-700 to-slate-900 border-slate-950' }
+      { id: 17, name: 'Zone 18: Prehistoric Plains', shortName: 'Prehistoric Plains', desc: 'Baby T-Rexes, swooping Pterosaurs & Triceratops!', emoji: '🦕', theme: 'prehistoricPlains', btnClass: 'from-lime-700 via-emerald-700 to-amber-700 border-emerald-950', ground: 'dinoPlains', crawl: 'dinoRibs', ledge: 'dinoStone', enemies: ['babyRex', 'pterosaur', 'triceratops'], dig: true },
+      { id: 18, name: 'Zone 19: Hotel Havoc', shortName: 'Hotel Havoc', desc: 'Runaway luggage carts, duster bots & bouncing pillows!', emoji: '🏨', theme: 'hotelHavoc', btnClass: 'from-rose-800 via-red-700 to-amber-600 border-rose-950', ground: 'hotelCarpet', crawl: 'luggageCart', ledge: 'hotelBalcony', enemies: ['bellhopCart', 'angryMaid', 'flyingPillow'], dig: false },
+      { id: 19, name: 'Zone 20: Halloween Haunts', shortName: 'Halloween Haunts', desc: 'Floating ghosts, glowing pumpkins & rattling skeletons!', emoji: '🎃', theme: 'halloweenHaunts', btnClass: 'from-purple-900 via-violet-800 to-orange-600 border-purple-950', ground: 'spookyTurf', crawl: 'ironGate', ledge: 'hauntedWood', enemies: ['ghost', 'pumpkinHead', 'skeleton'], dig: true },
+      { id: 20, name: 'Zone 21: Firework Frenzy', shortName: 'Firework Frenzy', desc: 'Zipping rockets, neon sparklers & party cannons!', emoji: '🎆', theme: 'fireworkFrenzy', btnClass: 'from-indigo-800 via-fuchsia-700 to-amber-500 border-indigo-950', ground: 'festivalDeck', crawl: 'fireworkArch', ledge: 'neonStage', enemies: ['firecracker', 'sparklerBot', 'partyCannon'], dig: false },
+      { id: 21, name: "Zone 22: GRAND BOSS — Tony's Backyard", shortName: "Tony's Yard", desc: 'Grand Finale! Battle Tony the German Shepherd (100 HP)!', emoji: '🐕', theme: 'bossTony', isBoss: true, btnClass: 'from-slate-700 via-amber-700 to-slate-900 border-slate-950' }
     ];
 
     const ENEMY_DIMS = {
@@ -816,7 +834,20 @@
       tumbleweed: { w: 32, h: 32, y: 338, spd: 155 },
       cactus: { w: 30, h: 40, y: 330, spd: 88 },
       sandMole: { w: 32, h: 28, y: 342, spd: 92 },
-      evilDachshund: { w: 44, h: 28, y: 342, spd: 125 }
+      evilDachshund: { w: 44, h: 28, y: 342, spd: 125 },
+      // 12 New Themed Enemies (Prehistoric, Hotel, Halloween, Firework!)
+      babyRex: { w: 38, h: 36, y: 334, spd: 112 },
+      pterosaur: { w: 40, h: 24, y: 252, spd: 135 },
+      triceratops: { w: 42, h: 32, y: 338, spd: 96 },
+      bellhopCart: { w: 42, h: 34, y: 336, spd: 128 },
+      angryMaid: { w: 34, h: 36, y: 334, spd: 115 },
+      flyingPillow: { w: 32, h: 26, y: 344, spd: 138 },
+      ghost: { w: 32, h: 34, y: 266, spd: 112 },
+      pumpkinHead: { w: 34, h: 34, y: 336, spd: 108 },
+      skeleton: { w: 30, h: 38, y: 332, spd: 115 },
+      firecracker: { w: 32, h: 24, y: 346, spd: 135 },
+      sparklerBot: { w: 34, h: 30, y: 262, spd: 125 },
+      partyCannon: { w: 40, h: 30, y: 340, spd: 102 }
     };
 
     function buildZone(index) {
@@ -902,8 +933,8 @@
         };
       }
 
-      // Boss Arena 3: Tony's Backyard (Black Fencing next to a Grey House!)
-      if (index === 17) {
+      // Boss Arena 3 (GRAND FINALE Zone 22): Tony's Backyard (Black Fencing next to a Grey House!)
+      if (index === 21) {
         return {
           ...m,
           width: 1020,
@@ -982,7 +1013,7 @@
       };
       const addEnemy = (type, x, groundY, minX, maxX, dir = 1) => {
         const dim = ENEMY_DIMS[type];
-        const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'].includes(type);
+        const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo', 'pterosaur', 'ghost', 'sparklerBot'].includes(type);
         const ey = isFlyer ? Math.max(115, groundY - 96) : (groundY - dim.h);
         enemies.push({
           type, x, y: ey, minX, maxX,
@@ -1692,7 +1723,7 @@
         goal = { x: 5085, y: 323 };
         width = 5195;
 
-      } else {
+      } else if (index === 16) {
         // ZONE 17 (index === 16): THE YELLOW ROOMS — Liminal Halls, Drop-Ceiling Shafts & Rival Dachshunds!
         spawn = { x: 65, y: 315 };
         // Room 1: Entrance Corridor
@@ -1736,6 +1767,196 @@
         addEnemy('evilDachshund', 4640, 375, 4500, 5020, -1);
         addEnemy('evilDachshund', 4840, 375, 4520, 5090, 1);
         addEnemy('evilDachshund', 4980, 375, 4620, 5120, -1);
+        goal = { x: 5165, y: 323 };
+        width = 5275;
+
+      } else if (index === 17) {
+        // ZONE 18: PREHISTORIC PLAINS — Fossil Ribcage Arches, Dino Terraces & Ancient Predators!
+        spawn = { x: 65, y: 315 };
+        addGround(0, 375, 820, 'dinoPlains');
+        addDogs(165, 340, 3);
+        addCrawl(340, 375, 190, 'dinoRibs', 76);
+        addDogs(380, 357, 3, 38);
+        addEnemy('babyRex', 640, 375, 545, 795, -1);
+
+        // Jurassic Mesa & Swooping Pterosaur Canyon
+        addGround(935, 325, 740, 'dinoPlains');
+        addDogArc(878, 275, 3, 82);
+        addLedge(1120, 225, 175, 'dinoStone');
+        addBone(0, 1208, 185);
+        addPower('shield', 1005, 290);
+        addEnemy('triceratops', 1240, 325, 965, 1460, 1);
+        addEnemy('pterosaur', 1420, 325, 1020, 1640, -1);
+
+        // Fossil Dig Valley & Twin Stone Ledges
+        addGround(1800, 375, 1140, 'dinoPlains');
+        addDig(1930, 375);
+        addDogs(2040, 340, 4);
+        addLedge(2150, 265, 175, 'dinoStone');
+        addLedge(2385, 195, 170, 'dinoStone');
+        addBone(1, 2470, 155);
+        addDig(2600, 375);
+        addEnemy('babyRex', 2280, 375, 2005, 2560, -1);
+        addEnemy('triceratops', 2740, 375, 2660, 2920, -1);
+        addEnemy('pterosaur', 2520, 375, 2120, 2880, 1);
+
+        // Elevated Prehistoric Ridge
+        addGround(3065, 315, 760, 'dinoPlains');
+        addDogArc(3005, 262, 3, 84);
+        addPower('pepper', 3145, 280);
+        addLedge(3350, 210, 185, 'dinoStone');
+        addBone(2, 3442, 170);
+        addEnemy('babyRex', 3510, 315, 3200, 3780, -1);
+        addEnemy('pterosaur', 3420, 315, 3110, 3780, 1);
+
+        // Dino Stampede Finale
+        addGround(3950, 375, 1180, 'dinoPlains');
+        addCrawl(4080, 375, 195, 'dinoRibs', 76);
+        addDig(4400, 375);
+        addEnemy('triceratops', 4620, 375, 4475, 4920, -1);
+        addEnemy('babyRex', 4810, 375, 4520, 4980, 1);
+        addEnemy('pterosaur', 4720, 375, 4420, 5020, -1);
+        goal = { x: 5040, y: 323 };
+        width = 5150;
+
+      } else if (index === 18) {
+        // ZONE 19: HOTEL HAVOC — Grand Lobby Halls, Luggage Cart Tunnels & Balcony Suites!
+        spawn = { x: 65, y: 315 };
+        addGround(0, 375, 860, 'hotelCarpet');
+        addDogs(160, 340, 3);
+        addCrawl(335, 375, 185, 'luggageCart', 74);
+        addDogs(370, 357, 3, 38);
+        addEnemy('bellhopCart', 670, 375, 540, 835, -1);
+
+        // Grand Mezzanine Balconies
+        addGround(975, 375, 1080, 'hotelCarpet');
+        addLedge(1090, 268, 220, 'hotelBalcony');
+        addLedge(1390, 198, 220, 'hotelBalcony');
+        addBone(0, 1500, 158);
+        addPower('shield', 1150, 232);
+        addEnemy('angryMaid', 1240, 375, 1005, 1560, 1);
+        addEnemy('flyingPillow', 1520, 198, 1405, 1595, -1);
+        addEnemy('bellhopCart', 1800, 375, 1540, 2030, -1);
+
+        // Elevator Shaft Jumps & Suite Hallway
+        addGround(2180, 330, 380, 'hotelCarpet');
+        addDogs(2275, 276, 3, 40, true);
+        addEnemy('flyingPillow', 2380, 330, 2200, 2540, -1);
+
+        addGround(2690, 375, 1080, 'hotelCarpet');
+        addCrawl(2860, 375, 195, 'luggageCart', 74);
+        addLedge(2950, 235, 230, 'hotelBalcony');
+        addLedge(3270, 175, 180, 'hotelBalcony');
+        addBone(1, 3360, 135);
+        addPower('pepper', 2770, 340);
+        addEnemy('angryMaid', 3220, 375, 3080, 3550, -1);
+        addEnemy('bellhopCart', 3560, 375, 3260, 3745, 1);
+
+        // Penthouse Corridor Finale
+        addGround(3895, 375, 1240, 'hotelCarpet');
+        addLedge(4080, 265, 220, 'hotelBalcony');
+        addLedge(4380, 195, 200, 'hotelBalcony');
+        addBone(2, 4480, 155);
+        addCrawl(4180, 375, 190, 'luggageCart', 74);
+        addEnemy('flyingPillow', 4560, 375, 4400, 4920, -1);
+        addEnemy('angryMaid', 4740, 375, 4460, 4980, 1);
+        addEnemy('bellhopCart', 4910, 375, 4520, 5020, -1);
+        goal = { x: 5050, y: 323 };
+        width = 5160;
+
+      } else if (index === 19) {
+        // ZONE 20: HALLOWEEN HAUNTS — Moonlit Graveyard, Iron Gates & Spooky Mansion Roofs!
+        spawn = { x: 65, y: 315 };
+        addGround(0, 375, 800, 'spookyTurf');
+        addDogs(160, 340, 3);
+        addCrawl(330, 375, 180, 'ironGate', 76);
+        addDogs(365, 357, 3, 38);
+        addEnemy('pumpkinHead', 625, 375, 535, 780, -1);
+
+        // Haunted Graveyard Ridge & Spectral Ghosts
+        addGround(920, 330, 820, 'spookyTurf');
+        addDogArc(860, 276, 3, 82);
+        addLedge(1120, 225, 175, 'hauntedWood');
+        addBone(0, 1208, 185);
+        addPower('shield', 990, 295);
+        addEnemy('skeleton', 1320, 330, 975, 1540, 1);
+        addEnemy('ghost', 1480, 330, 1020, 1700, -1);
+
+        // Crypt Dig Mounds & Cursed Bridges
+        addGround(1865, 375, 1140, 'spookyTurf');
+        addDig(1985, 375);
+        addLedge(2140, 260, 175, 'hauntedWood');
+        addDogs(2175, 225, 3);
+        addLedge(2390, 190, 175, 'hauntedWood');
+        addBone(1, 2478, 150);
+        addDig(2610, 375);
+        addEnemy('pumpkinHead', 2310, 375, 2060, 2580, -1);
+        addEnemy('skeleton', 2780, 375, 2680, 2980, -1);
+        addEnemy('ghost', 2560, 375, 2120, 2940, 1);
+
+        // Spooky Belfry Platforms
+        addGround(3130, 325, 760, 'spookyTurf');
+        addPower('pepper', 3210, 290);
+        addLedge(3390, 210, 185, 'hauntedWood');
+        addBone(2, 3482, 170);
+        addEnemy('skeleton', 3560, 325, 3260, 3840, -1);
+        addEnemy('ghost', 3460, 325, 3160, 3840, 1);
+
+        // Midnight Pumpkin Patch Finale
+        addGround(4015, 375, 1180, 'spookyTurf');
+        addCrawl(4145, 375, 195, 'ironGate', 76);
+        addDig(4465, 375);
+        addEnemy('pumpkinHead', 4660, 375, 4530, 4960, -1);
+        addEnemy('skeleton', 4840, 375, 4560, 5020, 1);
+        addEnemy('ghost', 4760, 375, 4440, 5040, -1);
+        goal = { x: 5105, y: 323 };
+        width = 5215;
+
+      } else {
+        // ZONE 21 (index === 20): FIREWORK FRENZY — Midnight Festival Pier, Neon Stages & Rocket Chaos!
+        spawn = { x: 65, y: 315 };
+        addGround(0, 375, 840, 'festivalDeck');
+        addDogs(160, 340, 3);
+        addCrawl(335, 375, 185, 'fireworkArch', 74);
+        addDogs(370, 357, 3, 38);
+        addEnemy('firecracker', 655, 375, 540, 815, -1);
+
+        // Festival Pier Stage 1
+        addGround(960, 330, 840, 'festivalDeck');
+        addDogArc(900, 276, 3, 82);
+        addLedge(1160, 225, 185, 'neonStage');
+        addBone(0, 1252, 185);
+        addPower('shield', 1030, 295);
+        addEnemy('partyCannon', 1350, 330, 1020, 1620, 1);
+        addEnemy('sparklerBot', 1520, 330, 1060, 1760, -1);
+
+        // Neon Archway Skywalk
+        addGround(1925, 375, 1140, 'festivalDeck');
+        addCrawl(2065, 375, 195, 'fireworkArch', 74);
+        addLedge(2220, 260, 195, 'neonStage');
+        addDogs(2265, 225, 3);
+        addLedge(2490, 190, 185, 'neonStage');
+        addBone(1, 2582, 150);
+        addPower('pepper', 2010, 340);
+        addEnemy('firecracker', 2460, 375, 2285, 2860, -1);
+        addEnemy('partyCannon', 2840, 375, 2560, 3040, 1);
+        addEnemy('sparklerBot', 2620, 375, 2180, 3000, -1);
+
+        // Grand Fireworks Barge
+        addGround(3190, 320, 760, 'festivalDeck');
+        addDogArc(3128, 265, 3, 84);
+        addLedge(3450, 205, 195, 'neonStage');
+        addBone(2, 3548, 165);
+        addEnemy('firecracker', 3600, 320, 3260, 3900, -1);
+        addEnemy('sparklerBot', 3520, 320, 3220, 3900, 1);
+
+        // Countdown Grand Finale Pier
+        addGround(4075, 375, 1180, 'festivalDeck');
+        addCrawl(4210, 375, 195, 'fireworkArch', 74);
+        addLedge(4490, 250, 200, 'neonStage');
+        addEnemy('partyCannon', 4680, 375, 4440, 5020, -1);
+        addEnemy('firecracker', 4860, 375, 4500, 5080, 1);
+        addEnemy('sparklerBot', 4780, 375, 4460, 5080, -1);
         goal = { x: 5165, y: 323 };
         width = 5275;
       }
@@ -1799,7 +2020,7 @@
       e.baseY = e.y;
       e.baseSpeed = Math.abs(e.vx);
       e.vy = 0;
-      e.maxHp = ['roomba', 'cart', 'ball', 'snowman', 'tiki', 'ufo', 'jester', 'bear', 'cactus', 'evilDachshund'].includes(e.type) ? 2 : 1;
+      e.maxHp = ['roomba', 'cart', 'ball', 'snowman', 'tiki', 'ufo', 'jester', 'bear', 'cactus', 'evilDachshund', 'babyRex', 'triceratops', 'bellhopCart', 'pumpkinHead', 'skeleton', 'sparklerBot', 'partyCannon'].includes(e.type) ? 2 : 1;
       e.hp = e.maxHp;
       e.hitFlash = 0;
       e.invuln = 0;
@@ -1823,7 +2044,7 @@
       player.h = 30;
       player.facing = 1;
       player.onGround = false;
-      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
+      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
       player.crawling = false;
       player.standing = false;
       keys.standToggle = false;
@@ -1831,10 +2052,10 @@
       player.stretchAmount = 0;
       player.dashTimer = 0;
       player.stamina = 100;
-      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber'].includes(coat.id) ? 4 : 3));
+      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber'].includes(coat.id) ? 4 : 3));
       player.invulnTimer = 0;
       player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber'].includes(coat.id);
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber'].includes(coat.id);
       player.hotDogs = 0;
       player.bones = 0;
       player.ridingBall = false;
@@ -2205,7 +2426,7 @@
       const spdScale = Math.min(1.65, 1.0 + minutes * 0.09 + ci * 0.008);
       const cdScale = Math.max(0.6, 1.0 - minutes * 0.05 - ci * 0.004);
       const pickEnemyType = (preferFlyer = false) => {
-        const flyers = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'];
+        const flyers = ['bee', 'bat', 'seagull', 'pigeon', 'ufo', 'pterosaur', 'ghost', 'sparklerBot'];
         const pool = biome.enemies && biome.enemies.length ? biome.enemies : ['squirrel'];
         if (preferFlyer) {
           const found = pool.find(t => flyers.includes(t));
@@ -2219,7 +2440,7 @@
 
       const spawnChunkEnemy = (type, x, groundY, minX, maxX, dir = -1) => {
         const dim = ENEMY_DIMS[type] || ENEMY_DIMS.squirrel;
-        const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'].includes(type);
+        const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo', 'pterosaur', 'ghost', 'sparklerBot'].includes(type);
         const ey = isFlyer ? Math.max(115, groundY - 96) : (groundY - dim.h);
         const e = initEnemy({
           type, x, y: ey, minX, maxX,
@@ -2345,7 +2566,7 @@
       const pool = biome.enemies && biome.enemies.length ? biome.enemies : ['squirrel'];
       const type = pool[Math.floor(Math.random() * pool.length)];
       const dim = ENEMY_DIMS[type] || ENEMY_DIMS.squirrel;
-      const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'].includes(type);
+      const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo', 'pterosaur', 'ghost', 'sparklerBot'].includes(type);
       const minutes = Math.floor(infiniteState.elapsed / 60);
       const spdScale = Math.min(1.75, 1.08 + minutes * 0.1);
       const cdScale = Math.max(0.58, 0.95 - minutes * 0.06);
@@ -2834,7 +3055,7 @@
       const coat = getEquippedCoat();
       let bonus = 0;
       if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil'].includes(coat.id)) bonus = 2;
-      else if (['goldenPup', 'zone_boss', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo'].includes(coat.id)) bonus = 1;
+      else if (['goldenPup', 'zone_boss', 'zone_halloween', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo'].includes(coat.id)) bonus = 1;
       if (bonus > 0) {
         player.hotDogs += bonus;
         saveData.hotDogBank += bonus;
@@ -3027,8 +3248,8 @@
       }
 
       // Dash mechanic
-      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor'].includes(coat.id);
-      const flameDash = ['inferno', 'zone_volcano', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric'].includes(coat.id);
+      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor'].includes(coat.id);
+      const flameDash = ['inferno', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
       if (keys.dashJustPressed) {
         keys.dashJustPressed = false;
@@ -3045,8 +3266,8 @@
       // Horizontal Movement
       let speedMult = 1.0;
       if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown' || coat.id === 'dn_raptor') speedMult *= 1.18;
-      if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'dn_spino') speedMult *= 1.15;
-      if (coat.id === 'dalmatian' || coat.id === 'zone_forest') speedMult *= 1.14;
+      if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'zone_hotel' || coat.id === 'dn_spino') speedMult *= 1.15;
+      if (coat.id === 'dalmatian' || coat.id === 'zone_forest' || coat.id === 'zone_prehistoric') speedMult *= 1.14;
       if (coat.id === 'zone_backyard' || coat.id === 'sp_star' || coat.id === 'fe_valentine' || coat.id === 'fe_july4' || coat.id === 'dn_stego') speedMult *= 1.12;
       if (coat.id === 'zone_snow' || coat.id === 'fh_polka') speedMult *= 1.10;
       if (coat.id === 'fh_cotton') speedMult *= 1.08;
@@ -3054,7 +3275,7 @@
       if (player.ridingBall) speedMult *= 1.24;
       if (isDinoGiant) speedMult *= 1.14;
 
-      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric'].includes(coat.id);
+      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric'].includes(coat.id);
       let inPuddle = false;
       if (!ignorePuddle) {
         for (const pud of zone.puddles) {
@@ -3098,7 +3319,7 @@
         }
       } else {
         // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
-        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
+        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber'].includes(coat.id) ? 3 : 2);
         let jumpPower = 470;
         if (coat.id === 'fh_funhose') jumpPower *= 1.25;
         else if (['fh_clown', 'fe_easter', 'dn_ptero'].includes(coat.id)) jumpPower *= 1.14;
@@ -3138,7 +3359,7 @@
         }
 
         // Gravity & Glide
-        const lowGrav = ['galaxy', 'zone_space', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil'].includes(coat.id);
+        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil'].includes(coat.id);
         const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero'].includes(coat.id);
         let grav = lowGrav ? 880 : 1220;
         if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
@@ -3157,7 +3378,7 @@
       }
 
       // Digging through soft dirt blocks
-      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo'].includes(coat.id);
+      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo'].includes(coat.id);
       const digBox = { x: player.x - 10, y: player.y - 4, w: player.w + 20, h: player.h + 8 };
       for (const d of zone.dirtBlocks) {
         if (!d.dug && rectOverlap(digBox, d) && (keys.down || player.dashTimer > 0 || autoDig)) {
@@ -3220,8 +3441,8 @@
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
-      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto'].includes(coat.id);
-      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber'].includes(coat.id) ? 2 : 1;
+      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto'].includes(coat.id);
+      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber'].includes(coat.id) ? 2 : 1;
       const pcx = player.x + player.w / 2;
       const pcy = player.y + player.h / 2;
 
@@ -3777,6 +3998,228 @@
               spawnPopup(ecx, e.y - 12, 'GRRR!', '#ef4444');
             }
           }
+        } else if (e.type === 'babyRex') {
+          if (e.state === 'roar') {
+            e.stateTimer -= dt;
+            e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) {
+              e.state = 'charge';
+              e.stateTimer = 0.95;
+              e.vx = e.chargeDir * e.baseSpeed * 2.15;
+              addShake(3, 0.12);
+            }
+          } else if (e.state === 'charge') {
+            e.stateTimer -= dt;
+            e.x += e.vx * dt;
+            e.y = e.baseY - Math.abs(Math.sin(timeElapsed * 15)) * 10;
+            if (e.x < e.minX) { e.x = e.minX; e.state = 'patrol'; e.vx = e.baseSpeed; }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.state = 'patrol'; e.vx = -e.baseSpeed; }
+            if (e.stateTimer <= 0) { e.state = 'patrol'; e.y = e.baseY; e.vx = e.chargeDir * e.baseSpeed; e.actionCooldown = 2.0; }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            if (distToPlayer < 225 && Math.abs(pcy - ecy) < 82 && e.actionCooldown <= 0) {
+              e.state = 'roar'; e.stateTimer = 0.45; e.telegraphTimer = 0.45;
+              sfx.playBossRoar(); spawnPopup(ecx, e.y - 12, 'RAWR!', '#22c55e');
+            }
+          }
+        } else if (e.type === 'pterosaur') {
+          if (e.state === 'telegraph') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) { e.state = 'dive'; e.vx = e.chargeDir * e.baseSpeed * 1.5; e.vy = 255; }
+          } else if (e.state === 'dive') {
+            e.x += e.vx * dt; e.y += e.vy * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+            if (e.y >= Math.min(345, e.baseY + 95)) { e.state = 'rise'; e.vy = -195; }
+          } else if (e.state === 'rise') {
+            e.x += e.vx * 0.75 * dt; e.y += e.vy * dt;
+            if (e.y <= e.baseY) { e.y = e.baseY; e.vy = 0; e.state = 'patrol'; e.vx = e.chargeDir * e.baseSpeed; e.actionCooldown = 2.3; }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            e.y = e.baseY + Math.sin(timeElapsed * 5 + e.minX) * 14;
+            if (distToPlayer < 150 && pcy > ecy && e.actionCooldown <= 0) {
+              e.state = 'telegraph'; e.stateTimer = 0.36; e.telegraphTimer = 0.36;
+              sfx.playPop(); spawnPopup(ecx, e.y - 12, 'SCREECH!', '#f97316');
+            }
+          }
+        } else if (e.type === 'triceratops') {
+          e.stateTimer -= dt;
+          if (e.stateTimer <= 0) {
+            e.state = e.state === 'guard' ? 'patrol' : 'guard';
+            e.stateTimer = e.state === 'guard' ? 1.45 : 2.2;
+            if (e.state === 'guard') { sfx.playPop(); spawnPopup(ecx, e.y - 14, 'HORN GUARD!', '#fde047'); }
+          }
+          if (e.state !== 'guard') {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+          }
+        } else if (e.type === 'bellhopCart') {
+          if (e.state === 'beep') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) { e.state = 'zoom'; e.stateTimer = 0.95; e.vx = e.chargeDir * e.baseSpeed * 2.1; sfx.playDash(); }
+          } else if (e.state === 'zoom') {
+            e.stateTimer -= dt; e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.state = 'patrol'; e.vx = e.baseSpeed; }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.state = 'patrol'; e.vx = -e.baseSpeed; }
+            if (e.stateTimer <= 0) { e.state = 'patrol'; e.vx = e.chargeDir * e.baseSpeed; e.actionCooldown = 2.1; }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            if (distToPlayer < 220 && Math.abs(pcy - ecy) < 70 && e.actionCooldown <= 0) {
+              e.state = 'beep'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
+              sfx.playHonk(); spawnPopup(ecx, e.y - 12, 'BEEP BEEP!', '#facc15');
+            }
+          }
+        } else if (e.type === 'angryMaid') {
+          if (e.state === 'windup') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) {
+              projectiles.push({ x: ecx + dirToPlayer * 12, y: e.y + 10, vx: dirToPlayer * 185, vy: -195, r: 7, kind: 'soap', life: 2.5 });
+              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.1;
+            }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            if (distToPlayer < 250 && e.actionCooldown <= 0) {
+              e.state = 'windup'; e.stateTimer = 0.4; e.telegraphTimer = 0.4;
+              spawnPopup(ecx, e.y - 12, 'SWEEP!', '#7dd3fc');
+            }
+          }
+        } else if (e.type === 'flyingPillow') {
+          e.x += e.vx * dt;
+          if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+          if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+          e.chargeDir = e.vx >= 0 ? 1 : -1;
+          const prevP = Math.sin((timeElapsed - dt) * 6.8 + e.minX);
+          const curP = Math.sin(timeElapsed * 6.8 + e.minX);
+          if ((prevP < 0 && curP >= 0) || (prevP > 0 && curP <= 0)) e.squash = 0.76;
+          e.y = e.baseY - Math.abs(curP) * 46;
+        } else if (e.type === 'ghost') {
+          if (e.state === 'boo') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) { e.state = 'swoop'; e.stateTimer = 0.7; e.vx = e.chargeDir * e.baseSpeed * 2.4; }
+          } else if (e.state === 'swoop') {
+            e.stateTimer -= dt; e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.state = 'patrol'; e.vx = e.baseSpeed; }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.state = 'patrol'; e.vx = -e.baseSpeed; }
+            if (e.stateTimer <= 0) { e.state = 'patrol'; e.vx = e.chargeDir * e.baseSpeed; e.actionCooldown = 2.2; }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            e.y = e.baseY + Math.sin(timeElapsed * 4.8 + e.minX) * 18;
+            if (distToPlayer < 210 && Math.abs(pcy - ecy) < 95 && e.actionCooldown <= 0) {
+              e.state = 'boo'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
+              sfx.playBuzz(); spawnPopup(ecx, e.y - 12, 'BOO! 👻', '#c084fc');
+            }
+          }
+        } else if (e.type === 'pumpkinHead') {
+          if (e.state === 'windup') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) {
+              projectiles.push({ x: ecx + dirToPlayer * 10, y: e.y + 8, vx: dirToPlayer * 185, vy: -245, r: 6.5, kind: 'pumpkinOrb', life: 2.6 });
+              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.1;
+            }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            e.y = e.baseY - Math.abs(Math.sin(timeElapsed * 6.5 + e.minX)) * 18;
+            if (distToPlayer < 260 && e.actionCooldown <= 0) {
+              e.state = 'windup'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
+              spawnPopup(ecx, e.y - 12, 'HEEHEE!', '#fb923c');
+            }
+          }
+        } else if (e.type === 'skeleton') {
+          if (e.state === 'windup') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) {
+              projectiles.push({ x: ecx + dirToPlayer * 12, y: e.y + 12, vx: dirToPlayer * 245, vy: 0, r: 6.5, kind: 'boneShot', life: 2.0, noGrav: true });
+              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.2;
+            }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            if (distToPlayer < 265 && Math.abs(pcy - ecy) < 80 && e.actionCooldown <= 0) {
+              e.state = 'windup'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
+              spawnPopup(ecx, e.y - 12, 'RATTLE!', '#e2e8f0');
+            }
+          }
+        } else if (e.type === 'firecracker') {
+          if (e.state === 'fuse') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) { e.state = 'zip'; e.stateTimer = 0.72; e.vx = e.chargeDir * e.baseSpeed * 2.55; sfx.playDash(); }
+          } else if (e.state === 'zip') {
+            e.stateTimer -= dt; e.x += e.vx * dt;
+            if (Math.random() < 18 * dt) spawnParticles(ecx, ecy, '#fde047', 1, 80, 2.5);
+            if (e.x < e.minX) { e.x = e.minX; e.state = 'patrol'; e.vx = e.baseSpeed; }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.state = 'patrol'; e.vx = -e.baseSpeed; }
+            if (e.stateTimer <= 0) { e.state = 'patrol'; e.vx = e.chargeDir * e.baseSpeed; e.actionCooldown = 2.0; }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            if (distToPlayer < 235 && Math.abs(pcy - ecy) < 75 && e.actionCooldown <= 0) {
+              e.state = 'fuse'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
+              sfx.playBuzz(); spawnPopup(ecx, e.y - 12, 'FZZZT! 🧨', '#fde047');
+            }
+          }
+        } else if (e.type === 'sparklerBot') {
+          if (e.state === 'chargeSpark') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) {
+              const dx = pcx - ecx, dy = pcy - ecy;
+              const len = Math.max(1, Math.hypot(dx, dy));
+              projectiles.push({ x: ecx, y: ecy, vx: (dx / len) * 235, vy: (dy / len) * 235, r: 6.5, kind: 'sparkStar', life: 2.3, noGrav: true });
+              sfx.playLaser(); e.state = 'patrol'; e.actionCooldown = 2.2;
+            }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            e.y = e.baseY + Math.sin(timeElapsed * 5.2 + e.minX) * 15;
+            if (distToPlayer < 275 && e.actionCooldown <= 0) {
+              e.state = 'chargeSpark'; e.stateTimer = 0.44; e.telegraphTimer = 0.44;
+              spawnPopup(ecx, e.y - 12, 'SPARKLE! ✨', '#38bdf8');
+            }
+          }
+        } else if (e.type === 'partyCannon') {
+          if (e.state === 'aim') {
+            e.stateTimer -= dt; e.chargeDir = dirToPlayer;
+            if (e.stateTimer <= 0) {
+              for (let k = -1; k <= 1; k += 2) {
+                projectiles.push({ x: ecx, y: e.y - 2, vx: dirToPlayer * (120 + k * 45), vy: -290, r: 6.5, kind: 'sparkStar', life: 2.6 });
+              }
+              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.3;
+            }
+          } else {
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed); }
+            e.chargeDir = e.vx >= 0 ? 1 : -1;
+            if (distToPlayer < 265 && e.actionCooldown <= 0) {
+              e.state = 'aim'; e.stateTimer = 0.48; e.telegraphTimer = 0.48;
+              spawnPopup(ecx, e.y - 14, 'BOOM! 🎆', '#f472b6');
+            }
+          }
         }
 
         // Skip combat if mole or sandMole is burrowed
@@ -3784,9 +4227,9 @@
 
         // Stretch KO check
         if (stretchBox && e.invuln <= 0 && rectOverlap(stretchBox, e)) {
-          if ((e.type === 'crab' || e.type === 'cactus') && e.state === 'guard') {
+          if ((e.type === 'crab' || e.type === 'cactus' || e.type === 'triceratops') && e.state === 'guard') {
             sfx.playPop();
-            spawnPopup(e.x + 16, e.y - 10, e.type === 'cactus' ? 'PRICKLY!' : 'CLAMPED!', '#f87171');
+            spawnPopup(e.x + 16, e.y - 10, e.type === 'cactus' ? 'PRICKLY!' : (e.type === 'triceratops' ? 'HORN BLOCK!' : 'CLAMPED!'), '#f87171');
             e.invuln = 0.4;
           } else {
             e.hp -= 1;
@@ -3819,7 +4262,7 @@
             spawnPopup(e.x + e.w / 2, e.y - 10, isDinoGiant ? '🦖 SQUISH!' : (ballRolling ? 'BALL ROLL KO!' : 'DASH SMASH!'), isDinoGiant ? '#f97316' : '#fde047');
             rewardKO(e.x + e.w / 2, e.y);
           } else if (stomping) {
-            if ((e.type === 'crab' || e.type === 'cactus') && e.state === 'guard') {
+            if ((e.type === 'crab' || e.type === 'cactus' || e.type === 'triceratops') && e.state === 'guard') {
               damagePlayer(false);
             } else {
               e.hp -= 1;
@@ -4310,6 +4753,10 @@
       else if (theme === 'forest') { sky.addColorStop(0, '#064e3b'); sky.addColorStop(0.5, '#15803d'); sky.addColorStop(1, '#bbf7d0'); }
       else if (theme === 'desert') { sky.addColorStop(0, '#ea580c'); sky.addColorStop(0.45, '#f59e0b'); sky.addColorStop(1, '#fef08a'); }
       else if (theme === 'yellowRooms') { sky.addColorStop(0, '#ca8a04'); sky.addColorStop(0.55, '#eab308'); sky.addColorStop(1, '#a16207'); }
+      else if (theme === 'prehistoricPlains') { sky.addColorStop(0, '#0f766e'); sky.addColorStop(0.5, '#f59e0b'); sky.addColorStop(1, '#fde68a'); }
+      else if (theme === 'hotelHavoc') { sky.addColorStop(0, '#450a0a'); sky.addColorStop(0.5, '#7f1d1d'); sky.addColorStop(1, '#991b1b'); }
+      else if (theme === 'halloweenHaunts') { sky.addColorStop(0, '#090418'); sky.addColorStop(0.52, '#2e1065'); sky.addColorStop(1, '#581c87'); }
+      else if (theme === 'fireworkFrenzy') { sky.addColorStop(0, '#020617'); sky.addColorStop(0.55, '#1e1b4b'); sky.addColorStop(1, '#4c1d95'); }
       else { sky.addColorStop(0, '#052e16'); sky.addColorStop(0.55, '#166534'); sky.addColorStop(1, '#854d0e'); }
 
       ctx.fillStyle = sky;
@@ -4345,6 +4792,42 @@
         // Baseboard molding
         ctx.fillStyle = '#713f12';
         ctx.fillRect(0, 362, viewWidth, 14);
+      }
+
+      // Grand Hotel Havoc Interior Backdrop (Damask Burgundy Wallpaper, Crown Molding & Crystal Chandeliers)
+      if (theme === 'hotelHavoc') {
+        const hScroll = cameraX * 0.24;
+        // Luxury vertical crimson-gold damask stripes
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.1)';
+        for (let wx = -36; wx < viewWidth + 36; wx += 32) {
+          ctx.fillRect(wx - (hScroll % 32), 48, 12, LOGICAL_HEIGHT - 48);
+        }
+        // Ornate wood wainscot & gold chair rail
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(0, 290, viewWidth, 90);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(0, 286, viewWidth, 6);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(0, 0, viewWidth, 42);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(0, 38, viewWidth, 5);
+        // Hanging Crystal Chandeliers with warm golden glow
+        for (let i = -1; i < Math.ceil(viewWidth / 250) + 2; i++) {
+          const cx = i * 250 - (hScroll % 250) + 120;
+          const glow = ctx.createRadialGradient(cx, 82, 8, cx, 82, 95);
+          glow.addColorStop(0, 'rgba(254, 240, 138, 0.42)');
+          glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, 82, 95, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx, 38); ctx.lineTo(cx, 72); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, 72, 26, 0.15, Math.PI - 0.15); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          for (const bx of [-24, -12, 0, 12, 24]) {
+            ctx.beginPath(); ctx.arc(cx + bx, 72 + Math.abs(bx) * 0.25, 3.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.8)';
+          ctx.beginPath(); ctx.moveTo(cx - 12, 94); ctx.lineTo(cx, 108); ctx.lineTo(cx + 12, 94); ctx.closePath(); ctx.fill();
+        }
       }
 
       // Inside of Circus Tent Backdrop (Funhouse & Big Top Boss)
@@ -4437,7 +4920,59 @@
           if (ax === 0) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
         }
         ctx.stroke();
-      } else if (theme !== 'burrow' && theme !== 'volcano' && theme !== 'funhouse' && theme !== 'bossFunhouse' && theme !== 'yellowRooms') {
+      } else if (theme === 'halloweenHaunts') {
+        // Twinkling spooky stars + huge glowing harvest moon + drifting dark purple clouds
+        for (let i = 0; i < 38; i++) {
+          const sx = ((i * 157 - cameraX * 0.06) % (viewWidth + 40) + viewWidth + 40) % (viewWidth + 40) - 20;
+          const sy = 14 + (i * 47) % 190;
+          const tw = 0.45 + Math.sin(timeElapsed * 3.5 + i) * 0.45;
+          ctx.fillStyle = `rgba(254,240,138,${tw.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, (i % 5 === 0 ? 2 : 1.1), 0, Math.PI * 2); ctx.fill();
+        }
+        const mx = viewWidth * 0.78, my = 84;
+        const mGlow = ctx.createRadialGradient(mx, my, 18, mx, my, 82);
+        mGlow.addColorStop(0, 'rgba(251, 146, 60, 0.48)');
+        mGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = mGlow; ctx.beginPath(); ctx.arc(mx, my, 82, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(mx, my, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.22)';
+        ctx.beginPath(); ctx.arc(mx - 10, my - 6, 8, 0, Math.PI * 2); ctx.arc(mx + 12, my + 8, 10, 0, Math.PI * 2); ctx.arc(mx + 4, my - 15, 5, 0, Math.PI * 2); ctx.fill();
+        for (let c = 0; c < 4; c++) {
+          const cx = ((c * 235 - cameraX * 0.1 + timeElapsed * 10) % (viewWidth + 140) + viewWidth + 140) % (viewWidth + 140) - 70;
+          drawCloud(cx, 62 + (c % 2) * 34, 0.9, 'rgba(59, 7, 100, 0.65)');
+        }
+      } else if (theme === 'fireworkFrenzy') {
+        // Starry festival night + live bursting multicolored sky fireworks!
+        for (let i = 0; i < 46; i++) {
+          const sx = ((i * 167 - cameraX * 0.06) % (viewWidth + 40) + viewWidth + 40) % (viewWidth + 40) - 20;
+          const sy = 14 + (i * 51) % 210;
+          const tw = 0.45 + Math.sin(timeElapsed * 4.5 + i) * 0.45;
+          ctx.fillStyle = `rgba(255,255,255,${tw.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, (i % 4 === 0 ? 2 : 1.1), 0, Math.PI * 2); ctx.fill();
+        }
+        const fwCols = ['#f43f5e', '#facc15', '#38bdf8', '#c084fc', '#4ade80'];
+        for (let f = 0; f < 5; f++) {
+          const cycle = (timeElapsed * 0.65 + f * 0.23) % 1;
+          const fx = ((f * 210 + 95 - cameraX * 0.08) % (viewWidth + 120) + viewWidth + 120) % (viewWidth + 120) - 60;
+          const fy = 58 + (f % 3) * 44;
+          const rad = 10 + cycle * 46;
+          const alpha = Math.max(0, 1 - cycle * 1.15);
+          const col = fwCols[f % fwCols.length];
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+          for (let ray = 0; ray < 10; ray++) {
+            const ang = (ray / 10) * Math.PI * 2 + f * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(fx + Math.cos(ang) * rad * 0.45, fy + Math.sin(ang) * rad * 0.45);
+            ctx.lineTo(fx + Math.cos(ang) * rad, fy + Math.sin(ang) * rad);
+            ctx.stroke();
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath(); ctx.arc(fx + Math.cos(ang) * rad, fy + Math.sin(ang) * rad, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      } else if (theme !== 'burrow' && theme !== 'volcano' && theme !== 'funhouse' && theme !== 'bossFunhouse' && theme !== 'yellowRooms' && theme !== 'hotelHavoc') {
         const sunColor = theme === 'city' ? '#fb923c' : '#fef08a';
         ctx.fillStyle = sunColor;
         ctx.beginPath(); ctx.arc(viewWidth * 0.82, 74, 30, 0, Math.PI * 2); ctx.fill();
@@ -4729,6 +5264,96 @@
             ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
             drawRoundedRect(bx + 132, 274, 12, 13, 2); ctx.stroke();
           }
+        } else if (theme === 'prehistoricPlains') {
+          // Smoking distant Jurassic volcano, lush prehistoric cycad palms & giant ferns
+          ctx.fillStyle = '#7c2d12';
+          ctx.beginPath(); ctx.moveTo(bx + 10, 385); ctx.lineTo(bx + 92, 182); ctx.lineTo(bx + 132, 182); ctx.lineTo(bx + 216, 385); ctx.closePath(); ctx.fill();
+          // Glowing lava rim & rising smoke puffs
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.ellipse(bx + 112, 182, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(226,232,240,0.45)';
+          const smokeLift = (timeElapsed * 18 + i * 25) % 40;
+          ctx.beginPath(); ctx.arc(bx + 106, 164 - smokeLift * 0.6, 14, 0, Math.PI * 2); ctx.arc(bx + 124, 150 - smokeLift, 18, 0, Math.PI * 2); ctx.fill();
+          // Prehistoric palm cycad tree
+          ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 206, 265, 16, 112);
+          ctx.fillStyle = '#15803d';
+          for (let f = -2; f <= 2; f++) {
+            ctx.beginPath(); ctx.ellipse(bx + 214 + f * 16, 266 + Math.abs(f) * 6, 22, 8, f * 0.36, 0, Math.PI * 2); ctx.fill();
+          }
+          // Lush jungle hills & giant ferns
+          ctx.fillStyle = '#166534';
+          ctx.beginPath(); ctx.arc(bx + 65, 390, 95, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.ellipse(bx + 36, 354, 24, 9, -0.45, 0, Math.PI * 2); ctx.ellipse(bx + 62, 354, 24, 9, 0.45, 0, Math.PI * 2); ctx.fill();
+        } else if (theme === 'hotelHavoc') {
+          // Luxury numbered hotel room doors, gold wall sconces & velvet hallway drapes
+          const roomNum = 101 + ((i % 24) + 24) % 24;
+          // Ornate mahogany hotel door
+          ctx.fillStyle = '#5c2410'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+          ctx.fillRect(bx + 36, 178, 72, 182); ctx.strokeRect(bx + 36, 178, 72, 182);
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+          ctx.strokeRect(bx + 46, 192, 52, 62); ctx.strokeRect(bx + 46, 266, 52, 78);
+          // Gold door number plaque & knob
+          ctx.fillStyle = '#fbbf24'; drawRoundedRect(bx + 56, 206, 32, 16, 3);
+          ctx.fillStyle = '#451a03'; ctx.font = 'bold 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(String(roomNum), bx + 72, 218);
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bx + 96, 272, 4, 0, Math.PI * 2); ctx.fill();
+          // Brass wall sconce lamp
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.32)'; ctx.beginPath(); ctx.arc(bx + 152, 212, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(bx + 149, 214, 6, 22);
+          ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.moveTo(bx + 142, 216); ctx.lineTo(bx + 146, 198); ctx.lineTo(bx + 158, 198); ctx.lineTo(bx + 162, 216); ctx.closePath(); ctx.fill();
+          // Golden elevator archway
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+          ctx.fillRect(bx + 188, 168, 60, 192); ctx.strokeRect(bx + 188, 168, 60, 192);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(bx + 194, 174, 22, 184); ctx.fillRect(bx + 220, 174, 22, 184);
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(bx + 218, 154, 14, Math.PI, 0); ctx.fill();
+        } else if (theme === 'halloweenHaunts') {
+          // Spooky haunted manor silhouette, gnarled dead tree, gravestones & glowing jack-o'-lantern
+          ctx.fillStyle = '#1e1b4b';
+          ctx.fillRect(bx + 24, 210, 92, 165);
+          ctx.beginPath(); ctx.moveTo(bx + 14, 214); ctx.lineTo(bx + 70, 150); ctx.lineTo(bx + 126, 214); ctx.closePath(); ctx.fill();
+          ctx.fillRect(bx + 94, 158, 28, 70);
+          ctx.beginPath(); ctx.moveTo(bx + 88, 160); ctx.lineTo(bx + 108, 120); ctx.lineTo(bx + 128, 160); ctx.closePath(); ctx.fill();
+          // Eerie glowing amber haunted windows
+          ctx.fillStyle = '#fb923c';
+          ctx.fillRect(bx + 42, 232, 16, 24); ctx.fillRect(bx + 78, 232, 16, 24);
+          ctx.fillRect(bx + 102, 172, 12, 18);
+          // Twisted dead tree silhouette
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx + 178, 374); ctx.quadraticCurveTo(bx + 170, 310, bx + 186, 250); ctx.stroke();
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(bx + 178, 294); ctx.lineTo(bx + 152, 266); ctx.moveTo(bx + 182, 274); ctx.lineTo(bx + 210, 246); ctx.stroke();
+          // Gravestone + glowing jack-o'-lantern
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.arc(bx + 224, 344, 14, Math.PI, 0); ctx.lineTo(bx + 238, 374); ctx.lineTo(bx + 210, 374); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(bx + 148, 362, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(bx + 142, 358, 4, 3); ctx.fillRect(bx + 150, 358, 4, 3); ctx.fillRect(bx + 144, 364, 8, 2.5);
+        } else if (theme === 'fireworkFrenzy') {
+          // Glowing midnight festival skyline, pier light garlands & festive towers
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(bx + 16, 226, 62, 150);
+          ctx.fillRect(bx + 92, 186, 56, 190);
+          ctx.fillRect(bx + 162, 242, 74, 134);
+          // Colorful lit festival skyline windows
+          const winCols = ['#fde047', '#38bdf8', '#f472b6', '#4ade80'];
+          for (let wy = 200; wy < 355; wy += 22) {
+            ctx.fillStyle = winCols[((wy / 22) + i) % winCols.length | 0];
+            ctx.fillRect(bx + 104, wy, 10, 10); ctx.fillRect(bx + 124, wy, 10, 10);
+            if (wy >= 240) {
+              ctx.fillRect(bx + 28, wy, 10, 10); ctx.fillRect(bx + 50, wy, 10, 10);
+              ctx.fillRect(bx + 176, wy + 12, 12, 10); ctx.fillRect(bx + 206, wy + 12, 12, 10);
+            }
+          }
+          // Glowing pier lantern garland arch
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bx, 178); ctx.quadraticCurveTo(bx + 130, 220, bx + 260, 178); ctx.stroke();
+          for (let l = 1; l <= 5; l++) {
+            const t = l / 6;
+            const lx = bx + t * 260;
+            const ly = 178 + Math.sin(t * Math.PI) * 24;
+            ctx.fillStyle = winCols[(l + i) % winCols.length];
+            ctx.beginPath(); ctx.arc(lx, ly + 4, 5, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (theme === 'boss') {
           // Ancient oak trunk & royal banners
           ctx.fillStyle = '#5c3317'; ctx.fillRect(bx + 36, 120, 48, 260);
@@ -4990,6 +5615,39 @@
           const dy = 70 + ((i * 73 + Math.sin(timeElapsed * 1.4 + i) * 14) % 300);
           ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
         }
+      } else if (theme === 'prehistoricPlains') {
+        // Drifting golden jungle pollen spores & warm volcanic embers
+        for (let i = 0; i < 20; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(251, 146, 60, 0.78)' : 'rgba(254, 240, 138, 0.65)';
+          const sx = ((i * 139 + timeElapsed * 22 + Math.sin(timeElapsed * 2 + i) * 16) % viewWidth);
+          const sy = LOGICAL_HEIGHT - ((i * 79 + timeElapsed * 42) % LOGICAL_HEIGHT);
+          ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (theme === 'hotelHavoc') {
+        // Sparkling golden chandelier dust motes
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.52)';
+        for (let i = 0; i < 18; i++) {
+          const dx = ((i * 119 + Math.sin(timeElapsed * 1.6 + i) * 18) % viewWidth);
+          const dy = 52 + ((i * 67 + timeElapsed * 16) % 320);
+          ctx.beginPath(); ctx.arc(dx, dy, 2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (theme === 'halloweenHaunts') {
+        // Drifting eerie graveyard wisps & glowing purple mist
+        for (let i = 0; i < 16; i++) {
+          const wx = ((i * 149 + timeElapsed * 24 + Math.sin(timeElapsed * 2 + i) * 22) % viewWidth);
+          const wy = 90 + ((i * 61 + Math.cos(timeElapsed * 1.7 + i) * 20) % 270);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(192, 132, 252, 0.45)' : 'rgba(103, 232, 249, 0.42)';
+          ctx.beginPath(); ctx.arc(wx, wy, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (theme === 'fireworkFrenzy') {
+        // Falling multicolored glittering firework sparks!
+        const spCols = ['#f43f5e', '#facc15', '#38bdf8', '#c084fc', '#4ade80'];
+        for (let i = 0; i < 28; i++) {
+          ctx.fillStyle = spCols[i % spCols.length];
+          const fx = ((i * 107 + Math.sin(timeElapsed * 3 + i) * 18) % viewWidth);
+          const fy = ((i * 71 + timeElapsed * 68) % LOGICAL_HEIGHT);
+          ctx.beginPath(); ctx.arc(fx, fy, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (theme === 'backyard' || theme === 'parkRoom' || theme === 'bossTony') {
         const houseScreenX = (theme === 'parkRoom' && zone.houseStartX != null) ? (zone.houseStartX - cameraX) : Infinity;
         // Fast-scrolling swaying foreground grass tufts (Park side only)
@@ -5233,6 +5891,120 @@
               ctx.fillStyle = '#f97316'; ctx.fillRect(wx + 5, wy - 3.5, 4, 2.5);
             }
           }
+        } else if (p.type === 'dinoPlains') {
+          ctx.fillStyle = '#7c2d12'; ctx.strokeStyle = '#431407'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 6); ctx.stroke();
+          ctx.fillStyle = '#16a34a'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 12);
+          ctx.fillStyle = '#4ade80'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 5);
+          ctx.fillStyle = '#a16207';
+          for (let rx = p.x + 24; rx < p.x + p.w - 20; rx += 56) {
+            ctx.beginPath(); ctx.ellipse(rx, p.y + 26, 7, 4, 0.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (p.type === 'dinoRibs') {
+          // Giant curved ivory dinosaur fossil ribcage arch to crawl under!
+          ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 10); ctx.stroke();
+          ctx.fillStyle = '#d97706'; ctx.fillRect(p.x + 4, p.y + 3, p.w - 8, 6);
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.4;
+          for (let bx = p.x + 18; bx < p.x + p.w - 12; bx += 22) {
+            ctx.beginPath(); ctx.moveTo(bx, p.y + 8); ctx.quadraticCurveTo(bx - 5, p.y + p.h * 0.55, bx + 4, p.y + p.h - 2); ctx.stroke();
+          }
+        } else if (p.type === 'dinoStone') {
+          ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#292524'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 7); ctx.stroke();
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 6);
+          ctx.fillStyle = '#f59e0b';
+          for (let ax = p.x + 26; ax < p.x + p.w - 20; ax += 64) {
+            ctx.beginPath(); ctx.arc(ax, p.y + p.h * 0.62, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (p.type === 'hotelCarpet') {
+          ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 4); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 12);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(p.x + 2, p.y + 12, p.w - 4, 3.5);
+          for (let dx = p.x + 20; dx < p.x + p.w - 18; dx += 36) {
+            ctx.beginPath();
+            ctx.moveTo(dx, p.y + 20); ctx.lineTo(dx + 7, p.y + 27); ctx.lineTo(dx, p.y + 34); ctx.lineTo(dx - 7, p.y + 27);
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (p.type === 'luggageCart') {
+          // Brass bellhop luggage cart loaded with colorful vintage suitcases!
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 8); ctx.stroke();
+          const bagCols = ['#2563eb', '#16a34a', '#9333ea', '#dc2626'];
+          for (let lx = p.x + 10, bi = 0; lx < p.x + p.w - 30; lx += 38, bi++) {
+            ctx.fillStyle = bagCols[bi % bagCols.length]; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+            drawRoundedRect(lx, p.y + 8, 32, Math.max(14, p.h - 16), 4); ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.fillRect(lx + 11, p.y + 4, 10, 4);
+          }
+          ctx.fillStyle = '#fde047'; ctx.fillRect(p.x + 2, p.y + p.h - 7, p.w - 4, 5);
+        } else if (p.type === 'hotelBalcony') {
+          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 5); ctx.stroke();
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 5);
+          for (let bx = p.x + 14; bx < p.x + p.w - 10; bx += 22) {
+            ctx.fillRect(bx, p.y + 7, 3.5, p.h - 9);
+          }
+        } else if (p.type === 'spookyTurf') {
+          ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#090418'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 6); ctx.stroke();
+          ctx.fillStyle = '#581c87'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 12);
+          ctx.fillStyle = '#84cc16'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 4);
+          ctx.fillStyle = '#475569';
+          for (let sx = p.x + 26; sx < p.x + p.w - 22; sx += 58) {
+            ctx.beginPath(); ctx.ellipse(sx, p.y + 28, 8, 4.5, -0.15, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (p.type === 'ironGate') {
+          // Haunted wrought-iron gate obstacle with pointed spears & corner cobweb!
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 4); ctx.stroke();
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(p.x + 3, p.y + 8, p.w - 6, 5); ctx.fillRect(p.x + 3, p.y + p.h - 10, p.w - 6, 5);
+          ctx.fillStyle = '#94a3b8';
+          for (let gx = p.x + 12; gx < p.x + p.w - 10; gx += 18) {
+            ctx.fillRect(gx, p.y + 4, 3.5, p.h - 6);
+          }
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x + 4, p.y + 4); ctx.lineTo(p.x + 24, p.y + 22);
+          ctx.moveTo(p.x + 4, p.y + 18); ctx.quadraticCurveTo(p.x + 14, p.y + 16, p.x + 18, p.y + 4);
+          ctx.stroke();
+        } else if (p.type === 'hauntedWood') {
+          ctx.fillStyle = '#4c1d95'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 5); ctx.stroke();
+          ctx.fillStyle = '#6d28d9'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 6);
+          ctx.fillStyle = '#a3e635';
+          for (let mx = p.x + 18; mx < p.x + p.w - 18; mx += 44) {
+            ctx.fillRect(mx, p.y + 2, 12, 3.5);
+          }
+        } else if (p.type === 'festivalDeck') {
+          ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 5); ctx.stroke();
+          ctx.fillStyle = '#312e81'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, 12);
+          // Neon festival trim lights
+          const ledCols = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80'];
+          for (let lx = p.x + 14, li = 0; lx < p.x + p.w - 10; lx += 24, li++) {
+            ctx.fillStyle = ledCols[(li + Math.floor(timeElapsed * 4)) % ledCols.length];
+            ctx.beginPath(); ctx.arc(lx, p.y + 9, 3.4, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (p.type === 'fireworkArch') {
+          // Glowing Neon Star Celebration Archway to crawl under!
+          ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 10); ctx.stroke();
+          const stCols = ['#f43f5e', '#fde047', '#38bdf8', '#c084fc'];
+          for (let sx = p.x + 18, si = 0; sx < p.x + p.w - 14; sx += 28, si++) {
+            ctx.fillStyle = stCols[(si + Math.floor(timeElapsed * 6)) % stCols.length];
+            ctx.beginPath(); ctx.arc(sx, p.y + p.h * 0.5, 5.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(sx, p.y + p.h * 0.5, 2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (p.type === 'neonStage') {
+          ctx.fillStyle = '#4c1d95'; ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 2.2;
+          drawRoundedRect(p.x, p.y, p.w, p.h, 6); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(p.x + 3, p.y + 2, p.w - 6, 4.5);
+          for (let bx = p.x + 12, bi = 0; bx < p.x + p.w - 10; bx += 20, bi++) {
+            ctx.fillStyle = (Math.floor(timeElapsed * 7 + bi) % 2 === 0) ? '#fde047' : '#f472b6';
+            ctx.beginPath(); ctx.arc(bx, p.y + p.h - 7, 3, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (p.type === 'couch') {
           ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2;
           drawRoundedRect(p.x, p.y, p.w, p.h, 14); ctx.stroke();
@@ -5458,7 +6230,7 @@
         }
 
         // Ground contact shadow for grounded enemies
-        if (!['bee', 'bat', 'seagull', 'pigeon', 'ufo'].includes(e.type)) {
+        if (!['bee', 'bat', 'seagull', 'pigeon', 'ufo', 'pterosaur', 'ghost', 'sparklerBot'].includes(e.type)) {
           ctx.fillStyle = 'rgba(0,0,0,0.24)';
           ctx.beginPath(); ctx.ellipse(cx, e.baseY + e.h + 1, e.w * 0.48, 4, 0, 0, Math.PI * 2); ctx.fill();
         }
@@ -6269,6 +7041,223 @@
           // Classic floppy dachshund ear
           ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6;
           drawRoundedRect(10.5, -7, 6.8, 13.5, 3.4); ctx.stroke();
+        } else if (e.type === 'babyRex') {
+          const chomp = (e.state === 'chomp' || e.state === 'roar') ? 4.5 : 0;
+          // Wagging dino tail
+          ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(-24, -1 + Math.sin(timeElapsed * 12) * 3); ctx.lineTo(-12, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Stompy dino legs
+          ctx.fillStyle = '#166534';
+          drawRoundedRect(-9 - step, 8, 8, 10, 3); ctx.stroke();
+          drawRoundedRect(2 + step, 8, 8, 10, 3); ctx.stroke();
+          // Plump emerald T-Rex body with cream belly & orange dorsal stripes
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath(); ctx.ellipse(-1, 3, 13, 11, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(4, 5, 7, 8, -0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(-12, -5); ctx.lineTo(-7, -10); ctx.lineTo(-4, -4); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(0, -13); ctx.lineTo(3, -6); ctx.closePath(); ctx.fill();
+          // Tiny T-Rex arms
+          ctx.fillStyle = '#15803d'; drawRoundedRect(7, 2, 7, 3.5, 1.5); ctx.stroke();
+          // Big blocky T-Rex head & chomping jaw!
+          ctx.fillStyle = '#16a34a';
+          drawRoundedRect(2, -16, 18, 12, 4); ctx.stroke();
+          drawRoundedRect(5, -5 + chomp, 14, 5.5, 2.5); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(10, -4, 3, 3); ctx.fillRect(15, -4, 3, 3);
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(12, -11.5, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(13, -11.5, 1.5, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'pterosaur') {
+          const flap = Math.sin(timeElapsed * 18) * 11;
+          // Back & front leathery pterosaur wings
+          ctx.fillStyle = '#7e22ce'; ctx.strokeStyle = '#3b0764'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-18, -10 + flap); ctx.lineTo(-8, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath(); ctx.ellipse(0, 2, 12, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-6, -13 - flap); ctx.lineTo(10, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Swept-back head crest & long amber beak
+          ctx.fillStyle = '#9333ea';
+          ctx.beginPath(); ctx.moveTo(6, -3); ctx.lineTo(-4, -12); ctx.lineTo(12, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(11, -3); ctx.lineTo(24, 1); ctx.lineTo(11, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(10, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(10.8, -2, 1.3, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'triceratops') {
+          const guarding = e.state === 'guard';
+          // Sturdy dino legs
+          ctx.fillStyle = '#0f766e'; ctx.strokeStyle = '#134e4a'; ctx.lineWidth = 2;
+          drawRoundedRect(-15 - step, 6, 8, 10, 3); ctx.stroke();
+          drawRoundedRect(3 + step, 6, 8, 10, 3); ctx.stroke();
+          // Armored tank body
+          ctx.fillStyle = damaged ? '#0d9488' : '#14b8a6';
+          drawRoundedRect(-19, -9, 30, 18, 8); ctx.stroke();
+          // Iconic scalloped protective frill (flashes gold when guarding!)
+          ctx.fillStyle = guarding ? '#facc15' : '#0f766e';
+          ctx.strokeStyle = guarding ? '#b45309' : '#134e4a'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.ellipse(9, -4, 7, 13, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Head & 3 ivory horns!
+          ctx.fillStyle = '#14b8a6'; ctx.strokeStyle = '#134e4a'; ctx.lineWidth = 1.8;
+          drawRoundedRect(10, -8, 12, 11, 4); ctx.stroke();
+          ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(14, -7); ctx.lineTo(25, -14); ctx.lineTo(17, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(19, -3); ctx.lineTo(26, -6); ctx.lineTo(20, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(16, -3.5, 2, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'bellhopCart') {
+          // Shiny gold brass hotel luggage cart with stacked suitcases & wheels!
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(-12, 13, 5, 0, Math.PI * 2); ctx.arc(12, 13, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+          drawRoundedRect(-20, 5, 40, 7, 3); ctx.stroke();
+          // Stacked vintage luggage
+          ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.6;
+          drawRoundedRect(-14, -5, 24, 10, 3); ctx.stroke();
+          ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#14532d';
+          drawRoundedRect(-10, -14, 18, 9, 3); ctx.stroke();
+          // Gleaming gold arched brass birdcage frame
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-16, 6); ctx.lineTo(-16, -12); ctx.arc(0, -12, 16, Math.PI, 0); ctx.lineTo(16, 6); ctx.stroke();
+          // Cheeky angry eyes on the front bumper
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(11, -1, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(12.2, -1, 1.8, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'angryMaid') {
+          // Feisty hotel housekeeper with frilly white apron & pink feather duster!
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.8;
+          drawRoundedRect(-7 - step, 10, 6, 8, 2); ctx.stroke();
+          drawRoundedRect(2 + step, 10, 6, 8, 2); ctx.stroke();
+          // Black dress + white frilly apron
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.moveTo(-11, 12); ctx.lineTo(-7, -5); ctx.lineTo(7, -5); ctx.lineTo(11, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          drawRoundedRect(-6, -2, 12, 13, 3); ctx.stroke();
+          // Head, bun & headband
+          ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, -11, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath(); ctx.arc(-6, -16, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; drawRoundedRect(-7, -18, 14, 3.5, 1.5);
+          // Angry brows & eyes
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(3.5, -11, 1.6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(1, -14.5); ctx.lineTo(6.5, -13); ctx.stroke();
+          // Fluffy pink feather duster held forward!
+          ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(5, 2); ctx.lineTo(16, -4); ctx.stroke();
+          ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#9d174d'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(18, -5, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (e.type === 'flyingPillow') {
+          // Plump bouncing hotel pillow with gold corner tassels & cheeky eyes!
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
+          drawRoundedRect(-15, -11, 30, 22, 8); ctx.stroke();
+          // Gold corner tassels
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(-15, -10, 3.2, 0, Math.PI * 2); ctx.arc(15, -10, 3.2, 0, Math.PI * 2); ctx.arc(-15, 10, 3.2, 0, Math.PI * 2); ctx.arc(15, 10, 3.2, 0, Math.PI * 2); ctx.fill();
+          // Angry stitched pillow eyes & eyebrows
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(2, -1, 2.2, 0, Math.PI * 2); ctx.arc(9, -1, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(5, -3); ctx.moveTo(11, -5); ctx.lineTo(6, -3); ctx.stroke();
+        } else if (e.type === 'ghost') {
+          // Glowing spooky translucent ghost with wavy drifting hem!
+          const wave = Math.sin(timeElapsed * 10) * 3;
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.88)';
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -4, 13.5, Math.PI, 0);
+          ctx.lineTo(13.5, 12 + wave * 0.5);
+          ctx.quadraticCurveTo(7, 17 - wave, 2, 12);
+          ctx.quadraticCurveTo(-4, 17 + wave, -9, 12);
+          ctx.quadraticCurveTo(-13, 16, -13.5, 10);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Glowing spooky eyes & O-mouth
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.ellipse(1, -5, 2.8, 3.8, 0, 0, Math.PI * 2); ctx.ellipse(8, -5, 2.8, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(1.5, -5.5, 1.2, 0, Math.PI * 2); ctx.arc(8.5, -5.5, 1.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.ellipse(4.5, 3, 2.8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'pumpkinHead') {
+          // Tattered purple Halloween cloak + glowing carved Jack-o'-Lantern head!
+          ctx.fillStyle = '#4c1d95'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-12, 15); ctx.lineTo(-8, 1); ctx.lineTo(8, 1); ctx.lineTo(12, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Round orange pumpkin head with ridges & stem
+          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, -4, 14, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#16a34a'; drawRoundedRect(-2.5, -18, 5, 6, 2); ctx.stroke();
+          // Glowing carved eyes & jagged grin!
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.moveTo(-3, -7); ctx.lineTo(2, -7); ctx.lineTo(-0.5, -11); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(5, -7); ctx.lineTo(10, -7); ctx.lineTo(7.5, -11); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-3, -1); ctx.lineTo(0, 2); ctx.lineTo(3, -1); ctx.lineTo(6, 2); ctx.lineTo(9, -1); ctx.lineTo(6, 4); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
+        } else if (e.type === 'skeleton') {
+          // Clattering ivory cartoon skeleton with grinning skull & ribcage!
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+          // Bony legs
+          ctx.fillStyle = '#f8fafc';
+          drawRoundedRect(-6 - step, 8, 4.5, 10, 2); ctx.stroke();
+          drawRoundedRect(2 + step, 8, 4.5, 10, 2); ctx.stroke();
+          // Spine & ribcage
+          ctx.fillRect(-2, -4, 4, 13);
+          for (const ry of [-2, 1.5, 5]) {
+            drawRoundedRect(-7, ry, 14, 2.5, 1); ctx.stroke();
+          }
+          // Grinning skull
+          ctx.beginPath(); ctx.arc(0, -11, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          drawRoundedRect(-4, -5, 10, 4.5, 2); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(1, -11, 2.4, 0, Math.PI * 2); ctx.arc(6.5, -11, 2.2, 0, Math.PI * 2); ctx.fill();
+          // Holding a bone ready to toss!
+          ctx.fillStyle = '#fef9c3'; drawRoundedRect(6, -1, 10, 3.5, 1.5); ctx.stroke();
+        } else if (e.type === 'firecracker') {
+          // Zooming bright-red firecracker with gold bands & sizzling spark fuse!
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+          drawRoundedRect(-14, -9, 26, 18, 6); ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-7, -8.5, 4, 17); ctx.fillRect(3, -8.5, 4, 17);
+          // Pointed rocket nosecone
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(11, -9); ctx.lineTo(19, 0); ctx.lineTo(11, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Sizzling lit fuse at the back!
+          ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(-20, -4, -22, 1); ctx.stroke();
+          const spR = 3.5 + Math.sin(timeElapsed * 40) * 1.8;
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(-22, 1, spR, 0, Math.PI * 2); ctx.fill();
+          // Mischievous eye
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(6, -2, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(7, -2, 1.5, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'sparklerBot') {
+          // Hovering midnight-indigo firework drone with spinning golden sparkler!
+          ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Neon star visor
+          ctx.fillStyle = '#f43f5e'; drawRoundedRect(-3, -5, 13, 7, 3);
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(6, -1.5, 2.5, 0, Math.PI * 2); ctx.fill();
+          // Top spinning sparkler antenna!
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, -19); ctx.stroke();
+          const spSpin = timeElapsed * 14;
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+          for (let r = 0; r < 6; r++) {
+            const a = spSpin + (r / 6) * Math.PI * 2;
+            ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(Math.cos(a) * 7, -19 + Math.sin(a) * 7); ctx.stroke();
+          }
+          // Hover thruster glow
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(0, 14, 6, 3, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (e.type === 'partyCannon') {
+          // Festive striped firework mortar cannon on golden wheels!
+          ctx.fillStyle = '#7e22ce'; ctx.strokeStyle = '#3b0764'; ctx.lineWidth = 2.2;
+          ctx.save(); ctx.rotate(-0.18);
+          drawRoundedRect(-17, -11, 34, 18, 7); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.fillRect(-5, -10, 6, 16);
+          ctx.fillStyle = '#f43f5e'; ctx.fillRect(14, -12, 5, 20);
+          ctx.restore();
+          // Cannon wheel
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(-4, 9, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-4, 9, 2.8, 0, Math.PI * 2); ctx.fill();
+          // Glowing star fuse at the rear
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(-18, -3, 3.2 + Math.sin(timeElapsed * 30) * 1.2, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -6312,6 +7301,37 @@
           ctx.beginPath(); ctx.arc(-4, 0, pr.r + 2, -0.75, 0.75); ctx.stroke();
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(-8, 0, pr.r - 1, -0.65, 0.65); ctx.stroke();
+        } else if (pr.kind === 'soap') {
+          // Glossy iridescent soap bubble!
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.55)'; ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(0, 0, pr.r + 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-2.2, -2.2, 2.1, 0, Math.PI * 2); ctx.fill();
+        } else if (pr.kind === 'pumpkinOrb') {
+          // Fiery glowing Halloween pumpkin orb!
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.35)'; ctx.beginPath(); ctx.arc(0, 0, pr.r + 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, 0, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-1.5, -1, 1.5, 0, Math.PI * 2); ctx.arc(2, -1, 1.5, 0, Math.PI * 2); ctx.fill();
+        } else if (pr.kind === 'boneShot') {
+          // Spinning spooky white bone!
+          ctx.rotate(timeElapsed * 14);
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+          ctx.fillRect(-6, -2.2, 12, 4.4);
+          ctx.beginPath(); ctx.arc(-6, -2.5, 2.6, 0, Math.PI * 2); ctx.arc(-6, 2.5, 2.6, 0, Math.PI * 2);
+          ctx.arc(6, -2.5, 2.6, 0, Math.PI * 2); ctx.arc(6, 2.5, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (pr.kind === 'sparkStar') {
+          // Twinkling colorful firework star!
+          ctx.rotate(timeElapsed * 10);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.42)'; ctx.beginPath(); ctx.arc(0, 0, pr.r + 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let s = 0; s < 10; s++) {
+            const sr = s % 2 === 0 ? pr.r + 2.5 : pr.r * 0.45;
+            const a = (s / 10) * Math.PI * 2;
+            if (s === 0) ctx.moveTo(Math.cos(a) * sr, Math.sin(a) * sr);
+            else ctx.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
         } else {
           ctx.fillStyle = pr.kind === 'confetti' ? '#ec4899' : '#e2e8f0';
           ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
@@ -6976,6 +7996,26 @@
         ctx.lineTo(-20, bodyY + 11 + capeWave * 0.8);
         ctx.quadraticCurveTo(-4, bodyY + 7, bodyLen - 25, bodyY + 8);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (id === 'zone_halloween') {
+        // Flowing violet Halloween witch cloak!
+        ctx.fillStyle = '#6b21a8'; ctx.strokeStyle = '#2e1065'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 25, bodyY + 2);
+        ctx.quadraticCurveTo(-10, bodyY - 6 + capeWave * 0.6, -26, bodyY + 5 + capeWave);
+        ctx.lineTo(-21, bodyY + 12 + capeWave * 0.8);
+        ctx.quadraticCurveTo(-4, bodyY + 7, bodyLen - 25, bodyY + 8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (id === 'zone_firework') {
+        // Flowing midnight-gold starburst festival cape!
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 24, bodyY + 2);
+        ctx.quadraticCurveTo(-10, bodyY - 6 + capeWave * 0.6, -26, bodyY + 5 + capeWave);
+        ctx.lineTo(-22, bodyY + 13 + capeWave * 0.8);
+        ctx.quadraticCurveTo(-4, bodyY + 8, bodyLen - 24, bodyY + 9);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(-18, bodyY + 7 + capeWave * 0.8, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-11, bodyY + 5 + capeWave * 0.5, 2, 0, Math.PI * 2); ctx.fill();
       }
     }
 
@@ -7143,6 +8183,29 @@
         ctx.fillStyle = '#fef08a';
         for (let yx = -12; yx < endX - 6; yx += 7) ctx.fillRect(yx, bodyY + 2, 3, hBody - 4);
         ctx.fillStyle = '#854d0e'; ctx.fillRect(-14, bodyY + hBody - 4.5, bodyLen - 14, 2.5);
+      } else if (id === 'zone_prehistoric') {
+        // Jurassic safari vest with dino-tooth collar!
+        ctx.fillStyle = '#b45309'; drawRoundedRect(-12, bodyY + 2, bodyLen - 18, hBody - 4, 3);
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.moveTo(endX - 5, bodyY + 3); ctx.lineTo(endX - 2, bodyY + 8); ctx.lineTo(endX + 1, bodyY + 3); ctx.closePath(); ctx.fill();
+      } else if (id === 'zone_hotel') {
+        // Crimson bellhop uniform jacket with brass double buttons & gold epaulets!
+        ctx.fillStyle = '#facc15';
+        drawRoundedRect(endX - 8, bodyY - 0.5, 8, 3.5, 1.5);
+        for (let bx = -10; bx < endX - 8; bx += 7) {
+          ctx.beginPath(); ctx.arc(bx, bodyY + 5.5, 1.7, 0, Math.PI * 2); ctx.arc(bx, bodyY + 10.5, 1.7, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (id === 'zone_halloween') {
+        // Starry witch sash & glowing orange pumpkin buckle
+        ctx.fillStyle = '#f97316'; ctx.fillRect(-13, bodyY + hBody * 0.5 - 2, bodyLen - 15, 4);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-3, bodyY + hBody * 0.5 - 3, 6, 6);
+      } else if (id === 'zone_firework') {
+        // Sparkling multicolor firework stars across the festival coat!
+        const sCols = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80'];
+        for (let fx = -11, fi = 0; fx < endX - 6; fx += 8, fi++) {
+          ctx.fillStyle = sCols[(fi + Math.floor(timeElapsed * 5)) % sCols.length];
+          ctx.beginPath(); ctx.arc(fx, bodyY + 5 + (fi % 2) * 5, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (id === 'zone_boss3') {
         // German Shepherd black saddle patch across the back!
         ctx.fillStyle = '#1e293b';
@@ -7267,6 +8330,32 @@
         ctx.fillStyle = '#422006'; ctx.fillRect(-9.5, -10.5, 19, 3.5);
         ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.arc(8.5, -8.8, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (id === 'zone_prehistoric') {
+        // Safari explorer pith helmet!
+        ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, -8, 12.5, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -9, 7.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(-7.5, -11, 15, 2.6);
+      } else if (id === 'zone_hotel') {
+        // Classic crimson-and-gold pillbox bellhop cap!
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-7.5, -17, 15, 9, 2.5); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-7.5, -11, 15, 2.6);
+        ctx.beginPath(); ctx.arc(0, -17, 2.2, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'zone_halloween') {
+        // Classic pointy Halloween witch hat with orange band!
+        ctx.fillStyle = '#581c87'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, -8, 13.5, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-7, -9); ctx.lineTo(-1, -23); ctx.lineTo(7, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f97316'; ctx.fillRect(-6.5, -11.5, 13, 2.8);
+      } else if (id === 'zone_firework') {
+        // Glowing golden starburst festival crown!
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-7.5, -8.5); ctx.lineTo(-9, -18); ctx.lineTo(-3, -13); ctx.lineTo(0, -21);
+        ctx.lineTo(3, -13); ctx.lineTo(9, -18); ctx.lineTo(7.5, -8.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, -13, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-5, -12, 1.6, 0, Math.PI * 2); ctx.arc(5, -12, 1.6, 0, Math.PI * 2); ctx.fill();
       } else if (id === 'zone_boss3') {
         // Mini pointed German Shepherd guardian ears & golden "T" champion tag!
         ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.3;
@@ -8048,7 +9137,8 @@
           beach: '#0284c7', carnival: '#0f172a', funhouse: '#450a0a', bossFunhouse: '#450a0a',
           snow: '#0f172a', city: '#312e81', bakery: '#f9a8d4', jungle: '#064e3b',
           space: '#020617', volcano: '#1c0505', forest: '#064e3b', desert: '#ea580c',
-          yellowRooms: '#a16207', boss: '#052e16'
+          yellowRooms: '#a16207', prehistoricPlains: '#0f766e', hotelHavoc: '#450a0a',
+          halloweenHaunts: '#090418', fireworkFrenzy: '#020617', boss: '#052e16'
         };
         ctx.fillStyle = topSkyMap[zone.theme] || '#0ea5e9';
         ctx.fillRect(0, -worldOffsetY - 4, viewWidth, worldOffsetY + 6);
@@ -8654,6 +9744,12 @@
         if (!parsed || typeof parsed.hotDogBank !== 'number' || !Array.isArray(parsed.unlockedCoats)) {
           throw new Error('Invalid format');
         }
+        const parsedCompleted = Array.isArray(parsed.completedZones) ? [...parsed.completedZones] : [];
+        if (!parsed.migratedZones22 && parsedCompleted.includes(17) && parsed.unlockedCoats.includes('zone_boss3')) {
+          const idx17 = parsedCompleted.indexOf(17);
+          if (idx17 !== -1) parsedCompleted.splice(idx17, 1);
+          if (!parsedCompleted.includes(21)) parsedCompleted.push(21);
+        }
         saveData = {
           hotDogBank: Math.max(0, Math.floor(parsed.hotDogBank)),
           unlockedCoats: parsed.unlockedCoats.length ? parsed.unlockedCoats : ['classic'],
@@ -8661,8 +9757,9 @@
           bonesFound: Array.isArray(parsed.bonesFound) ? parsed.bonesFound : [],
           equippedHat: parsed.equippedHat || 'none',
           highestUnlockedZone: Math.max(0, Math.min(TOTAL_ZONES - 1, Number(parsed.highestUnlockedZone) || 0)),
-          completedZones: Array.isArray(parsed.completedZones) ? parsed.completedZones : [],
-          bestInfiniteTime: Math.max(0, Math.floor(Number(parsed.bestInfiniteTime) || 0))
+          completedZones: parsedCompleted,
+          bestInfiniteTime: Math.max(0, Math.floor(Number(parsed.bestInfiniteTime) || 0)),
+          migratedZones22: true
         };
         persistSave();
         renderZoneMenu();
