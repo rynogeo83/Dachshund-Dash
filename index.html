@@ -3875,7 +3875,7 @@
         const hitBoss = (label) => {
           b.hp -= 1;
           b.hitFlash = 0.35;
-          b.invuln = 3.0; // 3-second cooldown between bonks!
+          b.invuln = 2.0; // 2-second cooldown between bonks!
           b.touchGrace = 0.55;
           sfx.playBark();
           addShake(7, 0.22);
@@ -6259,7 +6259,7 @@
         ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 46 + Math.cos(timeElapsed * 16) * 4, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // 3-Second Bonk Cooldown Shield Ring!
+      // 2-Second Bonk Cooldown Shield Ring!
       if (b.invuln > 0) {
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.9)';
         ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
