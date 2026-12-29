@@ -135,14 +135,14 @@
     <div id="infiniteHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
       <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1 gap-2">
         <span class="text-cyan-300">♾️ <span id="infTimeLabel">00:00</span></span>
-        <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">60s</span></span>
+        <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">30s</span></span>
         <span class="text-emerald-300">🏆 <span id="infBestLabel">00:00</span></span>
       </div>
       <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
         <div id="infMinuteFill" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 transition-all duration-150" style="width: 0%"></div>
       </div>
       <div id="infBonusBanner" class="hidden mt-1 text-center text-xs font-extrabold text-yellow-200 bg-emerald-600/90 border border-yellow-300 rounded-xl py-0.5 px-2 shadow">
-        🎉 MINUTE 1 SURVIVED! +10 🌭
+        🎉 00:30 SURVIVED! +10 🌭
       </div>
     </div>
 
@@ -210,7 +210,7 @@
             <div class="text-2xl shrink-0">♾️</div>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-extrabold text-yellow-200 truncate">Infinite Survival Mode</div>
-              <div class="text-[11px] text-cyan-50 truncate">Never-ending map · +10🌭 every minute · Best: <span id="menuInfBest" class="font-bold text-yellow-200">00:00</span></div>
+              <div class="text-[11px] text-cyan-50 truncate">Never-ending map · +10🌭 every 30s · Best: <span id="menuInfBest" class="font-bold text-yellow-200">00:00</span></div>
             </div>
           </div>
           <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-yellow-300 text-teal-950 shrink-0 shadow">PLAY ▶</span>
@@ -1636,12 +1636,13 @@
     let lastCrateType = 'standard';
 
     const INFINITE_BIOMES = ZONE_META.filter(m => !m.isBoss && m.theme !== 'parkRoom');
+    const INFINITE_REWARD_INTERVAL = 30;
 
     let infiniteState = {
       active: false,
       elapsed: 0,
-      minutesAwarded: 0,
-      minuteHotDogsEarned: 0,
+      rewardsAwarded: 0,
+      bonusHotDogsEarned: 0,
       bonusBannerTimer: 0,
       bonusBannerText: '',
       nextChunkX: 0,
@@ -2072,8 +2073,8 @@
       infiniteState = {
         active: true,
         elapsed: 0,
-        minutesAwarded: 0,
-        minuteHotDogsEarned: 0,
+        rewardsAwarded: 0,
+        bonusHotDogsEarned: 0,
         bonusBannerTimer: 0,
         bonusBannerText: '',
         nextChunkX: 0,
@@ -2139,12 +2140,13 @@
         infiniteState.bonusBannerTimer = Math.max(0, infiniteState.bonusBannerTimer - dt);
       }
 
-      // Check every-minute +10 hotdog survival reward!
-      const completedMinutes = Math.floor(infiniteState.elapsed / 60);
-      while (infiniteState.minutesAwarded < completedMinutes) {
-        infiniteState.minutesAwarded += 1;
+      // Check every-30-seconds +10 hotdog survival reward!
+      const completedIntervals = Math.floor(infiniteState.elapsed / INFINITE_REWARD_INTERVAL);
+      while (infiniteState.rewardsAwarded < completedIntervals) {
+        infiniteState.rewardsAwarded += 1;
+        const milestoneLabel = formatSurvivalTime(infiniteState.rewardsAwarded * INFINITE_REWARD_INTERVAL);
         player.hotDogs += 10;
-        infiniteState.minuteHotDogsEarned += 10;
+        infiniteState.bonusHotDogsEarned += 10;
         saveData.hotDogBank += 10;
         if (infiniteState.elapsed > (saveData.bestInfiniteTime || 0)) {
           saveData.bestInfiniteTime = Math.floor(infiniteState.elapsed);
@@ -2155,8 +2157,8 @@
         addShake(5, 0.22);
         spawnParticles(player.x + player.w / 2, player.y, '#fde047', 22, 190, 5);
         spawnParticles(player.x + player.w / 2, player.y, '#38bdf8', 16, 175, 4.5);
-        spawnPopup(player.x + player.w / 2, player.y - 24, '+10🌭 MINUTE ' + infiniteState.minutesAwarded + '!', '#fef08a');
-        infiniteState.bonusBannerText = '🎉 MINUTE ' + infiniteState.minutesAwarded + ' SURVIVED! +10 🌭';
+        spawnPopup(player.x + player.w / 2, player.y - 24, '+10🌭 ' + milestoneLabel + '!', '#fef08a');
+        infiniteState.bonusBannerText = '🎉 ' + milestoneLabel + ' SURVIVED! +10 🌭';
         infiniteState.bonusBannerTimer = 3.5;
       }
 
@@ -2246,11 +2248,11 @@
       if (infiniteState.active) {
         infHud.classList.remove('hidden');
         document.getElementById('infTimeLabel').textContent = formatSurvivalTime(infiniteState.elapsed);
-        const secIntoMin = infiniteState.elapsed % 60;
-        const secsLeft = Math.max(1, Math.ceil(60 - secIntoMin));
+        const secIntoInterval = infiniteState.elapsed % INFINITE_REWARD_INTERVAL;
+        const secsLeft = Math.max(1, Math.ceil(INFINITE_REWARD_INTERVAL - secIntoInterval));
         document.getElementById('infNextLabel').textContent = secsLeft + 's';
         document.getElementById('infBestLabel').textContent = formatSurvivalTime(Math.max(saveData.bestInfiniteTime || 0, infiniteState.elapsed));
-        document.getElementById('infMinuteFill').style.width = Math.min(100, (secIntoMin / 60) * 100) + '%';
+        document.getElementById('infMinuteFill').style.width = Math.min(100, (secIntoInterval / INFINITE_REWARD_INTERVAL) * 100) + '%';
         const banner = document.getElementById('infBonusBanner');
         if (infiniteState.bonusBannerTimer > 0) {
           banner.textContent = infiniteState.bonusBannerText;
@@ -6621,7 +6623,7 @@
         document.getElementById('resultTitle').textContent = infiniteState.newBestThisRun ? 'New Best Survival!' : 'Infinite Run Over!';
         document.getElementById('resultDesc').textContent =
           'Defeated by an enemy after ' + formatSurvivalTime(infiniteState.elapsed) +
-          ' · ' + infiniteState.minutesAwarded + ' min bonus (+' + infiniteState.minuteHotDogsEarned + '🌭) · ' +
+          ' · +' + infiniteState.bonusHotDogsEarned + '🌭 survival bonus · ' +
           infiniteState.enemiesDefeated + ' KOs!';
         document.getElementById('resLabel1').textContent = 'Hot Dogs';
         document.getElementById('resLabel2').textContent = 'Survived';
