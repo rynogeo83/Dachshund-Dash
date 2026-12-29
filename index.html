@@ -124,7 +124,7 @@
     <div id="bossHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[88%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
       <div class="flex justify-between items-center text-xs font-bold mb-1">
         <span id="bossNameLabel" class="text-amber-300">👑 Squirrel King</span>
-        <span id="bossHpLabel" class="text-rose-300">8 / 8 HP</span>
+        <span id="bossHpLabel" class="text-rose-300">100 / 100 HP</span>
       </div>
       <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
         <div id="bossHpFill" class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-150" style="width: 100%"></div>
@@ -669,14 +669,14 @@
       { id: 7, name: 'Zone 8: Candy Bakery', shortName: 'Bakery', desc: 'Frosted cakes, cookie dig blocks & gingerbread', emoji: '🧁', theme: 'bakery', btnClass: 'from-pink-500 to-rose-500 border-pink-900', ground: 'cake', crawl: 'frosting', ledge: 'frosting', enemies: ['gingerbread', 'cart', 'ball'], dig: true },
       { id: 8, name: 'Zone 9: Ancient Jungle Temple', shortName: 'Jungle', desc: 'Mossy ruins, crumbling stone & tiki masks', emoji: '🗿', theme: 'jungle', btnClass: 'from-teal-600 to-emerald-800 border-emerald-950', ground: 'temple', crawl: 'temple', ledge: 'temple', enemies: ['tiki', 'mole', 'crab'], dig: true },
       { id: 9, name: 'Zone 10: Cosmic Space Station', shortName: 'Space Station', desc: 'Star-decks, ringed planets & Alien UFOs', emoji: '🚀', theme: 'space', btnClass: 'from-indigo-700 to-slate-900 border-slate-950', ground: 'spaceDeck', crawl: 'spaceDeck', ledge: 'spaceDeck', enemies: ['ufo', 'roomba', 'ufo'], dig: false },
-      { id: 10, name: "Zone 11: BOSS — Squirrel King's Treehouse", shortName: 'Squirrel Boss', desc: 'Battle the Squirrel King (8 HP)!', emoji: '👑', theme: 'boss', isBoss: true, btnClass: 'from-rose-600 to-amber-600 border-rose-950' },
+      { id: 10, name: "Zone 11: BOSS — Squirrel King's Treehouse", shortName: 'Squirrel Boss', desc: 'Battle the Squirrel King (100 HP)!', emoji: '👑', theme: 'boss', isBoss: true, btnClass: 'from-rose-600 to-amber-600 border-rose-950' },
       { id: 11, name: 'Zone 12: Neon Funhouse Maze', shortName: 'Funhouse', desc: 'Checkered neon floors, mirrors & Jesters', emoji: '🎪', theme: 'funhouse', btnClass: 'from-pink-600 to-purple-700 border-purple-950', ground: 'funhouseFloor', crawl: 'tent', ledge: 'funhouseFloor', enemies: ['jester', 'cart', 'ball'], dig: true },
       { id: 12, name: 'Zone 13: Volcano Magma Cavern', shortName: 'Volcano', desc: 'Lava falls, obsidian ledges & fiery foes', emoji: '🌋', theme: 'volcano', btnClass: 'from-red-700 to-orange-600 border-red-950', ground: 'volcanoRock', crawl: 'volcanoRock', ledge: 'volcanoRock', enemies: ['tiki', 'bat', 'crab'], dig: true },
-      { id: 13, name: "Zone 14: BOSS — Ringmaster's Big Top", shortName: 'Big Top Boss', desc: 'Face Ringmaster Squeaks (10 HP)!', emoji: '🎩', theme: 'bossFunhouse', isBoss: true, btnClass: 'from-fuchsia-700 via-rose-600 to-amber-500 border-fuchsia-950' },
+      { id: 13, name: "Zone 14: BOSS — Ringmaster's Big Top", shortName: 'Big Top Boss', desc: 'Face Ringmaster Squeaks (100 HP)!', emoji: '🎩', theme: 'bossFunhouse', isBoss: true, btnClass: 'from-fuchsia-700 via-rose-600 to-amber-500 border-fuchsia-950' },
       { id: 14, name: 'Zone 15: Whispering Pine Forest', shortName: 'Pine Forest', desc: 'Skunks, hopping rabbits & charging bears', emoji: '🌲', theme: 'forest', btnClass: 'from-emerald-700 to-green-900 border-green-950', ground: 'forestMoss', crawl: 'log', ledge: 'wood', enemies: ['skunk', 'rabbit', 'bear'], dig: true },
       { id: 15, name: 'Zone 16: Scorching Cactus Desert', shortName: 'Cactus Desert', desc: 'Tumbleweeds, spiky cacti & sand-moles', emoji: '🌵', theme: 'desert', btnClass: 'from-amber-500 to-orange-700 border-orange-950', ground: 'desertSand', crawl: 'cactusArch', ledge: 'sandstone', enemies: ['tumbleweed', 'cactus', 'sandMole'], dig: true },
       { id: 16, name: 'Zone 17: The Yellow Rooms', shortName: 'Yellow Rooms', desc: 'Endless yellow halls & rival enemy dachshunds!', emoji: '🟨', theme: 'yellowRooms', btnClass: 'from-yellow-500 to-amber-600 border-amber-900', ground: 'yellowCarpet', crawl: 'yellowWall', ledge: 'yellowWall', enemies: ['evilDachshund', 'evilDachshund', 'evilDachshund'], dig: false },
-      { id: 17, name: "Zone 18: BOSS — Tony's Backyard", shortName: "Tony's Yard", desc: 'Battle Tony the German Shepherd (12 HP)!', emoji: '🐕', theme: 'bossTony', isBoss: true, btnClass: 'from-slate-700 via-amber-700 to-slate-900 border-slate-950' }
+      { id: 17, name: "Zone 18: BOSS — Tony's Backyard", shortName: "Tony's Yard", desc: 'Battle Tony the German Shepherd (100 HP)!', emoji: '🐕', theme: 'bossTony', isBoss: true, btnClass: 'from-slate-700 via-amber-700 to-slate-900 border-slate-950' }
     ];
 
     const ENEMY_DIMS = {
@@ -729,7 +729,7 @@
           boss: {
             kind: 'squirrelKing', name: '👑 Squirrel King',
             x: 730, y: 298, w: 66, h: 72, vx: 0, vy: 0, facing: -1,
-            hp: 8, maxHp: 8, state: 'intro', stateTimer: 1.0,
+            hp: 100, maxHp: 100, state: 'intro', stateTimer: 1.0,
             hitFlash: 0, invuln: 0, defeated: false
           },
           hotDogs: [
@@ -769,7 +769,7 @@
           boss: {
             kind: 'ringmaster', name: '🎩 Ringmaster Squeaks',
             x: 740, y: 294, w: 66, h: 76, vx: 0, vy: 0, facing: -1,
-            hp: 10, maxHp: 10, state: 'intro', stateTimer: 1.0,
+            hp: 100, maxHp: 100, state: 'intro', stateTimer: 1.0,
             hitFlash: 0, invuln: 0, defeated: false
           },
           hotDogs: [
@@ -809,7 +809,7 @@
           boss: {
             kind: 'tony', name: '🐕 Tony the German Shepherd',
             x: 745, y: 296, w: 74, h: 74, vx: 0, vy: 0, facing: -1,
-            hp: 12, maxHp: 12, state: 'intro', stateTimer: 1.0,
+            hp: 100, maxHp: 100, state: 'intro', stateTimer: 1.0,
             hitFlash: 0, invuln: 0, defeated: false
           },
           hotDogs: [
@@ -3864,13 +3864,13 @@
         }
 
         const hitBoss = (label) => {
-          b.hp -= 1;
+          b.hp = Math.max(0, b.hp - 10);
           b.hitFlash = 0.35;
           b.invuln = 0.65;
           sfx.playBark();
           addShake(7, 0.22);
           spawnParticles(b.x + b.w / 2, b.y + 24, '#fde047', 16, 170, 4.5);
-          spawnPopup(b.x + b.w / 2, b.y - 12, label, '#fde047');
+          spawnPopup(b.x + b.w / 2, b.y - 12, label + ' -10 HP', '#fde047');
           if (b.hp <= 0) {
             b.defeated = true;
             fireHoops = [];
@@ -3892,6 +3892,7 @@
           }
         };
 
+        const bossAirborne = !b.onGround || b.state === 'platJump' || b.state === 'jumpSlam';
         if (b.invuln <= 0) {
           if (stretchBox && rectOverlap(stretchBox, b)) {
             hitBoss('STRETCH HIT!');
@@ -3900,7 +3901,7 @@
             if (stomping || player.dashTimer > 0 || (player.ridingBall && Math.abs(player.vx) > 90)) {
               player.vy = -420;
               hitBoss(player.ridingBall ? 'BALL SLAM!' : 'BOSS BONK!');
-            } else {
+            } else if (!bossAirborne) {
               damagePlayer(false);
             }
           }
