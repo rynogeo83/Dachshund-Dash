@@ -313,7 +313,7 @@
           </button>
         </div>
 
-        <div class="flex gap-2 mb-3">
+        <div class="flex gap-2 mb-2">
           <button id="tabCoats" class="flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm bg-purple-600 text-white shadow">
             🐶 Skins &amp; Crates
           </button>
@@ -321,6 +321,8 @@
             🎩 Hats (Bones)
           </button>
         </div>
+
+        <div id="coatSectionTabs" class="grid grid-cols-3 gap-1.5 mb-2.5"></div>
 
         <div id="wardrobeGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-1"></div>
       </div>
@@ -1758,6 +1760,7 @@
     let barkWaves = [];
     let timeElapsed = 0;
     let activeKennelTab = 'coats';
+    let activeCoatSection = 'original';
     let lastCrateType = 'standard';
 
     const INFINITE_BIOMES = ZONE_META.filter(m => !m.isBoss && m.theme !== 'parkRoom');
@@ -8350,6 +8353,7 @@
 
       const tabCoats = document.getElementById('tabCoats');
       const tabHats = document.getElementById('tabHats');
+      const sectionBar = document.getElementById('coatSectionTabs');
       tabCoats.className = activeKennelTab === 'coats' ? 'flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm bg-purple-600 text-white shadow' : 'flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-700';
       tabHats.className = activeKennelTab === 'hats' ? 'flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm bg-purple-600 text-white shadow' : 'flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-700';
 
@@ -8357,112 +8361,143 @@
       grid.innerHTML = '';
 
       if (activeKennelTab === 'coats') {
-        // Mystery Treat Box Banner
-        const canAffordStd = saveData.hotDogBank >= CRATE_COST;
-        const stdBtnClass = canAffordStd
-          ? 'shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-700'
-          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
-        const crateCard = document.createElement('div');
-        crateCard.className = 'col-span-2 bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-400 rounded-2xl p-3 flex items-center justify-between gap-2';
-        crateCard.innerHTML =
-          '<div>' +
-            '<div class="text-sm font-extrabold text-amber-950">🎁 Mystery Treat Box</div>' +
-            '<div class="text-[10px] text-amber-900 font-semibold">48% Common · 28% Uncommon · 14% Rare · 7% Epic · 3% Legendary (Duplicates refund 🌭)</div>' +
-          '</div>' +
-          '<button id="btnOpenStdCrate" class="' + stdBtnClass + '">Open ' + CRATE_COST + '🌭</button>';
-        grid.appendChild(crateCard);
-        crateCard.querySelector('#btnOpenStdCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('standard'); });
+        sectionBar.classList.remove('hidden');
+        sectionBar.innerHTML = '';
 
-        // Exclusive Funhouse Crate Banner with Exact Odds
-        const canAffordFh = saveData.hotDogBank >= FUNHOUSE_CRATE_COST;
-        const fhBtnClass = canAffordFh
-          ? 'shrink-0 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-fuchsia-900'
-          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
-        const fhCard = document.createElement('div');
-        fhCard.className = 'col-span-2 bg-gradient-to-r from-fuchsia-100 via-pink-100 to-cyan-100 border-2 border-fuchsia-500 rounded-2xl p-3 flex items-center justify-between gap-2';
-        fhCard.innerHTML =
-          '<div>' +
-            '<div class="text-sm font-extrabold text-fuchsia-950">🎪 Exclusive Funhouse Crate</div>' +
-            '<div class="text-[10px] text-fuchsia-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Fun Sausage!</b></div>' +
-          '</div>' +
-          '<button id="btnOpenFhCrate" class="' + fhBtnClass + '">Open ' + FUNHOUSE_CRATE_COST + '🌭</button>';
-        grid.appendChild(fhCard);
-        fhCard.querySelector('#btnOpenFhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('funhouse'); });
+        const sections = [
+          { id: 'original', label: '🐶 Original', activeClass: 'bg-amber-500 text-slate-950 border-amber-700', filter: c => !c.crateOnly },
+          { id: 'funhouse', label: '🎪 Funhouse', activeClass: 'bg-fuchsia-600 text-white border-fuchsia-900', filter: c => c.crateOnly === 'funhouse' },
+          { id: 'space', label: '🚀 Space', activeClass: 'bg-indigo-600 text-white border-indigo-900', filter: c => c.crateOnly === 'space' },
+          { id: 'festive', label: '🎉 Festive', activeClass: 'bg-rose-600 text-white border-rose-900', filter: c => c.crateOnly === 'festive' },
+          { id: 'dino', label: '🦖 Dino', activeClass: 'bg-emerald-600 text-white border-emerald-900', filter: c => c.crateOnly === 'dino' },
+          { id: 'longhair', label: '✨ Long-Haired', activeClass: 'bg-orange-500 text-white border-orange-800', filter: c => c.crateOnly === 'longhair' }
+        ];
 
-        // Exclusive Space Crate Banner with Exact Odds
-        const canAffordSp = saveData.hotDogBank >= SPACE_CRATE_COST;
-        const spBtnClass = canAffordSp
-          ? 'shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-indigo-950'
-          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
-        const spCard = document.createElement('div');
-        spCard.className = 'col-span-2 bg-gradient-to-r from-indigo-100 via-sky-100 to-lime-100 border-2 border-indigo-500 rounded-2xl p-3 flex items-center justify-between gap-2';
-        spCard.innerHTML =
-          '<div>' +
-            '<div class="text-sm font-extrabold text-indigo-950">🚀 Exclusive Space Crate</div>' +
-            '<div class="text-[10px] text-indigo-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Alien Wiener!</b></div>' +
-          '</div>' +
-          '<button id="btnOpenSpCrate" class="' + spBtnClass + '">Open ' + SPACE_CRATE_COST + '🌭</button>';
-        grid.appendChild(spCard);
-        spCard.querySelector('#btnOpenSpCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('space'); });
+        for (const sec of sections) {
+          const secCoats = COATS.filter(sec.filter);
+          const ownedCount = secCoats.filter(c => saveData.unlockedCoats.includes(c.id)).length;
+          const isActive = activeCoatSection === sec.id;
+          const tabBtn = document.createElement('button');
+          tabBtn.className = isActive
+            ? ('py-1.5 px-1.5 rounded-xl font-extrabold text-[11px] border-b-2 shadow ' + sec.activeClass)
+            : 'py-1.5 px-1.5 rounded-xl font-bold text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300';
+          tabBtn.innerHTML = sec.label + ' <span class="opacity-85">(' + ownedCount + '/' + secCoats.length + ')</span>';
+          tabBtn.addEventListener('click', () => {
+            sfx.unlock();
+            sfx.playPop();
+            activeCoatSection = sec.id;
+            grid.scrollTop = 0;
+            openWardrobe();
+          });
+          sectionBar.appendChild(tabBtn);
+        }
 
-        // Exclusive Festive Crate Banner with Exact Odds
-        const canAffordFe = saveData.hotDogBank >= FESTIVE_CRATE_COST;
-        const feBtnClass = canAffordFe
-          ? 'shrink-0 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-rose-950'
-          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
-        const feCard = document.createElement('div');
-        feCard.className = 'col-span-2 bg-gradient-to-r from-rose-100 via-amber-100 to-emerald-100 border-2 border-rose-500 rounded-2xl p-3 flex items-center justify-between gap-2';
-        feCard.innerHTML =
-          '<div>' +
-            '<div class="text-sm font-extrabold text-rose-950">🎉 Exclusive Festive Crate</div>' +
-            '<div class="text-[10px] text-rose-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The New Year\'s Dachshund!</b></div>' +
-          '</div>' +
-          '<button id="btnOpenFeCrate" class="' + feBtnClass + '">Open ' + FESTIVE_CRATE_COST + '🌭</button>';
-        grid.appendChild(feCard);
-        feCard.querySelector('#btnOpenFeCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('festive'); });
+        // Render ONLY the active section's Crate Banner!
+        if (activeCoatSection === 'original') {
+          const canAffordStd = saveData.hotDogBank >= CRATE_COST;
+          const stdBtnClass = canAffordStd
+            ? 'shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-700'
+            : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+          const crateCard = document.createElement('div');
+          crateCard.className = 'col-span-2 bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-400 rounded-2xl p-3 flex items-center justify-between gap-2';
+          crateCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-amber-950">🎁 Mystery Treat Box</div>' +
+              '<div class="text-[10px] text-amber-900 font-semibold">48% Common · 28% Uncommon · 14% Rare · 7% Epic · 3% Legendary (Duplicates refund 🌭)</div>' +
+            '</div>' +
+            '<button id="btnOpenStdCrate" class="' + stdBtnClass + '">Open ' + CRATE_COST + '🌭</button>';
+          grid.appendChild(crateCard);
+          crateCard.querySelector('#btnOpenStdCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('standard'); });
+        } else if (activeCoatSection === 'funhouse') {
+          const canAffordFh = saveData.hotDogBank >= FUNHOUSE_CRATE_COST;
+          const fhBtnClass = canAffordFh
+            ? 'shrink-0 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-fuchsia-900'
+            : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+          const fhCard = document.createElement('div');
+          fhCard.className = 'col-span-2 bg-gradient-to-r from-fuchsia-100 via-pink-100 to-cyan-100 border-2 border-fuchsia-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+          fhCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-fuchsia-950">🎪 Exclusive Funhouse Crate</div>' +
+              '<div class="text-[10px] text-fuchsia-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Fun Sausage!</b></div>' +
+            '</div>' +
+            '<button id="btnOpenFhCrate" class="' + fhBtnClass + '">Open ' + FUNHOUSE_CRATE_COST + '🌭</button>';
+          grid.appendChild(fhCard);
+          fhCard.querySelector('#btnOpenFhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('funhouse'); });
+        } else if (activeCoatSection === 'space') {
+          const canAffordSp = saveData.hotDogBank >= SPACE_CRATE_COST;
+          const spBtnClass = canAffordSp
+            ? 'shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-indigo-950'
+            : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+          const spCard = document.createElement('div');
+          spCard.className = 'col-span-2 bg-gradient-to-r from-indigo-100 via-sky-100 to-lime-100 border-2 border-indigo-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+          spCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-indigo-950">🚀 Exclusive Space Crate</div>' +
+              '<div class="text-[10px] text-indigo-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Alien Wiener!</b></div>' +
+            '</div>' +
+            '<button id="btnOpenSpCrate" class="' + spBtnClass + '">Open ' + SPACE_CRATE_COST + '🌭</button>';
+          grid.appendChild(spCard);
+          spCard.querySelector('#btnOpenSpCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('space'); });
+        } else if (activeCoatSection === 'festive') {
+          const canAffordFe = saveData.hotDogBank >= FESTIVE_CRATE_COST;
+          const feBtnClass = canAffordFe
+            ? 'shrink-0 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-rose-950'
+            : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+          const feCard = document.createElement('div');
+          feCard.className = 'col-span-2 bg-gradient-to-r from-rose-100 via-amber-100 to-emerald-100 border-2 border-rose-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+          feCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-rose-950">🎉 Exclusive Festive Crate</div>' +
+              '<div class="text-[10px] text-rose-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The New Year\'s Dachshund!</b></div>' +
+            '</div>' +
+            '<button id="btnOpenFeCrate" class="' + feBtnClass + '">Open ' + FESTIVE_CRATE_COST + '🌭</button>';
+          grid.appendChild(feCard);
+          feCard.querySelector('#btnOpenFeCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('festive'); });
+        } else if (activeCoatSection === 'dino') {
+          const canAffordDn = saveData.hotDogBank >= DINO_CRATE_COST;
+          const dnBtnClass = canAffordDn
+            ? 'shrink-0 bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-950'
+            : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+          const dnCard = document.createElement('div');
+          dnCard.className = 'col-span-2 bg-gradient-to-r from-emerald-100 via-lime-100 to-orange-100 border-2 border-emerald-600 rounded-2xl p-3 flex items-center justify-between gap-2';
+          dnCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-emerald-950">🦖 Exclusive Dino Crate</div>' +
+              '<div class="text-[10px] text-emerald-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% Prehistoric Dachshund!</b></div>' +
+            '</div>' +
+            '<button id="btnOpenDnCrate" class="' + dnBtnClass + '">Open ' + DINO_CRATE_COST + '🌭</button>';
+          grid.appendChild(dnCard);
+          dnCard.querySelector('#btnOpenDnCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('dino'); });
+        } else if (activeCoatSection === 'longhair') {
+          const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
+          const allLhOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
+          const canAffordLh = !allLhOwned && saveData.hotDogBank >= LONGHAIR_CRATE_COST;
+          const lhBtnClass = allLhOwned
+            ? 'shrink-0 bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-900 cursor-default'
+            : (canAffordLh
+                ? 'shrink-0 bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-900'
+                : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed');
+          const lhCard = document.createElement('div');
+          lhCard.className = 'col-span-2 bg-gradient-to-r from-amber-100 via-orange-100 to-yellow-100 border-2 border-amber-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+          lhCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-amber-950">✨ Long-Haired Dachshund Crate</div>' +
+              '<div class="text-[10px] text-amber-900 font-semibold">Unlocks <b>ALL 4</b> exclusive variants (Blonde, Black &amp; Brown, Brown, Dappled) · 3 Air Jumps + Slow Glide + unique powers!</div>' +
+            '</div>' +
+            '<button id="btnOpenLhCrate" class="' + lhBtnClass + '">' + (allLhOwned ? '✓ All 4 Owned' : 'Unlock All ' + LONGHAIR_CRATE_COST + '🌭') + '</button>';
+          grid.appendChild(lhCard);
+          lhCard.querySelector('#btnOpenLhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('longhair'); });
+        }
 
-        // Exclusive Dino Crate Banner with Exact Odds
-        const canAffordDn = saveData.hotDogBank >= DINO_CRATE_COST;
-        const dnBtnClass = canAffordDn
-          ? 'shrink-0 bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-950'
-          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
-        const dnCard = document.createElement('div');
-        dnCard.className = 'col-span-2 bg-gradient-to-r from-emerald-100 via-lime-100 to-orange-100 border-2 border-emerald-600 rounded-2xl p-3 flex items-center justify-between gap-2';
-        dnCard.innerHTML =
-          '<div>' +
-            '<div class="text-sm font-extrabold text-emerald-950">🦖 Exclusive Dino Crate</div>' +
-            '<div class="text-[10px] text-emerald-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% Prehistoric Dachshund!</b></div>' +
-          '</div>' +
-          '<button id="btnOpenDnCrate" class="' + dnBtnClass + '">Open ' + DINO_CRATE_COST + '🌭</button>';
-        grid.appendChild(dnCard);
-        dnCard.querySelector('#btnOpenDnCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('dino'); });
-
-        // Exclusive Long-Haired Dachshund Crate (Unlocks All 4 Variants for 250🌭!)
-        const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
-        const allLhOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
-        const canAffordLh = !allLhOwned && saveData.hotDogBank >= LONGHAIR_CRATE_COST;
-        const lhBtnClass = allLhOwned
-          ? 'shrink-0 bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-900 cursor-default'
-          : (canAffordLh
-              ? 'shrink-0 bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-900'
-              : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed');
-        const lhCard = document.createElement('div');
-        lhCard.className = 'col-span-2 bg-gradient-to-r from-amber-100 via-orange-100 to-yellow-100 border-2 border-amber-500 rounded-2xl p-3 flex items-center justify-between gap-2';
-        lhCard.innerHTML =
-          '<div>' +
-            '<div class="text-sm font-extrabold text-amber-950">✨ Long-Haired Dachshund Crate</div>' +
-            '<div class="text-[10px] text-amber-900 font-semibold">Unlocks <b>ALL 4</b> exclusive variants (Blonde, Black &amp; Brown, Brown, Dappled) · 3 Air Jumps + Slow Glide + unique powers!</div>' +
-          '</div>' +
-          '<button id="btnOpenLhCrate" class="' + lhBtnClass + '">' + (allLhOwned ? '✓ All 4 Owned' : 'Unlock All ' + LONGHAIR_CRATE_COST + '🌭') + '</button>';
-        grid.appendChild(lhCard);
-        lhCard.querySelector('#btnOpenLhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('longhair'); });
-
-        // Render All Coats
-        for (const c of COATS) {
+        // Render Only the Active Section's Coats!
+        const activeSecObj = sections.find(s => s.id === activeCoatSection) || sections[0];
+        const visibleCoats = COATS.filter(activeSecObj.filter);
+        for (const c of visibleCoats) {
           const unlocked = saveData.unlockedCoats.includes(c.id);
           const equipped = saveData.equippedCoat === c.id;
           const meta = RARITY_META[c.rarity];
           const crateChance = getCrateSkinChance(c);
+          const chanceColor = c.crateOnly === 'space' ? 'text-indigo-700' : (c.crateOnly === 'festive' ? 'text-rose-700' : (c.crateOnly === 'dino' ? 'text-emerald-700' : 'text-fuchsia-700'));
 
           const card = document.createElement('div');
           card.className = 'rounded-2xl border-2 p-2.5 flex flex-col justify-between bg-slate-50 ' + (equipped ? 'border-purple-600 ring-2 ring-purple-300' : 'border-slate-200');
@@ -8493,7 +8528,7 @@
             '<div>' +
               '<div class="flex items-center justify-between gap-1 mb-1">' +
                 '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ' + meta.pillClass + '">' + meta.label + '</span>' +
-                (crateChance ? '<span class="text-[9px] font-extrabold ' + (c.crateOnly === 'space' ? 'text-indigo-700' : 'text-fuchsia-700') + '">' + crateChance + '</span>' : '') +
+                (crateChance ? '<span class="text-[9px] font-extrabold ' + chanceColor + '">' + crateChance + '</span>' : '') +
               '</div>' +
               '<div class="flex items-center gap-2 mb-1">' +
                 '<div class="w-8 h-8 rounded-xl border-2 border-slate-800 shrink-0" style="background:' + c.swatch + '"></div>' +
@@ -8532,6 +8567,7 @@
           grid.appendChild(card);
         }
       } else {
+        sectionBar.classList.add('hidden');
         const bonesTotal = saveData.bonesFound.length;
         for (const h of HATS) {
           const unlocked = bonesTotal >= h.cost;
