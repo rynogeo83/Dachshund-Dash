@@ -131,12 +131,27 @@
       </div>
     </div>
 
+    <!-- Infinite Survival HUD Overlay -->
+    <div id="infiniteHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+      <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1 gap-2">
+        <span class="text-cyan-300">♾️ <span id="infTimeLabel">00:00</span></span>
+        <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">60s</span></span>
+        <span class="text-emerald-300">🏆 <span id="infBestLabel">00:00</span></span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+        <div id="infMinuteFill" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 transition-all duration-150" style="width: 0%"></div>
+      </div>
+      <div id="infBonusBanner" class="hidden mt-1 text-center text-xs font-extrabold text-yellow-200 bg-emerald-600/90 border border-yellow-300 rounded-xl py-0.5 px-2 shadow">
+        🎉 MINUTE 1 SURVIVED! +10 🌭
+      </div>
+    </div>
+
     <!-- TITLE / MAP SELECT OVERLAY -->
     <div id="menuOverlay" class="absolute inset-0 bg-gradient-to-br from-red-700/90 via-orange-600/90 to-amber-500/90 backdrop-blur-sm flex items-center justify-center p-3 z-30">
       <div class="modal-pop w-full max-w-md max-h-[94%] bg-gradient-to-b from-red-600 via-orange-500 to-amber-500 border-4 border-yellow-300 rounded-3xl p-4 shadow-2xl flex flex-col">
         <div class="text-center mb-2.5">
           <div class="inline-flex items-center gap-2 bg-yellow-300 text-red-900 border-2 border-white px-3 py-0.5 rounded-full text-xs font-extrabold mb-1.5 shadow">
-            🌭 18 ZONES · 3 BOSSES · MYSTERY, FUNHOUSE &amp; SPACE CRATES
+            🌭 18 ZONES · 3 BOSSES · ♾️ INFINITE MODE · CRATES
           </div>
 
           <!-- Custom Vibrant Dachshund Mascot Illustration -->
@@ -190,6 +205,17 @@
           </button>
         </div>
 
+        <button id="btnInfiniteMode" class="w-full mb-2.5 text-left bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-600 hover:brightness-110 border-2 border-cyan-200 border-b-4 border-b-teal-950 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-lg transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="text-2xl shrink-0">♾️</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-yellow-200 truncate">Infinite Survival Mode</div>
+              <div class="text-[11px] text-cyan-50 truncate">Never-ending map · +10🌭 every minute · Best: <span id="menuInfBest" class="font-bold text-yellow-200">00:00</span></div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-yellow-300 text-teal-950 shrink-0 shadow">PLAY ▶</span>
+        </button>
+
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
@@ -207,11 +233,11 @@
 
         <div class="grid grid-cols-3 gap-2 bg-slate-800/80 rounded-2xl p-2.5 mb-3 text-xs">
           <div>
-            <div class="text-slate-400">Collected</div>
+            <div id="resLabel1" class="text-slate-400">Collected</div>
             <div id="resHotDogs" class="font-bold text-amber-300 text-base">0 🌭</div>
           </div>
           <div>
-            <div class="text-slate-400">Bones</div>
+            <div id="resLabel2" class="text-slate-400">Bones</div>
             <div id="resBones" class="font-bold text-yellow-200 text-base">0/3 🦴</div>
           </div>
           <div>
@@ -594,7 +620,8 @@
         bonesFound: [],
         equippedHat: 'none',
         highestUnlockedZone: 0,
-        completedZones: []
+        completedZones: [],
+        bestInfiniteTime: 0
       };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -1608,6 +1635,81 @@
     let activeKennelTab = 'coats';
     let lastCrateType = 'standard';
 
+    const INFINITE_BIOMES = ZONE_META.filter(m => !m.isBoss && m.theme !== 'parkRoom');
+
+    let infiniteState = {
+      active: false,
+      elapsed: 0,
+      minutesAwarded: 0,
+      minuteHotDogsEarned: 0,
+      bonusBannerTimer: 0,
+      bonusBannerText: '',
+      nextChunkX: 0,
+      lastGroundY: 370,
+      chunkIndex: 0,
+      biomeOrder: [],
+      biomeMarkers: [],
+      currentBiomeIdx: 0,
+      enemiesDefeated: 0,
+      waveCooldown: 6,
+      lastPattern: -1,
+      newBestThisRun: false
+    };
+
+    function formatSurvivalTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds || 0));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function initEnemy(e, idx, cdScale) {
+      e.defeated = false;
+      e.baseY = e.y;
+      e.baseSpeed = Math.abs(e.vx);
+      e.vy = 0;
+      e.maxHp = ['roomba', 'cart', 'ball', 'snowman', 'tiki', 'ufo', 'jester', 'bear', 'cactus', 'evilDachshund'].includes(e.type) ? 2 : 1;
+      e.hp = e.maxHp;
+      e.hitFlash = 0;
+      e.invuln = 0;
+      e.state = 'patrol';
+      e.stateTimer = (1.1 + (idx % 3) * 0.45) * cdScale;
+      e.actionCooldown = (1.35 + (idx % 4) * 0.35) * cdScale;
+      e.telegraphTimer = 0;
+      e.attackAnim = 0;
+      e.chargeDir = e.vx >= 0 ? 1 : -1;
+      e.squash = 1;
+      return e;
+    }
+
+    function resetPlayerForRun(spawn) {
+      const coat = getEquippedCoat();
+      player.x = spawn.x;
+      player.y = spawn.y;
+      player.vx = 0;
+      player.vy = 0;
+      player.w = 44;
+      player.h = 30;
+      player.facing = 1;
+      player.onGround = false;
+      player.jumpsLeft = ['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2;
+      player.crawling = false;
+      player.standing = false;
+      keys.standToggle = false;
+      player.stretching = false;
+      player.stretchAmount = 0;
+      player.dashTimer = 0;
+      player.stamina = 100;
+      player.lives = ['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole'].includes(coat.id) ? 4 : 3);
+      player.invulnTimer = 0;
+      player.zoomiesTimer = 0;
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien'].includes(coat.id);
+      player.hotDogs = 0;
+      player.bones = 0;
+      player.ridingBall = false;
+      player.ballSpin = 0;
+    }
+
     const keys = {
       left: false, right: false, down: false,
       jump: false, jumpJustPressed: false,
@@ -1736,9 +1838,9 @@
     }
 
     function loadZone(index) {
+      infiniteState.active = false;
       currentZoneIndex = Math.max(0, Math.min(TOTAL_ZONES - 1, index));
       zone = buildZone(currentZoneIndex);
-      const coat = getEquippedCoat();
 
       zone.hotDogs.forEach(h => { h.collected = false; });
       zone.bones.forEach(b => { b.collected = saveData.bonesFound.includes(b.id); });
@@ -1746,48 +1848,10 @@
       zone.dirtBlocks.forEach(d => { d.dug = false; });
 
       const cdScale = Math.max(0.65, 1 - currentZoneIndex * 0.032);
-      zone.enemies.forEach((e, idx) => {
-        e.defeated = false;
-        e.baseY = e.y;
-        e.baseSpeed = Math.abs(e.vx);
-        e.vy = 0;
-        e.maxHp = ['roomba', 'cart', 'ball', 'snowman', 'tiki', 'ufo', 'jester', 'bear', 'cactus', 'evilDachshund'].includes(e.type) ? 2 : 1;
-        e.hp = e.maxHp;
-        e.hitFlash = 0;
-        e.invuln = 0;
-        e.state = 'patrol';
-        e.stateTimer = (1.1 + (idx % 3) * 0.45) * cdScale;
-        e.actionCooldown = (1.35 + (idx % 4) * 0.35) * cdScale;
-        e.telegraphTimer = 0;
-        e.attackAnim = 0;
-        e.chargeDir = e.vx >= 0 ? 1 : -1;
-        e.squash = 1;
-      });
+      zone.enemies.forEach((e, idx) => initEnemy(e, idx, cdScale));
 
-      player.x = zone.spawn.x;
-      player.y = zone.spawn.y;
-      player.vx = 0;
-      player.vy = 0;
-      player.w = 44;
-      player.h = 30;
-      player.facing = 1;
-      player.onGround = false;
-      player.jumpsLeft = ['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien'].includes(coat.id) ? 3 : 2;
-      player.crawling = false;
-      player.standing = false;
-      keys.standToggle = false;
-      player.stretching = false;
-      player.stretchAmount = 0;
-      player.dashTimer = 0;
-      player.stamina = 100;
-      player.lives = ['fh_funhose', 'sp_alien'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole'].includes(coat.id) ? 4 : 3);
-      player.invulnTimer = 0;
-      player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien'].includes(coat.id);
-      player.hotDogs = 0;
+      resetPlayerForRun(zone.spawn);
       player.bones = zone.bones.filter(b => b.collected).length;
-      player.ridingBall = false;
-      player.ballSpin = 0;
 
       particles = [];
       popups = [];
@@ -1802,12 +1866,359 @@
       canvas.focus();
     }
 
+    function appendInfiniteChunk() {
+      const ci = infiniteState.chunkIndex;
+      const biomeSlot = Math.floor(ci / 4);
+      const biome = infiniteState.biomeOrder[biomeSlot % infiniteState.biomeOrder.length] || INFINITE_BIOMES[0];
+
+      if (ci % 4 === 0) {
+        infiniteState.biomeMarkers.push({ startX: infiniteState.nextChunkX, biome });
+      }
+
+      const minutes = Math.floor(infiniteState.elapsed / 60);
+      const spdScale = Math.min(1.65, 1.0 + minutes * 0.09 + ci * 0.008);
+      const cdScale = Math.max(0.6, 1.0 - minutes * 0.05 - ci * 0.004);
+      const pickEnemyType = (preferFlyer = false) => {
+        const flyers = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'];
+        const pool = biome.enemies && biome.enemies.length ? biome.enemies : ['squirrel'];
+        if (preferFlyer) {
+          const found = pool.find(t => flyers.includes(t));
+          if (found) return found;
+        } else {
+          const grounded = pool.filter(t => !flyers.includes(t));
+          if (grounded.length) return grounded[Math.floor(Math.random() * grounded.length)];
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+      };
+
+      const spawnChunkEnemy = (type, x, groundY, minX, maxX, dir = -1) => {
+        const dim = ENEMY_DIMS[type] || ENEMY_DIMS.squirrel;
+        const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'].includes(type);
+        const ey = isFlyer ? Math.max(115, groundY - 96) : (groundY - dim.h);
+        const e = initEnemy({
+          type, x, y: ey, minX, maxX,
+          vx: dir * dim.spd * spdScale, w: dim.w, h: dim.h
+        }, zone.enemies.length, cdScale);
+        zone.enemies.push(e);
+      };
+
+      let x = infiniteState.nextChunkX;
+      let gy = infiniteState.lastGroundY;
+
+      // Safe opening stretch on chunk 0
+      if (ci === 0) {
+        const startW = 680;
+        zone.platforms.push({ x: 0, y: 370, w: startW, h: 120, type: biome.ground });
+        zone.platforms.push({ x: 250, y: 278, w: 130, h: 20, type: biome.ledge });
+        spawnChunkEnemy(pickEnemyType(false), 490, 370, 360, 645, -1);
+        infiniteState.nextChunkX = startW;
+        infiniteState.lastGroundY = 370;
+        infiniteState.chunkIndex = 1;
+        zone.width = Math.max(zone.width, infiniteState.nextChunkX + 600);
+        return;
+      }
+
+      // Pick a varied pattern (avoid repeating the exact same one twice)
+      let pattern = Math.floor(Math.random() * 5);
+      if (pattern === infiniteState.lastPattern) pattern = (pattern + 1) % 5;
+      infiniteState.lastPattern = pattern;
+
+      // Occasional jumpable gap between chunks
+      const hasGap = Math.random() < 0.62;
+      const gapW = hasGap ? (64 + Math.floor(Math.random() * 44)) : 0;
+      x += gapW;
+
+      // Gentle ground elevation shift
+      const deltaY = [-30, 0, 0, 25][Math.floor(Math.random() * 4)];
+      gy = Math.max(325, Math.min(375, gy + deltaY));
+
+      if (pattern === 0) {
+        // Pattern 0: Wide Patrol + Overhead Crawl Tunnel + Enemy Guard
+        const segW = 580 + Math.floor(Math.random() * 140);
+        zone.platforms.push({ x, y: gy, w: segW, h: Math.max(80, 490 - gy), type: biome.ground });
+        zone.platforms.push({ x: x + 115, y: gy - 28 - 70, w: 145, h: 70, type: biome.crawl });
+        zone.platforms.push({ x: x + 135, y: gy - 140, w: 120, h: 20, type: biome.ledge });
+        spawnChunkEnemy(pickEnemyType(false), x + 360, gy, x + 285, x + segW - 30, -1);
+        if (minutes >= 1 || Math.random() < 0.55) {
+          spawnChunkEnemy(pickEnemyType(true), x + 240, gy, x + 60, x + segW - 60, 1);
+        }
+        if (ci % 3 === 0) {
+          zone.powerUps.push({ type: Math.random() < 0.55 ? 'shield' : 'pepper', x: x + 195, y: gy - 172, collected: false });
+        }
+        x += segW;
+      } else if (pattern === 1) {
+        // Pattern 1: Twin Stepping Platforms + Aerial Flyer & Ground Patrol
+        const seg1W = 300;
+        const seg2W = 340;
+        const midGap = 78;
+        const gy2 = Math.max(320, Math.min(370, gy - 25));
+        zone.platforms.push({ x, y: gy, w: seg1W, h: Math.max(80, 490 - gy), type: biome.ground });
+        zone.platforms.push({ x: x + seg1W + midGap, y: gy2, w: seg2W, h: Math.max(80, 490 - gy2), type: biome.ground });
+        zone.platforms.push({ x: x + seg1W - 35, y: Math.min(gy, gy2) - 82, w: 140, h: 20, type: biome.ledge });
+        spawnChunkEnemy(pickEnemyType(false), x + 140, gy, x + 25, x + seg1W - 25, 1);
+        spawnChunkEnemy(pickEnemyType(false), x + seg1W + midGap + 180, gy2, x + seg1W + midGap + 25, x + seg1W + midGap + seg2W - 25, -1);
+        spawnChunkEnemy(pickEnemyType(true), x + seg1W + 20, Math.min(gy, gy2), x + 90, x + seg1W + midGap + seg2W - 50, -1);
+        gy = gy2;
+        x += seg1W + midGap + seg2W;
+      } else if (pattern === 2) {
+        // Pattern 2: Dig-Wall / Puddle Gauntlet with High Road
+        const segW = 620;
+        zone.platforms.push({ x, y: gy, w: segW, h: Math.max(80, 490 - gy), type: biome.ground });
+        if (biome.dig) {
+          zone.dirtBlocks.push({ x: x + 190, y: gy - 62, w: 48, h: 62, dug: false });
+          zone.platforms.push({ x: x + 175, y: gy - 110, w: 150, h: 20, type: biome.ledge });
+        } else {
+          zone.puddles.push({ x: x + 150, y: gy - 6, w: 105, h: 10 });
+          zone.platforms.push({ x: x + 150, y: gy - 88, w: 145, h: 20, type: biome.ledge });
+        }
+        zone.platforms.push({ x: x + 370, y: gy - 125, w: 135, h: 20, type: biome.ledge });
+        spawnChunkEnemy(pickEnemyType(false), x + 310, gy, x + 250, x + segW - 30, -1);
+        spawnChunkEnemy(pickEnemyType(false), x + 490, gy, x + 340, x + segW - 24, 1);
+        if (Math.random() < 0.45) {
+          zone.powerUps.push({ type: Math.random() < 0.5 ? 'pepper' : 'shield', x: x + 435, y: gy - 158, collected: false });
+        }
+        x += segW;
+      } else if (pattern === 3) {
+        // Pattern 3: Tiered Arena Deck (2 levels of platforms + multi-enemy ambush)
+        const segW = 660;
+        zone.platforms.push({ x, y: gy, w: segW, h: Math.max(80, 490 - gy), type: biome.ground });
+        zone.platforms.push({ x: x + 85, y: gy - 84, w: 170, h: 20, type: biome.ledge });
+        zone.platforms.push({ x: x + 320, y: gy - 120, w: 220, h: 20, type: biome.ledge });
+        spawnChunkEnemy(pickEnemyType(false), x + 190, gy, x + 35, x + 340, 1);
+        spawnChunkEnemy(pickEnemyType(false), x + 480, gy, x + 320, x + segW - 30, -1);
+        spawnChunkEnemy(pickEnemyType(false), x + 410, gy - 120, x + 335, x + 520, -1);
+        if (minutes >= 2) {
+          spawnChunkEnemy(pickEnemyType(true), x + 260, gy, x + 60, x + segW - 60, 1);
+        }
+        x += segW;
+      } else {
+        // Pattern 4: Elevated Terrace + Bridge & Hazard Ambush
+        const segW = 540;
+        zone.platforms.push({ x, y: gy, w: segW, h: Math.max(80, 490 - gy), type: biome.ground });
+        zone.platforms.push({ x: x + 130, y: gy - 78, w: 240, h: 20, type: biome.ledge });
+        spawnChunkEnemy(pickEnemyType(false), x + 220, gy - 78, x + 140, x + 355, 1);
+        spawnChunkEnemy(pickEnemyType(false), x + 380, gy, x + 110, x + segW - 30, -1);
+        if (Math.random() < 0.65) {
+          spawnChunkEnemy(pickEnemyType(true), x + 290, gy, x + 60, x + segW - 60, -1);
+        }
+        if (ci % 4 === 2) {
+          zone.powerUps.push({ type: 'shield', x: x + 250, y: gy - 112, collected: false });
+        }
+        x += segW;
+      }
+
+      infiniteState.nextChunkX = x;
+      infiniteState.lastGroundY = gy;
+      infiniteState.chunkIndex += 1;
+      zone.width = Math.max(zone.width, infiniteState.nextChunkX + 600);
+    }
+
+    function spawnInfiniteWaveEnemy() {
+      const currentMarker = infiniteState.biomeMarkers[infiniteState.currentBiomeIdx] || { biome: INFINITE_BIOMES[0] };
+      const biome = currentMarker.biome;
+      const pool = biome.enemies && biome.enemies.length ? biome.enemies : ['squirrel'];
+      const type = pool[Math.floor(Math.random() * pool.length)];
+      const dim = ENEMY_DIMS[type] || ENEMY_DIMS.squirrel;
+      const isFlyer = ['bee', 'bat', 'seagull', 'pigeon', 'ufo'].includes(type);
+      const minutes = Math.floor(infiniteState.elapsed / 60);
+      const spdScale = Math.min(1.75, 1.08 + minutes * 0.1);
+      const cdScale = Math.max(0.58, 0.95 - minutes * 0.06);
+
+      // Find a ground platform near ahead of player
+      const spawnDir = 1;
+      const desiredX = player.x + viewWidth * 0.62;
+      let chosenPlat = null;
+      let bestDist = Infinity;
+      for (const p of zone.platforms) {
+        if (p.h >= 60 && p.w >= 180) {
+          const mid = p.x + p.w / 2;
+          const dist = Math.abs(mid - desiredX);
+          if (p.x + p.w > player.x + 120 && dist < bestDist) {
+            bestDist = dist;
+            chosenPlat = p;
+          }
+        }
+      }
+
+      let ex, ey, minX, maxX;
+      if (isFlyer) {
+        ex = player.x + viewWidth * 0.58;
+        ey = Math.max(120, Math.min(275, player.y - 45));
+        minX = Math.max(zone.minX || 0, player.x - 160);
+        maxX = ex + 260;
+      } else if (chosenPlat) {
+        minX = chosenPlat.x + 16;
+        maxX = chosenPlat.x + chosenPlat.w - 16;
+        ex = Math.max(minX + 10, Math.min(maxX - dim.w - 10, Math.max(player.x + 210, chosenPlat.x + 30)));
+        ey = chosenPlat.y - dim.h;
+      } else {
+        return;
+      }
+
+      const e = initEnemy({
+        type, x: ex, y: ey, minX, maxX,
+        vx: -spawnDir * dim.spd * spdScale, w: dim.w, h: dim.h
+      }, zone.enemies.length, cdScale);
+      zone.enemies.push(e);
+      spawnPopup(Math.min(player.x + viewWidth * 0.45, ex), ey - 14, '⚠️ INCOMING!', '#fb923c');
+    }
+
+    function startInfiniteMode() {
+      // Build biome rotation starting with Sunny Backyard, followed by shuffled remaining biomes
+      const first = INFINITE_BIOMES[0];
+      const rest = INFINITE_BIOMES.slice(1).sort(() => Math.random() - 0.5);
+      const biomeOrder = [first, ...rest];
+
+      infiniteState = {
+        active: true,
+        elapsed: 0,
+        minutesAwarded: 0,
+        minuteHotDogsEarned: 0,
+        bonusBannerTimer: 0,
+        bonusBannerText: '',
+        nextChunkX: 0,
+        lastGroundY: 370,
+        chunkIndex: 0,
+        biomeOrder,
+        biomeMarkers: [],
+        currentBiomeIdx: 0,
+        enemiesDefeated: 0,
+        waveCooldown: 5.5,
+        lastPattern: -1,
+        newBestThisRun: false
+      };
+
+      zone = {
+        id: 'infinite',
+        isInfinite: true,
+        name: '♾️ Infinite Mode · ' + first.shortName,
+        shortName: 'Infinite Mode',
+        theme: first.theme,
+        ground: first.ground,
+        crawl: first.crawl,
+        ledge: first.ledge,
+        minX: 0,
+        width: 3000,
+        houseStartX: null,
+        spawn: { x: 70, y: 310 },
+        goal: null,
+        boss: null,
+        platforms: [],
+        dirtBlocks: [],
+        puddles: [],
+        enemies: [],
+        hotDogs: [],
+        bones: [],
+        powerUps: []
+      };
+
+      while (infiniteState.nextChunkX < viewWidth + 1600) {
+        appendInfiniteChunk();
+      }
+
+      resetPlayerForRun(zone.spawn);
+
+      particles = [];
+      popups = [];
+      projectiles = [];
+      cameraX = 0;
+      gameState = 'playing';
+
+      hideAllOverlays();
+      updateHUD();
+      updateStandButtonVisual();
+      updateBallButtonVisual();
+      canvas.focus();
+    }
+
+    function updateInfiniteMode(dt) {
+      if (!infiniteState.active || !zone) return;
+
+      infiniteState.elapsed += dt;
+      if (infiniteState.bonusBannerTimer > 0) {
+        infiniteState.bonusBannerTimer = Math.max(0, infiniteState.bonusBannerTimer - dt);
+      }
+
+      // Check every-minute +10 hotdog survival reward!
+      const completedMinutes = Math.floor(infiniteState.elapsed / 60);
+      while (infiniteState.minutesAwarded < completedMinutes) {
+        infiniteState.minutesAwarded += 1;
+        player.hotDogs += 10;
+        infiniteState.minuteHotDogsEarned += 10;
+        saveData.hotDogBank += 10;
+        if (infiniteState.elapsed > (saveData.bestInfiniteTime || 0)) {
+          saveData.bestInfiniteTime = Math.floor(infiniteState.elapsed);
+          infiniteState.newBestThisRun = true;
+        }
+        persistSave();
+        sfx.playWin();
+        addShake(5, 0.22);
+        spawnParticles(player.x + player.w / 2, player.y, '#fde047', 22, 190, 5);
+        spawnParticles(player.x + player.w / 2, player.y, '#38bdf8', 16, 175, 4.5);
+        spawnPopup(player.x + player.w / 2, player.y - 24, '+10🌭 MINUTE ' + infiniteState.minutesAwarded + '!', '#fef08a');
+        infiniteState.bonusBannerText = '🎉 MINUTE ' + infiniteState.minutesAwarded + ' SURVIVED! +10 🌭';
+        infiniteState.bonusBannerTimer = 3.5;
+      }
+
+      // Track live best time
+      if (Math.floor(infiniteState.elapsed) > (saveData.bestInfiniteTime || 0)) {
+        saveData.bestInfiniteTime = Math.floor(infiniteState.elapsed);
+        infiniteState.newBestThisRun = true;
+      }
+
+      // Update active biome based on player's X position
+      let activeIdx = infiniteState.currentBiomeIdx;
+      for (let i = 0; i < infiniteState.biomeMarkers.length; i++) {
+        if (player.x >= infiniteState.biomeMarkers[i].startX - 40) activeIdx = i;
+      }
+      if (activeIdx !== infiniteState.currentBiomeIdx && infiniteState.biomeMarkers[activeIdx]) {
+        infiniteState.currentBiomeIdx = activeIdx;
+        const b = infiniteState.biomeMarkers[activeIdx].biome;
+        zone.theme = b.theme;
+        zone.name = '♾️ Infinite Mode · ' + b.shortName;
+        spawnPopup(player.x + player.w / 2, player.y - 26, b.emoji + ' ' + b.shortName.toUpperCase() + '!', '#38bdf8');
+      }
+
+      // Generate chunks well ahead of camera
+      while (infiniteState.nextChunkX < cameraX + viewWidth + 1400) {
+        appendInfiniteChunk();
+      }
+
+      // Advance left boundary gently & prune far-behind objects so performance stays smooth forever
+      const newMinX = Math.max(zone.minX || 0, Math.floor(cameraX - 900));
+      if (newMinX > (zone.minX || 0) + 120) {
+        zone.minX = newMinX;
+        const pruneX = zone.minX - 600;
+        zone.platforms = zone.platforms.filter(p => p.x + p.w > pruneX);
+        zone.dirtBlocks = zone.dirtBlocks.filter(d => !d.dug && d.x + d.w > pruneX);
+        zone.puddles = zone.puddles.filter(p => p.x + p.w > pruneX);
+        zone.enemies = zone.enemies.filter(e => !e.defeated && e.maxX > pruneX);
+        zone.powerUps = zone.powerUps.filter(p => !p.collected && p.x > pruneX);
+        zone.hotDogs = zone.hotDogs.filter(h => !h.collected && h.x > pruneX);
+      }
+
+      // Ensure enemies keep coming even if the player clears nearby foes or camps
+      const nearbyEnemies = zone.enemies.filter(e => !e.defeated && Math.abs((e.x + e.w / 2) - (player.x + player.w / 2)) < 560).length;
+      if (nearbyEnemies === 0) {
+        infiniteState.waveCooldown -= dt;
+        if (infiniteState.waveCooldown <= 0) {
+          spawnInfiniteWaveEnemy();
+          const mins = Math.floor(infiniteState.elapsed / 60);
+          infiniteState.waveCooldown = Math.max(3.0, 5.5 - mins * 0.45);
+        }
+      } else {
+        infiniteState.waveCooldown = Math.min(infiniteState.waveCooldown, 3.5);
+      }
+    }
+
     function updateHUD() {
       if (!zone) return;
       document.getElementById('hudZoneName').textContent = zone.name;
       document.getElementById('hudHotDogs').textContent = '🌭 ' + player.hotDogs;
       document.getElementById('hudBank').textContent = 'Bank: ' + saveData.hotDogBank + '🌭';
-      document.getElementById('hudBones').textContent = '🦴 ' + player.bones + '/' + zone.bones.length;
+      document.getElementById('hudBones').textContent = infiniteState.active
+        ? ('💥 ' + infiniteState.enemiesDefeated + ' KOs')
+        : ('🦴 ' + player.bones + '/' + zone.bones.length);
       document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, player.lives)) || '💔';
       const stamPct = Math.max(0, Math.min(100, player.stamina)) + '%';
       document.getElementById('hudStaminaBar').style.width = stamPct;
@@ -1830,9 +2241,57 @@
       } else {
         bossHud.classList.add('hidden');
       }
+
+      const infHud = document.getElementById('infiniteHud');
+      if (infiniteState.active) {
+        infHud.classList.remove('hidden');
+        document.getElementById('infTimeLabel').textContent = formatSurvivalTime(infiniteState.elapsed);
+        const secIntoMin = infiniteState.elapsed % 60;
+        const secsLeft = Math.max(1, Math.ceil(60 - secIntoMin));
+        document.getElementById('infNextLabel').textContent = secsLeft + 's';
+        document.getElementById('infBestLabel').textContent = formatSurvivalTime(Math.max(saveData.bestInfiniteTime || 0, infiniteState.elapsed));
+        document.getElementById('infMinuteFill').style.width = Math.min(100, (secIntoMin / 60) * 100) + '%';
+        const banner = document.getElementById('infBonusBanner');
+        if (infiniteState.bonusBannerTimer > 0) {
+          banner.textContent = infiniteState.bonusBannerText;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      } else {
+        infHud.classList.add('hidden');
+      }
     }
 
     function damagePlayer(fromPit = false) {
+      // In Infinite Survival Mode, the game ONLY ends when an enemy defeats you — falling rescues you safely!
+      if (fromPit && infiniteState.active) {
+        let safeX = Math.max((zone.minX || 0) + 40, player.x - 60);
+        let safeY = 280;
+        let bestDist = Infinity;
+        for (const p of zone.platforms) {
+          if (p.w >= 110 && p.h >= 60) {
+            const clampedX = Math.max(p.x + 28, Math.min(player.x, p.x + p.w - 72));
+            const dist = Math.abs(clampedX - player.x);
+            if (dist < bestDist) {
+              bestDist = dist;
+              safeX = clampedX;
+              safeY = p.y - player.h - 24;
+            }
+          }
+        }
+        player.x = safeX;
+        player.y = safeY;
+        player.vx = 0;
+        player.vy = -120;
+        player.invulnTimer = Math.max(player.invulnTimer, 0.9);
+        sfx.playPop();
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 12, 130, 4);
+        spawnPopup(player.x + player.w / 2, player.y - 12, 'SAFE RETURN! 🐾', '#38bdf8');
+        updateHUD();
+        return;
+      }
+
       if (player.invulnTimer > 0 && !fromPit) return;
       if (!fromPit && player.hasShield) {
         player.hasShield = false;
@@ -1874,6 +2333,7 @@
     }
 
     function rewardKO(x, y) {
+      if (infiniteState.active) infiniteState.enemiesDefeated += 1;
       const coat = getEquippedCoat();
       let bonus = 0;
       if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien'].includes(coat.id)) bonus = 2;
@@ -1904,6 +2364,8 @@
       }
 
       if (gameState !== 'playing' || !zone) return;
+      if (!document.getElementById('wardrobeOverlay').classList.contains('hidden')) return;
+      if (infiniteState.active) updateInfiniteMode(dt);
       const coat = getEquippedCoat();
 
       if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
@@ -2085,7 +2547,7 @@
       // Solid Collision Resolution (X then Y)
       const solids = getSolidRects();
       player.x += player.vx * dt;
-      player.x = Math.max(0, Math.min(zone.width - player.w, player.x));
+      player.x = Math.max(zone.minX || 0, Math.min(zone.width - player.w, player.x));
       for (const s of solids) {
         if (rectOverlap(player, s)) {
           if (player.vx > 0) player.x = s.x - player.w;
@@ -2884,15 +3346,16 @@
         }
       }
 
-      // Goal Check (Golden Squeaky Duck — unlocks after boss defeated in boss zones)
-      const goalUnlocked = !zone.boss || zone.boss.defeated;
+      // Goal Check (Golden Squeaky Duck — unlocks after boss defeated in boss zones; absent in Infinite Mode)
+      const goalUnlocked = Boolean(zone.goal) && (!zone.boss || zone.boss.defeated);
       if (goalUnlocked && rectOverlap(player, { x: zone.goal.x - 22, y: zone.goal.y - 22, w: 44, h: 48 })) {
         showResult(true);
         return;
       }
 
       // Camera follow
-      const targetCam = Math.max(0, Math.min(zone.width - viewWidth, pcx - viewWidth * 0.38));
+      const minCam = zone.minX || 0;
+      const targetCam = Math.max(minCam, Math.min(zone.width - viewWidth, pcx - viewWidth * 0.38));
       cameraX += (targetCam - cameraX) * Math.min(1, 8 * dt);
       updateHUD();
     }
@@ -4007,7 +4470,7 @@
       }
 
       // Golden Squeaky Rubber Duck Goal (with rotating sunbeams & squeak waves)
-      if (!zone.boss || zone.boss.defeated) {
+      if (zone.goal && (!zone.boss || zone.boss.defeated)) {
         const g = zone.goal;
         ctx.save();
         ctx.translate(g.x, g.y + Math.sin(timeElapsed * 4) * 5);
@@ -6100,6 +6563,7 @@
     // ---------- Menus, Results, Kennel & Crates ----------
     function renderZoneMenu() {
       document.getElementById('menuBankCount').textContent = saveData.hotDogBank;
+      document.getElementById('menuInfBest').textContent = formatSurvivalTime(saveData.bestInfiniteTime || 0);
       document.getElementById('btnQuickResume').classList.toggle('hidden', !zone || gameState === 'result');
       const list = document.getElementById('zoneList');
       list.innerHTML = '';
@@ -6141,6 +6605,35 @@
       hideAllOverlays();
       document.getElementById('resultOverlay').classList.remove('hidden');
 
+      const skinBox = document.getElementById('resultSkinUnlock');
+      skinBox.classList.add('hidden');
+      const btnNext = document.getElementById('btnNextZone');
+
+      if (infiniteState.active) {
+        const survivedSec = Math.floor(infiniteState.elapsed);
+        if (survivedSec > (saveData.bestInfiniteTime || 0)) {
+          saveData.bestInfiniteTime = survivedSec;
+          infiniteState.newBestThisRun = true;
+        }
+        persistSave();
+
+        document.getElementById('resultEmoji').textContent = infiniteState.newBestThisRun ? '🏆' : '♾️';
+        document.getElementById('resultTitle').textContent = infiniteState.newBestThisRun ? 'New Best Survival!' : 'Infinite Run Over!';
+        document.getElementById('resultDesc').textContent =
+          'Defeated by an enemy after ' + formatSurvivalTime(infiniteState.elapsed) +
+          ' · ' + infiniteState.minutesAwarded + ' min bonus (+' + infiniteState.minuteHotDogsEarned + '🌭) · ' +
+          infiniteState.enemiesDefeated + ' KOs!';
+        document.getElementById('resLabel1').textContent = 'Hot Dogs';
+        document.getElementById('resLabel2').textContent = 'Survived';
+        document.getElementById('resHotDogs').textContent = player.hotDogs + ' 🌭';
+        document.getElementById('resBones').textContent = formatSurvivalTime(infiniteState.elapsed);
+        document.getElementById('resBank').textContent = saveData.hotDogBank + ' 🌭';
+        btnNext.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('resLabel1').textContent = 'Collected';
+      document.getElementById('resLabel2').textContent = 'Bones';
       document.getElementById('resultEmoji').textContent = won ? '🏆' : '💔';
       document.getElementById('resultTitle').textContent = won ? 'Zone Complete!' : 'Out of Hearts!';
       document.getElementById('resultDesc').textContent = won
@@ -6149,9 +6642,6 @@
       document.getElementById('resHotDogs').textContent = player.hotDogs + ' 🌭';
       document.getElementById('resBones').textContent = player.bones + '/' + zone.bones.length + ' 🦴';
       document.getElementById('resBank').textContent = saveData.hotDogBank + ' 🌭';
-
-      const skinBox = document.getElementById('resultSkinUnlock');
-      skinBox.classList.add('hidden');
 
       if (won) {
         sfx.playWin();
@@ -6172,7 +6662,6 @@
         persistSave();
       }
 
-      const btnNext = document.getElementById('btnNextZone');
       if (won && currentZoneIndex + 1 < TOTAL_ZONES) {
         btnNext.classList.remove('hidden');
         btnNext.textContent = 'Next: ' + ZONE_META[currentZoneIndex + 1].shortName + ' ➔';
@@ -6423,7 +6912,8 @@
         '<div>🌭 Bank: <span class="text-amber-600">' + saveData.hotDogBank + '</span></div>' +
         '<div>🐶 Skins: <span class="text-purple-700">' + saveData.unlockedCoats.length + '/' + COATS.length + '</span></div>' +
         '<div>🦴 Bones: <span class="text-amber-600">' + saveData.bonesFound.length + '</span></div>' +
-        '<div>🗺️ Zones: <span class="text-emerald-700">' + (saveData.highestUnlockedZone + 1) + '/' + TOTAL_ZONES + '</span></div>';
+        '<div>🗺️ Zones: <span class="text-emerald-700">' + (saveData.highestUnlockedZone + 1) + '/' + TOTAL_ZONES + '</span></div>' +
+        '<div class="col-span-2">♾️ Infinite Best: <span class="text-cyan-700">' + formatSurvivalTime(saveData.bestInfiniteTime || 0) + '</span></div>';
       document.getElementById('saveCodeInput').value = encodeSaveCode();
       document.getElementById('saveStatusMsg').classList.add('hidden');
       document.getElementById('saveModalOverlay').classList.remove('hidden');
@@ -6463,7 +6953,8 @@
           bonesFound: Array.isArray(parsed.bonesFound) ? parsed.bonesFound : [],
           equippedHat: parsed.equippedHat || 'none',
           highestUnlockedZone: Math.max(0, Math.min(TOTAL_ZONES - 1, Number(parsed.highestUnlockedZone) || 0)),
-          completedZones: Array.isArray(parsed.completedZones) ? parsed.completedZones : []
+          completedZones: Array.isArray(parsed.completedZones) ? parsed.completedZones : [],
+          bestInfiniteTime: Math.max(0, Math.floor(Number(parsed.bestInfiniteTime) || 0))
         };
         persistSave();
         renderZoneMenu();
@@ -6498,8 +6989,13 @@
       sfx.unlock();
       rollCrate(lastCrateType);
     });
+    document.getElementById('btnInfiniteMode').addEventListener('click', () => { sfx.unlock(); startInfiniteMode(); });
     document.getElementById('btnNextZone').addEventListener('click', () => { sfx.unlock(); loadZone(currentZoneIndex + 1); });
-    document.getElementById('btnReplayZone').addEventListener('click', () => { sfx.unlock(); loadZone(currentZoneIndex); });
+    document.getElementById('btnReplayZone').addEventListener('click', () => {
+      sfx.unlock();
+      if (infiniteState.active) startInfiniteMode();
+      else loadZone(currentZoneIndex);
+    });
     document.getElementById('btnResultMenu').addEventListener('click', () => { sfx.unlock(); openMenu(); });
 
     // ---------- Keyboard & Touch Controls ----------
