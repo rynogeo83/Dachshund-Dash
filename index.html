@@ -219,7 +219,7 @@
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
-          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand · <b>E</b> Stretch · <b>Space</b> Dash · <b>B</b> Ball · <b>U</b> UFO
+          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO)
         </div>
       </div>
     </div>
@@ -577,7 +577,7 @@
       { id: 'fh_jester', name: 'Jester Dachshund', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Springy Prankster', perkDesc: 'Triple Jump, +15% speed & +1 🌭 per KO!', body: '#7c3aed', head: '#5b21b6', belly: '#facc15', ear: '#10b981', themeStyle: 'jester', swatch: 'linear-gradient(135deg,#7c3aed 33%,#facc15 33%,#facc15 66%,#10b981 66%)' },
       { id: 'fh_carousel', name: 'Carousel Prince', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Royal Gallop', perkDesc: '+18% speed, Free Shield & Triple Jump!', body: '#fffbeb', head: '#fef3c7', belly: '#f59e0b', ear: '#14b8a6', themeStyle: 'carousel', swatch: 'linear-gradient(135deg,#fffbeb 40%,#f59e0b 40%,#f59e0b 70%,#14b8a6 70%)' },
       { id: 'fh_ringmaster', name: 'Neon Ringmaster', rarity: 'legendary', crateOnly: 'funhouse', cost: null, perkName: 'Center Ring', perkDesc: '4 Lives, Free Shield, 2x 🌭 & Flame Dash!', body: '#be123c', head: '#4c0519', belly: '#fde047', ear: '#f43f5e', inferno: true, swatch: 'linear-gradient(135deg,#be123c,#fde047,#a855f7)' },
-      { id: 'fh_funhose', name: 'The Funhouse Dog', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Spawn & Ride a Circus Ball (B)!', body: '#ec4899', head: '#a855f7', belly: '#fde047', ear: '#38bdf8', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ec4899,#ec4899 6px,#fde047 6px,#fde047 12px,#38bdf8 12px,#38bdf8 18px)' },
+      { id: 'fh_funhose', name: 'The Funhouse Dog', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Spawn & Ride a Circus Ball (Shift)!', body: '#ec4899', head: '#a855f7', belly: '#fde047', ear: '#38bdf8', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ec4899,#ec4899 6px,#fde047 6px,#fde047 12px,#38bdf8 12px,#38bdf8 18px)' },
 
       // EXCLUSIVE SPACE CRATE SKINS
       { id: 'sp_moon', name: 'Moon Rock Pup', rarity: 'common', crateOnly: 'space', cost: null, perkName: 'Lunar Hop', perkDesc: '+12% jump height & low-gravity leaps!', body: '#94a3b8', head: '#64748b', belly: '#e2e8f0', ear: '#475569', spaceStyle: 'moon', swatch: 'radial-gradient(circle at 30% 35%,#475569 16%,transparent 18%),radial-gradient(circle at 70% 62%,#64748b 18%,transparent 20%),#cbd5e1' },
@@ -589,7 +589,7 @@
       { id: 'sp_nova', name: 'Supernova Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Solar Flare', perkDesc: 'Flame Dash, Free Shield & +1 🌭 per KO!', body: '#f97316', head: '#ea580c', belly: '#fef08a', ear: '#dc2626', inferno: true, spaceStyle: 'nova', swatch: 'radial-gradient(circle,#fef08a 20%,#f97316 60%,#dc2626 100%)' },
       { id: 'sp_astrobot', name: 'Galactic Mecha-Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Cyber Thrusters', perkDesc: 'Triple Jump, Free Shield & cyber visor!', body: '#cbd5e1', head: '#94a3b8', belly: '#22d3ee', ear: '#334155', cyber: true, spaceStyle: 'mecha', swatch: 'linear-gradient(135deg,#e2e8f0 48%,#22d3ee 48%,#0f172a 100%)' },
       { id: 'sp_blackhole', name: 'Black Hole Wiener', rarity: 'legendary', crateOnly: 'space', cost: null, perkName: 'Event Horizon', perkDesc: '4 Lives, Snack Magnet, 2x 🌭 & Triple Jump!', body: '#09090b', head: '#18181b', belly: '#f97316', ear: '#7c3aed', spaceStyle: 'blackhole', swatch: 'radial-gradient(circle,#020617 35%,#f97316 58%,#7c3aed 100%)' },
-      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '1% Space Rare! 5 Hearts, Low-G 3-Jump, Free Shield, Magnet, 2x 🌭, +2 🌭 KO & Fly a UFO for 10s (U, 20s CD)!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
+      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '1% Space Rare! 5 Hearts, Low-G 3-Jump, Free Shield, Magnet, 2x 🌭, +2 🌭 KO & Fly a UFO for 10s (Shift, 20s CD)!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
 
       // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 250🌭!)
       { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
@@ -7604,11 +7604,10 @@
         if (down) keys.dashJustPressed = true;
       }
       if (code === 'KeyQ' || k === 'q') keys.standHold = down;
-      if (down && (code === 'KeyB' || k === 'b')) {
+      if (down && !e.repeat && (code === 'ShiftLeft' || code === 'ShiftRight' || k === 'shift')) {
         if (getEquippedCoat().id === 'sp_alien') activateAlienUfo();
-        else toggleCircusBall();
+        else if (getEquippedCoat().id === 'fh_funhose') toggleCircusBall();
       }
-      if (down && (code === 'KeyU' || k === 'u')) activateAlienUfo();
     }
 
     window.addEventListener('keydown', e => handleKey(e, true));
