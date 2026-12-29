@@ -1642,6 +1642,8 @@
     let particles = [];
     let popups = [];
     let projectiles = [];
+    let fireHoops = [];
+    let barkWaves = [];
     let timeElapsed = 0;
     let activeKennelTab = 'coats';
     let lastCrateType = 'standard';
@@ -1920,6 +1922,8 @@
       particles = [];
       popups = [];
       projectiles = [];
+      fireHoops = [];
+      barkWaves = [];
       cameraX = 0;
       gameState = 'playing';
 
@@ -2192,6 +2196,8 @@
       particles = [];
       popups = [];
       projectiles = [];
+      fireHoops = [];
+      barkWaves = [];
       cameraX = 0;
       gameState = 'playing';
 
@@ -2464,7 +2470,8 @@
       if (zone.boss && !zone.boss.defeated) {
         bossHud.classList.remove('hidden');
         document.getElementById('bossNameLabel').textContent = zone.boss.name;
-        document.getElementById('bossHpLabel').textContent = zone.boss.hp + ' / ' + zone.boss.maxHp + ' HP';
+        const cdText = zone.boss.invuln > 0 ? ('🛡️ ' + zone.boss.invuln.toFixed(1) + 's · ') : '';
+        document.getElementById('bossHpLabel').textContent = cdText + zone.boss.hp + ' / ' + zone.boss.maxHp + ' HP';
         document.getElementById('bossHpFill').style.width = Math.max(0, (zone.boss.hp / zone.boss.maxHp) * 100) + '%';
       } else {
         bossHud.classList.add('hidden');
@@ -2989,7 +2996,7 @@
             if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
             e.chargeDir = e.vx >= 0 ? 1 : -1;
             e.y = e.baseY - Math.abs(Math.sin(timeElapsed * 7.5 + e.minX)) * 12;
-            if (distToPlayer < 270 && e.actionCooldown <= 0) {
+            if (!e.noAcorn && distToPlayer < 270 && e.actionCooldown <= 0) {
               e.state = 'windup';
               e.stateTimer = 0.38;
               e.telegraphTimer = 0.38;
@@ -3530,89 +3537,360 @@
         if (pr.life <= 0 || pr.y > 410) projectiles.splice(i, 1);
       }
 
-      // Boss AI & Combat
+      // Ringmaster Squeaks' Moving Fire Hoops (Jump through center for +15🌭!)
+      for (let i = fireHoops.length - 1; i >= 0; i--) {
+        const h = fireHoops[i];
+        h.x += h.vx * dt;
+        h.life -= dt;
+        if (Math.random() < 12 * dt) {
+          spawnParticles(h.x + (Math.random() - 0.5) * 16, h.y - h.ry, h.cleared ? '#4ade80' : '#fb923c', 1, 55, 2.5);
+        }
+        if (Math.abs(pcx - h.x) < 22) {
+          const dy = Math.abs(pcy - h.y);
+          if (dy <= 34) {
+            if (!h.cleared) {
+              h.cleared = true;
+              player.hotDogs += 15;
+              saveData.hotDogBank += 15;
+              persistSave();
+              sfx.playBone();
+              sfx.playWin();
+              spawnParticles(h.x, h.y, '#fde047', 18, 170, 4.5);
+              spawnParticles(h.x, h.y, '#4ade80', 12, 145, 3.5);
+              spawnPopup(h.x, h.y - 34, '🔥 HOOP CLEAR! +15🌭', '#fef08a');
+              updateHUD();
+            }
+          } else if (!h.cleared && dy > 34 && dy <= h.ry + 10) {
+            damagePlayer(false);
+          }
+        }
+        if (h.life <= 0 || (h.vx < 0 && h.x < -80) || (h.vx > 0 && h.x > zone.width + 80)) {
+          fireHoops.splice(i, 1);
+        }
+      }
+
+      // Tony's Gapped Bark Soundwave Walls (Get inside the safe gap!)
+      for (let i = barkWaves.length - 1; i >= 0; i--) {
+        const w = barkWaves[i];
+        w.x += w.vx * dt;
+        w.life -= dt;
+        if (player.x + player.w > w.x - 10 && player.x < w.x + 10) {
+          const hitTop = player.y < w.gapY - 3;
+          const hitBottom = (player.y + player.h) > (w.gapY + w.gapH + 3);
+          if (hitTop || hitBottom) {
+            damagePlayer(false);
+          } else if (!w.dodged) {
+            w.dodged = true;
+            spawnPopup(pcx, player.y - 12, 'NICE GAP! 💨', '#4ade80');
+          }
+        }
+        if (w.life <= 0 || w.x < -60 || w.x > zone.width + 60) {
+          barkWaves.splice(i, 1);
+        }
+      }
+
+      // Boss AI & Combat (All bosses jump onto platforms, 3s hit cooldown, unique specials!)
       if (zone.boss && !zone.boss.defeated) {
         const b = zone.boss;
         const phase2 = b.hp <= Math.ceil(b.maxHp * 0.45);
         if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
-        if (b.invuln > 0) b.invuln = Math.max(0, b.invuln - dt);
+        if (b.touchGrace == null) b.touchGrace = 0;
+        if (b.touchGrace > 0) b.touchGrace = Math.max(0, b.touchGrace - dt);
+        if (b.cdPopupTimer == null) b.cdPopupTimer = 0;
+        if (b.cdPopupTimer > 0) b.cdPopupTimer = Math.max(0, b.cdPopupTimer - dt);
+        if (b.lastGapIdx == null) b.lastGapIdx = -1;
+
+        const prevInvuln = b.invuln;
+        if (b.invuln > 0) {
+          b.invuln = Math.max(0, b.invuln - dt);
+          if (prevInvuln > 0 && b.invuln === 0) {
+            spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#fde047', 10, 120, 3.5);
+            spawnPopup(b.x + b.w / 2, b.y - 14, '💥 OPEN!', '#fde047');
+          }
+        }
+
         b.stateTimer -= dt;
-        b.facing = pcx >= b.x + b.w / 2 ? 1 : -1;
+        const bcx = b.x + b.w / 2;
+        const bBottom = b.y + b.h;
+        const playerBottom = player.y + player.h;
+        if (b.state !== 'speedBurst' && b.state !== 'charge') {
+          b.facing = pcx >= bcx ? 1 : -1;
+        }
+
+        const startBossPlatformJump = (aimAtPlayer = true) => {
+          b.state = 'platJump';
+          b.wantsDrop = false;
+          const targetY = aimAtPlayer ? playerBottom : 215;
+          const heightDiff = Math.max(85, bBottom - targetY + 58);
+          b.vy = Math.max(-760, Math.min(-490, -Math.sqrt(2 * 1120 * heightDiff)));
+          const dx = pcx - bcx;
+          b.vx = Math.max(-300, Math.min(300, dx * 1.45));
+          b.stateTimer = 1.45;
+          sfx.playJump();
+          spawnParticles(bcx, bBottom, '#fbbf24', 10, 130, 3.5);
+          spawnPopup(bcx, b.y - 12, '⬆️ LEAP!', '#fde047');
+        };
 
         if (b.state === 'intro' || b.state === 'idle') {
           b.vx *= 0.85;
+          // If player dropped below boss while boss is up on a ledge, drop down to pursue!
+          if (b.onGround && bBottom < 355 && playerBottom > bBottom + 28 && b.stateTimer < 0.35) {
+            b.wantsDrop = true;
+            b.onGround = false;
+            b.vy = 60;
+          }
           if (b.stateTimer <= 0) {
+            const playerHigher = playerBottom < bBottom - 36;
             const roll = Math.random();
-            if (roll < 0.4) {
-              b.state = 'charge';
-              b.stateTimer = phase2 ? 1.15 : 1.35;
-              b.vx = b.facing * (phase2 ? 275 : 210);
-              sfx.playBossRoar();
-            } else if (roll < 0.72) {
-              b.state = 'jumpSlam';
-              b.vy = -510;
-              b.vx = b.facing * 175;
-              b.stateTimer = 1.6;
-              sfx.playJump();
-            } else {
-              b.state = 'toss';
-              b.stateTimer = 1.0;
-              const shots = phase2 ? 4 : 3;
-              if (b.kind === 'tony') {
-                sfx.playBark();
-                for (let s = 0; s < shots; s++) {
-                  projectiles.push({
-                    x: b.x + b.w / 2 + b.facing * 20, y: b.y + 24,
-                    vx: b.facing * (215 + s * 45), vy: (s - 1.2) * 38,
-                    r: 8, kind: 'barkWave', life: 2.2, noGrav: true
+
+            // Priority chance to jump right up onto the platform after the player!
+            if (playerHigher && roll < 0.52) {
+              startBossPlatformJump(true);
+            } else if (b.kind === 'squirrelKing') {
+              const activeMinions = zone.enemies.filter(e => !e.defeated && e.summonedByBoss).length;
+              if (roll < 0.42 && activeMinions <= 2) {
+                // SIGNATURE: Summon 2 non-acorn squirrels at once!
+                b.state = 'summon';
+                b.stateTimer = 0.8;
+                sfx.playBossRoar();
+                addShake(5, 0.2);
+                spawnPopup(bcx, b.y - 16, '🐿️ SUMMON SQUIRRELS!', '#fde047');
+                const dim = ENEMY_DIMS.squirrel;
+                const spawnOffsets = [-76, 76];
+                for (let k = 0; k < 2; k++) {
+                  const sx = Math.max(44, Math.min(zone.width - dim.w - 44, bcx + spawnOffsets[k]));
+                  const dir = sx < pcx ? 1 : -1;
+                  const sq = initEnemy({
+                    type: 'squirrel', x: sx, y: 370 - dim.h,
+                    minX: 28, maxX: zone.width - 28,
+                    vx: dir * (112 + k * 16) * (phase2 ? 1.18 : 1.0),
+                    w: dim.w, h: dim.h
+                  }, zone.enemies.length, 1.0);
+                  sq.noAcorn = true;
+                  sq.summonedByBoss = true;
+                  zone.enemies.push(sq);
+                  spawnParticles(sx + dim.w / 2, 370 - dim.h / 2, '#facc15', 12, 135, 4);
+                }
+              } else if (roll < 0.66) {
+                b.state = 'charge';
+                b.stateTimer = phase2 ? 1.05 : 1.25;
+                b.vx = b.facing * (phase2 ? 285 : 225);
+                sfx.playBossRoar();
+              } else if (roll < 0.84) {
+                b.state = 'jumpSlam';
+                b.wantsDrop = playerBottom > bBottom + 24;
+                b.vy = -530;
+                b.vx = b.facing * 195;
+                b.stateTimer = 1.6;
+                sfx.playJump();
+              } else {
+                startBossPlatformJump(playerHigher);
+              }
+            } else if (b.kind === 'ringmaster') {
+              if (roll < 0.44 && fireHoops.length <= 2) {
+                // SIGNATURE: Summon moving fire hoops (+15🌭 each when jumped through!)
+                b.state = 'fireHoops';
+                b.stateTimer = 0.85;
+                sfx.playPowerUp();
+                spawnPopup(bcx, b.y - 16, '🔥 JUMP THE FIRE HOOPS! (+15🌭)', '#fde047');
+                const fromRight = bcx > zone.width / 2;
+                const dir = fromRight ? -1 : 1;
+                const startX = fromRight ? zone.width - 45 : 45;
+                const speed = phase2 ? 155 : 132;
+                for (let k = 0; k < 2; k++) {
+                  fireHoops.push({
+                    x: startX - dir * (k * 230),
+                    y: k === 0 ? 292 : 252,
+                    vx: dir * speed,
+                    rx: 16, ry: 46,
+                    cleared: false,
+                    life: 10.5
                   });
                 }
+              } else if (roll < 0.66) {
+                b.state = 'charge';
+                b.stateTimer = phase2 ? 1.05 : 1.25;
+                b.vx = b.facing * (phase2 ? 290 : 230);
+                sfx.playBossRoar();
+              } else if (roll < 0.84) {
+                b.state = 'jumpSlam';
+                b.wantsDrop = playerBottom > bBottom + 24;
+                b.vy = -540;
+                b.vx = b.facing * 195;
+                b.stateTimer = 1.6;
+                sfx.playJump();
               } else {
+                b.state = 'toss';
+                b.stateTimer = 0.9;
+                const shots = phase2 ? 4 : 3;
                 for (let s = 0; s < shots; s++) {
                   projectiles.push({
-                    x: b.x + b.w / 2, y: b.y + 14,
-                    vx: b.facing * (120 + s * 65), vy: -300 - s * 28,
-                    r: 7, kind: b.kind === 'ringmaster' ? 'confetti' : 'acorn', life: 3.0
+                    x: bcx, y: b.y + 14,
+                    vx: b.facing * (130 + s * 65), vy: -305 - s * 28,
+                    r: 7, kind: 'confetti', life: 3.0
                   });
                 }
                 sfx.playPop();
               }
+            } else if (b.kind === 'tony') {
+              if (roll < 0.38) {
+                // SIGNATURE 1: Blazing Speed Burst!
+                b.state = 'speedBurstWindup';
+                b.stateTimer = 0.42;
+                b.vx = 0;
+                sfx.playBossRoar();
+                spawnPopup(bcx, b.y - 16, '⚡ SPEED BURST!', '#facc15');
+                spawnParticles(bcx, bBottom - 10, '#facc15', 14, 150, 4);
+              } else if (roll < 0.74) {
+                // SIGNATURE 2: Gapped Bark Soundwave Walls!
+                b.state = 'soundwave';
+                b.waveShotsLeft = phase2 ? 3 : 2;
+                b.waveShotTimer = 0.38;
+                b.stateTimer = (phase2 ? 2.8 : 1.95);
+                b.vx = 0;
+                sfx.playBark();
+                spawnPopup(bcx, b.y - 16, '🔊 SOUNDWAVE! GET IN THE GAP!', '#fb923c');
+              } else if (roll < 0.88) {
+                b.state = 'jumpSlam';
+                b.wantsDrop = playerBottom > bBottom + 24;
+                b.vy = -545;
+                b.vx = b.facing * 210;
+                b.stateTimer = 1.6;
+                sfx.playJump();
+              } else {
+                startBossPlatformJump(true);
+              }
             }
           }
+        } else if (b.state === 'platJump') {
+          if ((b.onGround && b.vy >= 0 && b.stateTimer < 1.25) || b.stateTimer <= 0) {
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.42 : 0.65;
+          }
+        } else if (b.state === 'speedBurstWindup') {
+          b.vx = 0;
+          if (b.stateTimer <= 0) {
+            b.state = 'speedBurst';
+            b.stateTimer = phase2 ? 1.05 : 0.92;
+            b.facing = pcx >= bcx ? 1 : -1;
+            b.vx = b.facing * (phase2 ? 430 : 370);
+            sfx.playDash();
+            addShake(5, 0.16);
+          }
+        } else if (b.state === 'speedBurst') {
+          if (Math.random() < 26 * dt) {
+            spawnParticles(bcx, b.y + b.h * 0.6, '#facc15', 2, 110, 4);
+          }
+          // Bounce cleanly off arena walls during speed burst!
+          if (b.x <= 26 && b.vx < 0) { b.facing = 1; b.vx = Math.abs(b.vx); addShake(4, 0.1); }
+          if (b.x + b.w >= zone.width - 26 && b.vx > 0) { b.facing = -1; b.vx = -Math.abs(b.vx); addShake(4, 0.1); }
+          // Leap up if player is above Tony during speed burst!
+          if (b.onGround && Math.abs(pcx - bcx) < 165 && playerBottom < bBottom - 36) {
+            const hd = Math.max(80, bBottom - playerBottom + 50);
+            b.vy = Math.max(-720, -Math.sqrt(2 * 1120 * hd));
+            b.onGround = false;
+            sfx.playJump();
+          }
+          if (b.stateTimer <= 0) {
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.55 : 0.85;
+          }
+        } else if (b.state === 'soundwave') {
+          b.vx *= 0.82;
+          b.waveShotTimer -= dt;
+          if (b.waveShotsLeft > 0 && b.waveShotTimer <= 0) {
+            b.waveShotsLeft -= 1;
+            b.waveShotTimer = phase2 ? 0.82 : 0.95;
+            const gapOptions = [274, 192, 112]; // Low (ground), Mid (mid ledge/jump), High (top ledge/double-jump)
+            let gi = Math.floor(Math.random() * gapOptions.length);
+            if (gi === b.lastGapIdx) gi = (gi + 1) % gapOptions.length;
+            b.lastGapIdx = gi;
+            const waveSpeed = phase2 ? 225 : 188;
+            barkWaves.push({
+              x: bcx + b.facing * 28,
+              vx: b.facing * waveSpeed,
+              gapY: gapOptions[gi],
+              gapH: 96,
+              topY: 48,
+              bottomY: 370,
+              dodged: false,
+              life: 6.5
+            });
+            sfx.playBark();
+            addShake(4, 0.12);
+          }
+          if (b.stateTimer <= 0 && b.waveShotsLeft <= 0) {
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.6 : 0.9;
+          }
         } else if (b.state === 'charge') {
-          if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.65 : 1.0; }
+          if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.55 : 0.85; }
         } else if (b.state === 'jumpSlam') {
-          if (b.y + b.h >= 370 && b.vy >= 0) {
-            b.y = 370 - b.h; b.vy = 0; b.vx = 0;
+          if (b.onGround && b.vy >= 0 && b.stateTimer < 1.45) {
+            b.vx = 0;
             sfx.playSlam();
             addShake(8, 0.25);
-            spawnParticles(b.x + b.w / 2, 370, '#f59e0b', 16, 170, 5);
+            spawnParticles(bcx, b.y + b.h, '#f59e0b', 16, 170, 5);
             projectiles.push(
-              { x: b.x, y: 360, vx: -220, vy: 0, r: 7, kind: 'shock', life: 2.2, noGrav: true },
-              { x: b.x + b.w, y: 360, vx: 220, vy: 0, r: 7, kind: 'shock', life: 2.2, noGrav: true }
+              { x: b.x, y: b.y + b.h - 10, vx: -225, vy: 0, r: 7, kind: 'shock', life: 2.2, noGrav: true },
+              { x: b.x + b.w, y: b.y + b.h - 10, vx: 225, vy: 0, r: 7, kind: 'shock', life: 2.2, noGrav: true }
             );
-            b.state = 'idle'; b.stateTimer = phase2 ? 0.75 : 1.1;
+            b.state = 'idle'; b.stateTimer = phase2 ? 0.65 : 0.95;
           }
-        } else if (b.state === 'toss') {
+        } else if (b.state === 'summon' || b.state === 'fireHoops' || b.state === 'toss') {
           b.vx *= 0.85;
-          if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.65 : 0.95; }
+          if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.6 : 0.9; }
         }
 
-        b.vy += 1120 * dt;
+        // Boss Gravity & Solid Platform Landing!
+        const prevBossBottom = b.y + b.h;
+        b.vy = Math.min(760, b.vy + 1120 * dt);
         b.x = Math.max(24, Math.min(zone.width - b.w - 24, b.x + b.vx * dt));
         b.y += b.vy * dt;
-        if (b.y + b.h > 370) { b.y = 370 - b.h; b.vy = 0; }
+        b.onGround = false;
+
+        if (b.vy >= 0) {
+          const newBossBottom = b.y + b.h;
+          for (const p of zone.platforms) {
+            if (b.x + b.w * 0.78 > p.x && b.x + b.w * 0.22 < p.x + p.w) {
+              const isGroundFloor = p.y >= 365;
+              const allowLedge = !b.wantsDrop && (playerBottom <= p.y + 32 || b.state === 'platJump');
+              if ((isGroundFloor || allowLedge) && prevBossBottom <= p.y + 18 && newBossBottom >= p.y) {
+                b.y = p.y - b.h;
+                b.vy = 0;
+                b.onGround = true;
+                if (isGroundFloor) b.wantsDrop = false;
+                break;
+              }
+            }
+          }
+        }
+        if (b.y + b.h >= 370) {
+          b.y = 370 - b.h;
+          b.vy = 0;
+          b.onGround = true;
+          b.wantsDrop = false;
+        }
 
         const hitBoss = (label) => {
           b.hp -= 1;
           b.hitFlash = 0.35;
-          b.invuln = 0.65;
+          b.invuln = 3.0; // 3-second cooldown between bonks!
+          b.touchGrace = 0.55;
           sfx.playBark();
           addShake(7, 0.22);
           spawnParticles(b.x + b.w / 2, b.y + 24, '#fde047', 16, 170, 4.5);
           spawnPopup(b.x + b.w / 2, b.y - 12, label, '#fde047');
           if (b.hp <= 0) {
             b.defeated = true;
+            fireHoops = [];
+            barkWaves = [];
+            for (const m of zone.enemies) {
+              if (m.summonedByBoss && !m.defeated) {
+                m.defeated = true;
+                spawnParticles(m.x + m.w / 2, m.y + m.h / 2, '#fde047', 10, 120, 3.5);
+              }
+            }
             const bonus = b.kind === 'tony' ? 30 : (b.kind === 'ringmaster' ? 25 : 15);
             player.hotDogs += bonus;
             saveData.hotDogBank += bonus;
@@ -3633,6 +3911,21 @@
               player.vy = -420;
               hitBoss(player.ridingBall ? 'BALL SLAM!' : 'BOSS BONK!');
             } else {
+              damagePlayer(false);
+            }
+          }
+        } else {
+          // During 3s hit cooldown: boss cannot be bonked again, but still bounces stompers & hurts careless touches!
+          if (rectOverlap(player, b)) {
+            const stomping = player.vy > 30 && (player.y + player.h - player.vy * dt) <= b.y + 26;
+            if (stomping) {
+              player.vy = -360;
+              if (b.cdPopupTimer <= 0) {
+                b.cdPopupTimer = 0.45;
+                sfx.playPop();
+                spawnPopup(b.x + b.w / 2, b.y - 14, '🛡️ COOLDOWN ' + Math.ceil(b.invuln) + 's', '#94a3b8');
+              }
+            } else if (b.touchGrace <= 0) {
               damagePlayer(false);
             }
           }
@@ -5820,6 +6113,118 @@
       ctx.restore();
     }
 
+    function drawFireHoopsBack() {
+      for (const h of fireHoops) {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        // Back half of 3D flaming circus hoop
+        ctx.strokeStyle = h.cleared ? '#22c55e' : '#ea580c';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, h.rx, h.ry, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.stroke();
+        ctx.strokeStyle = h.cleared ? '#86efac' : '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, h.rx, h.ry, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawFireHoopsFront() {
+      for (const h of fireHoops) {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        // Front half of 3D flaming circus hoop
+        ctx.strokeStyle = h.cleared ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, h.rx, h.ry, 0, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+        ctx.strokeStyle = h.cleared ? '#bbf7d0' : '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, h.rx, h.ry, 0, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+
+        // Dancing flame tongues around the hoop rim
+        for (let a = 0; a < 10; a++) {
+          const ang = (a / 10) * Math.PI * 2 + timeElapsed * 2.4;
+          const fx = Math.cos(ang) * h.rx;
+          const fy = Math.sin(ang) * h.ry;
+          const fh = 7 + Math.sin(timeElapsed * 18 + a * 1.7) * 3.5;
+          ctx.fillStyle = h.cleared ? '#4ade80' : (a % 2 === 0 ? '#f97316' : '#fde047');
+          ctx.beginPath();
+          ctx.moveTo(fx - 3.5, fy);
+          ctx.lineTo(fx, fy - fh);
+          ctx.lineTo(fx + 3.5, fy);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Clear visual callout above uncleared hoop
+        if (!h.cleared) {
+          ctx.font = 'bold 11px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.strokeText('JUMP! +15🌭', 0, -h.ry - 12);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText('JUMP! +15🌭', 0, -h.ry - 12);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawBarkWaves() {
+      for (const w of barkWaves) {
+        const dir = w.vx >= 0 ? 1 : -1;
+        const drawSegment = (y1, y2) => {
+          if (y2 - y1 < 6) return;
+          ctx.save();
+          // Outer sonic shockwave glow
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.32)';
+          drawRoundedRect(w.x - 13, y1, 26, y2 - y1, 10);
+          // Core pulsing bark soundwave arcs
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(w.x, y1 + 4);
+          ctx.quadraticCurveTo(w.x + dir * 14, (y1 + y2) / 2, w.x, y2 - 4);
+          ctx.stroke();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(w.x + dir * 2, y1 + 6);
+          ctx.quadraticCurveTo(w.x + dir * 13, (y1 + y2) / 2, w.x + dir * 2, y2 - 6);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        drawSegment(w.topY, w.gapY);
+        drawSegment(w.gapY + w.gapH, w.bottomY);
+
+        // Clear Safe Gap Guide Markers!
+        ctx.save();
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.9)';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(w.x - 10, w.gapY); ctx.lineTo(w.x + 10, w.gapY);
+        ctx.moveTo(w.x - 10, w.gapY + w.gapH); ctx.lineTo(w.x + 10, w.gapY + w.gapH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+        ctx.strokeText('GAP', w.x, w.gapY + w.gapH / 2 + 3);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillText('GAP', w.x, w.gapY + w.gapH / 2 + 3);
+        ctx.restore();
+      }
+    }
+
     // ---------- Rendering: Bosses (Enhanced Detailed Cartoon Art!) ----------
     function drawBoss() {
       if (!zone.boss || zone.boss.defeated) return;
@@ -5835,8 +6240,16 @@
       ctx.save();
       if (b.hitFlash > 0) ctx.globalAlpha = 0.55;
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.beginPath(); ctx.ellipse(cx, 372, 34, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      if (b.onGround) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath(); ctx.ellipse(cx, bottomY + 2, 34, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Speed Burst golden lightning aura for Tony!
+      if (isTony && (b.state === 'speedBurstWindup' || b.state === 'speedBurst')) {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
+        ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 58 + Math.sin(timeElapsed * 24) * 6, 0, Math.PI * 2); ctx.fill();
+      }
 
       if (phase2) {
         ctx.fillStyle = isTony ? 'rgba(245, 158, 11, 0.28)' : (isRingmaster ? 'rgba(236, 72, 153, 0.28)' : 'rgba(239, 68, 68, 0.26)');
@@ -5846,13 +6259,27 @@
         ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 46 + Math.cos(timeElapsed * 16) * 4, 0, Math.PI * 2); ctx.stroke();
       }
 
+      // 3-Second Bonk Cooldown Shield Ring!
+      if (b.invuln > 0) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.9)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 48 + Math.sin(timeElapsed * 14) * 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = 'bold 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+        ctx.strokeText('🛡️ ' + b.invuln.toFixed(1) + 's', cx, b.y - 24);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('🛡️ ' + b.invuln.toFixed(1) + 's', cx, b.y - 24);
+      }
+
       ctx.translate(cx, bottomY);
       ctx.scale(b.facing, 1);
 
       if (isTony) {
         // BOSS 3: TONY THE GERMAN SHEPHERD!
         const tailWag = Math.sin(timeElapsed * (phase2 ? 14 : 8)) * 5;
-        drawTonySprite(stride, tailWag, b.state === 'toss' || b.state === 'charge', phase2);
+        drawTonySprite(stride, tailWag, b.state === 'soundwave' || b.state === 'speedBurst' || b.state === 'charge', phase2 || b.state === 'speedBurst');
       } else if (isRingmaster) {
         // BOSS 2: RINGMASTER SQUEAKS (Ultra-Detailed Circus Showman Mouse!)
         const tailWag = Math.sin(timeElapsed * (phase2 ? 13 : 7)) * 4.5;
@@ -7037,7 +7464,10 @@
       drawEnemies();
       drawBoss();
       drawInfiniteTony();
+      drawFireHoopsBack();
       drawPlayer();
+      drawFireHoopsFront();
+      drawBarkWaves();
 
       // Particles
       for (const p of particles) {
