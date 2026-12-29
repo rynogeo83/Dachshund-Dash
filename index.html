@@ -492,21 +492,21 @@
     const TOTAL_ZONES = 18;
 
     const FUNHOUSE_TIER_ODDS = {
-      common: 46.9,
+      common: 46.0,
       uncommon: 28.0,
       rare: 14.0,
       epic: 7.5,
       legendary: 3.5,
-      mythic: 0.1
+      mythic: 1.0
     };
 
     const SPACE_TIER_ODDS = {
-      common: 46.5,
+      common: 46.0,
       uncommon: 28.0,
       rare: 14.0,
       epic: 7.5,
       legendary: 3.5,
-      spaceMythic: 0.5
+      spaceMythic: 1.0
     };
 
     const RARITY_META = {
@@ -515,8 +515,8 @@
       rare: { label: 'Rare', pillClass: 'bg-amber-200 text-amber-900', borderClass: 'border-amber-400 rare-glow', refund: 45 },
       epic: { label: 'Epic', pillClass: 'bg-fuchsia-200 text-fuchsia-900', borderClass: 'border-fuchsia-500 epic-glow', refund: 75 },
       legendary: { label: 'Legendary', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-yellow-400 legendary-glow', refund: 120 },
-      mythic: { label: '0.1% MYTHIC', pillClass: 'bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 text-slate-950', borderClass: 'border-cyan-400 mythic-glow', refund: 250 },
-      spaceMythic: { label: '0.5% ALIEN', pillClass: 'bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-300 text-slate-950', borderClass: 'border-lime-400 mythic-glow', refund: 220 },
+      mythic: { label: '1% MYTHIC', pillClass: 'bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 text-slate-950', borderClass: 'border-cyan-400 mythic-glow', refund: 250 },
+      spaceMythic: { label: '1% ALIEN', pillClass: 'bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-300 text-slate-950', borderClass: 'border-lime-400 mythic-glow', refund: 220 },
       longhair: { label: 'LONG-HAIRED', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
       reward: { label: 'Map Reward', pillClass: 'bg-gradient-to-r from-teal-200 to-emerald-200 text-teal-950', borderClass: 'border-emerald-400', refund: 0 }
     };
@@ -574,7 +574,7 @@
       { id: 'fh_jester', name: 'Jester Dachshund', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Springy Prankster', perkDesc: 'Triple Jump, +15% speed & +1 🌭 per KO!', body: '#7c3aed', head: '#5b21b6', belly: '#facc15', ear: '#10b981', themeStyle: 'jester', swatch: 'linear-gradient(135deg,#7c3aed 33%,#facc15 33%,#facc15 66%,#10b981 66%)' },
       { id: 'fh_carousel', name: 'Carousel Prince', rarity: 'epic', crateOnly: 'funhouse', cost: null, perkName: 'Royal Gallop', perkDesc: '+18% speed, Free Shield & Triple Jump!', body: '#fffbeb', head: '#fef3c7', belly: '#f59e0b', ear: '#14b8a6', themeStyle: 'carousel', swatch: 'linear-gradient(135deg,#fffbeb 40%,#f59e0b 40%,#f59e0b 70%,#14b8a6 70%)' },
       { id: 'fh_ringmaster', name: 'Neon Ringmaster', rarity: 'legendary', crateOnly: 'funhouse', cost: null, perkName: 'Center Ring', perkDesc: '4 Lives, Free Shield, 2x 🌭 & Flame Dash!', body: '#be123c', head: '#4c0519', belly: '#fde047', ear: '#f43f5e', inferno: true, swatch: 'linear-gradient(135deg,#be123c,#fde047,#a855f7)' },
-      { id: 'fh_funhose', name: 'The Funhouse Dog', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '0.1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Spawn & Ride a Circus Ball (B)!', body: '#ec4899', head: '#a855f7', belly: '#fde047', ear: '#38bdf8', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ec4899,#ec4899 6px,#fde047 6px,#fde047 12px,#38bdf8 12px,#38bdf8 18px)' },
+      { id: 'fh_funhose', name: 'The Funhouse Dog', rarity: 'mythic', crateOnly: 'funhouse', cost: null, perkName: 'FUNHOUSE ROYALTY!', perkDesc: '1% Mythic! 5 Hearts, Triple Jump, +25% Stretch & Jump, Spawn & Ride a Circus Ball (B)!', body: '#ec4899', head: '#a855f7', belly: '#fde047', ear: '#38bdf8', funHose: true, swatch: 'repeating-linear-gradient(90deg,#ec4899,#ec4899 6px,#fde047 6px,#fde047 12px,#38bdf8 12px,#38bdf8 18px)' },
 
       // EXCLUSIVE SPACE CRATE SKINS
       { id: 'sp_moon', name: 'Moon Rock Pup', rarity: 'common', crateOnly: 'space', cost: null, perkName: 'Lunar Hop', perkDesc: '+12% jump height & low-gravity leaps!', body: '#94a3b8', head: '#64748b', belly: '#e2e8f0', ear: '#475569', spaceStyle: 'moon', swatch: 'radial-gradient(circle at 30% 35%,#475569 16%,transparent 18%),radial-gradient(circle at 70% 62%,#64748b 18%,transparent 20%),#cbd5e1' },
@@ -586,7 +586,7 @@
       { id: 'sp_nova', name: 'Supernova Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Solar Flare', perkDesc: 'Flame Dash, Free Shield & +1 🌭 per KO!', body: '#f97316', head: '#ea580c', belly: '#fef08a', ear: '#dc2626', inferno: true, spaceStyle: 'nova', swatch: 'radial-gradient(circle,#fef08a 20%,#f97316 60%,#dc2626 100%)' },
       { id: 'sp_astrobot', name: 'Galactic Mecha-Pup', rarity: 'epic', crateOnly: 'space', cost: null, perkName: 'Cyber Thrusters', perkDesc: 'Triple Jump, Free Shield & cyber visor!', body: '#cbd5e1', head: '#94a3b8', belly: '#22d3ee', ear: '#334155', cyber: true, spaceStyle: 'mecha', swatch: 'linear-gradient(135deg,#e2e8f0 48%,#22d3ee 48%,#0f172a 100%)' },
       { id: 'sp_blackhole', name: 'Black Hole Wiener', rarity: 'legendary', crateOnly: 'space', cost: null, perkName: 'Event Horizon', perkDesc: '4 Lives, Snack Magnet, 2x 🌭 & Triple Jump!', body: '#09090b', head: '#18181b', belly: '#f97316', ear: '#7c3aed', spaceStyle: 'blackhole', swatch: 'radial-gradient(circle,#020617 35%,#f97316 58%,#7c3aed 100%)' },
-      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '0.5% Space Rare! 5 Hearts, Low-G Triple Jump, Free Shield, Magnet, 2x 🌭 & +2 🌭 KO!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
+      { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '1% Space Rare! 5 Hearts, Low-G Triple Jump, Free Shield, Magnet, 2x 🌭 & +2 🌭 KO!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
 
       // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 250🌭!)
       { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
@@ -2101,6 +2101,7 @@
         tony: {
           x: -380, y: 296, w: 74, h: 74,
           vx: 152, vy: 0, facing: 1,
+          jumping: false, jumpCooldown: 0,
           barkTimer: 2.0, dustTimer: 0, barkAnim: 0.55
         }
       };
@@ -2157,7 +2158,7 @@
         infiniteState.bonusBannerTimer = Math.max(0, infiniteState.bonusBannerTimer - dt);
       }
 
-      // Tony the German Shepherd Chaser! (Steady, fair speed — catches you if you stop too long!)
+      // Tony the German Shepherd Chaser! (Steady, fair speed — leaps onto platforms to catch you!)
       const tony = infiniteState.tony;
       if (tony) {
         const mins = Math.floor(infiniteState.elapsed / 60);
@@ -2165,8 +2166,15 @@
         const playerCx = player.x + player.w / 2;
         const tonyCx = tony.x + tony.w / 2;
         const dx = playerCx - tonyCx;
-        tony.facing = dx >= 0 ? 1 : -1;
-        tony.vx = tony.facing * tonySpeed;
+        if (Math.abs(dx) > 6) tony.facing = dx >= 0 ? 1 : -1;
+
+        // Horizontal chase movement (tracks cleanly even while leaping!)
+        const horizSpeed = tony.jumping ? tonySpeed * 1.12 : tonySpeed;
+        if (Math.abs(dx) < 8 && tony.jumping) {
+          tony.vx = dx * 8;
+        } else {
+          tony.vx = tony.facing * horizSpeed;
+        }
         tony.x += tony.vx * dt;
 
         // Keep Tony within ~520px behind the player so stopping gives ~3.4s of thrilling chase
@@ -2174,20 +2182,90 @@
           tony.x = player.x - 520;
         }
 
-        // Smoothly follow ground platforms & bound athletically over gaps
         const nextTonyCx = tony.x + tony.w / 2;
+        const playerBottom = player.y + player.h;
+        const prevTonyBottom = tony.y + tony.h;
+        if (tony.jumpCooldown > 0) tony.jumpCooldown = Math.max(0, tony.jumpCooldown - dt);
+
+        // Find highest solid ground/floor platform directly beneath Tony
         let groundPlat = null;
         for (const p of zone.platforms) {
           if (p.h >= 60 && nextTonyCx >= p.x - 8 && nextTonyCx <= p.x + p.w + 8) {
-            groundPlat = p;
-            break;
+            if (!groundPlat || p.y < groundPlat.y) groundPlat = p;
           }
         }
-        let targetY;
-        if (groundPlat) {
-          targetY = groundPlat.y - tony.h - Math.abs(Math.sin(timeElapsed * 11.5)) * 7;
+        // Also check if Tony is currently supported on any elevated ledge/platform
+        let supportPlat = null;
+        for (const p of zone.platforms) {
+          if (nextTonyCx >= p.x - 10 && nextTonyCx <= p.x + p.w + 10) {
+            if (Math.abs(prevTonyBottom - p.y) <= 18) {
+              if (!supportPlat || p.y < supportPlat.y) supportPlat = p;
+            }
+          }
+        }
+
+        // Launch an athletic leap upward if the player is on a platform / higher up nearby!
+        const playerAboveTony = playerBottom < prevTonyBottom - 22;
+        const tonyGrav = 1180;
+        if (!tony.jumping && tony.jumpCooldown <= 0 && Math.abs(dx) < 175 && playerAboveTony) {
+          const heightNeeded = Math.max(55, (prevTonyBottom - playerBottom) + 38);
+          tony.vy = Math.max(-800, Math.min(-430, -Math.sqrt(2 * tonyGrav * heightNeeded)));
+          tony.jumping = true;
+          tony.jumpCooldown = 0.65;
+          tony.barkAnim = 0.5;
+          sfx.playJump();
+          sfx.playBark();
+          spawnParticles(nextTonyCx, prevTonyBottom - 4, '#fbbf24', 10, 130, 3.5);
+          spawnPopup(nextTonyCx, tony.y - 12, 'LEAP! 🐕', '#fb923c');
+        }
+
+        if (tony.jumping) {
+          tony.vy = Math.min(760, tony.vy + tonyGrav * dt);
+          tony.y += tony.vy * dt;
+          const newTonyBottom = tony.y + tony.h;
+
+          // Land on an elevated ledge/platform if falling and player isn't way below it
+          if (tony.vy > 0) {
+            let landedPlat = null;
+            for (const p of zone.platforms) {
+              if (nextTonyCx >= p.x - 10 && nextTonyCx <= p.x + p.w + 10) {
+                const isMainGround = p.h >= 60 && p === groundPlat;
+                const playerAtOrAbovePlat = playerBottom <= p.y + 24;
+                if ((isMainGround || playerAtOrAbovePlat) && prevTonyBottom <= p.y + 18 && newTonyBottom >= p.y) {
+                  if (!landedPlat || p.y < landedPlat.y) landedPlat = p;
+                }
+              }
+            }
+            if (landedPlat) {
+              tony.y = landedPlat.y - tony.h;
+              tony.vy = 0;
+              tony.jumping = false;
+              spawnParticles(nextTonyCx, landedPlat.y, '#d97706', 6, 90, 3);
+            } else if (groundPlat && newTonyBottom >= groundPlat.y) {
+              tony.y = groundPlat.y - tony.h;
+              tony.vy = 0;
+              tony.jumping = false;
+            } else if (!groundPlat && newTonyBottom >= 380) {
+              // Over a gap — keep Tony bounding cleanly across!
+              tony.y = 380 - tony.h;
+              tony.vy = 0;
+              tony.jumping = false;
+            }
+          }
+        } else if (supportPlat && (playerBottom <= supportPlat.y + 24 || supportPlat === groundPlat)) {
+          // Running along current platform/ground with lively bounding stride
+          const targetY = supportPlat.y - tony.h - Math.abs(Math.sin(timeElapsed * 11.5)) * 6;
+          tony.y += (targetY - tony.y) * Math.min(1, 14 * dt);
+        } else if (supportPlat && playerBottom > supportPlat.y + 24) {
+          // Player dropped below Tony's ledge — drop down right after them!
+          tony.jumping = true;
+          tony.vy = 40;
+        } else if (groundPlat) {
+          // Running smoothly on ground
+          const targetY = groundPlat.y - tony.h - Math.abs(Math.sin(timeElapsed * 11.5)) * 7;
+          tony.y += (targetY - tony.y) * Math.min(1, 11 * dt);
         } else {
-          // Bounding in an athletic arc across a gap
+          // Bounding in an athletic arc across a gap between ground sections
           let nearY = 365;
           let bestDist = Infinity;
           for (const p of zone.platforms) {
@@ -2196,13 +2274,13 @@
               if (d < bestDist) { bestDist = d; nearY = p.y; }
             }
           }
-          targetY = nearY - tony.h - 26 - Math.abs(Math.sin(timeElapsed * 10)) * 8;
+          const targetY = nearY - tony.h - 26 - Math.abs(Math.sin(timeElapsed * 10)) * 8;
+          tony.y += (targetY - tony.y) * Math.min(1, 11 * dt);
         }
-        tony.y += (targetY - tony.y) * Math.min(1, 11 * dt);
 
         // Kick up running paw dust
         tony.dustTimer -= dt;
-        if (groundPlat && tony.dustTimer <= 0) {
+        if (!tony.jumping && (groundPlat || supportPlat) && tony.dustTimer <= 0) {
           tony.dustTimer = 0.2;
           spawnParticles(tony.x + (tony.facing === 1 ? 14 : tony.w - 14), tony.y + tony.h - 4, '#d97706', 2, 55, 2.8);
         }
@@ -5599,11 +5677,16 @@
       const closeToPlayer = Math.abs((player.x + player.w / 2) - cx) < 230;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.beginPath(); ctx.ellipse(cx, bottomY + 2, 34, 6, 0, 0, Math.PI * 2); ctx.fill();
+      if (!t.jumping) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.beginPath(); ctx.ellipse(cx, bottomY + 2, 34, 6, 0, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.translate(cx, bottomY);
       ctx.scale(t.facing, 1);
-      drawTonySprite(stride, tailWag, t.barkAnim > 0 || closeToPlayer, closeToPlayer);
+      if (t.jumping) {
+        ctx.rotate(Math.max(-0.22, Math.min(0.22, t.vy * 0.00045)));
+      }
+      drawTonySprite(stride, tailWag, t.barkAnim > 0 || closeToPlayer || t.jumping, closeToPlayer || t.jumping);
       ctx.restore();
     }
 
@@ -6969,18 +7052,18 @@
       const r = Math.random() * 100;
       let rarity = 'common';
       if (crateType === 'funhouse') {
-        if (r < 0.1) rarity = 'mythic';
-        else if (r < 3.6) rarity = 'legendary';
-        else if (r < 11.1) rarity = 'epic';
-        else if (r < 25.1) rarity = 'rare';
-        else if (r < 53.1) rarity = 'uncommon';
+        if (r < 1.0) rarity = 'mythic';
+        else if (r < 4.5) rarity = 'legendary';
+        else if (r < 12.0) rarity = 'epic';
+        else if (r < 26.0) rarity = 'rare';
+        else if (r < 54.0) rarity = 'uncommon';
         else rarity = 'common';
       } else if (crateType === 'space') {
-        if (r < 0.5) rarity = 'spaceMythic';
-        else if (r < 4.0) rarity = 'legendary';
-        else if (r < 11.5) rarity = 'epic';
-        else if (r < 25.5) rarity = 'rare';
-        else if (r < 53.5) rarity = 'uncommon';
+        if (r < 1.0) rarity = 'spaceMythic';
+        else if (r < 4.5) rarity = 'legendary';
+        else if (r < 12.0) rarity = 'epic';
+        else if (r < 26.0) rarity = 'rare';
+        else if (r < 54.0) rarity = 'uncommon';
         else rarity = 'common';
       } else {
         if (r < 3) rarity = 'legendary';
@@ -7070,7 +7153,7 @@
         fhCard.innerHTML =
           '<div>' +
             '<div class="text-sm font-extrabold text-fuchsia-950">🎪 Exclusive Funhouse Crate</div>' +
-            '<div class="text-[10px] text-fuchsia-900 font-semibold">46.9% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>0.1% The Funhouse Dog!</b></div>' +
+            '<div class="text-[10px] text-fuchsia-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Funhouse Dog!</b></div>' +
           '</div>' +
           '<button id="btnOpenFhCrate" class="' + fhBtnClass + '">Open ' + FUNHOUSE_CRATE_COST + '🌭</button>';
         grid.appendChild(fhCard);
@@ -7086,7 +7169,7 @@
         spCard.innerHTML =
           '<div>' +
             '<div class="text-sm font-extrabold text-indigo-950">🚀 Exclusive Space Crate</div>' +
-            '<div class="text-[10px] text-indigo-900 font-semibold">46.5% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>0.5% The Alien Wiener!</b></div>' +
+            '<div class="text-[10px] text-indigo-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Alien Wiener!</b></div>' +
           '</div>' +
           '<button id="btnOpenSpCrate" class="' + spBtnClass + '">Open ' + SPACE_CRATE_COST + '🌭</button>';
         grid.appendChild(spCard);
