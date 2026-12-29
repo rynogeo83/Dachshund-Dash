@@ -210,7 +210,7 @@
             <div class="text-2xl shrink-0">♾️</div>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-extrabold text-yellow-200 truncate">Infinite Survival Mode</div>
-              <div class="text-[11px] text-cyan-50 truncate">Never-ending map · +10🌭 every 30s · Best: <span id="menuInfBest" class="font-bold text-yellow-200">00:00</span></div>
+              <div class="text-[11px] text-cyan-50 truncate">Outrun Tony! · +10🌭 every 30s · Best: <span id="menuInfBest" class="font-bold text-yellow-200">00:00</span></div>
             </div>
           </div>
           <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-yellow-300 text-teal-950 shrink-0 shadow">PLAY ▶</span>
@@ -1662,7 +1662,9 @@
       enemiesDefeated: 0,
       waveCooldown: 6,
       lastPattern: -1,
-      newBestThisRun: false
+      newBestThisRun: false,
+      caughtByTony: false,
+      tony: null
     };
 
     function formatSurvivalTime(totalSeconds) {
@@ -2094,7 +2096,13 @@
         enemiesDefeated: 0,
         waveCooldown: 5.5,
         lastPattern: -1,
-        newBestThisRun: false
+        newBestThisRun: false,
+        caughtByTony: false,
+        tony: {
+          x: -380, y: 296, w: 74, h: 74,
+          vx: 152, vy: 0, facing: 1,
+          barkTimer: 2.0, dustTimer: 0, barkAnim: 0.55
+        }
       };
 
       zone = {
@@ -2137,6 +2145,7 @@
       updateHUD();
       updateStandButtonVisual();
       updateBallButtonVisual();
+      spawnPopup(160, 260, '🐕 TONY IS CHASING YOU! RUN!', '#fb923c');
       canvas.focus();
     }
 
@@ -2146,6 +2155,82 @@
       infiniteState.elapsed += dt;
       if (infiniteState.bonusBannerTimer > 0) {
         infiniteState.bonusBannerTimer = Math.max(0, infiniteState.bonusBannerTimer - dt);
+      }
+
+      // Tony the German Shepherd Chaser! (Steady, fair speed — catches you if you stop too long!)
+      const tony = infiniteState.tony;
+      if (tony) {
+        const mins = Math.floor(infiniteState.elapsed / 60);
+        const tonySpeed = Math.min(182, 152 + mins * 5);
+        const playerCx = player.x + player.w / 2;
+        const tonyCx = tony.x + tony.w / 2;
+        const dx = playerCx - tonyCx;
+        tony.facing = dx >= 0 ? 1 : -1;
+        tony.vx = tony.facing * tonySpeed;
+        tony.x += tony.vx * dt;
+
+        // Keep Tony within ~520px behind the player so stopping gives ~3.4s of thrilling chase
+        if (player.x - tony.x > 520) {
+          tony.x = player.x - 520;
+        }
+
+        // Smoothly follow ground platforms & bound athletically over gaps
+        const nextTonyCx = tony.x + tony.w / 2;
+        let groundPlat = null;
+        for (const p of zone.platforms) {
+          if (p.h >= 60 && nextTonyCx >= p.x - 8 && nextTonyCx <= p.x + p.w + 8) {
+            groundPlat = p;
+            break;
+          }
+        }
+        let targetY;
+        if (groundPlat) {
+          targetY = groundPlat.y - tony.h - Math.abs(Math.sin(timeElapsed * 11.5)) * 7;
+        } else {
+          // Bounding in an athletic arc across a gap
+          let nearY = 365;
+          let bestDist = Infinity;
+          for (const p of zone.platforms) {
+            if (p.h >= 60) {
+              const d = Math.min(Math.abs(nextTonyCx - p.x), Math.abs(nextTonyCx - (p.x + p.w)));
+              if (d < bestDist) { bestDist = d; nearY = p.y; }
+            }
+          }
+          targetY = nearY - tony.h - 26 - Math.abs(Math.sin(timeElapsed * 10)) * 8;
+        }
+        tony.y += (targetY - tony.y) * Math.min(1, 11 * dt);
+
+        // Kick up running paw dust
+        tony.dustTimer -= dt;
+        if (groundPlat && tony.dustTimer <= 0) {
+          tony.dustTimer = 0.2;
+          spawnParticles(tony.x + (tony.facing === 1 ? 14 : tony.w - 14), tony.y + tony.h - 4, '#d97706', 2, 55, 2.8);
+        }
+
+        // Periodic warning bark when closing in on the player
+        if (tony.barkAnim > 0) tony.barkAnim = Math.max(0, tony.barkAnim - dt);
+        tony.barkTimer -= dt;
+        if (Math.abs(dx) < 280 && tony.barkTimer <= 0) {
+          tony.barkTimer = 2.6;
+          tony.barkAnim = 0.45;
+          sfx.playBark();
+          spawnPopup(nextTonyCx, tony.y - 12, 'WOOF! 🐕', '#fb923c');
+        }
+
+        // Catch check — if Tony catches you, instant Game Over!
+        const tonyBox = { x: tony.x + 12, y: tony.y + 10, w: tony.w - 24, h: tony.h - 12 };
+        if (rectOverlap(player, tonyBox)) {
+          infiniteState.caughtByTony = true;
+          player.lives = 0;
+          sfx.playBossRoar();
+          sfx.playHurt();
+          addShake(11, 0.35);
+          spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 20, 180, 5);
+          spawnPopup(player.x + player.w / 2, player.y - 18, 'CAUGHT BY TONY! 🐕', '#ef4444');
+          updateHUD();
+          showResult(false);
+          return;
+        }
       }
 
       // Check every-30-seconds +10 hotdog survival reward!
@@ -2295,6 +2380,10 @@
         player.vx = 0;
         player.vy = -120;
         player.invulnTimer = Math.max(player.invulnTimer, 0.9);
+        // Never teleport player directly into Tony's mouth on a pit rescue
+        if (infiniteState.tony && Math.abs(infiniteState.tony.x - safeX) < 130) {
+          infiniteState.tony.x = safeX - 170;
+        }
         sfx.playPop();
         spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 12, 130, 4);
         spawnPopup(player.x + player.w / 2, player.y - 12, 'SAFE RETURN! 🐾', '#38bdf8');
@@ -2375,7 +2464,10 @@
 
       if (gameState !== 'playing' || !zone) return;
       if (!document.getElementById('wardrobeOverlay').classList.contains('hidden')) return;
-      if (infiniteState.active) updateInfiniteMode(dt);
+      if (infiniteState.active) {
+        updateInfiniteMode(dt);
+        if (gameState !== 'playing') return;
+      }
       const coat = getEquippedCoat();
 
       if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
@@ -5417,6 +5509,129 @@
       }
     }
 
+    function drawTonySprite(stride, tailWag, barking, redEyes) {
+      // Bushy tan-and-black German Shepherd tail
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, -28); ctx.quadraticCurveTo(-48, -22 + tailWag, -44, -6 + tailWag);
+      ctx.quadraticCurveTo(-32, -8, -22, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath(); ctx.ellipse(-34, -18 + tailWag * 0.5, 8, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+
+      // Muscular back & front German Shepherd legs with dark paws
+      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+      drawRoundedRect(-26 - stride, -22, 13, 22, 5); ctx.stroke();
+      drawRoundedRect(12 + stride, -22, 13, 22, 5); ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      drawRoundedRect(-17 + stride, -20, 13, 20, 5); ctx.stroke();
+      drawRoundedRect(21 - stride, -20, 13, 20, 5); ctx.stroke();
+      // Dark paw tips
+      ctx.fillStyle = '#1e293b';
+      drawRoundedRect(-26 - stride, -6, 14, 6, 3); drawRoundedRect(12 + stride, -6, 14, 6, 3);
+      drawRoundedRect(-17 + stride, -6, 14, 6, 3); drawRoundedRect(21 - stride, -6, 14, 6, 3);
+
+      // Athletic tan German Shepherd torso + iconic black saddle coat!
+      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.4;
+      drawRoundedRect(-30, -48, 60, 32, 14); ctx.stroke();
+      // Fluffy cream chest fur
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.ellipse(24, -31, 10, 13, 0.2, 0, Math.PI * 2); ctx.fill();
+      // Black German Shepherd saddle across the back
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(-24, -47); ctx.lineTo(14, -47); ctx.quadraticCurveTo(18, -32, 4, -27);
+      ctx.quadraticCurveTo(-12, -25, -26, -34); ctx.closePath(); ctx.fill();
+
+      // Heavy black collar with silver studs & shiny golden "T" tag!
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+      drawRoundedRect(14, -48, 10, 29, 4); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(19, -43, 2.2, 0, Math.PI * 2); ctx.arc(19, -35, 2.2, 0, Math.PI * 2); ctx.arc(19, -27, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(25, -20, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#451a03'; ctx.font = 'bold 9px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('T', 25, -17);
+
+      // Tall, alert pointed German Shepherd ears (black outer, warm tan inner)
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(12, -62); ctx.lineTo(8, -86); ctx.lineTo(22, -67); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22, -64); ctx.lineTo(29, -86); ctx.lineTo(32, -60); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(13, -64); ctx.lineTo(11, -80); ctx.lineTo(19, -66); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(24, -64); ctx.lineTo(28, -80); ctx.lineTo(30, -62); ctx.closePath(); ctx.fill();
+
+      // Strong German Shepherd head & dark masked muzzle
+      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(23, -55, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Black forehead mask
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(23, -59, 13, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();
+      // Long dark snout with fierce bark jaw
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
+      drawRoundedRect(30, -58, 22, 11.5, 5); ctx.stroke();
+      if (barking) {
+        ctx.fillStyle = '#991b1b'; drawRoundedRect(31, -48, 16, 7, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(35, -48); ctx.lineTo(37, -43); ctx.lineTo(39, -48); ctx.moveTo(42, -48); ctx.lineTo(44, -43); ctx.lineTo(46, -48); ctx.fill();
+      }
+      // Shiny black nose
+      ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.ellipse(52, -54, 4.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(51, -55, 1.2, 0, Math.PI * 2); ctx.fill();
+
+      // Intense golden/amber eyes & bold eyebrows
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(29, -58, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = redEyes ? '#ef4444' : '#b45309'; ctx.beginPath(); ctx.arc(30.5, -58, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(31, -58, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(23, -64.5); ctx.lineTo(34.5, -61.5); ctx.stroke();
+    }
+
+    function drawInfiniteTony() {
+      if (!infiniteState.active || !infiniteState.tony) return;
+      const t = infiniteState.tony;
+      const cx = t.x + t.w / 2;
+      const bottomY = t.y + t.h;
+      if (t.x + t.w < cameraX - 80 || t.x > cameraX + viewWidth + 80) return;
+
+      const stride = Math.sin(timeElapsed * 16) * 6;
+      const tailWag = Math.sin(timeElapsed * 12) * 5;
+      const closeToPlayer = Math.abs((player.x + player.w / 2) - cx) < 230;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath(); ctx.ellipse(cx, bottomY + 2, 34, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(cx, bottomY);
+      ctx.scale(t.facing, 1);
+      drawTonySprite(stride, tailWag, t.barkAnim > 0 || closeToPlayer, closeToPlayer);
+      ctx.restore();
+    }
+
+    function drawTonyOffscreenWarning() {
+      if (!infiniteState.active || !infiniteState.tony) return;
+      const t = infiniteState.tony;
+      const gapPx = Math.max(0, Math.floor(cameraX - (t.x + t.w)));
+      if (gapPx <= 0) return; // Tony is visible on screen!
+
+      const isUrgent = gapPx < 160;
+      const pulse = 0.8 + Math.sin(timeElapsed * (isUrgent ? 14 : 6)) * 0.2;
+      const meters = Math.max(1, Math.round(gapPx / 45));
+      const yPos = Math.max(85, Math.min(LOGICAL_HEIGHT - 85, player.y));
+
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = isUrgent ? 'rgba(220, 38, 38, 0.92)' : 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = isUrgent ? '#fde047' : '#fb923c';
+      ctx.lineWidth = 2.2;
+      drawRoundedRect(10, yPos - 16, 114, 30, 12);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Fredoka, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('◀ 🐕 TONY ' + meters + 'm', 19, yPos + 3);
+      ctx.restore();
+    }
+
     // ---------- Rendering: Bosses (Enhanced Detailed Cartoon Art!) ----------
     function drawBoss() {
       if (!zone.boss || zone.boss.defeated) return;
@@ -5449,81 +5664,7 @@
       if (isTony) {
         // BOSS 3: TONY THE GERMAN SHEPHERD!
         const tailWag = Math.sin(timeElapsed * (phase2 ? 14 : 8)) * 5;
-        // Bushy tan-and-black German Shepherd tail
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-24, -28); ctx.quadraticCurveTo(-48, -22 + tailWag, -44, -6 + tailWag);
-        ctx.quadraticCurveTo(-32, -8, -22, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath(); ctx.ellipse(-34, -18 + tailWag * 0.5, 8, 4, -0.4, 0, Math.PI * 2); ctx.fill();
-
-        // Muscular back & front German Shepherd legs with dark paws
-        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-        drawRoundedRect(-26 - stride, -22, 13, 22, 5); ctx.stroke();
-        drawRoundedRect(12 + stride, -22, 13, 22, 5); ctx.stroke();
-        ctx.fillStyle = '#d97706';
-        drawRoundedRect(-17 + stride, -20, 13, 20, 5); ctx.stroke();
-        drawRoundedRect(21 - stride, -20, 13, 20, 5); ctx.stroke();
-        // Dark paw tips
-        ctx.fillStyle = '#1e293b';
-        drawRoundedRect(-26 - stride, -6, 14, 6, 3); drawRoundedRect(12 + stride, -6, 14, 6, 3);
-        drawRoundedRect(-17 + stride, -6, 14, 6, 3); drawRoundedRect(21 - stride, -6, 14, 6, 3);
-
-        // Athletic tan German Shepherd torso + iconic black saddle coat!
-        ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.4;
-        drawRoundedRect(-30, -48, 60, 32, 14); ctx.stroke();
-        // Fluffy cream chest fur
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath(); ctx.ellipse(24, -31, 10, 13, 0.2, 0, Math.PI * 2); ctx.fill();
-        // Black German Shepherd saddle across the back
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(-24, -47); ctx.lineTo(14, -47); ctx.quadraticCurveTo(18, -32, 4, -27);
-        ctx.quadraticCurveTo(-12, -25, -26, -34); ctx.closePath(); ctx.fill();
-
-        // Heavy black collar with silver studs & shiny golden "T" tag!
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
-        drawRoundedRect(14, -48, 10, 29, 4); ctx.stroke();
-        ctx.fillStyle = '#cbd5e1';
-        ctx.beginPath(); ctx.arc(19, -43, 2.2, 0, Math.PI * 2); ctx.arc(19, -35, 2.2, 0, Math.PI * 2); ctx.arc(19, -27, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(25, -20, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#451a03'; ctx.font = 'bold 9px Fredoka, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('T', 25, -17);
-
-        // Tall, alert pointed German Shepherd ears (black outer, warm tan inner)
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(12, -62); ctx.lineTo(8, -86); ctx.lineTo(22, -67); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(22, -64); ctx.lineTo(29, -86); ctx.lineTo(32, -60); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath(); ctx.moveTo(13, -64); ctx.lineTo(11, -80); ctx.lineTo(19, -66); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(24, -64); ctx.lineTo(28, -80); ctx.lineTo(30, -62); ctx.closePath(); ctx.fill();
-
-        // Strong German Shepherd head & dark masked muzzle
-        ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(23, -55, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Black forehead mask
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.arc(23, -59, 13, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();
-        // Long dark snout with fierce bark jaw
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
-        drawRoundedRect(30, -58, 22, 11.5, 5); ctx.stroke();
-        if (b.state === 'toss' || b.state === 'charge') {
-          ctx.fillStyle = '#991b1b'; drawRoundedRect(31, -48, 16, 7, 3);
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.moveTo(35, -48); ctx.lineTo(37, -43); ctx.lineTo(39, -48); ctx.moveTo(42, -48); ctx.lineTo(44, -43); ctx.lineTo(46, -48); ctx.fill();
-        }
-        // Shiny black nose
-        ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.ellipse(52, -54, 4.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(51, -55, 1.2, 0, Math.PI * 2); ctx.fill();
-
-        // Intense golden/amber eyes & bold eyebrows
-        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(29, -58, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = phase2 ? '#ef4444' : '#b45309'; ctx.beginPath(); ctx.arc(30.5, -58, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(31, -58, 1.3, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.moveTo(23, -64.5); ctx.lineTo(34.5, -61.5); ctx.stroke();
+        drawTonySprite(stride, tailWag, b.state === 'toss' || b.state === 'charge', phase2);
       } else if (isRingmaster) {
         // BOSS 2: RINGMASTER SQUEAKS (Ultra-Detailed Circus Showman Mouse!)
         const tailWag = Math.sin(timeElapsed * (phase2 ? 13 : 7)) * 4.5;
@@ -6638,6 +6779,7 @@
       drawCollectibles();
       drawEnemies();
       drawBoss();
+      drawInfiniteTony();
       drawPlayer();
 
       // Particles
@@ -6662,6 +6804,7 @@
       ctx.restore();
 
       drawForeground();
+      drawTonyOffscreenWarning();
       ctx.restore();
     }
 
@@ -6722,10 +6865,13 @@
         }
         persistSave();
 
-        document.getElementById('resultEmoji').textContent = infiniteState.newBestThisRun ? '🏆' : '♾️';
-        document.getElementById('resultTitle').textContent = infiniteState.newBestThisRun ? 'New Best Survival!' : 'Infinite Run Over!';
+        document.getElementById('resultEmoji').textContent = infiniteState.newBestThisRun ? '🏆' : (infiniteState.caughtByTony ? '🐕' : '♾️');
+        document.getElementById('resultTitle').textContent = infiniteState.newBestThisRun
+          ? 'New Best Survival!'
+          : (infiniteState.caughtByTony ? 'Caught by Tony!' : 'Infinite Run Over!');
         document.getElementById('resultDesc').textContent =
-          'Defeated by an enemy after ' + formatSurvivalTime(infiniteState.elapsed) +
+          (infiniteState.caughtByTony ? 'Tony the German Shepherd caught up after ' : 'Defeated by an enemy after ') +
+          formatSurvivalTime(infiniteState.elapsed) +
           ' · +' + infiniteState.bonusHotDogsEarned + '🌭 survival bonus · ' +
           infiniteState.enemiesDefeated + ' KOs!';
         document.getElementById('resLabel1').textContent = 'Hot Dogs';
