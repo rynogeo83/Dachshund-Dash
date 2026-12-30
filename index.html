@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#14124a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Dachshund Dash">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dachshund Dash">
@@ -47,14 +47,16 @@
       touch-action: none;
     }
     .game-header {
-      padding-top: max(0.35rem, env(safe-area-inset-top));
-      padding-left: max(0.5rem, env(safe-area-inset-left));
-      padding-right: max(0.5rem, env(safe-area-inset-right));
+      padding-top: max(0.35rem, env(safe-area-inset-top)) !important;
+      padding-left: max(0.5rem, env(safe-area-inset-left)) !important;
+      padding-right: max(0.5rem, env(safe-area-inset-right)) !important;
+      padding-bottom: 0.3rem !important;
     }
     .game-footer {
-      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
-      padding-left: max(0.5rem, env(safe-area-inset-left));
-      padding-right: max(0.5rem, env(safe-area-inset-right));
+      padding-top: 0.3rem !important;
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom)) !important;
+      padding-left: max(0.5rem, env(safe-area-inset-left)) !important;
+      padding-right: max(0.5rem, env(safe-area-inset-right)) !important;
     }
     #zoneList, #wardrobeGrid {
       touch-action: pan-y;
@@ -62,9 +64,17 @@
     }
     @media (max-height: 500px) and (orientation: landscape) {
       .landscape-hide { display: none !important; }
-      .game-header { padding-top: max(0.2rem, env(safe-area-inset-top)); padding-bottom: 0.2rem; }
-      .game-footer { padding-top: 0.25rem; padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
-      .ctrl-btn { height: 2.45rem !important; font-size: 11px !important; }
+      .mobile-hud-row2 { display: none !important; }
+      .landscape-inline-stats { display: flex !important; }
+      .game-header {
+        padding-top: max(0.18rem, env(safe-area-inset-top)) !important;
+        padding-bottom: 0.18rem !important;
+      }
+      .game-footer {
+        padding-top: 0.2rem !important;
+        padding-bottom: max(0.25rem, env(safe-area-inset-bottom)) !important;
+      }
+      .ctrl-btn { height: 2.3rem !important; font-size: 11px !important; }
     }
     #gameCanvas {
       display: block;
@@ -110,37 +120,58 @@
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden text-white">
 
-  <!-- TOP HUD BAR -->
-  <header class="game-header shrink-0 bg-slate-900/95 border-b border-slate-700/80 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 z-20">
-    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-      <button id="btnMenu" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl border-b-2 border-slate-950 shrink-0">
-        ☰ Maps
-      </button>
-      <div class="truncate">
-        <div id="hudZoneName" class="text-xs sm:text-sm font-bold text-amber-300 truncate">Zone 1: Sunny Backyard</div>
-        <div class="flex items-center gap-2 text-[11px] sm:text-xs text-slate-300">
-          <span id="hudHotDogs">🌭 0</span>
-          <span id="hudBank" class="text-amber-200 font-semibold">Bank: 0🌭</span>
-          <span id="hudBones">🦴 0/3</span>
+  <!-- TOP HUD BAR (Guaranteed visible below phone notch/status bar in Portrait & Landscape!) -->
+  <header class="game-header shrink-0 bg-slate-900/95 border-b border-slate-700/80 flex flex-col gap-1 z-20">
+    <!-- Row 1: Navigation, Zone Name, Desktop/Landscape Stats & Kennel -->
+    <div class="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+        <button id="btnMenu" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold px-2.5 py-1 sm:py-1.5 rounded-xl border-b-2 border-slate-950 shrink-0">
+          ☰ Maps
+        </button>
+        <div class="min-w-0 flex-1">
+          <div id="hudZoneName" class="text-xs sm:text-sm font-bold text-amber-300 truncate">Zone 1: Sunny Backyard</div>
+          <div class="hidden sm:flex landscape-inline-stats items-center gap-2 text-[11px] sm:text-xs text-slate-300">
+            <span id="hudHotDogs">🌭 0</span>
+            <span id="hudBank" class="text-amber-200 font-semibold">Bank: 0🌭</span>
+            <span id="hudBones">🦴 0/3</span>
+          </div>
         </div>
+      </div>
+
+      <!-- Desktop & Landscape-Phone Inline Stamina, Hearts & Kennel -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div class="hidden sm:flex landscape-inline-stats flex-col w-20 sm:w-24">
+          <div class="flex justify-between text-[9px] sm:text-[10px] text-slate-300 font-semibold leading-none mb-0.5">
+            <span>STAMINA</span>
+            <span id="hudShieldBadge" class="hidden text-lime-300">🎾 SHIELD</span>
+          </div>
+          <div class="w-full h-2 sm:h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+            <div id="hudStaminaBar" class="h-full bg-gradient-to-r from-amber-400 to-lime-400 transition-all duration-75" style="width: 100%"></div>
+          </div>
+        </div>
+        <div id="hudLives" class="hidden sm:block landscape-inline-stats text-xs sm:text-base tracking-tight whitespace-nowrap">❤️❤️❤️</div>
+        <button id="btnKennelHud" class="bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white text-xs sm:text-sm font-bold px-2.5 py-1 sm:py-1.5 rounded-xl border-b-2 border-purple-900 shadow shrink-0">
+          🐾 Kennel
+        </button>
       </div>
     </div>
 
-    <!-- Stamina & Hearts -->
-    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <div class="hidden sm:flex flex-col w-24">
-        <div class="flex justify-between text-[10px] text-slate-300 font-semibold">
-          <span>STAMINA</span>
-          <span id="hudShieldBadge" class="hidden text-lime-300">🎾 SHIELD</span>
-        </div>
-        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-          <div id="hudStaminaBar" class="h-full bg-gradient-to-r from-amber-400 to-lime-400 transition-all duration-75" style="width: 100%"></div>
+    <!-- Row 2 (Portrait Phones): Always-Visible Hearts, Stamina, Hotdogs, Bones & Power-Ups! -->
+    <div class="mobile-hud-row2 flex sm:hidden items-center justify-between gap-2 pt-0.5 border-t border-slate-800/90">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div id="hudLivesMobile" class="text-xs leading-none tracking-tight whitespace-nowrap shrink-0">❤️❤️❤️</div>
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="text-[9px] font-extrabold text-amber-300 tracking-wide">⚡</span>
+          <div class="w-16 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+            <div id="hudStaminaBarMobile" class="h-full bg-gradient-to-r from-amber-400 to-lime-400 transition-all duration-75" style="width: 100%"></div>
+          </div>
         </div>
       </div>
-      <div id="hudLives" class="text-sm sm:text-base tracking-tight">❤️❤️❤️</div>
-      <button id="btnKennelHud" class="bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-xl border-b-2 border-purple-900 shadow">
-        🐾 Kennel
-      </button>
+      <div class="flex items-center gap-1.5 text-[11px] text-slate-200 font-semibold whitespace-nowrap shrink-0">
+        <span id="hudHotDogsMobile">🌭 0</span>
+        <span id="hudBonesMobile" class="text-amber-200">🦴 0/3</span>
+        <div id="hudPowerupsMobile" class="flex items-center gap-1 text-[10px] font-bold"></div>
+      </div>
     </div>
   </header>
 
@@ -148,18 +179,8 @@
   <main class="relative flex-1 w-full overflow-hidden bg-slate-950">
     <canvas id="gameCanvas" tabindex="0"></canvas>
 
-    <!-- Mobile Stamina + Powerup Strip -->
-    <div class="sm:hidden absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none z-10">
-      <div class="w-28 bg-slate-900/75 rounded-full p-1 border border-white/20">
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="hudStaminaBarMobile" class="h-full bg-gradient-to-r from-amber-400 to-lime-400" style="width: 100%"></div>
-        </div>
-      </div>
-      <div id="hudPowerupsMobile" class="flex gap-1 text-xs font-bold"></div>
-    </div>
-
     <!-- Boss Health Bar Overlay -->
-    <div id="bossHud" class="hidden absolute top-9 sm:top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+    <div id="bossHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
       <div class="flex justify-between items-center text-xs font-bold mb-1">
         <span id="bossNameLabel" class="text-amber-300">👑 Squirrel King</span>
         <span id="bossHpLabel" class="text-rose-300">100 / 100 HP</span>
@@ -170,7 +191,7 @@
     </div>
 
     <!-- Infinite Survival HUD Overlay -->
-    <div id="infiniteHud" class="hidden absolute top-9 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+    <div id="infiniteHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
       <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1 gap-2">
         <span class="text-cyan-300">♾️ <span id="infTimeLabel">00:00</span></span>
         <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">20s</span></span>
@@ -276,7 +297,7 @@
 
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
-        <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
+        <div class="landscape-hide mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
           Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S/↓</b> Crawl/Dig · <b>Q</b> Stand/Block (5s CD) · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow/Salsa/Camo)
         </div>
       </div>
@@ -478,19 +499,44 @@
       const rw = Math.max(1, rect.width);
       const rh = Math.max(1, rect.height);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rw * dpr));
-      canvas.height = Math.max(1, Math.floor(rh * dpr));
-      const aspect = rw / rh;
-      if (aspect < 1.0) {
-        // Portrait phones & vertical tablets: keep a generous 460px horizontal view so jumps & foes are easy to see!
-        viewWidth = Math.max(460, aspect * LOGICAL_HEIGHT);
-        viewHeight = viewWidth / aspect;
-        worldOffsetY = Math.max(0, Math.floor((viewHeight - LOGICAL_HEIGHT) * 0.62));
-      } else {
-        // Landscape phones, horizontal tablets & desktop: full-height widescreen framing
-        viewHeight = LOGICAL_HEIGHT;
-        viewWidth = aspect * LOGICAL_HEIGHT;
+      canvas.width = Math.max(1, Math.round(rw * dpr));
+      canvas.height = Math.max(1, Math.round(rh * dpr));
+      const realAspect = canvas.width / canvas.height;
+
+      if (realAspect < 1.0) {
+        // Portrait phones & vertical tablets: zoom in cleanly (~1.45x on phones!) so dachshund, enemies & items are big & crystal clear with zero stretch!
+        if (rw < 600) {
+          viewWidth = Math.max(250, Math.min(300, Math.round(rw * 0.68)));
+        } else {
+          viewWidth = Math.max(380, Math.min(460, Math.round(rw * 0.58)));
+        }
+        viewHeight = viewWidth / realAspect;
+        worldOffsetY = Math.max(0, Math.floor((viewHeight - LOGICAL_HEIGHT) * 0.50));
+      } else if (rh < 420) {
+        // Landscape phones: zoom in cleanly instead of stretching out horizontally across 1,300px!
+        let targetVH = Math.max(245, Math.min(325, Math.round(rh * 0.90)));
+        let targetVW = targetVH * realAspect;
+        if (targetVW > 700) {
+          targetVW = 700;
+          targetVH = Math.max(230, targetVW / realAspect);
+          targetVW = targetVH * realAspect;
+        }
+        viewHeight = targetVH;
+        viewWidth = targetVW;
         worldOffsetY = 0;
+      } else {
+        // Landscape tablets & desktop: full-height crisp widescreen framing (capped gently on ultrawides)
+        viewHeight = LOGICAL_HEIGHT;
+        viewWidth = realAspect * LOGICAL_HEIGHT;
+        if (viewWidth > 1060) {
+          viewWidth = 1060;
+          viewHeight = viewWidth / realAspect;
+        }
+        worldOffsetY = 0;
+      }
+      if (typeof cameraY !== 'undefined') {
+        const maxCamY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
+        cameraY = Math.max(0, Math.min(maxCamY, cameraY));
       }
     }
     window.addEventListener('resize', resizeCanvas);
@@ -2618,6 +2664,7 @@
     let zone = null;
     let gameState = 'menu';
     let cameraX = 0;
+    let cameraY = 0;
     let shakeTime = 0;
     let shakeIntensity = 0;
     let particles = [];
@@ -3230,6 +3277,7 @@
       fireHoops = [];
       barkWaves = [];
       cameraX = 0;
+      cameraY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
       gameState = 'playing';
 
       hideAllOverlays();
@@ -3516,6 +3564,7 @@
       fireHoops = [];
       barkWaves = [];
       cameraX = 0;
+      cameraY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
       gameState = 'playing';
 
       hideAllOverlays();
@@ -3764,12 +3813,21 @@
     function updateHUD() {
       if (!zone) return;
       document.getElementById('hudZoneName').textContent = zone.name;
-      document.getElementById('hudHotDogs').textContent = '🌭 ' + player.hotDogs;
-      document.getElementById('hudBank').textContent = 'Bank: ' + saveData.hotDogBank + '🌭';
-      document.getElementById('hudBones').textContent = infiniteState.active
+      const hdText = '🌭 ' + player.hotDogs;
+      const boneText = infiniteState.active
         ? ('💥 ' + infiniteState.enemiesDefeated + ' KOs')
         : ('🦴 ' + player.bones + '/' + zone.bones.length);
-      document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, player.lives)) || '💔';
+      const livesText = '❤️'.repeat(Math.max(0, player.lives)) || '💔';
+      document.getElementById('hudHotDogs').textContent = hdText;
+      document.getElementById('hudBank').textContent = 'Bank: ' + saveData.hotDogBank + '🌭';
+      document.getElementById('hudBones').textContent = boneText;
+      document.getElementById('hudLives').textContent = livesText;
+      const hudLivesMob = document.getElementById('hudLivesMobile');
+      if (hudLivesMob) hudLivesMob.textContent = livesText;
+      const hudHdMob = document.getElementById('hudHotDogsMobile');
+      if (hudHdMob) hudHdMob.textContent = hdText;
+      const hudBonesMob = document.getElementById('hudBonesMobile');
+      if (hudBonesMob) hudBonesMob.textContent = boneText;
       const stamPct = Math.max(0, Math.min(100, player.stamina)) + '%';
       document.getElementById('hudStaminaBar').style.width = stamPct;
       document.getElementById('hudStaminaBarMobile').style.width = stamPct;
@@ -4200,6 +4258,13 @@
 
           const targetCamX = Math.max(0, Math.min(zone.width - viewWidth, player.x - viewWidth * 0.44));
           cameraX += (targetCamX - cameraX) * Math.min(1, 8 * dt);
+          const maxCamYF = Math.max(0, LOGICAL_HEIGHT - viewHeight);
+          if (maxCamYF > 0) {
+            const targetCamYF = Math.max(0, Math.min(maxCamYF, (player.y + player.h * 0.5) - viewHeight * 0.52));
+            cameraY += (targetCamYF - cameraY) * Math.min(1, 8 * dt);
+          } else {
+            cameraY = 0;
+          }
           updateHUD();
           return;
         } else if (player.ferrisCooldown <= 0 && !inUfo) {
@@ -6162,10 +6227,18 @@
         return;
       }
 
-      // Camera follow
+      // Camera follow (Horizontal + Smooth Vertical Follow when zoomed on Landscape Phones!)
       const minCam = zone.minX || 0;
-      const targetCam = Math.max(minCam, Math.min(zone.width - viewWidth, pcx - viewWidth * 0.38));
+      const leadRatio = viewWidth < 400 ? 0.34 : 0.38;
+      const targetCam = Math.max(minCam, Math.min(Math.max(minCam, zone.width - viewWidth), pcx - viewWidth * leadRatio));
       cameraX += (targetCam - cameraX) * Math.min(1, 8 * dt);
+      const maxCamY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
+      if (maxCamY > 0) {
+        const targetCamY = Math.max(0, Math.min(maxCamY, (player.y + player.h * 0.5) - viewHeight * 0.58));
+        cameraY += (targetCamY - cameraY) * Math.min(1, 8.5 * dt);
+      } else {
+        cameraY = 0;
+      }
       updateHUD();
     }
 
@@ -14454,6 +14527,12 @@
     }
 
     function render() {
+      // Auto-sync canvas pixel dimensions if mobile address bar or rotation resized the stage (prevents ANY stretching!)
+      const stageRect = canvas.parentElement.getBoundingClientRect();
+      if (Math.abs(Math.round(stageRect.width * dpr) - canvas.width) > 2 || Math.abs(Math.round(stageRect.height * dpr) - canvas.height) > 2) {
+        resizeCanvas();
+      }
+
       ctx.save();
       const scale = canvas.width / Math.max(1, viewWidth);
       ctx.scale(scale, scale);
@@ -14465,29 +14544,40 @@
         return;
       }
 
+      const verticalShift = worldOffsetY > 0 ? worldOffsetY : -cameraY;
       if (worldOffsetY > 0) {
         // Fill extended sky & deep earth smoothly on portrait phones / vertical tablets
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, viewWidth, viewHeight);
+      }
+      if (verticalShift !== 0) {
         ctx.save();
-        ctx.translate(0, worldOffsetY);
+        ctx.translate(0, verticalShift);
       }
 
       drawBackground();
 
       if (worldOffsetY > 0) {
-        // Extend top sky color upward cleanly above y=0
+        // Extend top sky color upward & ground soil/deck color downward seamlessly with zero harsh bars!
         const topSkyMap = {
-          backyard: '#0ea5e9', bossTony: '#0ea5e9', burrow: '#1c0f07', parkRoom: '#38bdf8',
+          backyard: '#1d4ed8', bossTony: '#1d4ed8', burrow: '#1c0f07', parkRoom: '#1d4ed8',
           beach: '#0284c7', carnival: '#0f172a', funhouse: '#450a0a', bossFunhouse: '#450a0a',
-          snow: '#0f172a', city: '#312e81', bakery: '#f9a8d4', jungle: '#064e3b',
-          space: '#020617', volcano: '#1c0505', forest: '#064e3b', desert: '#ea580c',
+          snow: '#0f172a', city: '#1e1b4b', bakery: '#f9a8d4', jungle: '#064e3b',
+          space: '#020617', volcano: '#1c0505', forest: '#064e3b', desert: '#c2410c',
           yellowRooms: '#a16207', prehistoricPlains: '#0f766e', hotelHavoc: '#450a0a',
           halloweenHaunts: '#090418', fireworkFrenzy: '#020617', boss: '#052e16'
         };
-        ctx.fillStyle = topSkyMap[zone.theme] || '#0ea5e9';
+        const bottomFloorMap = {
+          backyard: '#78350f', bossTony: '#78350f', burrow: '#291509', parkRoom: '#78350f',
+          beach: '#d97706', carnival: '#1e1b4b', funhouse: '#450a0a', bossFunhouse: '#450a0a',
+          snow: '#cbd5e1', city: '#1e293b', bakery: '#9d174d', jungle: '#14532d',
+          space: '#0f172a', volcano: '#450a0a', forest: '#14532d', desert: '#b45309',
+          yellowRooms: '#713f12', prehistoricPlains: '#5c3317', hotelHavoc: '#450a0a',
+          halloweenHaunts: '#1e1b4b', fireworkFrenzy: '#0f172a', boss: '#451a03'
+        };
+        ctx.fillStyle = topSkyMap[zone.theme] || '#1d4ed8';
         ctx.fillRect(0, -worldOffsetY - 4, viewWidth, worldOffsetY + 6);
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = bottomFloorMap[zone.theme] || '#1e293b';
         ctx.fillRect(0, LOGICAL_HEIGHT - 2, viewWidth, viewHeight - LOGICAL_HEIGHT + 8);
       }
 
@@ -14533,7 +14623,7 @@
       ctx.restore();
 
       drawForeground();
-      if (worldOffsetY > 0) {
+      if (verticalShift !== 0) {
         ctx.restore();
       }
       drawTonyOffscreenWarning();
