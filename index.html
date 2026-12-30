@@ -345,7 +345,7 @@
             🐶 Skins &amp; Crates
           </button>
           <button id="tabHats" class="flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-700">
-            🎩 Hats (Bones)
+            🎩 Hats (30🌭)
           </button>
         </div>
 
@@ -583,6 +583,7 @@
     const DINO_CRATE_COST = 50;
     const LONGHAIR_CRATE_COST = 250;
     const FOOD_CRATE_COST = 500;
+    const HAT_CRATE_COST = 30;
     const TOTAL_ZONES = 22;
 
     const FUNHOUSE_TIER_ODDS = {
@@ -633,7 +634,17 @@
       dinoMythic: { label: '1% PREHISTORIC', pillClass: 'bg-gradient-to-r from-red-400 via-orange-300 to-yellow-300 text-slate-950', borderClass: 'border-orange-500 mythic-glow', refund: 250 },
       longhair: { label: 'LONG-HAIRED', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
       food: { label: 'FOOD CRATE', pillClass: 'bg-gradient-to-r from-orange-400 via-amber-300 to-lime-300 text-slate-950', borderClass: 'border-orange-500 legendary-glow', refund: 0 },
+      boneReward: { label: '🦴 Bone Skin', pillClass: 'bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-400 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
       reward: { label: 'Map Reward', pillClass: 'bg-gradient-to-r from-teal-200 to-emerald-200 text-teal-950', borderClass: 'border-emerald-400', refund: 0 }
+    };
+
+    const HAT_RARITY_META = {
+      common: { label: 'Common', pillClass: 'bg-emerald-100 text-emerald-800', borderClass: 'border-emerald-400', refund: 10 },
+      uncommon: { label: 'Uncommon', pillClass: 'bg-sky-100 text-sky-800', borderClass: 'border-sky-400', refund: 12 },
+      rare: { label: 'Rare', pillClass: 'bg-amber-200 text-amber-900', borderClass: 'border-amber-400 rare-glow', refund: 15 },
+      epic: { label: 'Epic', pillClass: 'bg-fuchsia-200 text-fuchsia-900', borderClass: 'border-fuchsia-500 epic-glow', refund: 18 },
+      legendary: { label: 'Legendary', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-yellow-400 legendary-glow', refund: 22 },
+      mythic: { label: '1% MYTHIC', pillClass: 'bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 text-slate-950', borderClass: 'border-cyan-400 mythic-glow', refund: 25 }
     };
 
     const COATS = [
@@ -741,7 +752,17 @@
       { id: 'dn_spino', name: 'Spino-Sausage', rarity: 'epic', crateOnly: 'dino', cost: null, dinoStyle: 'spino', perkName: 'Apex Sail', perkDesc: 'Triple Jump, +15% speed & ignores puddles!', body: '#991b1b', head: '#7f1d1d', belly: '#fca5a5', ear: '#f59e0b', swatch: 'linear-gradient(135deg,#7f1d1d 45%,#f59e0b 45%,#ef4444 100%)' },
       { id: 'dn_fossil', name: 'Fossil Bone Pup', rarity: 'epic', crateOnly: 'dino', cost: null, dinoStyle: 'fossil', perkName: 'Ancient Bones', perkDesc: 'Low-Gravity leaps, Free Shield & +2🌭 per KO!', body: '#f1f5f9', head: '#e2e8f0', belly: '#94a3b8', ear: '#cbd5e1', swatch: 'repeating-linear-gradient(135deg,#f8fafc,#f8fafc 7px,#475569 7px,#475569 11px)' },
       { id: 'dn_amber', name: 'Amber Dino King', rarity: 'legendary', crateOnly: 'dino', cost: null, dinoStyle: 'amber', perkName: 'Jurassic Majesty', perkDesc: '4 Hearts, Free Shield, Triple Jump, 2x 🌭 & Flame Dash!', body: '#d97706', head: '#b45309', belly: '#fef08a', ear: '#78350f', inferno: true, swatch: 'radial-gradient(circle,#fef08a 20%,#f59e0b 55%,#78350f 100%)' },
-      { id: 'dn_prehistoric', name: 'Savage Sausage Rex', rarity: 'dinoMythic', crateOnly: 'dino', cost: null, dinoStyle: 'prehistoric', inferno: true, perkName: 'FIERY T-REX TITAN!', perkDesc: '1% Dino Mythic! 6 Hearts, +50% Stretch & Grow GIANT to squish enemies for 15s (Shift, 15s CD)!', body: '#991b1b', head: '#7f1d1d', belly: '#fb923c', ear: '#450a0a', swatch: 'linear-gradient(135deg,#450a0a,#dc2626,#f97316,#facc15)' }
+      { id: 'dn_prehistoric', name: 'Savage Sausage Rex', rarity: 'dinoMythic', crateOnly: 'dino', cost: null, dinoStyle: 'prehistoric', inferno: true, perkName: 'FIERY T-REX TITAN!', perkDesc: '1% Dino Mythic! 6 Hearts, +50% Stretch & Grow GIANT to squish enemies for 15s (Shift, 15s CD)!', body: '#991b1b', head: '#7f1d1d', belly: '#fb923c', ear: '#450a0a', swatch: 'linear-gradient(135deg,#450a0a,#dc2626,#f97316,#facc15)' },
+
+      // SPECIAL GOLDEN BONE MILESTONE SKINS (Earned by collecting Golden Bones — NEVER spent!)
+      { id: 'bn_golden', name: 'Golden Bone Pup', rarity: 'boneReward', crateOnly: 'bones', boneReq: 3, cost: null, boneStyle: 'golden', perkName: 'Bone Gleam', perkDesc: '3 🦴 Milestone! +12% speed & +1🌭 per enemy KO!', body: '#eab308', head: '#ca8a04', belly: '#fef9c3', ear: '#a16207', swatch: 'linear-gradient(135deg,#fef08a,#eab308,#a16207)' },
+      { id: 'bn_knight', name: 'Bone Knight', rarity: 'boneReward', crateOnly: 'bones', boneReq: 7, cost: null, boneStyle: 'knight', perkName: 'Royal Bone Guard', perkDesc: '7 🦴 Milestone! Starts with 4 Hearts & Free Shield!', body: '#94a3b8', head: '#64748b', belly: '#facc15', ear: '#334155', swatch: 'linear-gradient(135deg,#e2e8f0 50%,#475569 50%,#facc15 100%)' },
+      { id: 'bn_mummy', name: 'Pharaoh Bone Hound', rarity: 'boneReward', crateOnly: 'bones', boneReq: 12, cost: null, boneStyle: 'mummy', perkName: 'Sands of Gold', perkDesc: '12 🦴 Milestone! Auto-Digs dirt, ignores puddles & +45% Stretch!', body: '#fef3c7', head: '#fde68a', belly: '#0ea5e9', ear: '#d97706', swatch: 'repeating-linear-gradient(135deg,#fef3c7,#fef3c7 6px,#d97706 6px,#d97706 9px)' },
+      { id: 'bn_crystal', name: 'Diamond Bone Pup', rarity: 'boneReward', crateOnly: 'bones', boneReq: 18, cost: null, boneStyle: 'crystal', perkName: 'Prism Leap', perkDesc: '18 🦴 Milestone! Triple Jump, Free Shield & +14% Jump!', body: '#38bdf8', head: '#0284c7', belly: '#e0f2fe', ear: '#0369a1', swatch: 'linear-gradient(135deg,#e0f2fe,#38bdf8,#818cf8)' },
+      { id: 'bn_phoenix', name: 'Golden Phoenix Pup', rarity: 'boneReward', crateOnly: 'bones', boneReq: 26, cost: null, boneStyle: 'phoenix', inferno: true, dragon: true, perkName: 'Solar Wings', perkDesc: '26 🦴 Milestone! Triple Jump, Mid-Air Glide & Flame Dash!', body: '#f97316', head: '#ea580c', belly: '#fef08a', ear: '#dc2626', swatch: 'linear-gradient(135deg,#fef08a,#f97316,#dc2626)' },
+      { id: 'bn_celestial', name: 'Celestial Bone Sovereign', rarity: 'boneReward', crateOnly: 'bones', boneReq: 35, cost: null, boneStyle: 'celestial', galaxy: true, perkName: 'Starlight Halo', perkDesc: '35 🦴 Milestone! 4 Hearts, Low-Gravity leaps, Snack Magnet & 2x 🌭!', body: '#312e81', head: '#1e1b4b', belly: '#fde047', ear: '#4c1d95', swatch: 'radial-gradient(circle at 30% 30%,#fde047 16%,transparent 18%),linear-gradient(135deg,#1e1b4b,#6d28d9,#f59e0b)' },
+      { id: 'bn_emperor', name: 'Emperor Golden Wiener', rarity: 'boneReward', crateOnly: 'bones', boneReq: 46, cost: null, boneStyle: 'emperor', perkName: "Emperor's Decree", perkDesc: '46 🦴 Milestone! 5 Hearts, Free Shield, Triple Jump, +18% speed & 2x 🌭!', body: '#f59e0b', head: '#d97706', belly: '#991b1b', ear: '#78350f', swatch: 'linear-gradient(135deg,#fde047 45%,#991b1b 45%,#f59e0b 100%)' },
+      { id: 'bn_supreme', name: 'Supreme Bone Legend', rarity: 'boneReward', crateOnly: 'bones', boneReq: 58, cost: null, boneStyle: 'supreme', inferno: true, perkName: 'ULTIMATE BONE LEGEND!', perkDesc: '58 🦴 Milestone! 5 Hearts, Free Shield, 3 Air Jumps + Glide, +20% Speed, +45% Stretch, Flame Dash & 2x 🌭!', body: '#facc15', head: '#eab308', belly: '#ffffff', ear: '#f97316', swatch: 'linear-gradient(135deg,#fef08a,#38bdf8,#f472b6,#facc15)' }
     ];
 
     function getCrateSkinChance(coat) {
@@ -769,14 +790,68 @@
     }
 
     const HATS = [
-      { id: 'none', name: 'No Hat', icon: '🐶', cost: 0 },
-      { id: 'bandana', name: 'Red Bandana', icon: '🧣', cost: 1 },
-      { id: 'cap', name: 'Baseball Cap', icon: '🧢', cost: 3 },
-      { id: 'party', name: 'Party Hat', icon: '🥳', cost: 6 },
-      { id: 'cowboy', name: 'Cowboy Hat', icon: '🤠', cost: 9 },
-      { id: 'chef', name: 'Chef Toque', icon: '👨‍🍳', cost: 12 },
-      { id: 'crown', name: 'Golden Crown', icon: '👑', cost: 18 }
+      { id: 'none', name: 'No Hat', icon: '🐶', rarity: 'common', free: true },
+      // Common (10)
+      { id: 'bandana', name: 'Red Bandana', icon: '🧣', rarity: 'common', legacyBones: 1 },
+      { id: 'cap', name: 'Baseball Cap', icon: '🧢', rarity: 'common', legacyBones: 3 },
+      { id: 'beanie', name: 'Cozy Beanie', icon: '🧶', rarity: 'common' },
+      { id: 'bow', name: 'Polka Bow', icon: '🎀', rarity: 'common' },
+      { id: 'sunhat', name: 'Beach Sun Hat', icon: '👒', rarity: 'common' },
+      { id: 'bucket', name: 'Bucket Hat', icon: '🪣', rarity: 'common' },
+      { id: 'headband', name: 'Ninja Headband', icon: '🥋', rarity: 'common' },
+      { id: 'visor', name: 'Neon Visor', icon: '🕶️', rarity: 'common' },
+      { id: 'beret', name: 'Artist Beret', icon: '🎨', rarity: 'common' },
+      { id: 'leaf', name: 'Sprout Leaf', icon: '🌱', rarity: 'common' },
+      // Uncommon (8)
+      { id: 'party', name: 'Party Hat', icon: '🥳', rarity: 'uncommon', legacyBones: 6 },
+      { id: 'cowboy', name: 'Cowboy Hat', icon: '🤠', rarity: 'uncommon', legacyBones: 9 },
+      { id: 'chef', name: 'Chef Toque', icon: '👨‍🍳', rarity: 'uncommon', legacyBones: 12 },
+      { id: 'propeller', name: 'Propeller Cap', icon: '🚁', rarity: 'uncommon' },
+      { id: 'sailor', name: 'Sailor Cap', icon: '⚓', rarity: 'uncommon' },
+      { id: 'hardhat', name: 'Hard Hat', icon: '⛑️', rarity: 'uncommon' },
+      { id: 'fez', name: 'Royal Fez', icon: '🎩', rarity: 'uncommon' },
+      { id: 'mushroom', name: 'Toadstool Cap', icon: '🍄', rarity: 'uncommon' },
+      // Rare (6)
+      { id: 'pirate', name: 'Pirate Tricorne', icon: '🏴‍☠️', rarity: 'rare' },
+      { id: 'wizard', name: 'Starry Wizard Hat', icon: '🧙', rarity: 'rare' },
+      { id: 'viking', name: 'Viking Helmet', icon: '⚔️', rarity: 'rare' },
+      { id: 'sombrero', name: 'Fiesta Sombrero', icon: '🌮', rarity: 'rare' },
+      { id: 'tophat', name: 'Dapper Top Hat', icon: '🎩', rarity: 'rare' },
+      { id: 'aviator', name: 'Aviator Goggles', icon: '✈️', rarity: 'rare' },
+      // Epic (5)
+      { id: 'astronaut', name: 'Space Helmet', icon: '👩‍🚀', rarity: 'epic' },
+      { id: 'samurai', name: 'Samurai Kabuto', icon: '🏯', rarity: 'epic' },
+      { id: 'halo', name: 'Angel Halo', icon: '😇', rarity: 'epic' },
+      { id: 'shark', name: 'Shark Fin Hat', icon: '🦈', rarity: 'epic' },
+      { id: 'hotdogHat', name: 'Giant Hotdog Hat', icon: '🌭', rarity: 'epic' },
+      // Legendary (2)
+      { id: 'crown', name: 'Golden Crown', icon: '👑', rarity: 'legendary', legacyBones: 18 },
+      { id: 'dragonHorns', name: 'Dragon Horns', icon: '🐉', rarity: 'legendary' },
+      // Mythic (1)
+      { id: 'galaxyCrown', name: 'Cosmic Star Crown', icon: '🌌', rarity: 'mythic' }
     ];
+
+    function syncBoneMilestoneSkins(dataObj = saveData, announce = false) {
+      if (!dataObj || !Array.isArray(dataObj.bonesFound)) return [];
+      const count = dataObj.bonesFound.length;
+      const newlyUnlocked = [];
+      for (const c of COATS) {
+        if (c.boneReq && count >= c.boneReq && !dataObj.unlockedCoats.includes(c.id)) {
+          dataObj.unlockedCoats.push(c.id);
+          newlyUnlocked.push(c);
+        }
+      }
+      if (newlyUnlocked.length) {
+        if (dataObj === saveData) persistSave();
+        if (announce && typeof spawnPopup === 'function') {
+          sfx.playWin();
+          newlyUnlocked.forEach((c, idx) => {
+            spawnPopup(player.x + player.w / 2, player.y - 26 - idx * 18, '🦴 UNLOCKED: ' + c.name + '!', '#fde047');
+          });
+        }
+      }
+      return newlyUnlocked;
+    }
 
     const SAVE_KEY = 'dachshund_dash_save_v4';
     function loadSaveData() {
@@ -785,6 +860,7 @@
         unlockedCoats: ['classic'],
         equippedCoat: 'classic',
         bonesFound: [],
+        unlockedHats: ['none'],
         equippedHat: 'none',
         highestUnlockedZone: 0,
         completedZones: [],
@@ -800,8 +876,17 @@
           ...parsed,
           unlockedCoats: Array.isArray(parsed.unlockedCoats) && parsed.unlockedCoats.length ? parsed.unlockedCoats : ['classic'],
           bonesFound: Array.isArray(parsed.bonesFound) ? parsed.bonesFound : [],
+          unlockedHats: Array.isArray(parsed.unlockedHats) && parsed.unlockedHats.length ? parsed.unlockedHats : ['none'],
           completedZones: Array.isArray(parsed.completedZones) ? parsed.completedZones : []
         };
+        if (!data.unlockedHats.includes('none')) data.unlockedHats.unshift('none');
+        if (data.equippedHat && !data.unlockedHats.includes(data.equippedHat)) data.unlockedHats.push(data.equippedHat);
+        // Preserve any classic hats previously earned via Golden Bones before the 30🌭 Hat Crate update
+        for (const h of HATS) {
+          if (h.legacyBones && data.bonesFound.length >= h.legacyBones && !data.unlockedHats.includes(h.id)) {
+            data.unlockedHats.push(h.id);
+          }
+        }
         // Smoothly migrate old Zone 18 (index 17 = Tony's Backyard) to new Grand Finale Zone 22 (index 21)
         if (!parsed.migratedZones22) {
           if (data.completedZones.includes(17) && data.unlockedCoats.includes('zone_boss3')) {
@@ -810,6 +895,7 @@
           }
           data.migratedZones22 = true;
         }
+        syncBoneMilestoneSkins(data, false);
         return data;
       } catch (e) {
         return defaults;
@@ -891,122 +977,125 @@
     function buildZone(index) {
       const m = ZONE_META[index];
 
-      // Boss Arena 1: Remastered Squirrel King's Grand Oak Treehouse
+      // Boss Arena 1: NEW Hollow-Oak Canopy Arena (Squirrel King!)
       if (index === 10) {
         return {
           ...m,
-          width: 1040,
-          spawn: { x: 85, y: 310 },
-          goal: { x: 520, y: 318 },
+          width: 1080,
+          spawn: { x: 80, y: 310 },
+          goal: { x: 540, y: 318 },
           platforms: [
-            { x: 0, y: 370, w: 1040, h: 120, type: 'wood' },
-            { x: 65, y: 292, w: 155, h: 20, type: 'wood' },
-            { x: 820, y: 292, w: 155, h: 20, type: 'wood' },
-            { x: 255, y: 228, w: 150, h: 20, type: 'wood' },
-            { x: 635, y: 228, w: 150, h: 20, type: 'wood' },
-            { x: 435, y: 158, w: 170, h: 20, type: 'wood' }
+            { x: 0, y: 370, w: 1080, h: 120, type: 'wood' },
+            { x: 55, y: 282, w: 170, h: 20, type: 'wood' },
+            { x: 855, y: 282, w: 170, h: 20, type: 'wood' },
+            { x: 350, y: 295, w: 380, h: 20, type: 'wood' },
+            { x: 185, y: 205, w: 165, h: 20, type: 'wood' },
+            { x: 730, y: 205, w: 165, h: 20, type: 'wood' },
+            { x: 455, y: 145, w: 170, h: 20, type: 'wood' }
           ],
           dirtBlocks: [],
           puddles: [],
           enemies: [],
           boss: {
             kind: 'squirrelKing', name: '👑 Squirrel King',
-            x: 760, y: 298, w: 66, h: 72, vx: 0, vy: 0, facing: -1,
+            x: 785, y: 298, w: 66, h: 72, vx: 0, vy: 0, facing: -1,
             hp: 100, maxHp: 100, state: 'intro', stateTimer: 1.0,
             hitFlash: 0, invuln: 0, defeated: false
           },
           hotDogs: [
-            { x: 142, y: 256 }, { x: 330, y: 192 }, { x: 710, y: 192 },
-            { x: 898, y: 256 }, { x: 520, y: 122 }
+            { x: 140, y: 246 }, { x: 540, y: 260 }, { x: 940, y: 246 },
+            { x: 268, y: 168 }, { x: 812, y: 168 }, { x: 540, y: 108 }
           ],
           bones: [
-            { id: 'z10_b0', x: 115, y: 252 },
-            { id: 'z10_b1', x: 520, y: 118 },
-            { id: 'z10_b2', x: 925, y: 252 }
+            { id: 'z10_b0', x: 215, y: 165 },
+            { id: 'z10_b1', x: 540, y: 105 },
+            { id: 'z10_b2', x: 865, y: 165 }
           ],
           powerUps: [
-            { type: 'shield', x: 142, y: 335 },
-            { type: 'pepper', x: 898, y: 335 }
+            { type: 'shield', x: 135, y: 335 },
+            { type: 'pepper', x: 945, y: 335 }
           ]
         };
       }
 
-      // Boss Arena 2: Remastered Ringmaster's 3-Ring Big Top
+      // Boss Arena 2: NEW Acrobatics Trapeze Big Top (Ringmaster Squeaks!)
       if (index === 13) {
         return {
           ...m,
-          width: 1040,
-          spawn: { x: 85, y: 310 },
-          goal: { x: 520, y: 318 },
+          width: 1080,
+          spawn: { x: 80, y: 310 },
+          goal: { x: 540, y: 318 },
           platforms: [
-            { x: 0, y: 370, w: 1040, h: 120, type: 'bigTop' },
-            { x: 50, y: 312, w: 110, h: 58, type: 'funhouseFloor' },
-            { x: 880, y: 312, w: 110, h: 58, type: 'funhouseFloor' },
-            { x: 215, y: 238, w: 155, h: 20, type: 'funhouseFloor' },
-            { x: 670, y: 238, w: 155, h: 20, type: 'funhouseFloor' },
-            { x: 430, y: 172, w: 180, h: 20, type: 'funhouseFloor' }
+            { x: 0, y: 370, w: 1080, h: 120, type: 'bigTop' },
+            { x: 45, y: 300, w: 125, h: 70, type: 'funhouseFloor' },
+            { x: 910, y: 300, w: 125, h: 70, type: 'funhouseFloor' },
+            { x: 225, y: 252, w: 150, h: 20, type: 'funhouseFloor' },
+            { x: 705, y: 252, w: 150, h: 20, type: 'funhouseFloor' },
+            { x: 440, y: 215, w: 200, h: 20, type: 'stage' },
+            { x: 270, y: 152, w: 145, h: 20, type: 'funhouseFloor' },
+            { x: 665, y: 152, w: 145, h: 20, type: 'funhouseFloor' }
           ],
           dirtBlocks: [],
           puddles: [],
           enemies: [],
           boss: {
             kind: 'ringmaster', name: '🎩 Ringmaster Squeaks',
-            x: 760, y: 294, w: 66, h: 76, vx: 0, vy: 0, facing: -1,
+            x: 785, y: 294, w: 66, h: 76, vx: 0, vy: 0, facing: -1,
             hp: 100, maxHp: 100, state: 'intro', stateTimer: 1.0,
             hitFlash: 0, invuln: 0, defeated: false
           },
           hotDogs: [
-            { x: 292, y: 202 }, { x: 520, y: 136 }, { x: 748, y: 202 },
-            { x: 350, y: 316, high: true }, { x: 690, y: 316, high: true }
+            { x: 300, y: 216 }, { x: 540, y: 180 }, { x: 780, y: 216 },
+            { x: 342, y: 116, high: true }, { x: 738, y: 116, high: true }
           ],
           bones: [
-            { id: 'z13_b0', x: 260, y: 198 },
-            { id: 'z13_b1', x: 520, y: 132 },
-            { id: 'z13_b2', x: 780, y: 198 }
+            { id: 'z13_b0', x: 342, y: 112 },
+            { id: 'z13_b1', x: 540, y: 176 },
+            { id: 'z13_b2', x: 738, y: 112 }
           ],
           powerUps: [
-            { type: 'shield', x: 105, y: 276 },
-            { type: 'pepper', x: 935, y: 276 }
+            { type: 'shield', x: 108, y: 264 },
+            { type: 'pepper', x: 972, y: 264 }
           ]
         };
       }
 
-      // Boss Arena 3 (GRAND FINALE Zone 22): Tony's Backyard (Black Fencing next to a Grey House!)
+      // Boss Arena 3 (GRAND FINALE Zone 22): NEW Backyard Deck & Kennel-Roof Arena (Tony!)
       if (index === 21) {
         return {
           ...m,
-          width: 1020,
-          spawn: { x: 85, y: 310 },
-          goal: { x: 510, y: 318 },
+          width: 1080,
+          spawn: { x: 80, y: 310 },
+          goal: { x: 540, y: 318 },
           platforms: [
-            { x: 0, y: 370, w: 1020, h: 120, type: 'grass' },
-            { x: 75, y: 288, w: 150, h: 20, type: 'wood' },
-            { x: 295, y: 220, w: 140, h: 20, type: 'wood' },
-            { x: 585, y: 220, w: 140, h: 20, type: 'wood' },
-            { x: 795, y: 288, w: 150, h: 20, type: 'wood' },
-            { x: 435, y: 148, w: 150, h: 20, type: 'wood' }
+            { x: 0, y: 370, w: 1080, h: 120, type: 'grass' },
+            { x: 45, y: 308, w: 135, h: 62, type: 'wood' },
+            { x: 900, y: 308, w: 135, h: 62, type: 'wood' },
+            { x: 235, y: 245, w: 165, h: 20, type: 'wood' },
+            { x: 680, y: 245, w: 165, h: 20, type: 'wood' },
+            { x: 450, y: 172, w: 180, h: 20, type: 'wood' }
           ],
           dirtBlocks: [],
           puddles: [],
           enemies: [],
           boss: {
             kind: 'tony', name: '🐕 Tony the German Shepherd',
-            x: 745, y: 296, w: 74, h: 74, vx: 0, vy: 0, facing: -1,
+            x: 785, y: 296, w: 74, h: 74, vx: 0, vy: 0, facing: -1,
             hp: 100, maxHp: 100, state: 'intro', stateTimer: 1.0,
             hitFlash: 0, invuln: 0, defeated: false
           },
           hotDogs: [
-            { x: 150, y: 252 }, { x: 365, y: 184 }, { x: 655, y: 184 },
-            { x: 870, y: 252 }, { x: 510, y: 112 }
+            { x: 112, y: 272 }, { x: 318, y: 208 }, { x: 762, y: 208 },
+            { x: 968, y: 272 }, { x: 540, y: 136 }
           ],
           bones: [
-            { id: 'z17_b0', x: 130, y: 248 },
-            { id: 'z17_b1', x: 510, y: 108 },
-            { id: 'z17_b2', x: 890, y: 248 }
+            { id: 'z17_b0', x: 112, y: 268 },
+            { id: 'z17_b1', x: 540, y: 132 },
+            { id: 'z17_b2', x: 968, y: 268 }
           ],
           powerUps: [
-            { type: 'shield', x: 150, y: 335 },
-            { type: 'pepper', x: 870, y: 335 }
+            { type: 'shield', x: 270, y: 335 },
+            { type: 'pepper', x: 810, y: 335 }
           ]
         };
       }
@@ -1062,929 +1151,882 @@
       };
 
       // =====================================================================
-      //  UNIQUE LAYOUT PER MAP (Zones 0–9, 11, 12)
+      //  22 ALL-NEW UNIQUE HANDCRAFTED LEVEL LAYOUTS!
       // =====================================================================
       if (index === 0) {
-        // REMASTERED ZONE 1: SUNNY BACKYARD — Garden Patio Steps, Treehouse Canopy & Double-Deck Lawn!
-        spawn = { x: 65, y: 310 };
-        addGround(0, 370, 620);
-        addDogs(165, 336, 3);
-        addLedge(250, 278, 130, 'wood');
-        addDogs(275, 244, 3);
-        addEnemy('squirrel', 495, 370, 310, 600, -1);
+        // ZONE 1: SUNNY BACKYARD — Garden Porch, Stump Creek Hops, Double-Deck Pergola & Apple Orchard!
+        spawn = { x: 60, y: 270 };
+        addGround(0, 330, 480, 'wood');
+        addDogs(140, 295, 3);
+        addLedge(235, 240, 145, 'wood');
+        addEnemy('squirrel', 390, 330, 200, 460, -1);
 
-        // Stepped Patio Decks & Picket-Fence Crawl
-        addGround(720, 335, 340, 'wood');
-        addDogArc(670, 285, 3, 76);
-        addPower('shield', 890, 298);
-        addGround(1165, 370, 960);
-        addCrawl(1285, 370, 175, 'fence');
-        addDogs(1325, 352, 3, 38);
-        addLedge(1300, 225, 160, 'wood');
-        addBone(0, 1380, 185);
-        addPuddle(1560, 370, 95);
-        addEnemy('bee', 1620, 330, 1320, 1980, 1);
-        addEnemy('squirrel', 1920, 370, 1690, 2100, -1);
+        // Garden Creek Stump Stepping Stones
+        addGround(585, 375, 240, 'grass');
+        addDogArc(532, 290, 3, 76);
+        addGround(930, 330, 250, 'wood');
+        addPower('shield', 1055, 295);
+        addGround(1285, 285, 270, 'wood');
+        addLedge(1345, 190, 150, 'wood');
+        addBone(0, 1420, 150);
+        addEnemy('bee', 1200, 295, 920, 1540, 1);
 
-        // High Treehouse Canopy Crossing over Sunlit Ravine!
-        addLedge(2230, 310, 150, 'wood');
-        addLedge(2475, 245, 165, 'wood');
-        addDogs(2510, 210, 3);
-        addLedge(2735, 190, 175, 'wood');
-        addBone(1, 2822, 150);
-        addLedge(3005, 255, 155, 'wood');
-        addEnemy('bee', 2680, 265, 2320, 3050, -1);
+        // Hedge-Maze Fence Crawl & Upper Pergola Skybridge!
+        addGround(1665, 375, 1180, 'grass');
+        addPuddle(1775, 375, 95);
+        addCrawl(1940, 375, 190, 'fence');
+        addDogs(1985, 357, 3, 38);
+        addLedge(1920, 240, 230, 'wood');
+        addLedge(2225, 185, 210, 'wood');
+        addBone(1, 2330, 145);
+        addLedge(2510, 255, 180, 'wood');
+        addEnemy('squirrel', 2280, 375, 2150, 2580, -1);
+        addEnemy('goose', 2680, 375, 2460, 2820, -1);
 
-        // Twin-Route Garden Terrace & Final Picnic Lawn
-        addGround(3265, 370, 1460);
-        addPower('pepper', 3340, 335);
-        addCrawl(3490, 370, 175, 'fence');
-        addLedge(3520, 235, 185, 'wood');
-        addLedge(3795, 180, 165, 'wood');
-        addBone(2, 3878, 140);
-        addDogs(3830, 316, 3, 40, true);
-        addEnemy('goose', 4040, 370, 3720, 4440, -1);
-        addEnemy('squirrel', 4320, 370, 3960, 4560, 1);
-        goal = { x: 4615, y: 318 };
-        width = 4730;
+        // Rolling Orchard Platforms & Sunlit Picnic Finish
+        addGround(2960, 335, 340, 'grass');
+        addPower('pepper', 3045, 300);
+        addGround(3415, 290, 360, 'grass');
+        addDogs(3510, 236, 3, 40, true);
+        addEnemy('bee', 3540, 270, 3260, 3820, -1);
+
+        addGround(3895, 375, 960, 'grass');
+        addCrawl(4030, 375, 180, 'fence');
+        addLedge(4110, 235, 175, 'wood');
+        addLedge(4355, 175, 160, 'wood');
+        addBone(2, 4435, 135);
+        addEnemy('squirrel', 4390, 375, 4230, 4660, -1);
+        addEnemy('goose', 4590, 375, 4280, 4720, 1);
+        goal = { x: 4755, y: 323 };
+        width = 4870;
 
       } else if (index === 1) {
-        // REMASTERED ZONE 2: UNDERGROUND BURROW — Twin Crystal Tunnels, Stalactite Chasm & Treasure Vault!
-        spawn = { x: 65, y: 315 };
-        addGround(0, 375, 760);
-        addDogs(160, 340, 3);
-        addDig(310, 375);
-        addEnemy('mole', 565, 375, 390, 735, -1);
+        // ZONE 2: UNDERGROUND BURROW — Deep Shaft Drop, Subterranean Lake, Triple-Dig Geode Vault & Crystal Stairs!
+        spawn = { x: 60, y: 245 };
+        addGround(0, 300, 520, 'earth');
+        addDogs(145, 265, 3);
+        addDig(290, 300);
+        addEnemy('mole', 445, 300, 355, 500, -1);
 
-        // Split-Level Crystal Mine Shaft (Upper Ledge Path vs Lower Dig-Crawl Vault!)
-        addGround(870, 375, 1260);
-        addCrawl(990, 375, 210, 'earth', 82);
-        addDogs(1030, 357, 4, 38);
-        addDig(1310, 375);
-        addLedge(1020, 225, 210, 'earth');
-        addLedge(1320, 175, 195, 'earth');
-        addBone(0, 1418, 135);
-        addLedge(1610, 235, 210, 'earth');
-        addPower('shield', 1715, 200);
-        addEnemy('bat', 1480, 330, 1080, 1920, 1);
-        addEnemy('mole', 1840, 375, 1400, 2095, -1);
+        // Descending Lantern Terraces into the Deep Cavern!
+        addGround(630, 350, 420, 'earth');
+        addCrawl(745, 350, 175, 'earth', 76);
+        addGround(1165, 385, 860, 'earth');
+        addPuddle(1275, 385, 110);
+        addLedge(1265, 275, 185, 'earth');
+        addLedge(1525, 200, 185, 'earth');
+        addBone(0, 1618, 160);
+        addPower('shield', 1785, 350);
+        addEnemy('bat', 1520, 320, 1180, 1940, 1);
+        addEnemy('mole', 1860, 385, 1450, 2000, -1);
 
-        // Deep Stalactite Chasm Bridges!
-        addGround(2245, 335, 240);
-        addDogArc(2185, 280, 3, 80);
-        addGround(2595, 285, 260);
-        addLedge(2650, 185, 155, 'earth');
-        addBone(1, 2728, 145);
-        addEnemy('bat', 2740, 285, 2350, 3060, -1);
-        addGround(2970, 345, 260);
-        addPuddle(3045, 345, 95);
+        // Underground Crystal Lake Stepping Islands
+        addLedge(2135, 330, 165, 'earth');
+        addDogs(2175, 295, 3);
+        addLedge(2405, 270, 175, 'earth');
+        addLedge(2685, 210, 180, 'earth');
+        addBone(1, 2775, 170);
+        addLedge(2975, 285, 165, 'earth');
+        addEnemy('bat', 2620, 270, 2220, 3060, -1);
 
-        // Triple-Dig Emerald Geode Chamber & Exit Tunnel
-        addGround(3345, 375, 1560);
-        addPower('pepper', 3420, 340);
-        addDig(3550, 375);
-        addDogs(3630, 321, 3, 40, true);
-        addDig(3790, 375);
-        addLedge(3750, 250, 200, 'earth');
-        addLedge(4025, 185, 175, 'earth');
-        addBone(2, 4112, 145);
-        addCrawl(4080, 375, 210, 'earth', 84);
-        addEnemy('squirrel', 3960, 375, 3860, 4070, 1);
-        addEnemy('mole', 4520, 375, 4320, 4740, -1);
-        goal = { x: 4795, y: 323 };
-        width = 4910;
+        // Triple-Dig Emerald Geode Tunnel & Rising Exit Cavern!
+        addGround(3250, 375, 1620, 'earth');
+        addPower('pepper', 3330, 340);
+        addDig(3470, 375);
+        addDig(3690, 375);
+        addLedge(3540, 245, 240, 'earth');
+        addDogs(3590, 210, 3);
+        addCrawl(3890, 375, 210, 'earth', 80);
+        addLedge(3920, 215, 200, 'earth');
+        addLedge(4195, 160, 175, 'earth');
+        addBone(2, 4282, 120);
+        addDig(4290, 375);
+        addEnemy('squirrel', 3820, 375, 3745, 3880, 1);
+        addEnemy('mole', 4540, 375, 4355, 4740, -1);
+        goal = { x: 4775, y: 323 };
+        width = 4890;
 
       } else if (index === 2) {
-        // REMASTERED ZONE 3: BUSY PARK & LIVING ROOM — Sunny Park → Grand Two-Story Living Room!
+        // ZONE 3: BUSY PARK & LIVING ROOM — Duck-Pond Stepping Stones → Grand Two-Story Lofted Living Room!
         spawn = { x: 65, y: 310 };
-        // PART 1: BUSY PARK (Fountain Steps & Bridge Crossing)
-        addGround(0, 370, 680, 'grass');
-        addDogs(160, 336, 3);
-        addCrawl(315, 370, 165, 'fence');
-        addEnemy('goose', 540, 370, 495, 665, -1);
+        // PART 1: SUNNY PARK
+        addGround(0, 370, 560, 'grass');
+        addDogs(155, 335, 3);
+        addEnemy('goose', 435, 370, 250, 540, -1);
 
-        addGround(785, 325, 560, 'grass');
-        addDogArc(732, 276, 3, 76);
-        addPuddle(895, 325, 100);
-        addLedge(980, 225, 165, 'wood');
-        addBone(0, 1062, 185);
-        addEnemy('ball', 1170, 325, 1020, 1325, -1);
+        addGround(670, 320, 340, 'grass');
+        addDogArc(615, 268, 3, 76);
+        addLedge(760, 215, 165, 'wood');
+        addBone(0, 842, 175);
+        addGround(1120, 370, 820, 'grass');
+        addPuddle(1210, 370, 100);
+        addCrawl(1375, 370, 175, 'fence');
+        addPower('shield', 1645, 335);
+        addEnemy('ball', 1775, 370, 1575, 1920, -1);
 
-        addGround(1455, 370, 560, 'grass');
-        addPower('shield', 1540, 335);
-        addDogs(1640, 316, 3, 40, true);
-        addEnemy('goose', 1840, 370, 1610, 1995, -1);
+        // PART 2: TWO-STORY LIVING ROOM INTERIOR (seamless indoor house transition at houseStartX!)
+        houseStartX = 2050;
+        addGround(2050, 370, 1340, 'carpet');
+        addDogs(2135, 335, 3);
+        addLedge(2220, 275, 200, 'shelf');
+        addCrawl(2320, 370, 200, 'couch', 72);
+        addLedge(2495, 205, 220, 'shelf');
+        addBone(1, 2605, 165);
+        addLedge(2795, 155, 195, 'shelf');
+        addDogs(2840, 120, 3);
+        addCrawl(2880, 370, 205, 'couch', 72);
+        addEnemy('roomba', 2680, 370, 2545, 2860, 1);
+        addEnemy('roomba', 3220, 370, 3105, 3365, -1);
 
-        // PART 2: TWO-STORY LIVING ROOM HOUSE INTERIOR (starts cleanly at x = 2120!)
-        houseStartX = 2120;
-        addGround(2120, 370, 1280, 'carpet');
-        addDogs(2205, 336, 3);
-        addCrawl(2360, 370, 195, 'couch', 74);
-        addLedge(2320, 245, 220, 'shelf');
-        addLedge(2630, 185, 210, 'shelf');
-        addBone(1, 2735, 145);
-        addDogs(2675, 150, 3);
-        addCrawl(2860, 370, 200, 'couch', 74);
-        addLedge(2935, 245, 210, 'shelf');
-        addEnemy('roomba', 2690, 370, 2580, 2845, 1);
-        addEnemy('roomba', 3220, 370, 3085, 3375, -1);
-
-        // Living Room Penthouse Bookshelf Highway & Finale
-        addGround(3510, 370, 1320, 'carpet');
-        addPower('pepper', 3580, 335);
-        addLedge(3690, 275, 190, 'shelf');
-        addLedge(3965, 210, 190, 'shelf');
-        addLedge(4245, 165, 175, 'shelf');
-        addBone(2, 4332, 125);
-        addCrawl(3930, 370, 210, 'couch', 74);
-        addEnemy('roomba', 4320, 370, 4165, 4640, -1);
-        addEnemy('ball', 4510, 370, 4200, 4680, 1);
-        goal = { x: 4725, y: 318 };
-        width = 4840;
+        // Living Room Loft Staircase & Fireplace Mantle Finale
+        addLedge(3500, 305, 170, 'shelf');
+        addLedge(3770, 240, 185, 'shelf');
+        addPower('pepper', 3862, 205);
+        addGround(4060, 370, 1040, 'carpet');
+        addCrawl(4210, 370, 195, 'couch', 72);
+        addLedge(4245, 235, 195, 'shelf');
+        addLedge(4510, 170, 175, 'shelf');
+        addBone(2, 4598, 130);
+        addEnemy('roomba', 4620, 370, 4430, 4920, -1);
+        addEnemy('ball', 4810, 370, 4460, 4960, 1);
+        goal = { x: 4995, y: 318 };
+        width = 5110;
 
       } else if (index === 3) {
-        // REMASTERED ZONE 4: BEACH BOARDWALK — Pier Start, Sandbar Dig Cove & Lifeguard Canopy Run!
-        spawn = { x: 65, y: 260 };
-        addGround(0, 315, 720, 'wood');
-        addDogs(160, 280, 3);
-        addCrawl(315, 315, 175, 'umbrella');
-        addEnemy('crab', 575, 315, 505, 700, -1);
+        // ZONE 4: BEACH BOARDWALK — Sandy Dunes, Tiki Surf Piers, Tidepool Dig Trench & Grand Pier!
+        spawn = { x: 65, y: 320 };
+        addGround(0, 375, 680, 'sand');
+        addDogs(160, 340, 3);
+        addDig(320, 375);
+        addEnemy('crab', 540, 375, 390, 660, -1);
 
-        // Low-Tide Sandbar Cove with Dig Walls & Tidepools!
-        addGround(830, 375, 1080, 'sand');
-        addDogArc(775, 285, 3, 80);
-        addDig(960, 375);
-        addPuddle(1110, 375, 110);
-        addLedge(1115, 265, 165, 'wood');
-        addBone(0, 1198, 225);
-        addPower('shield', 1365, 340);
-        addEnemy('seagull', 1420, 325, 1020, 1840, 1);
-        addEnemy('crab', 1640, 375, 1410, 1885, -1);
+        // Elevated Tiki Surf-Shack Pier Islands
+        addGround(790, 315, 340, 'wood');
+        addDogArc(735, 265, 3, 78);
+        addCrawl(885, 315, 165, 'umbrella');
+        addGround(1245, 265, 360, 'wood');
+        addLedge(1340, 170, 165, 'wood');
+        addBone(0, 1422, 130);
+        addPower('shield', 1295, 230);
+        addEnemy('seagull', 1320, 265, 900, 1650, 1);
 
-        // Lifeguard Pier Stepping-Islands
-        addGround(2025, 310, 320, 'wood');
-        addDogs(2095, 256, 3, 40, true);
-        addGround(2460, 275, 360, 'wood');
-        addLedge(2545, 180, 175, 'wood');
-        addBone(1, 2632, 140);
-        addEnemy('ball', 2650, 275, 2480, 2800, -1);
+        // Crab Tidepool Dig-Trench & Sandcastle Cove
+        addGround(1720, 375, 1220, 'sand');
+        addPuddle(1830, 375, 115);
+        addDig(2030, 375);
+        addLedge(2140, 265, 190, 'wood');
+        addDogs(2180, 230, 3);
+        addLedge(2415, 195, 185, 'wood');
+        addBone(1, 2508, 155);
+        addCrawl(2455, 375, 190, 'umbrella');
+        addEnemy('crab', 2280, 375, 2100, 2435, -1);
+        addEnemy('ball', 2780, 375, 2665, 2915, -1);
 
-        // Grand Umbrella Boardwalk & Sandcastle Finale!
-        addGround(2935, 375, 1820, 'sand');
-        addPower('pepper', 3015, 340);
-        addCrawl(3185, 375, 185, 'umbrella');
-        addDig(3490, 375);
-        addLedge(3550, 270, 180, 'wood');
-        addLedge(3815, 200, 195, 'wood');
-        addBone(2, 3912, 160);
-        addCrawl(4010, 375, 185, 'umbrella');
-        addEnemy('seagull', 3760, 315, 3360, 4280, -1);
-        addEnemy('crab', 4320, 375, 4215, 4580, 1);
-        addEnemy('ball', 4480, 375, 4220, 4610, -1);
-        goal = { x: 4655, y: 323 };
-        width = 4770;
+        // Ocean Boardwalk Wave Piers & Lifeguard Finale!
+        addLedge(3055, 310, 165, 'wood');
+        addLedge(3325, 245, 175, 'wood');
+        addPower('pepper', 3412, 210);
+        addLedge(3605, 295, 165, 'wood');
+        addEnemy('seagull', 3420, 265, 3080, 3820, -1);
+
+        addGround(3885, 375, 1080, 'sand');
+        addCrawl(4020, 375, 185, 'umbrella');
+        addDig(4310, 375);
+        addLedge(4380, 245, 180, 'wood');
+        addLedge(4610, 180, 165, 'wood');
+        addBone(2, 4692, 140);
+        addEnemy('crab', 4590, 375, 4380, 4830, -1);
+        addEnemy('ball', 4750, 375, 4420, 4860, 1);
+        goal = { x: 4865, y: 323 };
+        width = 4980;
 
       } else if (index === 4) {
-        // REMASTERED ZONE 5: STARLIGHT CARNIVAL — Midway Stages, Ferris Sky-Walk & Big-Top Trapeze!
+        // ZONE 5: STARLIGHT CARNIVAL — Rollercoaster Wave Platforms, Trapeze Skywalk & Neon Midway!
         spawn = { x: 65, y: 310 };
-        addGround(0, 370, 680, 'stage');
-        addDogs(155, 336, 3);
-        addCrawl(300, 370, 175, 'tent');
-        addEnemy('cart', 540, 370, 490, 665, -1);
+        addGround(0, 370, 580, 'stage');
+        addDogs(150, 335, 3);
+        addEnemy('cart', 440, 370, 260, 560, -1);
 
-        // Rising Ferris-Height Sky Platforms!
-        addLedge(790, 315, 145, 'stage');
-        addLedge(1035, 255, 155, 'stage');
-        addDogs(1070, 220, 3);
-        addLedge(1290, 190, 165, 'stage');
-        addBone(0, 1372, 150);
-        addLedge(1555, 260, 155, 'stage');
-        addEnemy('seagull', 1240, 255, 880, 1660, 1);
+        // Rollercoaster Track Wave Ledges!
+        const wave = [
+          { x: 690, y: 320, w: 155 },
+          { x: 950, y: 260, w: 160 },
+          { x: 1215, y: 195, w: 165 },
+          { x: 1485, y: 255, w: 160 },
+          { x: 1750, y: 315, w: 155 }
+        ];
+        wave.forEach((p, pi) => {
+          addLedge(p.x, p.y, p.w, 'stage');
+          if (pi === 2) addBone(0, p.x + 82, p.y - 40);
+          else if (pi === 3) addPower('shield', p.x + 80, p.y - 35);
+          else addDogs(p.x + 38, p.y - 35, 3, 38);
+        });
+        addEnemy('seagull', 1240, 250, 820, 1740, 1);
 
-        // Twin Circus Tent Midway Plaza
-        addGround(1815, 370, 1140, 'stage');
-        addPower('shield', 1890, 335);
-        addCrawl(2030, 370, 175, 'tent');
-        addLedge(2065, 225, 185, 'stage');
-        addBone(1, 2158, 185);
-        addDogs(2315, 316, 3, 40, true);
-        addCrawl(2490, 370, 175, 'tent');
-        addEnemy('ball', 2360, 370, 2225, 2475, 1);
-        addEnemy('cart', 2790, 370, 2685, 2935, -1);
+        // Neon Midway Prize-Booth Plaza
+        addGround(2020, 370, 1280, 'stage');
+        addCrawl(2160, 370, 185, 'tent');
+        addLedge(2210, 235, 220, 'stage');
+        addLedge(2520, 170, 200, 'stage');
+        addBone(1, 2620, 130);
+        addDogs(2565, 316, 3, 40, true);
+        addCrawl(2790, 370, 185, 'tent');
+        addEnemy('ball', 2560, 370, 2365, 2765, 1);
+        addEnemy('cart', 3120, 370, 2995, 3280, -1);
 
-        // Starlight Trapeze High-Wire Crossing!
-        addLedge(3065, 305, 145, 'stage');
-        addLedge(3315, 235, 155, 'stage');
-        addPower('pepper', 3392, 200);
-        addLedge(3575, 180, 165, 'stage');
-        addBone(2, 3658, 140);
-        addEnemy('seagull', 3440, 245, 3120, 3780, -1);
+        // Ferris Wheel High-Wire & Big-Top Finish!
+        addGround(3415, 305, 340, 'stage');
+        addPower('pepper', 3585, 270);
+        addLedge(3865, 230, 175, 'stage');
+        addLedge(4145, 175, 175, 'stage');
+        addBone(2, 4232, 135);
+        addEnemy('seagull', 4020, 240, 3680, 4340, -1);
 
-        // Grand Midway Prize Finale
-        addGround(3845, 370, 920, 'stage');
-        addCrawl(3990, 370, 180, 'tent');
-        addEnemy('cart', 4320, 370, 4195, 4610, -1);
-        addEnemy('ball', 4470, 370, 4210, 4630, 1);
-        goal = { x: 4660, y: 318 };
-        width = 4775;
+        addGround(4430, 370, 740, 'stage');
+        addCrawl(4560, 370, 175, 'tent');
+        addEnemy('cart', 4890, 370, 4755, 5040, -1);
+        addEnemy('ball', 4980, 370, 4760, 5060, 1);
+        goal = { x: 5065, y: 318 };
+        width = 5180;
 
       } else if (index === 5) {
-        // REMASTERED ZONE 6: SNOWY MOUNTAIN LODGE — Ski-Lift Ascent, Twin Alpine Peaks & Fast Ski-Chute!
-        spawn = { x: 65, y: 320 };
-        addGround(0, 380, 560, 'snow');
-        addDogs(160, 345, 3);
-        addDig(315, 380);
-        addEnemy('snowman', 455, 380, 380, 540, -1);
+        // ZONE 6: SNOWY MOUNTAIN LODGE — Cabin Porch, Gondola Ascent, Ice-Cave Dig & Twin Ski-Jumps!
+        spawn = { x: 65, y: 295 };
+        addGround(0, 355, 560, 'wood');
+        addDogs(155, 320, 3);
+        addEnemy('snowman', 425, 355, 240, 540, -1);
 
-        // Alpine Ridge Climb
-        addGround(665, 330, 560, 'snow');
-        addDogArc(612, 280, 3, 76);
-        addCrawl(805, 330, 175, 'wood');
-        addLedge(825, 210, 155, 'snow');
-        addBone(0, 902, 170);
-        addPuddle(1060, 330, 95);
+        // Steep Gondola Cable-Car Ridge Climb
+        addGround(670, 310, 360, 'snow');
+        addDogArc(615, 258, 3, 76);
+        addDig(825, 310);
+        addGround(1140, 255, 420, 'snow');
+        addPower('shield', 1215, 220);
+        addLedge(1265, 160, 175, 'snow');
+        addBone(0, 1352, 120);
+        addEnemy('goose', 1420, 255, 1180, 1540, -1);
 
-        addGround(1335, 280, 580, 'snow');
-        addPower('shield', 1410, 245);
-        addDig(1560, 280);
-        addEnemy('goose', 1740, 280, 1625, 1895, -1);
+        // High-Altitude Glacier Summit & Ice-Cave Crawl
+        addGround(1675, 215, 860, 'snow');
+        addCrawl(1830, 215, 185, 'wood', 64);
+        addDogs(1870, 197, 3, 38);
+        addDig(2150, 215);
+        addEnemy('snowman', 2360, 215, 2220, 2515, -1);
 
-        // TWIN ALPINE SUMMIT BRIDGES!
-        addGround(2025, 225, 520, 'snow');
-        addDogs(2125, 171, 3, 40, true);
-        addEnemy('snowman', 2350, 225, 2150, 2525, -1);
+        // Twin Alpine Ski-Jump Chutes!
+        addLedge(2650, 185, 175, 'snow');
+        addLedge(2935, 150, 185, 'snow');
+        addBone(1, 3028, 110);
+        addGround(3235, 245, 440, 'snow');
+        addPower('pepper', 3315, 210);
+        addEnemy('ball', 3490, 245, 3260, 3655, 1);
 
-        addLedge(2655, 185, 165, 'snow');
-        addLedge(2925, 155, 180, 'snow');
-        addBone(1, 3015, 115);
+        addGround(3790, 315, 460, 'snow');
+        addPuddle(3900, 315, 100);
+        addLedge(3940, 210, 175, 'snow');
+        addBone(2, 4028, 170);
 
-        // Thrilling Fast Ski-Chute Cascade Downhill to the Lodge!
-        addGround(3215, 225, 420, 'snow');
-        addPower('pepper', 3295, 190);
-        addEnemy('ball', 3450, 225, 3240, 3615, 1);
+        // Warm Mountain Lodge Valley Finale
+        addGround(4365, 375, 860, 'snow');
+        addCrawl(4510, 375, 180, 'wood');
+        addDig(4775, 375);
+        addEnemy('goose', 4940, 375, 4845, 5100, -1);
+        addEnemy('snowman', 5040, 375, 4850, 5110, 1);
+        goal = { x: 5120, y: 323 };
+        width = 5235;
 
-        addGround(3745, 290, 440, 'snow');
-        addDogArc(3690, 215, 3, 82);
-        addDig(3890, 290);
-        addLedge(3950, 195, 165, 'snow');
-        addBone(2, 4032, 155);
+      } else if (index === 6) {
+        // ZONE 7: SUNSET CITY ROOFTOPS — Water-Tower Ascent, Crane Skybridge & Penthouse Parkour!
+        spawn = { x: 60, y: 295 };
+        const roofs = [
+          { x: 0, y: 355, w: 460 },
+          { x: 570, y: 305, w: 430 },
+          { x: 1110, y: 255, w: 440 },
+          { x: 1665, y: 215, w: 390 },
+          { x: 2170, y: 315, w: 560 },
+          { x: 2845, y: 265, w: 450 },
+          { x: 3410, y: 335, w: 540 },
+          { x: 4065, y: 280, w: 460 },
+          { x: 4640, y: 345, w: 660 }
+        ];
+        roofs.forEach((b, bi) => {
+          addGround(b.x, b.y, b.w, 'roof');
+          if (bi > 0) {
+            const prev = roofs[bi - 1];
+            addDogArc((prev.x + prev.w + b.x) / 2, Math.min(prev.y, b.y) - 52, 3, 76);
+          }
+        });
+        addDogs(145, 320, 3);
+        addEnemy('roomba', 320, 355, 220, 440, -1);
+        addCrawl(685, 305, 170, 'roof', 64);
+        addEnemy('pigeon', 820, 305, 580, 990, 1);
+        addPower('shield', 1175, 220);
+        addLedge(1250, 160, 165, 'roof');
+        addBone(0, 1332, 120);
+        addEnemy('cart', 1365, 255, 1130, 1525, -1);
+        addDogs(1760, 161, 3, 40, true);
+        addEnemy('pigeon', 1860, 225, 1680, 2040, -1);
+        addCrawl(2320, 315, 185, 'roof', 66);
+        addEnemy('roomba', 2580, 315, 2525, 2710, -1);
+        addPower('pepper', 2920, 230);
+        addLedge(2985, 165, 165, 'roof');
+        addBone(1, 3068, 125);
+        addEnemy('cart', 3100, 265, 2870, 3275, -1);
+        addCrawl(3565, 335, 185, 'roof', 66);
+        addEnemy('roomba', 3820, 335, 3770, 3930, -1);
+        addEnemy('pigeon', 3710, 335, 3440, 3930, 1);
+        addLedge(4200, 180, 165, 'roof');
+        addBone(2, 4282, 140);
+        addEnemy('cart', 4320, 280, 4090, 4505, -1);
+        addCrawl(4765, 345, 175, 'roof', 66);
+        addEnemy('roomba', 5025, 345, 4960, 5175, -1);
+        addEnemy('pigeon', 5050, 345, 4760, 5185, 1);
+        goal = { x: 5190, y: 293 };
+        width = 5305;
 
-        // Mountain Lodge Fireplace Finish
-        addGround(4295, 375, 860, 'snow');
-        addPuddle(4400, 375, 105);
-        addCrawl(4560, 375, 175, 'wood');
-        addEnemy('goose', 4810, 375, 4755, 5020, -1);
-        addEnemy('snowman', 4940, 375, 4760, 5040, 1);
+      } else if (index === 7) {
+        // ZONE 8: CANDY BAKERY — Donut Stepping-Stones, Croissant Bridge, Cookie Tunnel & Birthday Cake Finale!
+        spawn = { x: 65, y: 315 };
+        addGround(0, 375, 560, 'cake');
+        addDogs(155, 340, 3);
+        addDig(290, 375);
+        addEnemy('gingerbread', 440, 375, 355, 540, -1);
+
+        // Donut Stepping-Stone Hop!
+        addLedge(670, 325, 155, 'frosting');
+        addLedge(935, 265, 165, 'frosting');
+        addPower('shield', 1018, 230);
+        addLedge(1210, 205, 170, 'frosting');
+        addBone(0, 1295, 165);
+        addLedge(1490, 275, 165, 'frosting');
+        addDogs(1530, 240, 3);
+
+        // Double-Decker Gingerbread Oven Crawl!
+        addGround(1770, 375, 1240, 'cake');
+        addCrawl(1910, 375, 195, 'frosting', 68);
+        addLedge(1930, 235, 260, 'frosting');
+        addLedge(2270, 175, 210, 'frosting');
+        addBone(1, 2375, 135);
+        addDig(2460, 375);
+        addEnemy('gingerbread', 2260, 375, 2125, 2440, 1);
+        addEnemy('cart', 2780, 375, 2530, 2985, -1);
+
+        // Frosted Wafer Skyway
+        addGround(3125, 310, 360, 'cake');
+        addPower('pepper', 3205, 275);
+        addEnemy('ball', 3320, 310, 3150, 3465, -1);
+
+        // Towering 3-Tier Sprinkled Birthday Cake Finale!
+        addGround(3600, 375, 1560, 'cake');
+        addLedge(3735, 295, 880, 'frosting');
+        addLedge(3920, 220, 510, 'frosting');
+        addLedge(4085, 150, 180, 'frosting');
+        addBone(2, 4175, 110);
+        addDig(4140, 375);
+        addEnemy('gingerbread', 4020, 295, 3755, 4590, 1);
+        addEnemy('cart', 4760, 375, 4630, 5020, -1);
+        addEnemy('gingerbread', 4910, 375, 4650, 5050, 1);
         goal = { x: 5055, y: 323 };
         width = 5170;
 
-      } else if (index === 6) {
-        // REMASTERED ZONE 7: SUNSET CITY ROOFTOPS — 10-Skyscraper Skyline Parkour & Penthouse Bridges!
-        spawn = { x: 60, y: 295 };
-        const buildings = [
-          { x: 0, y: 355, w: 450 },
-          { x: 560, y: 290, w: 420 },
-          { x: 1095, y: 245, w: 400 },
-          { x: 1610, y: 330, w: 480 },
-          { x: 2205, y: 270, w: 450 },
-          { x: 2770, y: 225, w: 410 },
-          { x: 3295, y: 325, w: 490 },
-          { x: 3900, y: 275, w: 430 },
-          { x: 4445, y: 345, w: 720 }
-        ];
-        buildings.forEach((b, bi) => {
-          addGround(b.x, b.y, b.w, 'roof');
-          if (bi > 0) {
-            const prev = buildings[bi - 1];
-            const gapMid = (prev.x + prev.w + b.x) / 2;
-            const arcY = Math.min(prev.y, b.y) - 52;
-            addDogArc(gapMid, arcY, 3, 78);
-          }
-        });
-
-        addDogs(145, 320, 3);
-        addEnemy('roomba', 300, 355, 220, 430, -1);
-
-        addCrawl(675, 290, 165, 'roof', 64);
-        addEnemy('pigeon', 790, 290, 570, 975, 1);
-
-        addLedge(1220, 155, 155, 'roof');
-        addBone(0, 1298, 115);
-        addPower('shield', 1160, 210);
-        addEnemy('cart', 1320, 245, 1115, 1475, -1);
-
-        addCrawl(1745, 330, 175, 'roof', 66);
-        addEnemy('roomba', 1970, 330, 1935, 2075, -1);
-
-        addDogs(2310, 216, 3, 38, true);
-        addEnemy('pigeon', 2450, 270, 2220, 2645, 1);
-        addEnemy('cart', 2480, 270, 2230, 2635, -1);
-
-        addLedge(2900, 140, 155, 'roof');
-        addBone(1, 2978, 100);
-        addPower('pepper', 2835, 190);
-
-        addCrawl(3435, 325, 175, 'roof', 66);
-        addEnemy('roomba', 3670, 325, 3625, 3770, -1);
-        addEnemy('pigeon', 3560, 325, 3315, 3770, 1);
-
-        addLedge(4035, 180, 155, 'roof');
-        addBone(2, 4112, 140);
-        addEnemy('cart', 4150, 275, 3925, 4310, -1);
-
-        addCrawl(4575, 345, 175, 'roof', 66);
-        addEnemy('roomba', 4860, 345, 4770, 5045, -1);
-        addEnemy('pigeon', 4910, 345, 4660, 5065, 1);
-        goal = { x: 5065, y: 293 };
-        width = 5180;
-
-      } else if (index === 7) {
-        // REMASTERED ZONE 8: CANDY BAKERY — Cupcake Hops, 4-Tier Grand Cake & Double Frosting Bridges!
-        spawn = { x: 65, y: 315 };
-        addGround(0, 375, 580, 'cake');
-        addDogs(155, 340, 3);
-        addDig(300, 375);
-        addEnemy('gingerbread', 450, 375, 365, 560, -1);
-
-        // Cupcake Stepping-Stone Crossing
-        addGround(690, 335, 250, 'cake');
-        addDogArc(635, 285, 3, 76);
-        addPower('shield', 815, 300);
-        addGround(1055, 295, 270, 'cake');
-        addLedge(1110, 200, 160, 'frosting');
-        addBone(0, 1190, 160);
-        addEnemy('gingerbread', 1190, 295, 1075, 1305, -1);
-
-        // GIANT 4-TIER GRAND WEDDING CAKE CENTERPIECE!
-        addGround(1440, 375, 1040, 'cake');
-        addLedge(1545, 305, 830, 'frosting');
-        addLedge(1680, 235, 560, 'frosting');
-        addLedge(1815, 165, 290, 'frosting');
-        addBone(1, 1960, 125);
-        addDogs(1720, 200, 3, 45);
-        addCrawl(1865, 375, 195, 'frosting', 64);
-        addEnemy('gingerbread', 1800, 305, 1565, 2345, 1);
-        addEnemy('cart', 2240, 375, 2085, 2460, -1);
-
-        // Double Frosting-Bridge Skyway
-        addLedge(2595, 290, 170, 'frosting');
-        addDogs(2635, 255, 3);
-        addLedge(2880, 230, 175, 'frosting');
-        addPower('pepper', 2968, 195);
-        addLedge(3170, 285, 170, 'frosting');
-
-        // Cookie-Vault Bakery Sprint & Finale!
-        addGround(3455, 375, 1680, 'cake');
-        addDig(3595, 375);
-        addCrawl(3780, 375, 195, 'frosting', 68);
-        addLedge(3810, 235, 210, 'frosting');
-        addLedge(4095, 170, 175, 'frosting');
-        addBone(2, 4182, 130);
-        addDig(4350, 375);
-        addEnemy('ball', 4160, 375, 3995, 4330, 1);
-        addEnemy('cart', 4680, 375, 4425, 4960, -1);
-        addEnemy('gingerbread', 4850, 375, 4500, 4990, 1);
-        goal = { x: 5030, y: 323 };
-        width = 5145;
-
       } else if (index === 8) {
-        // REMASTERED ZONE 9: ANCIENT JUNGLE TEMPLE — Waterfall Pillars, Catacombs & Twin Mayan Ziggurats!
-        spawn = { x: 65, y: 315 };
-        addGround(0, 375, 620, 'temple');
-        addDogs(155, 340, 3);
-        addPuddle(285, 375, 105);
-        addEnemy('crab', 485, 375, 410, 600, -1);
+        // ZONE 9: ANCIENT JUNGLE TEMPLE — Canopy Vine Bridges, Croc-River Pillars & Twin Ziggurat Altar!
+        spawn = { x: 65, y: 270 };
+        addGround(0, 330, 560, 'temple');
+        addDogs(150, 295, 3);
+        addEnemy('tiki', 420, 330, 240, 540, -1);
 
-        // Waterfall Ravine Pillars
-        addGround(735, 340, 230, 'temple');
-        addDogArc(678, 285, 3, 76);
-        addGround(1080, 300, 240, 'temple');
-        addPower('shield', 1200, 265);
-        addEnemy('tiki', 1200, 300, 1095, 1305, -1);
+        // Hanging Jungle Canopy Bridges
+        addLedge(670, 275, 175, 'temple');
+        addLedge(955, 220, 185, 'temple');
+        addBone(0, 1048, 180);
+        addLedge(1250, 285, 175, 'temple');
+        addPower('shield', 1338, 250);
 
-        // Split Upper/Lower Temple Catacombs
-        addGround(1435, 375, 1080, 'temple');
-        addDig(1560, 375);
-        addCrawl(1725, 375, 220, 'temple', 80);
-        addLedge(1610, 235, 260, 'temple');
-        addLedge(1955, 175, 195, 'temple');
-        addBone(0, 2052, 135);
-        addEnemy('mole', 2180, 375, 1970, 2490, -1);
+        // Sunken Croc-River Catacombs & Dig Vault!
+        addGround(1540, 375, 1240, 'temple');
+        addPuddle(1655, 375, 110);
+        addDig(1845, 375);
+        addCrawl(2020, 375, 210, 'temple', 78);
+        addLedge(2040, 230, 250, 'temple');
+        addLedge(2370, 175, 185, 'temple');
+        addBone(1, 2462, 135);
+        addEnemy('crab', 2360, 375, 2255, 2755, -1);
+        addEnemy('mole', 2620, 375, 2270, 2755, 1);
 
-        // STEPPED MAYAN ZIGGURAT PYRAMID!
-        addGround(2635, 375, 1360, 'temple');
-        addGround(2785, 325, 1060, 'temple');
-        addGround(2935, 275, 760, 'temple');
-        addGround(3085, 225, 460, 'temple');
-        addGround(3225, 175, 180, 'temple');
-        addBone(1, 3315, 135);
-        addDogs(2825, 290, 3, 35);
-        addDogs(3640, 290, 3, 35);
-        addEnemy('tiki', 3020, 275, 2950, 3070, 1);
-        addEnemy('tiki', 3580, 275, 3545, 3675, -1);
-        addEnemy('crab', 3315, 225, 3105, 3520, 1);
+        // Grand Stepped Aztec Sun-Altar!
+        addGround(2900, 375, 1240, 'temple');
+        addGround(3045, 325, 950, 'temple');
+        addGround(3195, 275, 650, 'temple');
+        addGround(3345, 225, 350, 'temple');
+        addLedge(3435, 145, 170, 'temple');
+        addBone(2, 3520, 105);
+        addPower('pepper', 2960, 340);
+        addEnemy('tiki', 3280, 275, 3215, 3330, 1);
+        addEnemy('crab', 3520, 225, 3365, 3675, -1);
+        addEnemy('tiki', 3760, 275, 3710, 3825, -1);
 
-        // Golden Idol Altar Finale
-        addGround(4115, 355, 1040, 'temple');
-        addPower('pepper', 4195, 320);
-        addDig(4330, 355);
-        addLedge(4465, 250, 180, 'temple');
-        addLedge(4690, 185, 165, 'temple');
-        addBone(2, 4772, 145);
-        addEnemy('tiki', 4620, 355, 4400, 4960, -1);
-        addEnemy('mole', 4850, 355, 4480, 5000, 1);
-        goal = { x: 5050, y: 303 };
-        width = 5165;
+        // Emerald Idol Shrine Finale
+        addGround(4255, 355, 860, 'temple');
+        addDig(4390, 355);
+        addDogs(4500, 301, 3, 40, true);
+        addEnemy('tiki', 4740, 355, 4465, 4970, -1);
+        addEnemy('mole', 4890, 355, 4520, 5000, 1);
+        goal = { x: 5015, y: 303 };
+        width = 5130;
 
       } else if (index === 9) {
-        // REMASTERED ZONE 10: COSMIC SPACE STATION — Airlock Bay, Zero-G Wave & Triple-Deck Command Bridge!
+        // ZONE 10: COSMIC SPACE STATION — Launchpad Gantry, Asteroid Belt Hop & Rotating Ring Habitat!
         spawn = { x: 65, y: 310 };
-        addGround(0, 370, 960, 'spaceDeck');
+        addGround(0, 370, 740, 'spaceDeck');
         addDogs(145, 335, 3);
-        addCrawl(310, 370, 185, 'spaceDeck', 64);
-        addLedge(340, 230, 210, 'spaceDeck');
-        addBone(0, 445, 190);
-        addEnemy('roomba', 710, 370, 515, 935, -1);
+        addCrawl(310, 370, 180, 'spaceDeck', 64);
+        addEnemy('roomba', 610, 370, 510, 720, -1);
 
-        // Zero-G Orbital Pod Wave over Deep Space!
-        const pods = [
-          { x: 1080, y: 330, w: 165 },
-          { x: 1365, y: 265, w: 175 },
-          { x: 1660, y: 205, w: 175 },
-          { x: 1960, y: 280, w: 175 },
-          { x: 2260, y: 340, w: 175 }
+        // Zero-G Asteroid Belt Hopping
+        const rocks = [
+          { x: 855, y: 325, w: 155 },
+          { x: 1120, y: 265, w: 165 },
+          { x: 1400, y: 205, w: 170 },
+          { x: 1685, y: 255, w: 165 },
+          { x: 1965, y: 190, w: 170 },
+          { x: 2250, y: 285, w: 165 }
         ];
-        pods.forEach((pd, pi) => {
-          addLedge(pd.x, pd.y, pd.w, 'spaceDeck');
-          if (pi === 1) addPower('shield', pd.x + 88, pd.y - 35);
-          if (pi === 2) addBone(1, pd.x + 88, pd.y - 40);
-          else addDogs(pd.x + 42, pd.y - 35, 3, 38);
+        rocks.forEach((rk, ri) => {
+          addLedge(rk.x, rk.y, rk.w, 'spaceDeck');
+          if (ri === 2) addBone(0, rk.x + 85, rk.y - 40);
+          else if (ri === 1) addPower('shield', rk.x + 82, rk.y - 35);
+          else if (ri === 4) addBone(1, rk.x + 85, rk.y - 40);
+          else addDogs(rk.x + 38, rk.y - 35, 3, 38);
         });
-        addEnemy('ufo', 1520, 270, 1120, 1880, -1);
-        addEnemy('ufo', 2140, 290, 1800, 2450, 1);
+        addEnemy('ufo', 1320, 265, 920, 1740, 1);
+        addEnemy('ufo', 1940, 255, 1580, 2360, -1);
 
-        // Triple-Deck Command Bridge!
-        addGround(2560, 370, 1380, 'spaceDeck');
-        addLedge(2720, 260, 1020, 'spaceDeck');
-        addLedge(3060, 165, 340, 'spaceDeck');
-        addBone(2, 3230, 125);
-        addPower('pepper', 2635, 335);
-        addCrawl(3040, 370, 200, 'spaceDeck', 62);
-        addDogs(3440, 316, 3, 40, true);
-        addEnemy('roomba', 2890, 260, 2735, 3260, 1);
-        addEnemy('ufo', 3540, 260, 3080, 3890, -1);
-        addEnemy('roomba', 3620, 370, 3265, 3910, -1);
+        // Dual-Deck Ring Habitat Station
+        addGround(2535, 370, 1380, 'spaceDeck');
+        addLedge(2680, 255, 1060, 'spaceDeck');
+        addLedge(3060, 160, 320, 'spaceDeck');
+        addBone(2, 3220, 120);
+        addPower('pepper', 2610, 335);
+        addCrawl(3045, 370, 200, 'spaceDeck', 62);
+        addEnemy('roomba', 2880, 255, 2700, 3240, 1);
+        addEnemy('ufo', 3520, 255, 3080, 3870, -1);
+        addEnemy('roomba', 3620, 370, 3270, 3890, -1);
 
-        // Hyper-Drive Escape Pod Finale
-        addLedge(4065, 315, 165, 'spaceDeck');
-        addGround(4355, 370, 820, 'spaceDeck');
-        addEnemy('ufo', 4740, 370, 4390, 5040, -1);
-        addEnemy('roomba', 4850, 370, 4420, 5030, 1);
-        goal = { x: 5075, y: 318 };
-        width = 5190;
+        // Hyperdrive Escape Bridge Finale
+        addLedge(4035, 310, 170, 'spaceDeck');
+        addGround(4325, 370, 820, 'spaceDeck');
+        addEnemy('ufo', 4720, 370, 4370, 5020, -1);
+        addEnemy('roomba', 4850, 370, 4400, 5015, 1);
+        goal = { x: 5045, y: 318 };
+        width = 5160;
 
       } else if (index === 11) {
-        // REMASTERED ZONE 12: NEON FUNHOUSE MAZE — Hall of Mirrors, Up-Down Bounces & Triple-Tier Tower!
+        // ZONE 12: NEON FUNHOUSE MAZE — Spiral Steps, Checkerboard Mirror Split & Spotlight Tower!
         spawn = { x: 65, y: 315 };
-        addGround(0, 375, 680, 'funhouseFloor');
+        addGround(0, 375, 620, 'funhouseFloor');
         addDogs(155, 340, 3);
-        addCrawl(320, 375, 175, 'tent');
-        addEnemy('jester', 560, 375, 510, 665, -1);
+        addCrawl(310, 375, 175, 'tent');
+        addEnemy('jester', 530, 375, 495, 605, -1);
 
-        // Rapid Up-Down Checkerboard Bounce Run!
-        addLedge(795, 310, 155, 'funhouseFloor');
-        addLedge(1060, 235, 165, 'funhouseFloor');
-        addDogs(1100, 200, 3);
-        addLedge(1340, 175, 165, 'funhouseFloor');
-        addBone(0, 1422, 135);
-        addLedge(1620, 275, 165, 'funhouseFloor');
-        addPower('shield', 1702, 240);
-        addEnemy('jester', 1140, 235, 1070, 1210, 1);
-        addEnemy('ball', 1695, 275, 1630, 1775, -1);
+        // Spiral-Step Up-Down Bounce Gauntlet!
+        addGround(735, 320, 280, 'funhouseFloor');
+        addGround(1125, 260, 300, 'funhouseFloor');
+        addLedge(1190, 165, 170, 'funhouseFloor');
+        addBone(0, 1275, 125);
+        addEnemy('jester', 1280, 260, 1145, 1405, -1);
+        addGround(1540, 325, 300, 'funhouseFloor');
+        addPower('shield', 1690, 290);
+        addEnemy('ball', 1705, 325, 1560, 1820, 1);
 
-        // Triple-Tier Neon Funhouse Tower!
-        addGround(1905, 375, 1380, 'funhouseFloor');
-        addDig(2035, 375);
-        addCrawl(2230, 375, 205, 'tent', 70);
-        addLedge(2120, 255, 960, 'funhouseFloor');
-        addLedge(2440, 160, 340, 'funhouseFloor');
-        addBone(1, 2610, 120);
-        addDogs(2780, 201, 3, 40, true);
-        addEnemy('cart', 2740, 375, 2460, 3255, -1);
-        addEnemy('jester', 2840, 255, 2520, 3055, 1);
-        addDig(3140, 375);
+        // Checkerboard Mirror-Gallery Split (Upper Trapeze vs Lower Tent Crawl!)
+        addGround(1955, 375, 1360, 'funhouseFloor');
+        addDig(2085, 375);
+        addCrawl(2290, 375, 200, 'tent', 70);
+        addLedge(2175, 250, 940, 'funhouseFloor');
+        addLedge(2475, 155, 340, 'funhouseFloor');
+        addBone(1, 2645, 115);
+        addDogs(2785, 196, 3, 40, true);
+        addEnemy('cart', 2780, 375, 2520, 3290, -1);
+        addEnemy('jester', 2860, 250, 2540, 3090, 1);
 
-        // Wacky Mirror Steps & Grand Curtain Finish
-        addGround(3410, 325, 310, 'funhouseFloor');
-        addPower('pepper', 3565, 290);
-        addGround(3845, 270, 330, 'funhouseFloor');
-        addLedge(3925, 175, 170, 'funhouseFloor');
-        addBone(2, 4010, 135);
-        addEnemy('jester', 4010, 270, 3865, 4155, -1);
-
-        addGround(4305, 375, 900, 'funhouseFloor');
-        addCrawl(4450, 375, 185, 'tent');
-        addEnemy('cart', 4780, 375, 4660, 5050, -1);
-        addEnemy('jester', 4930, 375, 4680, 5080, 1);
-        goal = { x: 5105, y: 323 };
-        width = 5220;
+        // Upside-Down Neon Staircase & Grand Curtain Finish
+        addLedge(3430, 300, 170, 'funhouseFloor');
+        addLedge(3710, 235, 180, 'funhouseFloor');
+        addPower('pepper', 3800, 200);
+        addLedge(4000, 175, 175, 'funhouseFloor');
+        addBone(2, 4088, 135);
+        addGround(4295, 375, 920, 'funhouseFloor');
+        addCrawl(4440, 375, 185, 'tent');
+        addDig(4720, 375);
+        addEnemy('cart', 4910, 375, 4790, 5090, -1);
+        addEnemy('jester', 5010, 375, 4800, 5110, 1);
+        goal = { x: 5120, y: 323 };
+        width = 5235;
 
       } else if (index === 12) {
-        // REMASTERED ZONE 13: VOLCANO MAGMA CAVERN — Magma Pillars, Caldera Overpass & Erupting Summit!
+        // ZONE 13: VOLCANO MAGMA CAVERN — Obsidian Bridge, Lava-Fall Columns & High Basalt Archway!
         spawn = { x: 65, y: 310 };
         addGround(0, 370, 560, 'volcanoRock');
         addDogs(145, 335, 3);
         addDig(295, 370);
         addEnemy('crab', 445, 370, 360, 540, -1);
 
-        // Magma Chasm Stepping Pillars
-        addGround(680, 335, 250, 'volcanoRock');
-        addPuddle(745, 335, 100);
-        addGround(1055, 285, 275, 'volcanoRock');
-        addLedge(1115, 190, 155, 'volcanoRock');
-        addBone(0, 1192, 150);
-        addEnemy('bat', 1050, 295, 720, 1360, 1);
+        // Twin Lava-Fall Geyser Columns
+        addGround(675, 330, 260, 'volcanoRock');
+        addPuddle(745, 330, 95);
+        addGround(1050, 275, 290, 'volcanoRock');
+        addLedge(1115, 180, 160, 'volcanoRock');
+        addBone(0, 1195, 140);
+        addEnemy('bat', 1080, 285, 720, 1420, 1);
+        addGround(1455, 335, 320, 'volcanoRock');
+        addPower('shield', 1615, 300);
+        addEnemy('tiki', 1625, 335, 1475, 1755, -1);
 
-        addGround(1455, 345, 320, 'volcanoRock');
-        addPower('shield', 1615, 310);
-        addEnemy('tiki', 1630, 345, 1475, 1755, -1);
+        // High Basalt Archway over Bubbling Magma Lake!
+        addGround(1895, 375, 1220, 'volcanoRock');
+        addPuddle(2005, 375, 120);
+        addCrawl(2210, 375, 200, 'volcanoRock', 74);
+        addLedge(2140, 240, 240, 'volcanoRock');
+        addLedge(2470, 175, 210, 'volcanoRock');
+        addBone(1, 2575, 135);
+        addDig(2565, 375);
+        addPuddle(2760, 375, 120);
+        addEnemy('tiki', 2690, 375, 2630, 3080, -1);
+        addEnemy('bat', 2580, 295, 2080, 3020, 1);
 
-        // High Obsidian Caldera Overpass & Lava-Fall Cave
-        addGround(1900, 375, 1180, 'volcanoRock');
-        addPuddle(2005, 375, 115);
-        addCrawl(2195, 375, 200, 'volcanoRock', 74);
-        addDig(2515, 375);
-        addLedge(2140, 240, 220, 'volcanoRock');
-        addLedge(2455, 175, 210, 'volcanoRock');
-        addBone(1, 2560, 135);
-        addLedge(2755, 235, 185, 'volcanoRock');
-        addPuddle(2740, 375, 115);
-        addEnemy('tiki', 2645, 375, 2580, 3045, -1);
-        addEnemy('bat', 2560, 300, 2080, 2990, 1);
-
-        // Erupting Caldera Ridge & Crater Finale
-        addGround(3210, 305, 320, 'volcanoRock');
-        addPower('pepper', 3370, 270);
-        addGround(3660, 260, 350, 'volcanoRock');
-        addDogs(3745, 206, 3, 40, true);
-        addEnemy('crab', 3840, 260, 3685, 3990, -1);
-
-        addGround(4140, 325, 330, 'volcanoRock');
-        addLedge(4225, 220, 165, 'volcanoRock');
-        addBone(2, 4308, 180);
-        addEnemy('bat', 4280, 300, 4000, 4520, -1);
-
-        addGround(4600, 370, 720, 'volcanoRock');
-        addDig(4720, 370);
-        addPuddle(4845, 370, 100);
-        addEnemy('tiki', 5030, 370, 4965, 5175, -1);
-        addEnemy('crab', 5110, 370, 4970, 5190, 1);
-        goal = { x: 5215, y: 318 };
-        width = 5330;
+        // Erupting Caldera Rim & Obsidian Finish
+        addGround(3235, 300, 350, 'volcanoRock');
+        addPower('pepper', 3410, 265);
+        addGround(3705, 250, 360, 'volcanoRock');
+        addDogs(3800, 196, 3, 40, true);
+        addEnemy('crab', 3890, 250, 3730, 4045, -1);
+        addGround(4185, 315, 340, 'volcanoRock');
+        addLedge(4270, 210, 165, 'volcanoRock');
+        addBone(2, 4352, 170);
+        addGround(4645, 370, 720, 'volcanoRock');
+        addDig(4765, 370);
+        addPuddle(4885, 370, 100);
+        addEnemy('tiki', 5065, 370, 5005, 5215, -1);
+        addEnemy('crab', 5150, 370, 5010, 5230, 1);
+        goal = { x: 5255, y: 318 };
+        width = 5370;
 
       } else if (index === 14) {
-        // REMASTERED ZONE 15: WHISPERING PINE FOREST — Hollow Logs, Redwood Tree-Bridge & Grizzly Ravine!
-        spawn = { x: 65, y: 315 };
-        addGround(0, 375, 760, 'forestMoss');
-        addDogs(155, 340, 3);
-        addCrawl(315, 375, 190, 'log', 70);
-        addDogs(355, 357, 3, 38);
-        addEnemy('skunk', 595, 375, 520, 740, -1);
+        // ZONE 15: WHISPERING PINE FOREST — Ranger Lookout, Redwood Tunnel, Waterfall Steps & Grizzly Ridge!
+        spawn = { x: 65, y: 270 };
+        addGround(0, 330, 580, 'wood');
+        addDogs(155, 295, 3);
+        addEnemy('skunk', 440, 330, 250, 560, -1);
 
-        // Mossy Creek & Rabbit Glade
-        addGround(870, 340, 680, 'forestMoss');
-        addDogArc(815, 288, 3, 76);
-        addPuddle(965, 340, 110);
-        addLedge(990, 235, 165, 'wood');
-        addBone(0, 1072, 195);
-        addEnemy('rabbit', 1260, 340, 1100, 1525, -1);
-        addPower('shield', 1465, 305);
+        // Fallen Redwood Log Tunnel & Creek Meadow
+        addGround(690, 375, 1060, 'forestMoss');
+        addDogArc(635, 285, 3, 76);
+        addCrawl(830, 375, 200, 'log', 72);
+        addLedge(860, 235, 185, 'wood');
+        addBone(0, 952, 195);
+        addPuddle(1110, 375, 105);
+        addPower('shield', 1295, 340);
+        addEnemy('rabbit', 1480, 375, 1245, 1725, -1);
 
-        // Elevated Redwood Tree-Bridge Highway & Grizzly Bear Hollow!
-        addGround(1665, 375, 1340, 'forestMoss');
-        addDig(1790, 375);
-        addLedge(1840, 275, 185, 'wood');
-        addLedge(2100, 200, 210, 'wood');
-        addDogs(2145, 165, 3);
-        addLedge(2390, 175, 200, 'wood');
-        addBone(1, 2490, 135);
-        addLedge(2665, 260, 175, 'wood');
-        addEnemy('bear', 2160, 375, 1865, 2490, 1);
-        addEnemy('skunk', 2720, 375, 2530, 2975, -1);
+        // Forest Waterfall Canopy Tree-Bridges!
+        addLedge(1865, 310, 170, 'wood');
+        addLedge(2145, 240, 195, 'wood');
+        addDogs(2190, 205, 3);
+        addLedge(2450, 175, 195, 'wood');
+        addBone(1, 2548, 135);
+        addLedge(2755, 255, 180, 'wood');
 
-        // Forest Ravine Stepping Logs
-        addGround(3125, 330, 330, 'forestMoss');
-        addDogs(3205, 276, 3, 40, true);
-        addEnemy('rabbit', 3290, 330, 3145, 3435, 1);
-        addGround(3575, 285, 380, 'forestMoss');
-        addPower('pepper', 3645, 250);
-        addLedge(3690, 185, 165, 'wood');
-        addBone(2, 3772, 145);
-        addEnemy('skunk', 3820, 285, 3600, 3935, -1);
+        // Grizzly Bear Clearing & Sunlit Pine Ridge
+        addGround(3050, 375, 1180, 'forestMoss');
+        addDig(3185, 375);
+        addPower('pepper', 3300, 340);
+        addLedge(3460, 255, 195, 'wood');
+        addLedge(3735, 185, 180, 'wood');
+        addBone(2, 3825, 145);
+        addEnemy('bear', 3560, 375, 3260, 3840, 1);
+        addEnemy('skunk', 4020, 375, 3860, 4205, -1);
 
-        // Sunlit Pine Meadow Finale
-        addGround(4075, 375, 1140, 'forestMoss');
-        addCrawl(4215, 375, 195, 'log', 72);
-        addDig(4530, 375);
-        addEnemy('bear', 4730, 375, 4595, 4980, -1);
-        addEnemy('rabbit', 4885, 375, 4610, 5045, 1);
-        goal = { x: 5110, y: 323 };
-        width = 5225;
+        addGround(4345, 375, 860, 'forestMoss');
+        addCrawl(4485, 375, 190, 'log', 72);
+        addDig(4760, 375);
+        addEnemy('bear', 4940, 375, 4830, 5090, -1);
+        addEnemy('rabbit', 5030, 375, 4840, 5110, 1);
+        goal = { x: 5115, y: 323 };
+        width = 5230;
 
       } else if (index === 15) {
-        // REMASTERED ZONE 16: SCORCHING CACTUS DESERT — Cactus Arches, Red-Rock Mesas & Sand-Mole Oasis!
-        spawn = { x: 65, y: 315 };
-        addGround(0, 375, 740, 'desertSand');
-        addDogs(155, 340, 3);
-        addCrawl(310, 375, 180, 'cactusArch', 74);
-        addEnemy('tumbleweed', 575, 375, 505, 720, -1);
+        // ZONE 16: SCORCHING CACTUS DESERT — Canyon Rim Drop, Saguaro Arches, Oasis Ruins & Sunset Buttes!
+        spawn = { x: 65, y: 255 };
+        addGround(0, 315, 580, 'sandstone');
+        addDogs(155, 280, 3);
+        addEnemy('tumbleweed', 435, 315, 240, 560, -1);
 
-        // Staircase Red-Rock Mesas!
-        addGround(855, 325, 360, 'sandstone');
-        addDogArc(798, 272, 3, 78);
-        addEnemy('cactus', 1050, 325, 880, 1195, 1);
-        addGround(1335, 270, 420, 'sandstone');
-        addLedge(1465, 175, 165, 'sandstone');
-        addBone(0, 1548, 135);
-        addEnemy('tumbleweed', 1590, 270, 1360, 1735, -1);
+        // Twin Saguaro Archway Valley
+        addGround(690, 375, 1140, 'desertSand');
+        addCrawl(830, 375, 185, 'cactusArch', 74);
+        addLedge(860, 235, 185, 'sandstone');
+        addBone(0, 952, 195);
+        addDig(1140, 375);
+        addPower('shield', 1290, 340);
+        addEnemy('cactus', 1480, 375, 1220, 1805, -1);
 
-        // Underground Sand-Mole Oasis Valley
-        addGround(1875, 375, 1180, 'desertSand');
-        addDig(1995, 375);
-        addPower('shield', 2120, 340);
-        addEnemy('sandMole', 2295, 375, 2065, 2515, 1);
-        addLedge(2320, 265, 180, 'sandstone');
-        addDogs(2360, 230, 3);
-        addLedge(2575, 195, 175, 'sandstone');
-        addBone(1, 2662, 155);
-        addDig(2770, 375);
-        addEnemy('cactus', 2920, 375, 2835, 3035, -1);
+        // Red-Rock Butte Staircase!
+        addGround(1945, 320, 350, 'sandstone');
+        addEnemy('tumbleweed', 2130, 320, 1970, 2275, 1);
+        addGround(2415, 260, 390, 'sandstone');
+        addLedge(2525, 165, 175, 'sandstone');
+        addBone(1, 2612, 125);
+        addEnemy('sandMole', 2620, 260, 2440, 2785, -1);
 
-        // Twin Desert Sunset Buttes
-        addGround(3180, 320, 340, 'sandstone');
-        addDogs(3265, 266, 3, 40, true);
-        addEnemy('tumbleweed', 3370, 320, 3200, 3500, -1);
-        addGround(3645, 270, 380, 'sandstone');
-        addPower('pepper', 3720, 235);
-        addLedge(3760, 170, 165, 'sandstone');
-        addBone(2, 3842, 130);
-        addEnemy('sandMole', 3880, 270, 3670, 4005, 1);
+        // Sunken Sand-Mole Oasis Ruins
+        addGround(2925, 375, 1180, 'desertSand');
+        addDig(3050, 375);
+        addPower('pepper', 3180, 340);
+        addLedge(3340, 260, 190, 'sandstone');
+        addDogs(3380, 225, 3);
+        addLedge(3615, 190, 180, 'sandstone');
+        addBone(2, 3705, 150);
+        addDig(3790, 375);
+        addEnemy('sandMole', 3450, 375, 3130, 3750, 1);
+        addEnemy('cactus', 3960, 375, 3860, 4085, -1);
 
-        // Scorching Canyon Finale
-        addGround(4150, 375, 1080, 'desertSand');
-        addCrawl(4280, 375, 195, 'cactusArch', 74);
-        addDig(4590, 375);
-        addEnemy('cactus', 4760, 375, 4655, 4960, -1);
-        addEnemy('sandMole', 4910, 375, 4670, 5060, 1);
-        addEnemy('tumbleweed', 5020, 375, 4670, 5080, -1);
-        goal = { x: 5125, y: 323 };
-        width = 5240;
+        // Sunset Mesa Canyon Finale
+        addGround(4225, 375, 960, 'desertSand');
+        addCrawl(4360, 375, 190, 'cactusArch', 74);
+        addEnemy('tumbleweed', 4740, 375, 4580, 5040, -1);
+        addEnemy('sandMole', 4910, 375, 4610, 5060, 1);
+        goal = { x: 5085, y: 323 };
+        width = 5200;
 
       } else if (index === 16) {
-        // REMASTERED ZONE 17: THE YELLOW ROOMS — Liminal Office Mazes, Drop-Ceiling Shafts & Rival Mimics!
+        // ZONE 17: THE YELLOW ROOMS — Fluorescent Lobby, Cubicle Partition Labyrinth & Air-Duct Hop!
         spawn = { x: 65, y: 315 };
-        addGround(0, 375, 860, 'yellowCarpet');
+        addGround(0, 375, 780, 'yellowCarpet');
         addDogs(160, 340, 3);
-        addCrawl(330, 375, 200, 'yellowWall', 84);
-        addDogs(370, 357, 4, 38);
-        addEnemy('evilDachshund', 670, 375, 555, 835, -1);
+        addCrawl(325, 375, 195, 'yellowWall', 82);
+        addEnemy('evilDachshund', 640, 375, 540, 760, -1);
 
-        // Multi-Story Fluorescent Office Partition Maze
-        addGround(975, 375, 1320, 'yellowCarpet');
-        addLedge(1105, 260, 960, 'yellowWall');
-        addLedge(1445, 165, 280, 'yellowWall');
-        addBone(0, 1585, 125);
-        addCrawl(1320, 375, 195, 'yellowWall', 68);
-        addCrawl(1680, 260, 185, 'yellowWall', 72);
-        addPower('shield', 1170, 340);
-        addEnemy('evilDachshund', 1730, 375, 1545, 2265, -1);
-        addEnemy('evilDachshund', 1320, 260, 1125, 1655, 1);
+        // Multi-Level Cubicle Partition Labyrinth
+        addGround(895, 375, 1380, 'yellowCarpet');
+        addLedge(1020, 260, 980, 'yellowWall');
+        addLedge(1380, 165, 290, 'yellowWall');
+        addBone(0, 1525, 125);
+        addPower('shield', 1090, 340);
+        addCrawl(1260, 375, 195, 'yellowWall', 68);
+        addCrawl(1640, 260, 185, 'yellowWall', 72);
+        addEnemy('evilDachshund', 1680, 375, 1485, 2245, -1);
+        addEnemy('evilDachshund', 1290, 260, 1045, 1615, 1);
 
-        // Floating Drop-Ceiling Shafts
-        addLedge(2415, 320, 185, 'yellowWall');
-        addDogs(2460, 266, 3, 40, true);
-        addLedge(2715, 265, 195, 'yellowWall');
-        addEnemy('evilDachshund', 2810, 265, 2730, 2895, -1);
+        // Suspended Drop-Ceiling Air-Duct Shafts!
+        addLedge(2395, 315, 180, 'yellowWall');
+        addDogs(2435, 261, 3, 40, true);
+        addLedge(2690, 250, 190, 'yellowWall');
+        addLedge(2995, 190, 190, 'yellowWall');
+        addBone(1, 3090, 150);
+        addEnemy('evilDachshund', 2780, 250, 2705, 2865, -1);
 
-        // Flickering Split-Level Corridor
-        addGround(3030, 375, 1020, 'yellowCarpet');
-        addPower('pepper', 3100, 340);
-        addCrawl(3260, 375, 205, 'yellowWall', 82);
-        addLedge(3210, 240, 260, 'yellowWall');
-        addLedge(3560, 180, 230, 'yellowWall');
-        addBone(1, 3675, 140);
-        addEnemy('evilDachshund', 3330, 240, 3225, 3455, 1);
-        addEnemy('evilDachshund', 3720, 375, 3490, 4025, -1);
-
-        // Final Endless Yellow Hallway Showdown
-        addGround(4175, 375, 1140, 'yellowCarpet');
-        addLedge(4325, 265, 235, 'yellowWall');
-        addLedge(4635, 195, 210, 'yellowWall');
-        addBone(2, 4740, 155);
-        addCrawl(4420, 375, 195, 'yellowWall', 74);
-        addEnemy('evilDachshund', 4750, 375, 4640, 5090, -1);
-        addEnemy('evilDachshund', 4940, 375, 4655, 5140, 1);
-        addEnemy('evilDachshund', 5060, 375, 4690, 5165, -1);
-        goal = { x: 5205, y: 323 };
-        width = 5320;
+        // Twin-Tier Endless Hallway Showdown
+        addGround(3305, 375, 1920, 'yellowCarpet');
+        addPower('pepper', 3380, 340);
+        addCrawl(3550, 375, 200, 'yellowWall', 80);
+        addLedge(3520, 240, 340, 'yellowWall');
+        addLedge(3990, 185, 260, 'yellowWall');
+        addBone(2, 4120, 145);
+        addCrawl(4350, 375, 195, 'yellowWall', 76);
+        addEnemy('evilDachshund', 3960, 375, 3775, 4325, -1);
+        addEnemy('evilDachshund', 4740, 375, 4570, 5060, -1);
+        addEnemy('evilDachshund', 4940, 375, 4620, 5100, 1);
+        goal = { x: 5120, y: 323 };
+        width = 5235;
 
       } else if (index === 17) {
-        // ZONE 18: PREHISTORIC PLAINS — Fossil Ribcage Arches, Dino Terraces & Ancient Predators!
+        // ZONE 18: PREHISTORIC PLAINS — Tar-Pit Rocks, Brontosaurus Ribcage Tunnel & Jurassic Crater Cliffs!
         spawn = { x: 65, y: 315 };
-        addGround(0, 375, 820, 'dinoPlains');
-        addDogs(165, 340, 3);
-        addCrawl(340, 375, 190, 'dinoRibs', 76);
-        addDogs(380, 357, 3, 38);
-        addEnemy('babyRex', 640, 375, 545, 795, -1);
+        addGround(0, 375, 760, 'dinoPlains');
+        addDogs(160, 340, 3);
+        addCrawl(320, 375, 195, 'dinoRibs', 76);
+        addEnemy('babyRex', 625, 375, 535, 740, -1);
 
-        // Jurassic Mesa & Swooping Pterosaur Canyon
-        addGround(935, 325, 740, 'dinoPlains');
-        addDogArc(878, 275, 3, 82);
-        addLedge(1120, 225, 175, 'dinoStone');
-        addBone(0, 1208, 185);
-        addPower('shield', 1005, 290);
-        addEnemy('triceratops', 1240, 325, 965, 1460, 1);
-        addEnemy('pterosaur', 1420, 325, 1020, 1640, -1);
+        // Tar-Pit Stepping Stones & Swooping Pterosaurs
+        addGround(875, 325, 310, 'dinoStone');
+        addDogArc(818, 272, 3, 78);
+        addPower('shield', 1030, 290);
+        addGround(1300, 270, 360, 'dinoStone');
+        addLedge(1400, 175, 170, 'dinoStone');
+        addBone(0, 1485, 135);
+        addEnemy('pterosaur', 1290, 285, 900, 1660, 1);
 
-        // Fossil Dig Valley & Twin Stone Ledges
-        addGround(1800, 375, 1140, 'dinoPlains');
-        addDig(1930, 375);
-        addDogs(2040, 340, 4);
-        addLedge(2150, 265, 175, 'dinoStone');
-        addLedge(2385, 195, 170, 'dinoStone');
-        addBone(1, 2470, 155);
-        addDig(2600, 375);
-        addEnemy('babyRex', 2280, 375, 2005, 2560, -1);
-        addEnemy('triceratops', 2740, 375, 2660, 2920, -1);
-        addEnemy('pterosaur', 2520, 375, 2120, 2880, 1);
+        // Giant Fossil Dig Valley & Dino Ridge
+        addGround(1780, 375, 1240, 'dinoPlains');
+        addDig(1910, 375);
+        addDogs(2020, 340, 4);
+        addLedge(2140, 260, 185, 'dinoStone');
+        addLedge(2405, 190, 180, 'dinoStone');
+        addBone(1, 2495, 150);
+        addDig(2635, 375);
+        addEnemy('babyRex', 2280, 375, 1990, 2595, -1);
+        addEnemy('triceratops', 2810, 375, 2700, 2995, -1);
+        addEnemy('pterosaur', 2520, 360, 2100, 2920, 1);
 
-        // Elevated Prehistoric Ridge
-        addGround(3065, 315, 760, 'dinoPlains');
-        addDogArc(3005, 262, 3, 84);
-        addPower('pepper', 3145, 280);
-        addLedge(3350, 210, 185, 'dinoStone');
-        addBone(2, 3442, 170);
-        addEnemy('babyRex', 3510, 315, 3200, 3780, -1);
-        addEnemy('pterosaur', 3420, 315, 3110, 3780, 1);
+        // Elevated Stegosaurus Spine Cliffs
+        addGround(3140, 310, 740, 'dinoPlains');
+        addPower('pepper', 3220, 275);
+        addLedge(3420, 200, 185, 'dinoStone');
+        addBone(2, 3512, 160);
+        addEnemy('babyRex', 3560, 310, 3280, 3855, -1);
+        addEnemy('pterosaur', 3480, 310, 3180, 3855, 1);
 
-        // Dino Stampede Finale
-        addGround(3950, 375, 1180, 'dinoPlains');
-        addCrawl(4080, 375, 195, 'dinoRibs', 76);
-        addDig(4400, 375);
-        addEnemy('triceratops', 4620, 375, 4475, 4920, -1);
-        addEnemy('babyRex', 4810, 375, 4520, 4980, 1);
-        addEnemy('pterosaur', 4720, 375, 4420, 5020, -1);
-        goal = { x: 5040, y: 323 };
-        width = 5150;
+        // Volcano Plain Stampede Finale
+        addGround(4000, 375, 1140, 'dinoPlains');
+        addCrawl(4130, 375, 195, 'dinoRibs', 76);
+        addDig(4450, 375);
+        addEnemy('triceratops', 4680, 375, 4520, 4980, -1);
+        addEnemy('babyRex', 4860, 375, 4560, 5020, 1);
+        addEnemy('pterosaur', 4760, 375, 4460, 5040, -1);
+        goal = { x: 5045, y: 323 };
+        width = 5160;
 
       } else if (index === 18) {
-        // ZONE 19: HOTEL HAVOC — Grand Lobby Halls, Indoor Square Courtyard & Penthouse Suites!
+        // ZONE 19: HOTEL HAVOC — Grand Escalator Lobby, 5-Story Grass Indoor Courtyard & Royal Penthouse!
         spawn = { x: 65, y: 315 };
-        addGround(0, 375, 860, 'hotelCarpet');
-        addDogs(160, 340, 3);
-        addCrawl(335, 375, 185, 'luggageCart', 74);
-        addDogs(370, 357, 3, 38);
-        addEnemy('bellhopCart', 670, 375, 540, 835, -1);
+        addGround(0, 375, 820, 'hotelCarpet');
+        addDogs(155, 340, 3);
+        addCrawl(325, 375, 185, 'luggageCart', 74);
+        addEnemy('bellhopCart', 655, 375, 530, 800, -1);
 
-        // Grand Mezzanine Balconies
-        addGround(975, 375, 1005, 'hotelCarpet');
-        addLedge(1090, 268, 220, 'hotelBalcony');
-        addLedge(1390, 198, 220, 'hotelBalcony');
-        addBone(0, 1500, 158);
-        addPower('shield', 1150, 232);
-        addEnemy('angryMaid', 1240, 375, 1005, 1560, 1);
-        addEnemy('flyingPillow', 1520, 198, 1405, 1595, -1);
-        addEnemy('bellhopCart', 1780, 375, 1540, 1960, -1);
+        // Chandelier Mezzanine & Twin Suites
+        addGround(935, 375, 1020, 'hotelCarpet');
+        addLedge(1055, 270, 210, 'hotelBalcony');
+        addLedge(1345, 200, 230, 'hotelBalcony');
+        addBone(0, 1460, 160);
+        addPower('shield', 1120, 235);
+        addEnemy('angryMaid', 1240, 375, 975, 1520, 1);
+        addEnemy('flyingPillow', 1460, 200, 1360, 1560, -1);
+        addEnemy('bellhopCart', 1760, 375, 1520, 1935, -1);
 
-        // Indoor Square Courtyard (Grey Walls, Square Windows, Limestone Paths & Central Wooden Circle!)
-        courtyardStartX = 2080;
-        courtyardEndX = 3380;
-        addGround(2080, 375, 1300, 'courtyardFloor');
-        addPower('pepper', 2165, 340);
-        addDogs(2210, 340, 3);
-        addLedge(2275, 270, 185, 'courtyardLedge');
-        addLedge(2620, 195, 220, 'courtyardLedge');
-        addBone(1, 2730, 155);
-        addDogArc(2730, 292, 5, 175);
-        addLedge(3015, 270, 185, 'courtyardLedge');
-        addEnemy('flyingPillow', 2430, 375, 2140, 2660, 1);
-        addEnemy('angryMaid', 2780, 375, 2500, 3040, -1);
-        addEnemy('bellhopCart', 3160, 375, 2860, 3340, -1);
+        // BELOVED 5-STORY GRASS INDOOR SQUARE COURTYARD (Limestone Paths, Wooden Circle, Pitch-Black & Lit Windows!)
+        courtyardStartX = 2060;
+        courtyardEndX = 3420;
+        addGround(2060, 375, 1360, 'courtyardFloor');
+        addPower('pepper', 2145, 340);
+        addDogs(2205, 340, 3);
+        addLedge(2255, 275, 190, 'courtyardLedge');
+        addLedge(2545, 205, 180, 'courtyardLedge');
+        addLedge(2790, 160, 175, 'courtyardLedge');
+        addBone(1, 2878, 120);
+        addDogArc(2740, 290, 5, 180);
+        addLedge(3065, 265, 190, 'courtyardLedge');
+        addEnemy('flyingPillow', 2420, 375, 2120, 2680, 1);
+        addEnemy('angryMaid', 2790, 375, 2500, 3060, -1);
+        addEnemy('bellhopCart', 3190, 375, 2880, 3380, -1);
 
-        // East Wing Suite Hallway
-        addGround(3485, 375, 650, 'hotelCarpet');
-        addCrawl(3640, 375, 190, 'luggageCart', 74);
-        addDogs(3675, 357, 3, 38);
-        addLedge(3860, 255, 200, 'hotelBalcony');
-        addEnemy('angryMaid', 3960, 375, 3840, 4110, -1);
-
-        // Penthouse Corridor Finale
-        addGround(4245, 375, 1035, 'hotelCarpet');
-        addLedge(4380, 265, 210, 'hotelBalcony');
-        addLedge(4660, 195, 195, 'hotelBalcony');
-        addBone(2, 4758, 155);
-        addCrawl(4475, 375, 185, 'luggageCart', 74);
-        addEnemy('flyingPillow', 4810, 375, 4660, 5080, -1);
-        addEnemy('angryMaid', 4940, 375, 4680, 5120, 1);
-        addEnemy('bellhopCart', 5060, 375, 4720, 5140, -1);
-        goal = { x: 5185, y: 323 };
-        width = 5300;
+        // East Wing Balcony Bridges & Penthouse Finale
+        addLedge(3535, 305, 175, 'hotelBalcony');
+        addLedge(3820, 245, 185, 'hotelBalcony');
+        addGround(4120, 375, 1140, 'hotelCarpet');
+        addCrawl(4265, 375, 190, 'luggageCart', 74);
+        addLedge(4380, 245, 210, 'hotelBalcony');
+        addLedge(4665, 180, 195, 'hotelBalcony');
+        addBone(2, 4762, 140);
+        addEnemy('flyingPillow', 4760, 375, 4560, 5060, -1);
+        addEnemy('angryMaid', 4910, 375, 4620, 5110, 1);
+        addEnemy('bellhopCart', 5040, 375, 4680, 5130, -1);
+        goal = { x: 5165, y: 323 };
+        width = 5280;
 
       } else if (index === 19) {
-        // ZONE 20: HALLOWEEN HAUNTS — Moonlit Graveyard, Iron Gates & Spooky Mansion Roofs!
+        // ZONE 20: HALLOWEEN HAUNTS — Iron-Gate Graveyard, Haunted Mansion Roofs & Moonlit Belltower!
         spawn = { x: 65, y: 315 };
-        addGround(0, 375, 800, 'spookyTurf');
-        addDogs(160, 340, 3);
-        addCrawl(330, 375, 180, 'ironGate', 76);
-        addDogs(365, 357, 3, 38);
-        addEnemy('pumpkinHead', 625, 375, 535, 780, -1);
+        addGround(0, 375, 760, 'spookyTurf');
+        addDogs(155, 340, 3);
+        addCrawl(320, 375, 180, 'ironGate', 76);
+        addEnemy('pumpkinHead', 610, 375, 520, 740, -1);
 
-        // Haunted Graveyard Ridge & Spectral Ghosts
-        addGround(920, 330, 820, 'spookyTurf');
-        addDogArc(860, 276, 3, 82);
-        addLedge(1120, 225, 175, 'hauntedWood');
-        addBone(0, 1208, 185);
-        addPower('shield', 990, 295);
-        addEnemy('skeleton', 1320, 330, 975, 1540, 1);
-        addEnemy('ghost', 1480, 330, 1020, 1700, -1);
+        // Crooked Haunted-Mansion Rooftops!
+        addGround(875, 315, 340, 'hauntedWood');
+        addDogArc(818, 264, 3, 78);
+        addPower('shield', 950, 280);
+        addGround(1330, 255, 380, 'hauntedWood');
+        addLedge(1435, 160, 175, 'hauntedWood');
+        addBone(0, 1522, 120);
+        addEnemy('ghost', 1360, 270, 940, 1720, 1);
+        addEnemy('skeleton', 1560, 255, 1355, 1690, -1);
 
-        // Crypt Dig Mounds & Cursed Bridges
-        addGround(1865, 375, 1140, 'spookyTurf');
-        addDig(1985, 375);
-        addLedge(2140, 260, 175, 'hauntedWood');
-        addDogs(2175, 225, 3);
-        addLedge(2390, 190, 175, 'hauntedWood');
-        addBone(1, 2478, 150);
-        addDig(2610, 375);
-        addEnemy('pumpkinHead', 2310, 375, 2060, 2580, -1);
-        addEnemy('skeleton', 2780, 375, 2680, 2980, -1);
-        addEnemy('ghost', 2560, 375, 2120, 2940, 1);
+        // Underground Crypt Dig-Passage & Spectral Bridge
+        addGround(1830, 375, 1220, 'spookyTurf');
+        addDig(1960, 375);
+        addLedge(2125, 255, 195, 'hauntedWood');
+        addDogs(2170, 220, 3);
+        addLedge(2405, 185, 185, 'hauntedWood');
+        addBone(1, 2498, 145);
+        addDig(2635, 375);
+        addEnemy('pumpkinHead', 2310, 375, 2035, 2600, -1);
+        addEnemy('skeleton', 2810, 375, 2700, 3025, -1);
+        addEnemy('ghost', 2560, 360, 2100, 2960, 1);
 
-        // Spooky Belfry Platforms
-        addGround(3130, 325, 760, 'spookyTurf');
-        addPower('pepper', 3210, 290);
-        addLedge(3390, 210, 185, 'hauntedWood');
-        addBone(2, 3482, 170);
-        addEnemy('skeleton', 3560, 325, 3260, 3840, -1);
-        addEnemy('ghost', 3460, 325, 3160, 3840, 1);
+        // Full-Moon Belltower & Midnight Pumpkin Patch Finale
+        addGround(3170, 320, 740, 'spookyTurf');
+        addPower('pepper', 3250, 285);
+        addLedge(3430, 205, 185, 'hauntedWood');
+        addBone(2, 3522, 165);
+        addEnemy('skeleton', 3590, 320, 3300, 3880, -1);
+        addEnemy('ghost', 3500, 320, 3200, 3880, 1);
 
-        // Midnight Pumpkin Patch Finale
-        addGround(4015, 375, 1180, 'spookyTurf');
-        addCrawl(4145, 375, 195, 'ironGate', 76);
-        addDig(4465, 375);
-        addEnemy('pumpkinHead', 4660, 375, 4530, 4960, -1);
-        addEnemy('skeleton', 4840, 375, 4560, 5020, 1);
-        addEnemy('ghost', 4760, 375, 4440, 5040, -1);
-        goal = { x: 5105, y: 323 };
-        width = 5215;
+        addGround(4030, 375, 1140, 'spookyTurf');
+        addCrawl(4160, 375, 195, 'ironGate', 76);
+        addDig(4475, 375);
+        addEnemy('pumpkinHead', 4680, 375, 4545, 4980, -1);
+        addEnemy('skeleton', 4860, 375, 4580, 5030, 1);
+        addEnemy('ghost', 4780, 375, 4460, 5050, -1);
+        goal = { x: 5075, y: 323 };
+        width = 5190;
 
       } else {
-        // ZONE 21 (index === 20): FIREWORK FRENZY — Midnight Festival Pier, Neon Stages & Rocket Chaos!
+        // ZONE 21 (index === 20): FIREWORK FRENZY — Harbor Launchpad, Neon Barge Sky-Hop & Pyrotechnic Stage!
         spawn = { x: 65, y: 315 };
-        addGround(0, 375, 840, 'festivalDeck');
-        addDogs(160, 340, 3);
-        addCrawl(335, 375, 185, 'fireworkArch', 74);
-        addDogs(370, 357, 3, 38);
-        addEnemy('firecracker', 655, 375, 540, 815, -1);
+        addGround(0, 375, 760, 'festivalDeck');
+        addDogs(155, 340, 3);
+        addCrawl(325, 375, 185, 'fireworkArch', 74);
+        addEnemy('firecracker', 630, 375, 530, 740, -1);
 
-        // Festival Pier Stage 1
-        addGround(960, 330, 840, 'festivalDeck');
-        addDogArc(900, 276, 3, 82);
-        addLedge(1160, 225, 185, 'neonStage');
-        addBone(0, 1252, 185);
-        addPower('shield', 1030, 295);
-        addEnemy('partyCannon', 1350, 330, 1020, 1620, 1);
-        addEnemy('sparklerBot', 1520, 330, 1060, 1760, -1);
+        // Floating Neon Harbor Barge Sky-Hop!
+        addLedge(875, 315, 165, 'neonStage');
+        addLedge(1150, 250, 175, 'neonStage');
+        addPower('shield', 1238, 215);
+        addLedge(1435, 185, 180, 'neonStage');
+        addBone(0, 1525, 145);
+        addLedge(1725, 260, 175, 'neonStage');
+        addEnemy('sparklerBot', 1420, 250, 960, 1860, 1);
 
-        // Neon Archway Skywalk
-        addGround(1925, 375, 1140, 'festivalDeck');
-        addCrawl(2065, 375, 195, 'fireworkArch', 74);
-        addLedge(2220, 260, 195, 'neonStage');
-        addDogs(2265, 225, 3);
-        addLedge(2490, 190, 185, 'neonStage');
-        addBone(1, 2582, 150);
-        addPower('pepper', 2010, 340);
-        addEnemy('firecracker', 2460, 375, 2285, 2860, -1);
-        addEnemy('partyCannon', 2840, 375, 2560, 3040, 1);
-        addEnemy('sparklerBot', 2620, 375, 2180, 3000, -1);
+        // Grand Pyrotechnic Triple-Stage Plaza!
+        addGround(2015, 375, 1340, 'festivalDeck');
+        addLedge(2170, 265, 980, 'neonStage');
+        addLedge(2500, 170, 320, 'neonStage');
+        addBone(1, 2660, 130);
+        addCrawl(2490, 375, 195, 'fireworkArch', 74);
+        addDogs(2820, 321, 3, 40, true);
+        addEnemy('partyCannon', 2380, 265, 2190, 2640, 1);
+        addEnemy('firecracker', 2920, 375, 2710, 3330, -1);
+        addEnemy('sparklerBot', 2840, 265, 2460, 3140, -1);
 
-        // Grand Fireworks Barge
-        addGround(3190, 320, 760, 'festivalDeck');
-        addDogArc(3128, 265, 3, 84);
-        addLedge(3450, 205, 195, 'neonStage');
-        addBone(2, 3548, 165);
-        addEnemy('firecracker', 3600, 320, 3260, 3900, -1);
-        addEnemy('sparklerBot', 3520, 320, 3220, 3900, 1);
+        // Elevated Countdown Skybridge
+        addGround(3475, 315, 680, 'festivalDeck');
+        addPower('pepper', 3555, 280);
+        addLedge(3735, 200, 195, 'neonStage');
+        addBone(2, 3832, 160);
+        addEnemy('partyCannon', 3870, 315, 3600, 4125, -1);
+        addEnemy('sparklerBot', 3810, 315, 3520, 4125, 1);
 
-        // Countdown Grand Finale Pier
-        addGround(4075, 375, 1180, 'festivalDeck');
-        addCrawl(4210, 375, 195, 'fireworkArch', 74);
-        addLedge(4490, 250, 200, 'neonStage');
-        addEnemy('partyCannon', 4680, 375, 4440, 5020, -1);
-        addEnemy('firecracker', 4860, 375, 4500, 5080, 1);
-        addEnemy('sparklerBot', 4780, 375, 4460, 5080, -1);
-        goal = { x: 5165, y: 323 };
-        width = 5275;
+        // Midnight Countdown Finale Pier
+        addGround(4275, 375, 980, 'festivalDeck');
+        addCrawl(4410, 375, 190, 'fireworkArch', 74);
+        addLedge(4680, 245, 195, 'neonStage');
+        addEnemy('partyCannon', 4850, 375, 4630, 5090, -1);
+        addEnemy('firecracker', 5010, 375, 4680, 5130, 1);
+        addEnemy('sparklerBot', 4920, 375, 4640, 5135, -1);
+        goal = { x: 5155, y: 323 };
+        width = 5270;
       }
 
       return {
@@ -2070,7 +2112,7 @@
       player.h = 30;
       player.facing = 1;
       player.onGround = false;
-      player.jumpsLeft = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry'].includes(coat.id) ? 3 : 2);
+      player.jumpsLeft = (coat.longHair || coat.id === 'bn_supreme') ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry', 'bn_crystal', 'bn_phoenix', 'bn_emperor'].includes(coat.id) ? 3 : 2);
       player.crawling = false;
       player.standing = false;
       player.standCooldown = 0;
@@ -2079,10 +2121,10 @@
       player.stretchAmount = 0;
       player.dashTimer = 0;
       player.stamina = 100;
-      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien', 'fd_sub'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber'].includes(coat.id) ? 4 : 3));
+      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien', 'fd_sub', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber', 'bn_knight', 'bn_celestial'].includes(coat.id) ? 4 : 3));
       player.invulnTimer = 0;
       player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber', 'fd_sub'].includes(coat.id);
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber', 'fd_sub', 'bn_knight', 'bn_crystal', 'bn_emperor', 'bn_supreme'].includes(coat.id);
       player.hotDogs = 0;
       player.bones = 0;
       player.ridingBall = false;
@@ -3193,7 +3235,7 @@
       const coat = getEquippedCoat();
       let bonus = 0;
       if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil', 'fd_taco'].includes(coat.id)) bonus = 2;
-      else if (['goldenPup', 'zone_boss', 'zone_halloween', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo'].includes(coat.id)) bonus = 1;
+      else if (['goldenPup', 'zone_boss', 'zone_halloween', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo', 'bn_golden'].includes(coat.id)) bonus = 1;
       if (bonus > 0) {
         player.hotDogs += bonus;
         saveData.hotDogBank += bonus;
@@ -3394,7 +3436,7 @@
       // Stretch Bridge mechanic (Sub Sandwich = Footlong 102!, Savage Sausage Rex = 96!)
       const footlongStretch = coat.id === 'fd_sub';
       const dinoStretch = coat.id === 'dn_prehistoric';
-      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled', 'dn_bronto'].includes(coat.id);
+      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled', 'dn_bronto', 'bn_mummy', 'bn_supreme'].includes(coat.id);
       const funhouseStretch = coat.id === 'fh_funhose';
       const maxStretch = footlongStretch ? 102 : (dinoStretch ? 96 : (superStretch ? 92 : (funhouseStretch ? 80 : 64)));
       const stretchDrain = (footlongStretch || dinoStretch || superStretch) ? 16 : 32;
@@ -3410,7 +3452,7 @@
 
       // Dash mechanic
       const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor', 'fd_fry'].includes(coat.id);
-      const flameDash = ['inferno', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric', 'fd_fry'].includes(coat.id);
+      const flameDash = ['inferno', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric', 'fd_fry', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
       if (keys.dashJustPressed) {
         keys.dashJustPressed = false;
@@ -3426,18 +3468,18 @@
 
       // Horizontal Movement
       let speedMult = 1.0;
-      if (coat.crateOnly === 'food') speedMult *= 1.20;
-      if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown' || coat.id === 'dn_raptor') speedMult *= 1.18;
+      if (coat.crateOnly === 'food' || coat.id === 'bn_supreme') speedMult *= 1.20;
+      if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown' || coat.id === 'dn_raptor' || coat.id === 'bn_emperor') speedMult *= 1.18;
       if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'zone_hotel' || coat.id === 'dn_spino') speedMult *= 1.15;
       if (coat.id === 'dalmatian' || coat.id === 'zone_forest' || coat.id === 'zone_prehistoric') speedMult *= 1.14;
-      if (coat.id === 'zone_backyard' || coat.id === 'sp_star' || coat.id === 'fe_valentine' || coat.id === 'fe_july4' || coat.id === 'dn_stego') speedMult *= 1.12;
+      if (coat.id === 'zone_backyard' || coat.id === 'sp_star' || coat.id === 'fe_valentine' || coat.id === 'fe_july4' || coat.id === 'dn_stego' || coat.id === 'bn_golden') speedMult *= 1.12;
       if (coat.id === 'zone_snow' || coat.id === 'fh_polka') speedMult *= 1.10;
       if (coat.id === 'fh_cotton') speedMult *= 1.08;
       if (player.zoomiesTimer > 0) speedMult *= 1.42;
       if (player.ridingBall) speedMult *= 1.24;
       if (isDinoGiant) speedMult *= 1.14;
 
-      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric', 'fd_pickle'].includes(coat.id);
+      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric', 'fd_pickle', 'bn_mummy'].includes(coat.id);
       let inPuddle = false;
       if (!ignorePuddle) {
         for (const pud of zone.puddles) {
@@ -3481,11 +3523,11 @@
         }
       } else {
         // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
-        const maxJumps = coat.longHair ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry'].includes(coat.id) ? 3 : 2);
+        const maxJumps = (coat.longHair || coat.id === 'bn_supreme') ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry', 'bn_crystal', 'bn_phoenix', 'bn_emperor'].includes(coat.id) ? 3 : 2);
         let jumpPower = 470;
         if (coat.id === 'fh_funhose') jumpPower *= 1.25;
         else if (coat.id === 'fd_pickle') jumpPower *= 1.18;
-        else if (['fh_clown', 'fe_easter', 'dn_ptero'].includes(coat.id)) jumpPower *= 1.14;
+        else if (['fh_clown', 'fe_easter', 'dn_ptero', 'bn_crystal'].includes(coat.id)) jumpPower *= 1.14;
         else if (['zone_city', 'fh_polka', 'sp_moon', 'sp_saturn'].includes(coat.id)) jumpPower *= 1.12;
         else if (['fawn', 'bumblepup', 'zone_parkRoom', 'fe_stpat'].includes(coat.id)) jumpPower *= 1.10;
 
@@ -3522,8 +3564,8 @@
         }
 
         // Gravity & Glide
-        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil', 'fd_pickle'].includes(coat.id);
-        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero', 'fd_pickle'].includes(coat.id);
+        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil', 'fd_pickle', 'bn_celestial'].includes(coat.id);
+        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero', 'fd_pickle', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
         let grav = lowGrav ? 880 : 1220;
         if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
           if (coat.longHair) {
@@ -3541,7 +3583,7 @@
       }
 
       // Digging through soft dirt blocks
-      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo', 'fd_pickle'].includes(coat.id);
+      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo', 'fd_pickle', 'bn_mummy'].includes(coat.id);
       const digBox = { x: player.x - 10, y: player.y - 4, w: player.w + 20, h: player.h + 8 };
       for (const d of zone.dirtBlocks) {
         if (!d.dug && rectOverlap(digBox, d) && (keys.down || player.dashTimer > 0 || autoDig)) {
@@ -3604,8 +3646,8 @@
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
-      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto', 'fd_taco'].includes(coat.id);
-      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry'].includes(coat.id) ? 2 : 1;
+      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto', 'fd_taco', 'bn_celestial'].includes(coat.id);
+      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry', 'bn_celestial', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 2 : 1;
       const pcx = player.x + player.w / 2;
       const pcy = player.y + player.h / 2;
 
@@ -3639,6 +3681,7 @@
           if (!saveData.bonesFound.includes(b.id)) {
             saveData.bonesFound.push(b.id);
             persistSave();
+            syncBoneMilestoneSkins(saveData, true);
           }
           sfx.playBone();
           spawnParticles(b.x, b.y, '#fef08a', 14, 140, 4);
@@ -5222,6 +5265,253 @@
         }
       }
 
+      // UPGRADED FAR-HORIZON PARALLAX LAYER (0.16x) — Adds Fresh Depth & New Scenic Landmarks to Every Map!
+      const farScroll = cameraX * 0.16;
+      ctx.save();
+      if (theme === 'backyard' || theme === 'bossTony') {
+        // Soft sunlit ridge + distant pastel neighborhood gables & warm sunbeams
+        ctx.fillStyle = 'rgba(254,249,195,0.14)';
+        for (let r = 0; r < 3; r++) {
+          ctx.beginPath(); ctx.moveTo(viewWidth * 0.82, 74);
+          ctx.lineTo(viewWidth * (0.15 + r * 0.28), 390); ctx.lineTo(viewWidth * (0.28 + r * 0.28), 390); ctx.closePath(); ctx.fill();
+        }
+        for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
+          const fx = i * 300 - (farScroll % 300);
+          ctx.fillStyle = 'rgba(34,197,94,0.34)';
+          ctx.beginPath(); ctx.arc(fx + 140, 415, 195, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.38)';
+          ctx.fillRect(fx + 44, 294, 48, 38);
+          ctx.beginPath(); ctx.moveTo(fx + 38, 296); ctx.lineTo(fx + 68, 272); ctx.lineTo(fx + 98, 296); ctx.closePath(); ctx.fill();
+        }
+      } else if (theme === 'burrow') {
+        // Distant glowing underground crystal cathedrals & amber cavern depths
+        for (let i = -1; i < Math.ceil(viewWidth / 280) + 2; i++) {
+          const fx = i * 280 - (farScroll % 280);
+          ctx.fillStyle = 'rgba(15,23,42,0.45)';
+          ctx.beginPath(); ctx.arc(fx + 140, 380, 125, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = 'rgba(56,189,248,0.22)';
+          ctx.beginPath(); ctx.moveTo(fx + 110, 380); ctx.lineTo(fx + 128, 260); ctx.lineTo(fx + 146, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 150, 380); ctx.lineTo(fx + 165, 290); ctx.lineTo(fx + 178, 380); ctx.closePath(); ctx.fill();
+        }
+      } else if (theme === 'parkRoom') {
+        // Distant sunlit city-park skyline silhouette & gazebo arches
+        for (let i = -1; i < Math.ceil(viewWidth / 320) + 2; i++) {
+          const fx = i * 320 - (farScroll % 320);
+          ctx.fillStyle = 'rgba(56,189,248,0.28)';
+          ctx.fillRect(fx + 25, 210, 42, 165); ctx.fillRect(fx + 80, 185, 52, 190); ctx.fillRect(fx + 210, 225, 48, 150);
+          ctx.fillStyle = 'rgba(34,197,94,0.32)';
+          ctx.beginPath(); ctx.arc(fx + 175, 405, 175, Math.PI, 0); ctx.fill();
+        }
+      } else if (theme === 'beach') {
+        // Sparkling turquoise ocean horizon, distant tropical volcanic islands & gliding sailboats!
+        const seaGrad = ctx.createLinearGradient(0, 275, 0, 380);
+        seaGrad.addColorStop(0, '#0284c7'); seaGrad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = seaGrad; ctx.fillRect(0, 278, viewWidth, 102);
+        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
+          const fx = i * 340 - (farScroll % 340);
+          ctx.fillStyle = 'rgba(13,148,136,0.45)';
+          ctx.beginPath(); ctx.moveTo(fx + 20, 280); ctx.quadraticCurveTo(fx + 95, 215, fx + 175, 280); ctx.closePath(); ctx.fill();
+          // Gliding white sailboat
+          const bx = fx + 245 + Math.sin(timeElapsed + i) * 6;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.moveTo(bx, 274); ctx.lineTo(bx + 12, 242); ctx.lineTo(bx + 14, 274); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(bx - 6, 274); ctx.lineTo(bx + 22, 274); ctx.lineTo(bx + 17, 280); ctx.lineTo(bx - 1, 280); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        for (let wx = 0; wx < viewWidth; wx += 48) {
+          ctx.fillRect(wx + Math.sin(timeElapsed * 2.5 + wx) * 6, 294 + (wx % 3) * 14, 26, 2.5);
+        }
+      } else if (theme === 'carnival') {
+        // Distant roller-coaster arches & glowing fairy-light garlands draped across the twilight sky!
+        ctx.strokeStyle = 'rgba(244,114,182,0.35)'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let rx = -40; rx <= viewWidth + 60; rx += 20) {
+          const ry = 235 + Math.sin((rx + farScroll) * 0.018) * 58;
+          if (rx === -40) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+        }
+        ctx.stroke();
+        // Twinkling festoon light garland across top
+        ctx.strokeStyle = 'rgba(254,240,138,0.45)'; ctx.lineWidth = 1.5;
+        for (let i = -1; i < Math.ceil(viewWidth / 180) + 2; i++) {
+          const gx = i * 180 - (farScroll % 180);
+          ctx.beginPath(); ctx.moveTo(gx, 18); ctx.quadraticCurveTo(gx + 90, 56, gx + 180, 18); ctx.stroke();
+          for (let b = 1; b <= 5; b++) {
+            const t = b / 6;
+            const bx = gx + t * 180;
+            const by = 18 + Math.sin(t * Math.PI) * 20;
+            ctx.fillStyle = ['#fde047', '#38bdf8', '#f472b6', '#4ade80'][(i + b + 8) % 4];
+            ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else if (theme === 'funhouse' || theme === 'bossFunhouse') {
+        // Glowing golden marquee ceiling bulbs & floating circus stars
+        for (let bx = 18; bx < viewWidth; bx += 38) {
+          const lit = (Math.floor(timeElapsed * 6 + bx / 38) % 2 === 0);
+          ctx.fillStyle = lit ? '#fef08a' : '#f472b6';
+          ctx.beginPath(); ctx.arc(bx, 18, 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (theme === 'city') {
+        // Dramatic sunset solar halo + distant suspension bridge silhouette across the harbor!
+        const sGlow = ctx.createRadialGradient(viewWidth * 0.82, 74, 24, viewWidth * 0.82, 74, 150);
+        sGlow.addColorStop(0, 'rgba(253,224,71,0.38)'); sGlow.addColorStop(1, 'rgba(251,146,60,0)');
+        ctx.fillStyle = sGlow; ctx.beginPath(); ctx.arc(viewWidth * 0.82, 74, 150, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(49,46,129,0.5)'; ctx.lineWidth = 3;
+        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
+          const fx = i * 340 - (farScroll % 340);
+          ctx.fillStyle = 'rgba(49,46,129,0.48)';
+          ctx.fillRect(fx + 80, 175, 10, 195); ctx.fillRect(fx + 260, 175, 10, 195);
+          ctx.beginPath(); ctx.moveTo(fx + 85, 185); ctx.quadraticCurveTo(fx + 175, 290, fx + 265, 185); ctx.stroke();
+        }
+      } else if (theme === 'bakery') {
+        // Dreamy distant whipped-cream mountain peaks & wafer-cookie castle silhouettes!
+        for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
+          const fx = i * 300 - (farScroll % 300);
+          ctx.fillStyle = 'rgba(255,255,255,0.48)';
+          ctx.beginPath(); ctx.moveTo(fx, 380); ctx.quadraticCurveTo(fx + 85, 185, fx + 170, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(244,114,182,0.28)';
+          ctx.beginPath(); ctx.arc(fx + 235, 275, 42, Math.PI, 0); ctx.fillRect(fx + 193, 275, 84, 105); ctx.fill();
+        }
+      } else if (theme === 'jungle') {
+        // Misty far emerald temple mountain ridge & golden jungle sun shafts
+        for (let i = -1; i < Math.ceil(viewWidth / 320) + 2; i++) {
+          const fx = i * 320 - (farScroll % 320);
+          ctx.fillStyle = 'rgba(4,120,87,0.45)';
+          ctx.beginPath(); ctx.moveTo(fx - 20, 380); ctx.lineTo(fx + 95, 175); ctx.lineTo(fx + 225, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(254,249,195,0.09)';
+          ctx.beginPath(); ctx.moveTo(fx + 130, 0); ctx.lineTo(fx + 190, 0); ctx.lineTo(fx + 260, 380); ctx.lineTo(fx + 175, 380); ctx.closePath(); ctx.fill();
+        }
+      } else if (theme === 'space') {
+        // Swirling cyan-magenta galaxy ribbon + shooting star streak!
+        const gRibbon = ctx.createLinearGradient(0, 40, viewWidth, 240);
+        gRibbon.addColorStop(0, 'rgba(56,189,248,0.16)'); gRibbon.addColorStop(0.5, 'rgba(232,121,249,0.22)'); gRibbon.addColorStop(1, 'rgba(250,204,21,0.12)');
+        ctx.fillStyle = gRibbon;
+        ctx.beginPath(); ctx.moveTo(0, 95); ctx.quadraticCurveTo(viewWidth * 0.5, 180, viewWidth, 65); ctx.lineTo(viewWidth, 145); ctx.quadraticCurveTo(viewWidth * 0.5, 245, 0, 165); ctx.closePath(); ctx.fill();
+        const starT = (timeElapsed * 0.55) % 1;
+        if (starT < 0.35) {
+          const sx = viewWidth * (0.85 - starT * 1.8), sy = 35 + starT * 190;
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 38, sy - 16); ctx.stroke();
+        }
+      } else if (theme === 'volcano') {
+        // Distant glowing caldera range & rising magma glow horizon
+        const magGlow = ctx.createLinearGradient(0, 260, 0, 390);
+        magGlow.addColorStop(0, 'rgba(249,115,22,0)'); magGlow.addColorStop(1, 'rgba(249,115,22,0.42)');
+        ctx.fillStyle = magGlow; ctx.fillRect(0, 260, viewWidth, 130);
+        for (let i = -1; i < Math.ceil(viewWidth / 320) + 2; i++) {
+          const fx = i * 320 - (farScroll % 320);
+          ctx.fillStyle = 'rgba(69,10,10,0.62)';
+          ctx.beginPath(); ctx.moveTo(fx, 385); ctx.lineTo(fx + 125, 130); ctx.lineTo(fx + 165, 130); ctx.lineTo(fx + 300, 385); ctx.closePath(); ctx.fill();
+        }
+      } else if (theme === 'forest') {
+        // Layered misty alpine pine mountain silhouettes behind the redwoods!
+        for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
+          const fx = i * 300 - (farScroll % 300);
+          ctx.fillStyle = 'rgba(6,78,59,0.48)';
+          ctx.beginPath(); ctx.moveTo(fx - 20, 380); ctx.lineTo(fx + 120, 145); ctx.lineTo(fx + 275, 380); ctx.closePath(); ctx.fill();
+        }
+      } else if (theme === 'desert') {
+        // Layered Monument Valley far buttes & shimmering amber sunset halo!
+        const dHalo = ctx.createRadialGradient(viewWidth * 0.82, 74, 22, viewWidth * 0.82, 74, 145);
+        dHalo.addColorStop(0, 'rgba(254,240,138,0.42)'); dHalo.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = dHalo; ctx.beginPath(); ctx.arc(viewWidth * 0.82, 74, 145, 0, Math.PI * 2); ctx.fill();
+        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
+          const fx = i * 340 - (farScroll % 340);
+          ctx.fillStyle = 'rgba(154,52,18,0.38)';
+          ctx.beginPath(); ctx.moveTo(fx + 10, 380); ctx.lineTo(fx + 45, 185); ctx.lineTo(fx + 150, 185); ctx.lineTo(fx + 195, 380); ctx.closePath(); ctx.fill();
+        }
+      } else if (theme === 'prehistoricPlains') {
+        // Giant walking Brontosaurus silhouettes & distant soaring pterosaurs on the Jurassic horizon!
+        for (let i = -1; i < Math.ceil(viewWidth / 380) + 2; i++) {
+          const fx = i * 380 - (farScroll % 380);
+          ctx.fillStyle = 'rgba(120,53,15,0.42)';
+          // Distant Brontosaurus silhouette
+          ctx.beginPath(); ctx.ellipse(fx + 220, 345, 36, 18, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(fx + 196, 354, 10, 28); ctx.fillRect(fx + 234, 354, 10, 28);
+          ctx.strokeStyle = 'rgba(120,53,15,0.42)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(fx + 246, 336); ctx.quadraticCurveTo(fx + 266, 290, fx + 278, 260); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(fx + 188, 344); ctx.quadraticCurveTo(fx + 152, 355, fx + 132, 370); ctx.stroke();
+          // Distant gliding pterosaur V-silhouette
+          const px = fx + 95 + Math.sin(timeElapsed * 1.4 + i) * 18;
+          const py = 115 + Math.cos(timeElapsed * 2.1 + i) * 10;
+          ctx.strokeStyle = 'rgba(69,26,3,0.5)'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(px - 14, py); ctx.quadraticCurveTo(px - 6, py - 8, px, py); ctx.quadraticCurveTo(px + 6, py - 8, px + 14, py); ctx.stroke();
+        }
+      } else if (theme === 'halloweenHaunts') {
+        // Distant crooked haunted mansion silhouette on hilltop + flapping bats crossing the moon!
+        for (let i = -1; i < Math.ceil(viewWidth / 360) + 2; i++) {
+          const fx = i * 360 - (farScroll % 360);
+          ctx.fillStyle = 'rgba(30,11,54,0.68)';
+          ctx.beginPath(); ctx.arc(fx + 180, 415, 165, Math.PI, 0); ctx.fill();
+          ctx.fillRect(fx + 148, 200, 64, 65);
+          ctx.beginPath(); ctx.moveTo(fx + 138, 202); ctx.lineTo(fx + 180, 162); ctx.lineTo(fx + 222, 202); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(251,146,60,0.75)';
+          ctx.fillRect(fx + 162, 218, 10, 14); ctx.fillRect(fx + 188, 218, 10, 14);
+        }
+        // Silhouetted bats fluttering across the moonlit sky
+        for (let b = 0; b < 4; b++) {
+          const bx = ((b * 210 + timeElapsed * 38) % (viewWidth + 80)) - 40;
+          const by = 68 + Math.sin(timeElapsed * 4 + b * 2) * 16 + (b % 2) * 28;
+          const flap = Math.sin(timeElapsed * 14 + b) * 4;
+          ctx.strokeStyle = '#090418'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(bx - 9, by + flap); ctx.quadraticCurveTo(bx - 4, by - 5, bx, by); ctx.quadraticCurveTo(bx + 4, by - 5, bx + 9, by + flap); ctx.stroke();
+        }
+      } else if (theme === 'fireworkFrenzy') {
+        // Sparkling festival harbor water reflection band + distant neon Ferris wheel silhouette!
+        const wGrad = ctx.createLinearGradient(0, 310, 0, 385);
+        wGrad.addColorStop(0, 'rgba(30,27,75,0.85)'); wGrad.addColorStop(1, 'rgba(76,29,149,0.92)');
+        ctx.fillStyle = wGrad; ctx.fillRect(0, 312, viewWidth, 74);
+        for (let r = 0; r < 14; r++) {
+          ctx.fillStyle = ['#fde047', '#38bdf8', '#f43f5e', '#c084fc'][r % 4];
+          ctx.globalAlpha = 0.35 + Math.sin(timeElapsed * 5 + r) * 0.2;
+          ctx.fillRect(((r * 95 - farScroll * 0.5) % viewWidth + viewWidth) % viewWidth, 322 + (r % 3) * 15, 28, 3);
+        }
+        ctx.globalAlpha = 1;
+      } else if (theme === 'snow') {
+        // Distant alpine ski-lift cable & gently swaying gondola cabins across the snow-capped Alps!
+        ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, 142); ctx.lineTo(viewWidth, 108); ctx.stroke();
+        for (let g = 0; g < 4; g++) {
+          const tG = ((g * 0.25 + timeElapsed * 0.025) % 1);
+          const gx = tG * (viewWidth + 80) - 40;
+          const gy = 142 - tG * 34;
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + 11); ctx.stroke();
+          ctx.fillStyle = g % 2 === 0 ? '#ef4444' : '#f59e0b';
+          drawRoundedRect(gx - 8, gy + 11, 16, 12, 3);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(gx - 5, gy + 13, 10, 5);
+        }
+      } else if (theme === 'yellowRooms') {
+        // Distant receding dark corridor arches & overhead air-duct vents!
+        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
+          const fx = i * 340 - (farScroll % 340);
+          ctx.fillStyle = 'rgba(66,32,6,0.28)';
+          ctx.fillRect(fx + 110, 54, 88, 308);
+          ctx.fillStyle = 'rgba(161,98,7,0.38)';
+          ctx.fillRect(fx + 124, 68, 60, 294);
+          ctx.fillStyle = '#713f12'; ctx.fillRect(fx + 22, 62, 34, 10);
+        }
+      } else if (theme === 'hotelHavoc') {
+        // Framed golden portraits of royal dachshunds & scalloped crimson drapes along the grand hotel hallway!
+        for (let i = -1; i < Math.ceil(viewWidth / 280) + 2; i++) {
+          const fx = i * 280 - (farScroll % 280);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(fx + 116, 134, 46, 56);
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(fx + 121, 139, 36, 46);
+          ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(fx + 139, 164, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(fx + 146, 156, 5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (theme === 'boss') {
+        // Sun-dappled giant oak canopy depths for Squirrel King's Treehouse!
+        for (let i = -1; i < Math.ceil(viewWidth / 280) + 2; i++) {
+          const fx = i * 280 - (farScroll % 280);
+          ctx.fillStyle = 'rgba(254,249,195,0.12)';
+          ctx.beginPath(); ctx.moveTo(fx + 50, 0); ctx.lineTo(fx + 120, 0); ctx.lineTo(fx + 210, 380); ctx.lineTo(fx + 110, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(20,83,45,0.45)';
+          ctx.beginPath(); ctx.arc(fx + 140, 60, 120, 0, Math.PI); ctx.fill();
+        }
+      }
+      ctx.restore();
+
       // Mid Parallax Layer (0.34x) — Rich Themed Landmarks!
       const pScroll = cameraX * 0.34;
       for (let i = -1; i < Math.ceil(viewWidth / 260) + 2; i++) {
@@ -6716,35 +7006,54 @@
         ctx.restore();
       }
 
-      // Soft Diggable Blocks (with cracks + golden paw icon!)
+      // Upgraded Diggable Dirt / Cookie / Snow Blocks (layered bevels, crumb pebbles & golden paw emblem!)
       for (const d of zone.dirtBlocks) {
         if (d.dug) continue;
         ctx.save();
-        ctx.fillStyle = zone.theme === 'snow' ? '#cbd5e1' : (zone.theme === 'bakery' ? '#d97706' : '#92400e');
-        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
-        drawRoundedRect(d.x, d.y, d.w, d.h, 7); ctx.stroke();
-        ctx.strokeStyle = 'rgba(254,240,138,0.75)'; ctx.lineWidth = 2;
+        const isSnow = zone.theme === 'snow', isCake = zone.theme === 'bakery', isSand = zone.theme === 'beach' || zone.theme === 'desert';
+        const dGrad = ctx.createLinearGradient(d.x, d.y, d.x, d.y + d.h);
+        if (isSnow) { dGrad.addColorStop(0, '#f1f5f9'); dGrad.addColorStop(1, '#94a3b8'); }
+        else if (isCake) { dGrad.addColorStop(0, '#fbbf24'); dGrad.addColorStop(1, '#b45309'); }
+        else if (isSand) { dGrad.addColorStop(0, '#f59e0b'); dGrad.addColorStop(1, '#b45309'); }
+        else { dGrad.addColorStop(0, '#b45309'); dGrad.addColorStop(1, '#5c2b0e'); }
+        ctx.fillStyle = dGrad;
+        ctx.strokeStyle = isSnow ? '#475569' : '#3b1606'; ctx.lineWidth = 2;
+        drawRoundedRect(d.x, d.y, d.w, d.h, 8); ctx.stroke();
+        // Top highlight bevel & pebble texture
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        drawRoundedRect(d.x + 3, d.y + 3, d.w - 6, 6, 3);
+        ctx.fillStyle = isSnow ? '#64748b' : '#451a03';
+        ctx.beginPath(); ctx.arc(d.x + 11, d.y + d.h - 10, 2.5, 0, Math.PI * 2); ctx.arc(d.x + d.w - 11, d.y + 16, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isSnow ? '#e2e8f0' : 'rgba(254,240,138,0.8)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(d.x + 8, d.y + 10); ctx.lineTo(d.x + 20, d.y + 24); ctx.lineTo(d.x + 12, d.y + 42);
-        ctx.moveTo(d.x + d.w - 8, d.y + 14); ctx.lineTo(d.x + d.w - 18, d.y + 30);
+        ctx.moveTo(d.x + 8, d.y + 12); ctx.lineTo(d.x + 18, d.y + 24); ctx.lineTo(d.x + 12, d.y + 42);
+        ctx.moveTo(d.x + d.w - 8, d.y + 16); ctx.lineTo(d.x + d.w - 17, d.y + 31);
         ctx.stroke();
-        // Paw print indicator
+        // Glowing golden paw emblem
         const px = d.x + d.w / 2, py = d.y + d.h / 2 + 4;
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(px - 6, py - 6, 2.3, 0, Math.PI * 2); ctx.arc(px, py - 8, 2.3, 0, Math.PI * 2); ctx.arc(px + 6, py - 6, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px - 6, py - 6, 2.4, 0, Math.PI * 2); ctx.arc(px, py - 8.2, 2.4, 0, Math.PI * 2); ctx.arc(px + 6, py - 6, 2.4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // Glossy Puddles / Lava Pools
+      // Upgraded Shimmering Puddles / Bubbling Lava Pools
       for (const pud of zone.puddles) {
         ctx.save();
         const isLava = zone.theme === 'volcano';
-        ctx.fillStyle = isLava ? '#ea580c' : '#0284c7';
-        drawRoundedRect(pud.x, pud.y, pud.w, pud.h, 5);
-        ctx.fillStyle = isLava ? '#fde047' : 'rgba(186,230,253,0.85)';
-        ctx.fillRect(pud.x + 10 + Math.sin(timeElapsed * 4) * 4, pud.y + 2, pud.w * 0.35, 3);
-        ctx.fillRect(pud.x + pud.w * 0.55 - Math.sin(timeElapsed * 4) * 3, pud.y + 4, pud.w * 0.25, 2.5);
+        const pGrad = ctx.createLinearGradient(pud.x, pud.y, pud.x, pud.y + pud.h);
+        if (isLava) { pGrad.addColorStop(0, '#facc15'); pGrad.addColorStop(0.45, '#f97316'); pGrad.addColorStop(1, '#991b1b'); }
+        else { pGrad.addColorStop(0, '#38bdf8'); pGrad.addColorStop(1, '#0369a1'); }
+        ctx.fillStyle = pGrad;
+        ctx.strokeStyle = isLava ? '#7f1d1d' : '#0c4a6e'; ctx.lineWidth = 1.4;
+        drawRoundedRect(pud.x, pud.y, pud.w, pud.h, 5); ctx.stroke();
+        ctx.fillStyle = isLava ? '#fef08a' : 'rgba(224,242,254,0.88)';
+        drawRoundedRect(pud.x + 10 + Math.sin(timeElapsed * 4) * 5, pud.y + 1.8, pud.w * 0.34, 2.6, 1.3);
+        drawRoundedRect(pud.x + pud.w * 0.56 - Math.sin(timeElapsed * 4) * 4, pud.y + 4.4, pud.w * 0.24, 2.2, 1.1);
+        if (isLava) {
+          const bx = pud.x + 16 + ((timeElapsed * 28 + pud.x) % Math.max(18, pud.w - 32));
+          ctx.beginPath(); ctx.arc(bx, pud.y - 1.5 - Math.abs(Math.sin(timeElapsed * 6)) * 3, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
       }
     }
@@ -6752,119 +7061,221 @@
     function drawCollectibles() {
       const bob = Math.sin(timeElapsed * 5) * 4;
 
-      // Detailed Hot Dogs (toasted sesame bun, grill-marked sausage, mustard + ketchup)
+      // UPGRADED HOT DOGS (3D-shaded toasted split-top sesame bun, glossy frankfurter, grill marks, mustard, ketchup & relish!)
       for (const h of zone.hotDogs) {
         if (h.collected) continue;
         ctx.save();
         ctx.translate(h.x, h.y + bob);
+        ctx.rotate(Math.sin(timeElapsed * 3.5 + h.x * 0.02) * 0.06);
         if (h.high) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, -36); ctx.stroke();
-          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -11, 3.2, 0, Math.PI * 2); ctx.fill();
+          // Festive candy-striped ribbon string + cute red bow knot
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, -38); ctx.stroke();
+          ctx.strokeStyle = '#ef4444'; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, -38); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(-6, -15); ctx.lineTo(-5, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(6, -15); ctx.lineTo(5, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
-        // Warm glow
-        ctx.fillStyle = 'rgba(251,191,36,0.22)'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
-        // Bottom & Top toasted bun
-        ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8;
-        drawRoundedRect(-14, -7.5, 28, 15, 7); ctx.stroke();
-        ctx.fillStyle = '#fde68a'; ctx.fillRect(-10, -5.5, 20, 3);
-        // Plump sausage with grill marks
-        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.6;
-        drawRoundedRect(-17.5, -4, 35, 8, 4); ctx.stroke();
-        ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(-9, -3); ctx.lineTo(-6, 3); ctx.moveTo(0, -3); ctx.lineTo(3, 3); ctx.moveTo(9, -3); ctx.lineTo(12, 3); ctx.stroke();
-        // Wavy yellow mustard
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.3; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-6, -4.5, 0, 0); ctx.quadraticCurveTo(6, 4.5, 12, 0); ctx.stroke();
-        // Sesame seeds
+        // Soft radial warm glow
+        const hGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, 21);
+        hGlow.addColorStop(0, 'rgba(253,224,71,0.42)'); hGlow.addColorStop(1, 'rgba(251,191,36,0)');
+        ctx.fillStyle = hGlow; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+
+        // Back toasted bun half (3D warm gradient)
+        const bunGrad = ctx.createLinearGradient(0, -10, 0, 9);
+        bunGrad.addColorStop(0, '#fcd34d'); bunGrad.addColorStop(0.5, '#f59e0b'); bunGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = bunGrad; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.75;
+        drawRoundedRect(-15, -8.5, 30, 16, 7.5); ctx.stroke();
+        // Creamy inner split-bun pocket
+        ctx.fillStyle = '#fef3c7';
+        drawRoundedRect(-12, -5.5, 24, 6, 3);
+
+        // Glossy plump sausage with 3D sheen & diagonal grill marks
+        const dogGrad = ctx.createLinearGradient(0, -6, 0, 5);
+        dogGrad.addColorStop(0, '#f87171'); dogGrad.addColorStop(0.35, '#dc2626'); dogGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = dogGrad; ctx.strokeStyle = '#6b1212'; ctx.lineWidth = 1.65;
+        drawRoundedRect(-18.5, -4.8, 37, 9, 4.5); ctx.stroke();
+        // Specular shine along top of frankfurter
+        ctx.fillStyle = 'rgba(255,255,255,0.38)';
+        drawRoundedRect(-14, -3.5, 28, 2, 1);
+        // Diagonal char grill marks
+        ctx.strokeStyle = 'rgba(69,10,10,0.65)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-10, -3.2); ctx.lineTo(-7, 2.8); ctx.moveTo(-1, -3.2); ctx.lineTo(2, 2.8); ctx.moveTo(8, -3.2); ctx.lineTo(11, 2.8); ctx.stroke();
+
+        // Front bun lip cradling the sausage
+        ctx.fillStyle = bunGrad; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        ctx.moveTo(-14.5, 1.5); ctx.quadraticCurveTo(0, 4.5, 14.5, 1.5);
+        ctx.quadraticCurveTo(15, 8.5, 8, 8.5); ctx.lineTo(-8, 8.5); ctx.quadraticCurveTo(-15, 8.5, -14.5, 1.5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Vibrant green relish dots + wavy golden mustard + ketchup drizzle!
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.arc(-9, -1.5, 1.6, 0, Math.PI * 2); ctx.arc(0, -2, 1.6, 0, Math.PI * 2); ctx.arc(9, -1.5, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-13, -0.5); ctx.quadraticCurveTo(-8.5, -4.8, -4.5, -0.5); ctx.quadraticCurveTo(0, 3.6, 4.5, -0.5); ctx.quadraticCurveTo(9, -4.8, 13, -0.5); ctx.stroke();
+
+        // Toasted sesame seeds on top bun
         ctx.fillStyle = '#fef9c3';
-        ctx.fillRect(-7, -6.5, 2, 1.3); ctx.fillRect(1, -6.8, 2, 1.3); ctx.fillRect(8, -6.2, 2, 1.3);
+        ctx.beginPath(); ctx.ellipse(-8, -6.8, 1.6, 0.9, -0.3, 0, Math.PI * 2); ctx.ellipse(0, -7.2, 1.6, 0.9, 0.1, 0, Math.PI * 2); ctx.ellipse(8, -6.6, 1.6, 0.9, 0.3, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // Detailed Golden Bones (radiant aura, glossy highlight & twinkle)
+      // UPGRADED GOLDEN BONES (Sculpted 3D metallic gold gradient, bevel sheen & twin orbiting star glints!)
       for (const b of zone.bones) {
         if (b.collected) continue;
         ctx.save();
         ctx.translate(b.x, b.y + bob);
-        ctx.fillStyle = 'rgba(250,204,21,0.28)';
-        ctx.beginPath(); ctx.arc(0, 0, 20 + Math.sin(timeElapsed * 7) * 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2.2;
+        ctx.rotate(Math.sin(timeElapsed * 2.8 + b.x * 0.01) * 0.1);
+        const pulse = 22 + Math.sin(timeElapsed * 6.5) * 3.5;
+        const bGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, pulse);
+        bGlow.addColorStop(0, 'rgba(254,240,138,0.62)'); bGlow.addColorStop(0.55, 'rgba(250,204,21,0.22)'); bGlow.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = bGlow; ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI * 2); ctx.fill();
+
+        const goldGrad = ctx.createLinearGradient(-15, -10, 15, 10);
+        goldGrad.addColorStop(0, '#fef9c3'); goldGrad.addColorStop(0.35, '#facc15'); goldGrad.addColorStop(0.75, '#eab308'); goldGrad.addColorStop(1, '#a16207');
+        // Unified sculpted cartoon dog-bone path!
+        ctx.fillStyle = goldGrad; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2.0; ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.arc(-11, -5, 5.5, 0, Math.PI * 2); ctx.arc(-11, 5, 5.5, 0, Math.PI * 2);
-        ctx.arc(11, -5, 5.5, 0, Math.PI * 2); ctx.arc(11, 5, 5.5, 0, Math.PI * 2);
+        ctx.moveTo(-9, -4.5);
+        ctx.lineTo(9, -4.5);
+        ctx.arc(12.2, -5.4, 5.2, Math.PI * 0.85, -Math.PI * 0.15, false);
+        ctx.quadraticCurveTo(14.5, 0, 16.4, 2.2);
+        ctx.arc(12.2, 5.4, 5.2, Math.PI * 0.15, Math.PI * 1.15, false);
+        ctx.lineTo(-9, 4.5);
+        ctx.arc(-12.2, 5.4, 5.2, -Math.PI * 0.15, Math.PI * 0.85, false);
+        ctx.quadraticCurveTo(-14.5, 0, -16.4, -2.2);
+        ctx.arc(-12.2, -5.4, 5.2, Math.PI * 1.15, Math.PI * 0.15, false);
+        ctx.closePath();
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#facc15'; ctx.fillRect(-11, -4.5, 22, 9);
-        ctx.strokeStyle = '#854d0e'; ctx.beginPath(); ctx.moveTo(-9, -4.5); ctx.lineTo(9, -4.5); ctx.moveTo(-9, 4.5); ctx.lineTo(9, 4.5); ctx.stroke();
-        ctx.fillStyle = '#fef9c3'; ctx.fillRect(-8, -2.5, 16, 2.5);
-        // Twinkling star sparkle
-        const sp = 4 + Math.sin(timeElapsed * 10) * 2.5;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.moveTo(12, -12 - sp); ctx.lineTo(12 + sp * 0.35, -12); ctx.lineTo(12, -12 + sp); ctx.lineTo(12 - sp * 0.35, -12); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(12 - sp, -12); ctx.lineTo(12, -12 + sp * 0.35); ctx.lineTo(12 + sp, -12); ctx.lineTo(12, -12 - sp * 0.35); ctx.closePath(); ctx.fill();
+
+        // Glossy metallic highlights on knobs & shaft
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        drawRoundedRect(-8.5, -2.8, 17, 2.4, 1.2);
+        ctx.beginPath(); ctx.arc(-12.8, -6.6, 1.8, 0, Math.PI * 2); ctx.arc(11.6, -6.6, 1.8, 0, Math.PI * 2); ctx.fill();
+
+        // Twin twinkling 4-point diamond sparkles!
+        const drawStar = (sx, sy, sz) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - sz); ctx.lineTo(sx + sz * 0.3, sy - sz * 0.3); ctx.lineTo(sx + sz, sy);
+          ctx.lineTo(sx + sz * 0.3, sy + sz * 0.3); ctx.lineTo(sx, sy + sz); ctx.lineTo(sx - sz * 0.3, sy + sz * 0.3);
+          ctx.lineTo(sx - sz, sy); ctx.lineTo(sx - sz * 0.3, sy - sz * 0.3); ctx.closePath(); ctx.fill();
+        };
+        drawStar(13, -12, 4.5 + Math.sin(timeElapsed * 9) * 2.2);
+        drawStar(-13, 11, 3.2 + Math.cos(timeElapsed * 9) * 1.6);
         ctx.restore();
       }
 
-      // Detailed Power-Ups (Zoomies Chili Pepper & Tennis Ball Shield)
+      // UPGRADED POWER-UPS (Fiery Zoomies Chili Pepper & Energy-Ring Tennis Ball Shield!)
       for (const p of zone.powerUps) {
         if (p.collected) continue;
         ctx.save();
         ctx.translate(p.x, p.y + bob);
         if (p.type === 'pepper') {
-          ctx.fillStyle = 'rgba(239,68,68,0.25)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+          const fGlow = ctx.createRadialGradient(0, 0, 3, 0, 0, 22);
+          fGlow.addColorStop(0, 'rgba(249,115,22,0.5)'); fGlow.addColorStop(1, 'rgba(239,68,68,0)');
+          ctx.fillStyle = fGlow; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+          const chGrad = ctx.createLinearGradient(-12, -8, 12, 12);
+          chGrad.addColorStop(0, '#f87171'); chGrad.addColorStop(0.45, '#dc2626'); chGrad.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = chGrad; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.9;
           ctx.beginPath();
-          ctx.moveTo(7, -6); ctx.quadraticCurveTo(14, 6, -12, 11); ctx.quadraticCurveTo(-4, 0, 3, -8); ctx.closePath();
+          ctx.moveTo(8, -7); ctx.quadraticCurveTo(16, 6, -13, 12); ctx.quadraticCurveTo(-5, 0, 3, -9); ctx.closePath();
           ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fca5a5'; ctx.beginPath(); ctx.ellipse(2, 0, 5, 2, -0.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(6, -7, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(7, -9); ctx.quadraticCurveTo(10, -15, 14, -13); ctx.stroke();
+          // Glossy chili highlight crescent
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(4, -3); ctx.quadraticCurveTo(3, 3, -5, 7); ctx.stroke();
+          // Leafy crown & curled stem
+          ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(6.5, -7.5, 5.2, 3.6, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(7.5, -9.5); ctx.quadraticCurveTo(11, -16, 15, -13.5); ctx.stroke();
+          // Tiny floating speed spark
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(-11, -4 + Math.sin(timeElapsed * 12) * 3, 2, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.strokeStyle = 'rgba(163,230,53,0.7)'; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.arc(0, 0, 16 + Math.sin(timeElapsed * 8) * 2, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = '#a3e635'; ctx.strokeStyle = '#365314'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.arc(-8, 0, 7.5, -0.85, 0.85); ctx.stroke();
-          ctx.beginPath(); ctx.arc(8, 0, 7.5, Math.PI - 0.85, Math.PI + 0.85); ctx.stroke();
-          ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(-4, -5, 3, 0, Math.PI * 2); ctx.fill();
+          // Orbiting shield ring + 3D shaded fuzzy tennis ball!
+          ctx.strokeStyle = 'rgba(163,230,53,0.85)'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(0, 0, 17 + Math.sin(timeElapsed * 8) * 2, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(163,230,53,0.16)'; ctx.fill();
+          const tbGrad = ctx.createRadialGradient(-4, -5, 2, 0, 0, 13.5);
+          tbGrad.addColorStop(0, '#ecfccb'); tbGrad.addColorStop(0.45, '#a3e635'); tbGrad.addColorStop(1, '#4d7c0f');
+          ctx.fillStyle = tbGrad; ctx.strokeStyle = '#365314'; ctx.lineWidth = 1.9;
+          ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(-8.5, 0, 8, -0.82, 0.82); ctx.stroke();
+          ctx.beginPath(); ctx.arc(8.5, 0, 8, Math.PI - 0.82, Math.PI + 0.82); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(-4.5, -5.5, 3.6, 2.2, -0.5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
 
-      // Golden Squeaky Rubber Duck Goal (with rotating sunbeams & squeak waves)
+      // UPGRADED GOLDEN SQUEAKY RUBBER DUCK GOAL (Sculpted metallic gold rubber ducky, crown tuft, sunbeams, sparkle halo & double squeak waves!)
       if (zone.goal && (!zone.boss || zone.boss.defeated)) {
         const g = zone.goal;
         ctx.save();
         ctx.translate(g.x, g.y + Math.sin(timeElapsed * 4) * 5);
-        // Rotating golden rays
+        // Rotating golden sunbeams
         ctx.save();
         ctx.rotate(timeElapsed * 0.9);
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
-        for (let r = 0; r < 8; r++) {
-          ctx.rotate(Math.PI / 4);
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-7, -38); ctx.lineTo(7, -38); ctx.closePath(); ctx.fill();
+        const rayGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
+        rayGrad.addColorStop(0, 'rgba(254,240,138,0.45)'); rayGrad.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = rayGrad;
+        for (let r = 0; r < 10; r++) {
+          ctx.rotate(Math.PI / 5);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -44); ctx.lineTo(6, -44); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
-        // Duck body & wing
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2.3;
-        ctx.beginPath(); ctx.ellipse(-2, 10, 19, 13.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.ellipse(-5, 11, 10, 6.5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Duck head & bill
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.arc(9, -6, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.ellipse(21, -4.5, 7, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Sparkling eye & glossy highlight
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(12, -8, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(12.8, -8.8, 1, 0, Math.PI * 2); ctx.arc(5, -11, 2.5, 0, Math.PI * 2); ctx.fill();
-        // Animated squeak sound waves
-        ctx.strokeStyle = 'rgba(254,240,138,0.85)'; ctx.lineWidth = 2;
-        const wOff = (timeElapsed * 14) % 10;
-        ctx.beginPath(); ctx.arc(24, -6, 6 + wOff, -0.6, 0.6); ctx.stroke();
+
+        // Glowing golden pedestal ring underneath
+        ctx.fillStyle = 'rgba(250,204,21,0.35)';
+        ctx.beginPath(); ctx.ellipse(0, 24, 22, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        const duckGrad = ctx.createLinearGradient(-18, -18, 18, 22);
+        duckGrad.addColorStop(0, '#fef9c3'); duckGrad.addColorStop(0.35, '#facc15'); duckGrad.addColorStop(0.75, '#f59e0b'); duckGrad.addColorStop(1, '#b45309');
+
+        // Sculpted upturned tail + plump rubber duck body
+        ctx.fillStyle = duckGrad; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2.1; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-21, 5);
+        ctx.quadraticCurveTo(-24, -4, -15, 2);
+        ctx.quadraticCurveTo(-6, -4, 4, 0);
+        ctx.bezierCurveTo(18, 2, 20, 22, 0, 23);
+        ctx.bezierCurveTo(-18, 23, -24, 13, -21, 5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Sculpted golden wing with sheen
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-12, 9); ctx.quadraticCurveTo(-4, 4, 5, 10); ctx.quadraticCurveTo(-2, 18, -12, 14); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Round duck head + adorable feather tuft on crown
+        ctx.fillStyle = duckGrad; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.arc(8.5, -7, 11.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5, -18); ctx.quadraticCurveTo(3, -24, 9, -20); ctx.quadraticCurveTo(11, -24, 12, -17.5); ctx.fill(); ctx.stroke();
+
+        // Glossy two-tone orange duck bill with happy smile
+        const billGrad = ctx.createLinearGradient(18, -9, 28, -1);
+        billGrad.addColorStop(0, '#fb923c'); billGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = billGrad; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.7;
+        ctx.beginPath(); ctx.ellipse(21.5, -5.2, 7.6, 4.2, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(16.5, -4.5); ctx.quadraticCurveTo(22, -2.5, 27.5, -4.8); ctx.stroke();
+
+        // Rosy cheek, shiny cartoon eye & glossy head highlight
+        ctx.fillStyle = 'rgba(251,113,133,0.45)'; ctx.beginPath(); ctx.ellipse(11.5, -3.5, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(12.2, -9, 2.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(13.1, -9.9, 1.1, 0, Math.PI * 2); ctx.ellipse(4.5, -12.5, 3.2, 1.8, -0.5, 0, Math.PI * 2); ctx.fill();
+
+        // Animated double squeak sound waves + floating sparkle
+        ctx.strokeStyle = 'rgba(254,240,138,0.92)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        const wOff = (timeElapsed * 15) % 11;
+        ctx.beginPath(); ctx.arc(25, -6, 5.5 + wOff, -0.62, 0.62); ctx.stroke();
+        ctx.strokeStyle = 'rgba(254,240,138,0.5)';
+        ctx.beginPath(); ctx.arc(25, -6, 11 + wOff, -0.55, 0.55); ctx.stroke();
         ctx.restore();
       }
     }
@@ -9568,46 +9979,164 @@
       ctx.translate(hx, hy);
 
       if (hat === 'bandana') {
-        // Red tied bandana wrapped at the neck/brow
         ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-9, 13); ctx.lineTo(3, 13); ctx.lineTo(-3, 21); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fca5a5';
-        ctx.beginPath(); ctx.arc(-3, 16, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-9, 13); ctx.lineTo(3, 13); ctx.lineTo(-3, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fca5a5'; ctx.beginPath(); ctx.arc(-3, 16, 1.3, 0, Math.PI * 2); ctx.fill();
       } else if (hat === 'cap') {
-        // Sporty blue baseball cap with visor
         ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(0, 1, 9, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1d4ed8';
-        drawRoundedRect(1, -1.5, 13, 3.6, 1.8); ctx.stroke();
+        ctx.fillStyle = '#1d4ed8'; drawRoundedRect(1, -1.5, 13, 3.6, 1.8); ctx.stroke();
         ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -8, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'beanie') {
+        ctx.fillStyle = '#0d9488'; ctx.strokeStyle = '#134e4a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, 9.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f59e0b'; drawRoundedRect(-10, -2, 20, 4, 2); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -10.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (hat === 'bow') {
+        ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#881337'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(-9, -8); ctx.lineTo(-9, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(9, -8); ctx.lineTo(9, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -2.5, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-5.5, -3.5, 1.2, 0, Math.PI * 2); ctx.arc(5.5, -3.5, 1.2, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'sunhat') {
+        ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 1, 15.5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ec4899'; ctx.fillRect(-8, -2.8, 16, 2.5);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'bucket') {
+        ctx.fillStyle = '#84cc16'; ctx.strokeStyle = '#365314'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-12, 2); ctx.lineTo(-8, -8); ctx.lineTo(8, -8); ctx.lineTo(12, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ecfccb'; ctx.fillRect(-9, -3.5, 18, 2.4);
+      } else if (hat === 'headband') {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.3;
+        drawRoundedRect(-9.5, -1, 19, 3.8, 1.5); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; drawRoundedRect(-3, -0.5, 7, 2.8, 1);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-9, 0.5); ctx.quadraticCurveTo(-15, -2, -18, 2 + Math.sin(timeElapsed * 12) * 2); ctx.stroke();
+      } else if (hat === 'visor') {
+        ctx.fillStyle = '#06b6d4'; ctx.strokeStyle = '#164e63'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-8.5, -1.5, 17, 3.5, 1.5); ctx.stroke();
+        ctx.fillStyle = 'rgba(34,211,238,0.85)'; drawRoundedRect(1, -1.2, 13, 3.4, 1.6); ctx.stroke();
+      } else if (hat === 'beret') {
+        ctx.fillStyle = '#be123c'; ctx.strokeStyle = '#4c0519'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(-1, -3, 11.5, 5.2, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#4c0519'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-1, -7.5); ctx.lineTo(-2, -10.5); ctx.stroke();
+      } else if (hat === 'leaf') {
+        ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 1); ctx.quadraticCurveTo(-1, -7, 1, -10); ctx.stroke();
+        ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.ellipse(-4.5, -8.5, 5, 2.6, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(5, -9, 5, 2.6, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else if (hat === 'party') {
-        // Colorful striped party cone hat with pom-pom
         ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(-7.5, 1); ctx.lineTo(0, -14); ctx.lineTo(7.5, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.moveTo(-4.5, -4); ctx.lineTo(4.5, -4); ctx.lineTo(3, -7); ctx.lineTo(-3, -7); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-4.5, -4); ctx.lineTo(4.5, -4); ctx.lineTo(3, -7); ctx.lineTo(-3, -7); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(0, -15, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else if (hat === 'cowboy') {
-        // Western leather cowboy hat with gold buckle band
         ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.ellipse(0, 0.5, 13.5, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         drawRoundedRect(-7.5, -10.5, 15, 10.5, 3.5); ctx.stroke();
         ctx.fillStyle = '#dc2626'; ctx.fillRect(-7.5, -3.5, 15, 3);
         ctx.fillStyle = '#facc15'; ctx.fillRect(1, -4, 4, 4);
       } else if (hat === 'chef') {
-        // Fluffy pleated chef toque
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(-5, -8, 5, 0, Math.PI * 2);
-        ctx.arc(0, -11, 5.8, 0, Math.PI * 2);
-        ctx.arc(5, -8, 5, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-5, -8, 5, 0, Math.PI * 2); ctx.arc(0, -11, 5.8, 0, Math.PI * 2); ctx.arc(5, -8, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         drawRoundedRect(-7.5, -6, 15, 7, 2); ctx.stroke();
+      } else if (hat === 'propeller') {
+        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 1, 9, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(0, 1); ctx.arc(0, 1, 8.5, -Math.PI * 0.65, -Math.PI * 0.35); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#3b82f6'; drawRoundedRect(1, -1.2, 11, 3, 1.5); ctx.stroke();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -13); ctx.stroke();
+        const spin = Math.cos(timeElapsed * 22) * 8.5;
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(0, -13, Math.max(2, Math.abs(spin)), 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (hat === 'sailor') {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-9, -6, 18, 7, 3); ctx.stroke();
+        ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-8.5, -1.5, 17, 2.5);
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, -3.2, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'hardhat') {
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 1, 9.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        drawRoundedRect(-11.5, -1, 23, 3.2, 1.5); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; drawRoundedRect(-2.5, -9, 5, 7, 2);
+      } else if (hat === 'fez') {
+        ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-7.5, 1); ctx.lineTo(-5.5, -10); ctx.lineTo(5.5, -10); ctx.lineTo(7.5, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(-6, -9, -8, -3); ctx.stroke();
+      } else if (hat === 'mushroom') {
+        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(0, -3, 13, 8.5, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-6, -6, 2.3, 0, Math.PI * 2); ctx.arc(0, -8.5, 2.6, 0, Math.PI * 2); ctx.arc(6, -5.5, 2.1, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'pirate') {
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-14, 1); ctx.quadraticCurveTo(-8, -11, 0, -9); ctx.quadraticCurveTo(8, -11, 14, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-12, 0.5); ctx.lineTo(12, 0.5); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -4.5, 2.6, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'wizard') {
+        ctx.fillStyle = '#4338ca'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 1, 13.5, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-2, -16, 6, -18); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(-1, -7, 1.8, 0, Math.PI * 2); ctx.arc(3, -12, 1.6, 0, Math.PI * 2); ctx.arc(-3.5, -2.5, 1.4, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'viking') {
+        ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 1, 9, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-8, -3); ctx.quadraticCurveTo(-16, -6, -14, -14); ctx.quadraticCurveTo(-10, -9, -6, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(8, -3); ctx.quadraticCurveTo(16, -6, 14, -14); ctx.quadraticCurveTo(10, -9, 6, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (hat === 'sombrero') {
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 1, 14.5, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-6.5, 0); ctx.quadraticCurveTo(0, -13, 6.5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(-6, -2.5, 12, 2.4);
+      } else if (hat === 'tophat') {
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-12, -1, 24, 3.2, 1.5); ctx.stroke();
+        drawRoundedRect(-7.5, -14, 15, 13.5, 2); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(-7.5, -4, 15, 3);
+      } else if (hat === 'aviator') {
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 1, 9.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(-3.5, -3, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(4, -3, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (hat === 'astronaut') {
+        ctx.fillStyle = 'rgba(186,230,253,0.32)'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(2, 6, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(2, 6, 11.5, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
+      } else if (hat === 'samurai') {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 1, 9.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; drawRoundedRect(-11, -1.5, 22, 3.2, 1.5); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(-9, -15); ctx.moveTo(0, -6); ctx.lineTo(9, -15); ctx.stroke();
+      } else if (hat === 'halo') {
+        const hover = Math.sin(timeElapsed * 7) * 1.5;
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.ellipse(0, -9 + hover, 10.5, 3.2, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(0, -9.5 + hover, 8, 2, 0, Math.PI, Math.PI * 1.85); ctx.stroke();
+      } else if (hat === 'shark') {
+        ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 1, 9.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-2, -7); ctx.quadraticCurveTo(3, -18, 8, -15); ctx.quadraticCurveTo(4, -10, 5, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        for (let tx = -6; tx <= 6; tx += 4) { ctx.beginPath(); ctx.moveTo(tx - 1.5, 0.5); ctx.lineTo(tx, 3.2); ctx.lineTo(tx + 1.5, 0.5); ctx.fill(); }
+      } else if (hat === 'hotdogHat') {
+        ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-11, -7.5, 22, 9, 4.5); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; drawRoundedRect(-13.5, -5.2, 27, 4.8, 2.4); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-9, -3); ctx.quadraticCurveTo(-4, -5.5, 0, -3); ctx.quadraticCurveTo(4, -0.5, 9, -3); ctx.stroke();
       } else if (hat === 'crown') {
-        // Jeweled Golden Crown
         ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(-8, 1); ctx.lineTo(-9.5, -9); ctx.lineTo(-3.5, -4); ctx.lineTo(0, -11.5);
@@ -9615,6 +10144,23 @@
         ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -2.5, 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-5, -2.2, 1.5, 0, Math.PI * 2); ctx.arc(5, -2.2, 1.5, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'dragonHorns') {
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-4, -1); ctx.quadraticCurveTo(-13, -6, -15, -15); ctx.quadraticCurveTo(-9, -11, -1, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(4, -1); ctx.quadraticCurveTo(13, -6, 15, -15); ctx.quadraticCurveTo(9, -11, 1, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, -3.5, 2.5, 0, Math.PI * 2); ctx.fill();
+      } else if (hat === 'galaxyCrown') {
+        const hue = (timeElapsed * 120) % 360;
+        const bobH = Math.sin(timeElapsed * 6) * 1.5;
+        ctx.fillStyle = `hsl(${hue}, 90%, 62%)`; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-9, 1); ctx.lineTo(-11, -10); ctx.lineTo(-4, -4.5); ctx.lineTo(0, -14);
+        ctx.lineTo(4, -4.5); ctx.lineTo(11, -10); ctx.lineTo(9, 1);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0, -15 + bobH, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(-6, -3, 1.8, 0, Math.PI * 2); ctx.arc(6, -3, 1.8, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
@@ -9850,6 +10396,26 @@
         drawRoundedRect(cx - 24, player.y - 26, 48, 6, 3);
         ctx.fillStyle = player.dinoGrowTimer <= 3 ? '#ef4444' : '#f97316';
         drawRoundedRect(cx - 23, player.y - 25, 46 * gPct, 4, 2);
+        ctx.restore();
+      }
+
+      // Special Golden Bone Milestone Skin visual flair (aura & floating golden bone charm!)
+      if (coat.boneStyle === 'supreme' || coat.boneStyle === 'celestial' || coat.boneStyle === 'emperor') {
+        ctx.save();
+        const pyCenter = player.y + player.h / 2;
+        const glowCol = coat.boneStyle === 'celestial' ? 'rgba(139,92,246,0.32)' : 'rgba(250,204,21,0.34)';
+        const bg = ctx.createRadialGradient(cx, pyCenter, 6, cx, pyCenter, 34);
+        bg.addColorStop(0, glowCol); bg.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, pyCenter, 34, 0, Math.PI * 2); ctx.fill();
+        const orbs = coat.boneStyle === 'supreme' ? 3 : 2;
+        for (let k = 0; k < orbs; k++) {
+          const ang = timeElapsed * 2.8 + (k * Math.PI * 2) / orbs;
+          const bx = cx + Math.cos(ang) * 26;
+          const by = pyCenter + Math.sin(ang) * 16;
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(bx - 3, by, 2.2, 0, Math.PI * 2); ctx.arc(bx + 3, by, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillRect(bx - 3, by - 1.2, 6, 2.4);
+        }
         ctx.restore();
       }
 
@@ -10158,6 +10724,21 @@
         } else if (coat.festiveStyle === 'valentine') {
           ctx.fillStyle = '#ef4444';
           for (let vy = -30; vy <= -14; vy += 9) { ctx.beginPath(); ctx.arc(-2, vy, 2.2, 0, Math.PI * 2); ctx.arc(2, vy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (coat.boneStyle) {
+          if (coat.boneStyle === 'mummy') {
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+            for (let my = -34; my <= -12; my += 5.5) { ctx.beginPath(); ctx.moveTo(-10, my); ctx.lineTo(10, my + 2); ctx.stroke(); }
+          } else if (coat.boneStyle === 'knight') {
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-10, -35, 20, 24);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(-2, -35, 4, 24);
+          } else if (coat.boneStyle === 'crystal') {
+            ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.moveTo(-4, -34); ctx.lineTo(5, -22); ctx.lineTo(-4, -12); ctx.closePath(); ctx.fill();
+          } else if (coat.boneStyle === 'emperor') {
+            ctx.fillStyle = '#991b1b'; ctx.fillRect(-10, -35, 13, 24);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(3, -35, 7, 24);
+          } else {
+            ctx.fillStyle = coat.belly; ctx.fillRect(2.5, -36, 9, 25);
+          }
         } else {
           ctx.fillStyle = coat.belly; ctx.fillRect(2.5, -36, 9, 25);
           if (coat.longHair) {
@@ -10592,6 +11173,26 @@
         } else if (coat.galaxy) {
           ctx.fillStyle = '#fde047';
           ctx.beginPath(); ctx.arc(-10, bodyY + 6, 1.5, 0, Math.PI * 2); ctx.arc(0, bodyY + 10, 1.6, 0, Math.PI * 2); ctx.arc(8, bodyY + 5, 1.4, 0, Math.PI * 2); ctx.fill();
+        } else if (coat.boneStyle) {
+          if (coat.boneStyle === 'mummy') {
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.7;
+            for (let mx = -14; mx < -18 + bodyLen - 4; mx += 7.5) { ctx.beginPath(); ctx.moveTo(mx, bodyY); ctx.lineTo(mx + 3, bodyY + hBody); ctx.stroke(); }
+          } else if (coat.boneStyle === 'knight') {
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-14, bodyY + 1, bodyLen - 8, hBody - 2);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(-14, bodyY + hBody * 0.45, bodyLen - 8, 3.2);
+          } else if (coat.boneStyle === 'crystal') {
+            ctx.fillStyle = '#e0f2fe';
+            for (let cx2 = -13; cx2 < -18 + bodyLen - 8; cx2 += 11) { ctx.beginPath(); ctx.moveTo(cx2, bodyY + 2); ctx.lineTo(cx2 + 5, bodyY + hBody * 0.5); ctx.lineTo(cx2, bodyY + hBody - 2); ctx.closePath(); ctx.fill(); }
+          } else if (coat.boneStyle === 'emperor') {
+            ctx.fillStyle = '#991b1b'; ctx.fillRect(-15, bodyY, bodyLen - 6, hBody * 0.65);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(-15, bodyY + hBody * 0.65, bodyLen - 6, 4.5);
+          } else if (coat.boneStyle === 'supreme') {
+            const gCols = ['#fef08a', '#38bdf8', '#f472b6', '#fde047'];
+            for (let sx = -15, si = 0; sx < -18 + bodyLen - 4; sx += 9, si++) { ctx.fillStyle = gCols[si % gCols.length]; ctx.beginPath(); ctx.arc(sx, bodyY + 6 + (si % 2) * 5, 2.5, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 4.8);
+          } else {
+            ctx.fillStyle = coat.belly; ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 5);
+          }
         } else {
           ctx.fillStyle = coat.belly;
           ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 5);
@@ -10974,7 +11575,60 @@
       }
     }
 
+    function rollHatCrate() {
+      if (saveData.hotDogBank < HAT_CRATE_COST) { sfx.playHurt(); return; }
+      saveData.hotDogBank -= HAT_CRATE_COST;
+      lastCrateType = 'hat';
+
+      const r = Math.random() * 100;
+      let rarity = 'common';
+      if (r < 1.0) rarity = 'mythic';
+      else if (r < 4.5) rarity = 'legendary';
+      else if (r < 13.0) rarity = 'epic';
+      else if (r < 28.0) rarity = 'rare';
+      else if (r < 56.0) rarity = 'uncommon';
+      else rarity = 'common';
+
+      const pool = HATS.filter(h => !h.free && h.rarity === rarity);
+      const chosen = pool[Math.floor(Math.random() * pool.length)] || HATS[1];
+      const isDuplicate = saveData.unlockedHats.includes(chosen.id);
+      const meta = HAT_RARITY_META[chosen.rarity] || HAT_RARITY_META.common;
+
+      if (isDuplicate) {
+        saveData.hotDogBank += meta.refund;
+      } else {
+        saveData.unlockedHats.push(chosen.id);
+        saveData.equippedHat = chosen.id;
+      }
+      persistSave();
+      sfx.playCrateOpen(chosen.rarity);
+
+      const card = document.getElementById('crateRevealCard');
+      card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
+      const badge = document.getElementById('crateRarityBadge');
+      badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
+      badge.textContent = isDuplicate ? meta.label + ' Hat (Duplicate +' + meta.refund + '🌭)' : meta.label + ' HAT — NEW!';
+      const sw = document.getElementById('crateRevealSwatch');
+      sw.style.background = 'linear-gradient(135deg,#fef9c3,#e0f2fe,#fae8ff)';
+      sw.innerHTML = '<div class="w-full h-full flex items-center justify-center text-4xl">' + chosen.icon + '</div>';
+      document.getElementById('crateRevealName').textContent = chosen.name;
+      document.getElementById('crateRevealPerk').textContent = isDuplicate ? 'Already in your Hat Rack!' : 'Equipped on your Dachshund!';
+      document.getElementById('crateRevealDesc').textContent = '32 collectible hats available in the 30🌭 Hat Crate!';
+      const btnAgain = document.getElementById('btnCrateAgain');
+      btnAgain.textContent = '🎩 Roll Again (' + HAT_CRATE_COST + '🌭)';
+      btnAgain.classList.remove('hidden');
+      const canAffordAgain = saveData.hotDogBank >= HAT_CRATE_COST;
+      btnAgain.className = canAffordAgain
+        ? 'flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 rounded-2xl border-b-4 border-amber-600 text-sm'
+        : 'flex-1 bg-slate-400/40 text-slate-600 font-bold py-2.5 rounded-2xl border-b-4 border-slate-500/40 text-sm opacity-50 cursor-not-allowed';
+      document.getElementById('crateRevealOverlay').classList.remove('hidden');
+
+      openWardrobe();
+      updateHUD();
+    }
+
     function rollCrate(crateType) {
+      if (crateType === 'hat') { rollHatCrate(); return; }
       if (crateType === 'longhair') {
         const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
         const allOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
@@ -11112,6 +11766,7 @@
       document.getElementById('crateRevealPerk').textContent = chosen.perkName;
       document.getElementById('crateRevealDesc').textContent = chosen.perkDesc;
       const btnAgain = document.getElementById('btnCrateAgain');
+      btnAgain.textContent = '🎁 Open Again';
       btnAgain.classList.remove('hidden');
       const canAffordAgain = saveData.hotDogBank >= cost;
       btnAgain.className = canAffordAgain
@@ -11126,6 +11781,7 @@
     }
 
     function openWardrobe() {
+      syncBoneMilestoneSkins(saveData, false);
       document.getElementById('wardrobeBank').textContent = saveData.hotDogBank + ' 🌭';
       document.getElementById('wardrobeBones').textContent = saveData.bonesFound.length + ' 🦴';
       document.getElementById('wardrobeOverlay').classList.remove('hidden');
@@ -11146,6 +11802,7 @@
         const sections = [
           { id: 'original', label: '🐶 Original', activeClass: 'bg-amber-500 text-slate-950 border-amber-700', filter: c => !c.crateOnly && c.rarity !== 'reward' },
           { id: 'rewards', label: '🏆 Map Rewards', activeClass: 'bg-teal-600 text-white border-teal-900', filter: c => c.rarity === 'reward' },
+          { id: 'bones', label: '🦴 Bone Skins', activeClass: 'bg-yellow-400 text-amber-950 border-amber-700', filter: c => c.crateOnly === 'bones' },
           { id: 'funhouse', label: '🎪 Funhouse', activeClass: 'bg-fuchsia-600 text-white border-fuchsia-900', filter: c => c.crateOnly === 'funhouse' },
           { id: 'space', label: '🚀 Space', activeClass: 'bg-indigo-600 text-white border-indigo-900', filter: c => c.crateOnly === 'space' },
           { id: 'festive', label: '🎉 Festive', activeClass: 'bg-rose-600 text-white border-rose-900', filter: c => c.crateOnly === 'festive' },
@@ -11196,6 +11853,16 @@
             '<div class="text-sm font-extrabold text-teal-950">🏆 Map Reward Skins</div>' +
             '<div class="text-[10px] text-teal-900 font-semibold">Beat each Zone and Boss Map in order to automatically unlock &amp; equip its themed dachshund skin!</div>';
           grid.appendChild(rwCard);
+        } else if (activeCoatSection === 'bones') {
+          const bnCard = document.createElement('div');
+          bnCard.className = 'col-span-2 bg-gradient-to-r from-yellow-100 via-amber-100 to-orange-100 border-2 border-amber-500 rounded-2xl p-3 flex items-center justify-between gap-2';
+          bnCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-amber-950">🦴 Golden Bone Milestone Skins</div>' +
+              '<div class="text-[10px] text-amber-900 font-semibold">Collect Golden Bones across all 22 Zones to unlock these special skins automatically — your bones are <b>NEVER spent</b>!</div>' +
+            '</div>' +
+            '<div class="shrink-0 bg-amber-400 text-amber-950 font-extrabold text-xs px-2.5 py-1.5 rounded-xl border border-amber-700">' + saveData.bonesFound.length + ' / 66 🦴</div>';
+          grid.appendChild(bnCard);
         } else if (activeCoatSection === 'funhouse') {
           const canAffordFh = saveData.hotDogBank >= FUNHOUSE_CRATE_COST;
           const fhBtnClass = canAffordFh
@@ -11327,6 +11994,8 @@
             actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-amber-100 rounded-xl py-1 mt-1.5">✨ Long-Haired Crate (' + LONGHAIR_CRATE_COST + '🌭)</div>';
           } else if (c.crateOnly === 'food') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-orange-900 bg-orange-100 rounded-xl py-1 mt-1.5">🍔 Food Crate (' + FOOD_CRATE_COST + '🌭)</div>';
+          } else if (c.crateOnly === 'bones') {
+            actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-yellow-100 rounded-xl py-1 mt-1.5">🦴 Need ' + c.boneReq + ' Bones (' + saveData.bonesFound.length + '/' + c.boneReq + ')</div>';
           } else if (c.rarity === 'reward') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-teal-800 bg-teal-100 rounded-xl py-1 mt-1.5">🏆 Beat Zone ' + (c.rewardZone + 1) + '</div>';
           } else {
@@ -11380,16 +12049,34 @@
         }
       } else {
         sectionBar.classList.add('hidden');
-        const bonesTotal = saveData.bonesFound.length;
+        const totalCollectibleHats = HATS.filter(h => !h.free).length;
+        const ownedHatsCount = HATS.filter(h => !h.free && saveData.unlockedHats.includes(h.id)).length;
+        const canAffordHat = saveData.hotDogBank >= HAT_CRATE_COST;
+        const hatBtnClass = canAffordHat
+          ? 'shrink-0 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-700 shadow'
+          : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+        const hatCrateCard = document.createElement('div');
+        hatCrateCard.className = 'col-span-2 bg-gradient-to-r from-purple-100 via-pink-100 to-amber-100 border-2 border-purple-400 rounded-2xl p-3 flex items-center justify-between gap-2';
+        hatCrateCard.innerHTML =
+          '<div>' +
+            '<div class="text-sm font-extrabold text-purple-950">🎩 Mystery Hat Crate (' + ownedHatsCount + '/' + totalCollectibleHats + ' Owned)</div>' +
+            '<div class="text-[10px] text-purple-900 font-semibold">44% Common · 28% Uncommon · 15% Rare · 8.5% Epic · 3.5% Legendary · <b>1% Cosmic Crown!</b> (Duplicates refund 🌭)</div>' +
+          '</div>' +
+          '<button id="btnOpenHatCrate" class="' + hatBtnClass + '">Roll ' + HAT_CRATE_COST + '🌭</button>';
+        grid.appendChild(hatCrateCard);
+        hatCrateCard.querySelector('#btnOpenHatCrate').addEventListener('click', () => { sfx.unlock(); rollHatCrate(); });
+
         for (const h of HATS) {
-          const unlocked = bonesTotal >= h.cost;
+          const unlocked = Boolean(h.free) || saveData.unlockedHats.includes(h.id);
           const equipped = saveData.equippedHat === h.id;
+          const meta = HAT_RARITY_META[h.rarity] || HAT_RARITY_META.common;
           const card = document.createElement('button');
-          card.className = 'rounded-2xl border-2 p-3 text-center flex flex-col items-center gap-1 ' + (equipped ? 'border-purple-600 bg-purple-50' : (unlocked ? 'border-slate-200 bg-slate-50 hover:bg-slate-100' : 'border-slate-300/60 bg-slate-400/35 opacity-50 cursor-not-allowed'));
+          card.className = 'rounded-2xl border-2 p-2.5 text-center flex flex-col items-center gap-1 ' + (equipped ? 'border-purple-600 bg-purple-50 ring-2 ring-purple-300' : (unlocked ? 'border-slate-200 bg-slate-50 hover:bg-slate-100' : 'border-slate-300/60 bg-slate-400/35 opacity-55 cursor-not-allowed'));
           card.innerHTML =
+            (h.free ? '' : '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ' + meta.pillClass + '">' + meta.label + '</span>') +
             '<div class="text-2xl">' + h.icon + '</div>' +
-            '<div class="text-xs font-bold text-slate-900">' + h.name + '</div>' +
-            '<div class="text-[10px] font-bold ' + (unlocked ? 'text-emerald-700' : 'text-slate-600 bg-slate-400/30 px-2 py-0.5 rounded-full') + '">' + (equipped ? '✓ Wearing' : (unlocked ? 'Tap to Wear' : 'Need ' + h.cost + ' 🦴')) + '</div>';
+            '<div class="text-xs font-bold text-slate-900 leading-tight">' + h.name + '</div>' +
+            '<div class="text-[10px] font-bold ' + (unlocked ? 'text-emerald-700' : 'text-slate-600 bg-slate-400/30 px-2 py-0.5 rounded-full') + '">' + (equipped ? '✓ Wearing' : (unlocked ? 'Tap to Wear' : '🎩 Hat Crate (' + HAT_CRATE_COST + '🌭)')) + '</div>';
           card.addEventListener('click', () => {
             sfx.unlock();
             if (!unlocked) { sfx.playHurt(); return; }
@@ -11423,7 +12110,8 @@
       summary.innerHTML =
         '<div>🌭 Bank: <span class="text-amber-600">' + saveData.hotDogBank + '</span></div>' +
         '<div>🐶 Skins: <span class="text-purple-700">' + saveData.unlockedCoats.length + '/' + COATS.length + '</span></div>' +
-        '<div>🦴 Bones: <span class="text-amber-600">' + saveData.bonesFound.length + '</span></div>' +
+        '<div>🦴 Bones: <span class="text-amber-600">' + saveData.bonesFound.length + '/66</span></div>' +
+        '<div>🎩 Hats: <span class="text-fuchsia-700">' + Math.max(0, (saveData.unlockedHats || ['none']).filter(id => id !== 'none').length) + '/' + (HATS.length - 1) + '</span></div>' +
         '<div>🗺️ Zones: <span class="text-emerald-700">' + (saveData.highestUnlockedZone + 1) + '/' + TOTAL_ZONES + '</span></div>' +
         '<div class="col-span-2">♾️ Infinite Best: <span class="text-cyan-700">' + formatSurvivalTime(saveData.bestInfiniteTime || 0) + '</span></div>';
       document.getElementById('saveCodeInput').value = encodeSaveCode();
@@ -11464,17 +12152,25 @@
           if (idx17 !== -1) parsedCompleted.splice(idx17, 1);
           if (!parsedCompleted.includes(21)) parsedCompleted.push(21);
         }
+        const loadedBones = Array.isArray(parsed.bonesFound) ? parsed.bonesFound : [];
+        const loadedHats = Array.isArray(parsed.unlockedHats) && parsed.unlockedHats.length ? [...parsed.unlockedHats] : ['none'];
+        if (!loadedHats.includes('none')) loadedHats.unshift('none');
+        for (const h of HATS) {
+          if (h.legacyBones && loadedBones.length >= h.legacyBones && !loadedHats.includes(h.id)) loadedHats.push(h.id);
+        }
         saveData = {
           hotDogBank: Math.max(0, Math.floor(parsed.hotDogBank)),
           unlockedCoats: parsed.unlockedCoats.length ? parsed.unlockedCoats : ['classic'],
           equippedCoat: parsed.equippedCoat || 'classic',
-          bonesFound: Array.isArray(parsed.bonesFound) ? parsed.bonesFound : [],
+          bonesFound: loadedBones,
+          unlockedHats: loadedHats,
           equippedHat: parsed.equippedHat || 'none',
           highestUnlockedZone: Math.max(0, Math.min(TOTAL_ZONES - 1, Number(parsed.highestUnlockedZone) || 0)),
           completedZones: parsedCompleted,
           bestInfiniteTime: Math.max(0, Math.floor(Number(parsed.bestInfiniteTime) || 0)),
           migratedZones22: true
         };
+        syncBoneMilestoneSkins(saveData, false);
         persistSave();
         renderZoneMenu();
         updateBallButtonVisual();
