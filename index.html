@@ -985,7 +985,7 @@
       { id: 'yl_office', name: 'Cubicle Pup', rarity: 'rare', crateOnly: 'yellow', cost: null, yellowStyle: 'office', perkName: 'Overtime Dig', perkDesc: '4 Hearts & Auto-Digs through dirt!', body: '#d97706', head: '#b45309', belly: '#fef3c7', ear: '#78350f', swatch: 'linear-gradient(135deg,#d97706 50%,#fef3c7 50%,#dc2626 100%)' },
       { id: 'yl_monitor', name: 'Static CRT Pup', rarity: 'rare', crateOnly: 'yellow', cost: null, yellowStyle: 'monitor', cyber: true, perkName: 'Glitch Float', perkDesc: 'Free Shield & Low-Gravity leaps!', body: '#cbd5e1', head: '#94a3b8', belly: '#4ade80', ear: '#334155', swatch: 'linear-gradient(135deg,#cbd5e1 45%,#14532d 45%,#4ade80 75%,#334155 100%)' },
       { id: 'yl_corridor', name: 'Endless Hall Pup', rarity: 'epic', crateOnly: 'yellow', cost: null, yellowStyle: 'corridor', perkName: 'Infinite Hallway', perkDesc: 'Triple Jump, +14% speed & +2🌭 per KO!', body: '#a16207', head: '#713f12', belly: '#facc15', ear: '#422006', swatch: 'linear-gradient(90deg,#422006 25%,#a16207 25%,#eab308 75%,#422006 75%)' },
-      { id: 'yl_mimic', name: 'Three-Legged Mimic', rarity: 'epic', crateOnly: 'yellow', cost: null, yellowStyle: 'mimic', perkName: 'Uncanny Reach', perkDesc: '4 Hearts, Free Shield & +45% Super Stretch!', body: '#b45309', head: '#92400e', belly: '#eab308', ear: '#78350f', swatch: 'linear-gradient(135deg,#b45309 48%,#eab308 48%,#ef4444 100%)' },
+      { id: 'yl_mimic', name: 'Three-Legged Mimic', rarity: 'epic', crateOnly: 'yellow', cost: null, yellowStyle: 'mimic', perkName: 'Uncanny Reach', perkDesc: 'Looks just like the Yellow Rooms dachshund (3 back legs & 2 noses)! 4 Hearts, Free Shield & +45% Super Stretch!', body: '#c04b0a', head: '#c04b0a', belly: '#f08222', ear: '#8e3508', swatch: 'radial-gradient(circle at 72% 34%,#0f172a 11%,transparent 13%),radial-gradient(circle at 72% 62%,#0f172a 11%,transparent 13%),linear-gradient(135deg,#c04b0a 58%,#f08222 58%)' },
       { id: 'yl_liminal', name: 'Liminal King', rarity: 'legendary', crateOnly: 'yellow', cost: null, yellowStyle: 'liminal', inferno: true, perkName: 'Backrooms Ruler', perkDesc: '4 Hearts, Free Shield, Triple Jump, Flame Dash & 2x 🌭!', body: '#eab308', head: '#ca8a04', belly: '#fef9c3', ear: '#713f12', swatch: 'linear-gradient(135deg,#fef08a,#eab308,#713f12)' },
       { id: 'yl_unknown', name: 'Unknown Long-Dog', rarity: 'yellowMythic', crateOnly: 'yellow', cost: null, yellowStyle: 'unknown', perkName: 'YELLOW ROOMS CAMOUFLAGE!', perkDesc: '1% Yellow Mythic! Looks like the Yellow Rooms! 4 Hearts, Triple Jump, +25% Speed & Camouflage invisible to enemies for 15s (Shift, 10s CD)!', body: '#eab308', head: '#ca8a04', belly: '#a16207', ear: '#854d0e', swatch: 'repeating-linear-gradient(90deg,#eab308,#eab308 6px,#ca8a04 6px,#ca8a04 11px,#fef9c3 11px,#fef9c3 13px)' },
 
@@ -12497,13 +12497,24 @@
           ctx.stroke();
         }
 
-        // Seamless foreground paw
+        // Seamless foreground paw (Three-Legged Mimic shows an extra third hind paw!)
         ctx.fillStyle = coat.lhStyle === 'blackBrown' ? '#b45309' : bodyColor;
         ctx.strokeStyle = INK; ctx.lineWidth = 1.65;
-        ctx.beginPath();
-        ctx.moveTo(-9, -12); ctx.lineTo(-9, -2.5);
-        ctx.quadraticCurveTo(-9, 0.5, -5, 0.5); ctx.quadraticCurveTo(-1, 0.5, -1, -2.5);
-        ctx.lineTo(-1, -12); ctx.fill(); ctx.stroke();
+        if (coat.yellowStyle === 'mimic') {
+          ctx.beginPath();
+          ctx.moveTo(-10.5, -12); ctx.lineTo(-10.5, -2.5);
+          ctx.quadraticCurveTo(-10.5, 0.5, -7, 0.5); ctx.quadraticCurveTo(-3.5, 0.5, -3.5, -2.5);
+          ctx.lineTo(-3.5, -12); ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-3.2, -12); ctx.lineTo(-3.2, -2.5);
+          ctx.quadraticCurveTo(-3.2, 0.5, 0.3, 0.5); ctx.quadraticCurveTo(3.8, 0.5, 3.8, -2.5);
+          ctx.lineTo(3.8, -12); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-9, -12); ctx.lineTo(-9, -2.5);
+          ctx.quadraticCurveTo(-9, 0.5, -5, 0.5); ctx.quadraticCurveTo(-1, 0.5, -1, -2.5);
+          ctx.lineTo(-1, -12); ctx.fill(); ctx.stroke();
+        }
         // Cute begging paw
         drawRoundedRect(6, -30, 9, 5.2, 2.6); ctx.stroke();
 
@@ -12516,10 +12527,19 @@
         ctx.fillStyle = '#facc15';
         ctx.beginPath(); ctx.arc(9.5, -30, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // Plump glossy nose, curved smile, big white oval eye & petite color-matched eyebrow!
-        ctx.fillStyle = coat.themeStyle === 'clown' ? '#ef4444' : FEATURE_INK;
-        ctx.beginPath(); ctx.ellipse(20.8, -44.2, coat.themeStyle === 'clown' ? 3.5 : 3.05, 2.45, 0.12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(20, -45.2, 1.05, 0.65, -0.2, 0, Math.PI * 2); ctx.fill();
+        // Plump glossy nose (or TWO noses for Three-Legged Mimic!), curved smile, big white oval eye & petite color-matched eyebrow!
+        if (coat.yellowStyle === 'mimic') {
+          ctx.fillStyle = FEATURE_INK;
+          ctx.beginPath(); ctx.ellipse(20.8, -46.0, 2.85, 2.15, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(20.6, -41.4, 2.85, 2.15, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(19.9, -46.8, 0.9, 0.55, -0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(19.7, -42.2, 0.9, 0.55, -0.2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = coat.themeStyle === 'clown' ? '#ef4444' : FEATURE_INK;
+          ctx.beginPath(); ctx.ellipse(20.8, -44.2, coat.themeStyle === 'clown' ? 3.5 : 3.05, 2.45, 0.12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(20, -45.2, 1.05, 0.65, -0.2, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(13.2, -41.5, 4.4, 0.45, 2.05); ctx.stroke();
         if (coat.spaceStyle === 'alien') {
@@ -12747,7 +12767,7 @@
 
         // 2. Darker shaded background legs (pivoted cleanly inside the body!)
         const backLegCol = coat.lhStyle === 'blackBrown' ? '#92400e' : coat.ear;
-        drawPivotedLeg(rearX + 12.2, backFarAng, backFarLen, backLegCol, false);
+        drawPivotedLeg(coat.yellowStyle === 'mimic' ? (rearX + 14.5) : (rearX + 12.2), backFarAng, backFarLen, backLegCol, false);
         drawPivotedLeg(headX - 8.2, frontFarAng, frontFarLen, backLegCol, false);
 
         // Back-props (flames, wings, dino plates, mars solar panel, fries poking out top, map-reward capes)
@@ -12949,8 +12969,8 @@
             ctx.fillStyle = '#a16207'; ctx.fillRect(-10, bodyY + 4, bodyLen - 18, hBody - 8);
             ctx.fillStyle = '#facc15'; ctx.fillRect(-5, bodyY + 6, Math.max(8, bodyLen - 28), hBody - 12);
           } else if (coat.yellowStyle === 'mimic') {
-            ctx.fillStyle = '#eab308'; ctx.fillRect(-13, bodyY + hBody - 5, bodyLen - 9, 5);
-            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-4, bodyY + 6, 2.2, 0, Math.PI * 2); ctx.arc(4, bodyY + 6, 2.2, 0, Math.PI * 2); ctx.fill();
+            // Exact match to the Yellow Rooms enemy dachshund's clean Classic Red coat & warm belly!
+            ctx.fillStyle = coat.belly; ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 5);
           } else if (coat.yellowStyle === 'liminal') {
             ctx.fillStyle = '#ca8a04';
             for (let lx = -15; lx < endX; lx += 7) ctx.fillRect(lx, bodyY, 3, hBody);
@@ -13070,9 +13090,14 @@
           ctx.closePath(); ctx.fill(); ctx.stroke();
         }
 
-        // 4. Seamless Foreground Stubby Legs (hip-anchored inside the rump & chest!)
+        // 4. Seamless Foreground Stubby Legs (Three-Legged Mimic has TWO foreground back legs + 1 background = 3 back legs, just like the Yellow Rooms dachshund!)
         const frontLegCol = coat.lhStyle === 'blackBrown' ? '#b45309' : bodyColor;
-        drawPivotedLeg(rearX + 9.2, backNearAng, backNearLen, frontLegCol, true);
+        if (coat.yellowStyle === 'mimic') {
+          drawPivotedLeg(rearX + 5.8, backNearAng, backNearLen, frontLegCol, true);
+          drawPivotedLeg(rearX + 12.2, -backNearAng * 0.82, backNearLen, frontLegCol, true);
+        } else {
+          drawPivotedLeg(rearX + 9.2, backNearAng, backNearLen, frontLegCol, true);
+        }
         drawPivotedLeg(headX - 11.2, frontNearAng, frontNearLen, frontLegCol, true);
 
         // 5. Diagonal Curved Red Collar + Hanging Round Gold Medallion Tag!
@@ -13090,11 +13115,20 @@
         ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 1.25;
         drawRoundedRect(headX - 1, bodyY + 11.6, 3, 3.8, 1.4); ctx.stroke();
 
-        // 6. Plump Glossy Nose + Curved Cartoon Smile!
-        ctx.fillStyle = coat.themeStyle === 'clown' ? '#ef4444' : FEATURE_INK;
-        ctx.beginPath(); ctx.ellipse(headX + 19.6, headY - 0.8, coat.themeStyle === 'clown' ? 3.6 : 3.15, 2.45, 0.14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.ellipse(headX + 18.6, headY - 1.8, 1.05, 0.68, -0.25, 0, Math.PI * 2); ctx.fill();
+        // 6. Plump Glossy Nose (or TWO plump glossy noses for Three-Legged Mimic!) + Curved Cartoon Smile!
+        if (coat.yellowStyle === 'mimic') {
+          ctx.fillStyle = FEATURE_INK;
+          ctx.beginPath(); ctx.ellipse(headX + 19.8, headY - 2.2, 2.85, 2.15, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(headX + 19.6, headY + 2.5, 2.85, 2.15, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(headX + 18.9, headY - 3.0, 0.9, 0.55, -0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(headX + 18.7, headY + 1.7, 0.9, 0.55, -0.2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = coat.themeStyle === 'clown' ? '#ef4444' : FEATURE_INK;
+          ctx.beginPath(); ctx.ellipse(headX + 19.6, headY - 0.8, coat.themeStyle === 'clown' ? 3.6 : 3.15, 2.45, 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(headX + 18.6, headY - 1.8, 1.05, 0.68, -0.25, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(headX + 11.5, headY + 2.2, 4.7, 0.55, 2.05); ctx.stroke();
 
