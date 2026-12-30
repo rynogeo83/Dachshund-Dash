@@ -1352,6 +1352,11 @@
       let houseStartX = null;
       let courtyardStartX = null;
       let courtyardEndX = null;
+      let fountainZone = null;
+      let ferrisWheel = null;
+      let volcanoPeak = null;
+      const interiorSections = [];
+      const lavaGeysers = [];
       let spawn = { x: 70, y: 310 };
       let goal = { x: 4000, y: 318 };
       let width = 4200;
@@ -1522,38 +1527,49 @@
         addPower('shield', 1645, 335);
         addEnemy('ball', 1775, 370, 1575, 1920, -1);
 
+        // PART 1B: EXTENDED SUNNY PARK & GRAND FOUNTAIN PLAZA!
+        addGround(2030, 370, 920, 'courtyardFloor');
+        fountainZone = { startX: 2030, endX: 2950, centerX: 2490 };
+        addProp(2050, 370, 62, 34, 'parkBench');
+        addDogs(2145, 335, 3);
+        addLedge(2255, 290, 125, 'wood');
+        addLedge(2425, 220, 130, 'wood');
+        addDogArc(2490, 165, 5, 170);
+        addLedge(2600, 290, 125, 'wood');
+        addEnemy('goose', 2740, 370, 2560, 2910, -1);
+
         // PART 2: TWO-STORY LIVING ROOM INTERIOR (cozy wooden porch entrance at houseStartX — no floating door!)
-        houseStartX = 2050;
-        addGround(1985, 370, 72, 'wood'); // Front porch & welcome steps connecting smoothly into the front door!
-        addGround(2050, 370, 1460, 'carpet');
-        addProp(2095, 370, 56, 34, 'ottoman');
-        addDogs(2135, 335, 3);
-        addLedge(2220, 275, 200, 'shelf');
-        addCrawl(2320, 370, 200, 'couch', 72);
-        addLedge(2495, 205, 220, 'shelf');
-        addBone(1, 2605, 165);
-        addLedge(2795, 155, 195, 'shelf');
-        addDogs(2840, 120, 3);
-        addCrawl(2880, 370, 205, 'couch', 72);
-        addEnemy('roomba', 2680, 370, 2545, 2860, 1);
-        addEnemy('roomba', 3240, 370, 3115, 3470, -1);
+        houseStartX = 3070;
+        addGround(3005, 370, 72, 'wood'); // Front porch & welcome steps connecting smoothly into the front door!
+        addGround(3070, 370, 1460, 'carpet');
+        addProp(3115, 370, 56, 34, 'ottoman');
+        addDogs(3155, 335, 3);
+        addLedge(3240, 275, 200, 'shelf');
+        addCrawl(3340, 370, 200, 'couch', 72);
+        addLedge(3515, 205, 220, 'shelf');
+        addBone(1, 3625, 165);
+        addLedge(3815, 155, 195, 'shelf');
+        addDogs(3860, 120, 3);
+        addCrawl(3900, 370, 205, 'couch', 72);
+        addEnemy('roomba', 3700, 370, 3565, 3880, 1);
+        addEnemy('roomba', 4260, 370, 4135, 4490, -1);
 
         // Living Room Loft Staircase & Cozy Hearthside Finale (continuous home floor with playful upper shelves!)
-        addLedge(3520, 295, 175, 'shelf');
-        addLedge(3765, 225, 185, 'shelf');
-        addPower('pepper', 3858, 190);
-        addGround(3595, 370, 1505, 'carpet');
-        addProp(3770, 370, 56, 38, 'tvConsole');
-        addDogs(3675, 335, 3);
-        addEnemy('roomba', 3960, 370, 3845, 4120, 1);
-        addCrawl(4210, 370, 195, 'couch', 72);
-        addLedge(4245, 235, 195, 'shelf');
-        addLedge(4510, 170, 175, 'shelf');
-        addBone(2, 4598, 130);
-        addEnemy('roomba', 4620, 370, 4430, 4920, -1);
-        addEnemy('ball', 4810, 370, 4460, 4960, 1);
-        goal = { x: 4995, y: 318 };
-        width = 5110;
+        addLedge(4540, 295, 175, 'shelf');
+        addLedge(4785, 225, 185, 'shelf');
+        addPower('pepper', 4878, 190);
+        addGround(4615, 370, 1505, 'carpet');
+        addProp(4790, 370, 56, 38, 'tvConsole');
+        addDogs(4695, 335, 3);
+        addEnemy('roomba', 4980, 370, 4865, 5140, 1);
+        addCrawl(5230, 370, 195, 'couch', 72);
+        addLedge(5265, 235, 195, 'shelf');
+        addLedge(5530, 170, 175, 'shelf');
+        addBone(2, 5618, 130);
+        addEnemy('roomba', 5640, 370, 5450, 5940, -1);
+        addEnemy('ball', 5830, 370, 5480, 5980, 1);
+        goal = { x: 6015, y: 318 };
+        width = 6130;
 
       } else if (index === 3) {
         // ZONE 4: BEACH BOARDWALK — Sandy Dunes, Tiki Surf Piers, Tidepool Dig Trench & Grand Pier!
@@ -1630,8 +1646,8 @@
         });
         addEnemy('seagull', 1240, 250, 820, 1740, 1);
 
-        // Neon Midway Prize-Booth Plaza
-        addGround(2020, 370, 1280, 'stage');
+        // Neon Midway Prize-Booth Plaza → GIANT INTERACTIVE FERRIS WHEEL TRANSPORT!
+        addGround(2020, 370, 1400, 'stage');
         addProp(2030, 370, 54, 38, 'carnivalStand');
         addCrawl(2160, 370, 185, 'tent');
         addLedge(2210, 235, 220, 'stage');
@@ -1642,22 +1658,30 @@
         addEnemy('ball', 2560, 370, 2365, 2765, 1);
         addEnemy('cart', 3120, 370, 2995, 3280, -1);
 
-        // Ferris Wheel High-Wire & Big-Top Finish!
-        addGround(3415, 305, 340, 'stage');
-        addProp(3465, 305, 58, 40, 'circusDrum');
-        addPower('pepper', 3585, 270);
-        addLedge(3865, 230, 175, 'stage');
-        addLedge(4145, 175, 175, 'stage');
-        addBone(2, 4232, 135);
-        addEnemy('seagull', 4020, 240, 3680, 4340, -1);
+        // INTERACTIVE STARLIGHT FERRIS WHEEL! (Hop in at 3365 to soar across to Half 2 at 3765!)
+        ferrisWheel = { boardX: 3365, exitX: 3775, cx: 3570, cy: 218, r: 146 };
+        // Glorious curved hotdog arc right along the top of the Ferris Wheel!
+        for (let fi = 0; fi < 7; fi++) {
+          const ang = Math.PI * (1.08 + fi * 0.14);
+          hotDogs.push({ x: Math.round(3570 + Math.cos(ang) * 146), y: Math.round(218 + Math.sin(ang) * 146) });
+        }
 
-        addGround(4430, 370, 740, 'stage');
-        addProp(4438, 370, 50, 38, 'carnivalStand');
-        addCrawl(4560, 370, 175, 'tent');
-        addEnemy('cart', 4890, 370, 4755, 5040, -1);
-        addEnemy('ball', 4980, 370, 4760, 5060, 1);
-        goal = { x: 5065, y: 318 };
-        width = 5180;
+        // HALF 2: Ferris Wheel Exit Deck, High-Wire & Big-Top Finish!
+        addGround(3725, 370, 440, 'stage');
+        addProp(3865, 370, 58, 40, 'circusDrum');
+        addPower('pepper', 3995, 335);
+        addLedge(4275, 250, 175, 'stage');
+        addLedge(4555, 185, 175, 'stage');
+        addBone(2, 4642, 145);
+        addEnemy('seagull', 4430, 250, 4090, 4750, -1);
+
+        addGround(4840, 370, 740, 'stage');
+        addProp(4848, 370, 50, 38, 'carnivalStand');
+        addCrawl(4970, 370, 175, 'tent');
+        addEnemy('cart', 5300, 370, 5165, 5450, -1);
+        addEnemy('ball', 5390, 370, 5170, 5470, 1);
+        goal = { x: 5475, y: 318 };
+        width = 5590;
 
       } else if (index === 5) {
         // ZONE 6: SNOWY MOUNTAIN LODGE — Cabin Porch, Gondola Ascent, Ice-Cave Dig & Twin Ski-Jumps!
@@ -1686,28 +1710,33 @@
         addDig(2150, 215);
         addEnemy('snowman', 2360, 215, 2220, 2515, -1);
 
-        // Twin Alpine Ski-Jump Chutes!
+        // Twin Alpine Ski-Jump Chutes → COZY SNOW LODGE INTERIOR SECTION!
         addLedge(2650, 185, 175, 'snow');
         addLedge(2935, 150, 185, 'snow');
         addBone(1, 3028, 110);
-        addGround(3235, 245, 440, 'snow');
-        addPower('pepper', 3315, 210);
-        addEnemy('ball', 3490, 245, 3260, 3655, 1);
 
-        addGround(3790, 315, 460, 'snow');
-        addPuddle(3900, 315, 100);
-        addLedge(3940, 210, 175, 'snow');
-        addBone(2, 4028, 170);
+        // SMALL COZY SNOW LODGE INTERIOR IN THE MIDDLE OF ZONE 6!
+        interiorSections.push({ kind: 'snowLodge', startX: 3260, endX: 4235, label: '🏔️ SNOW LODGE' });
+        addGround(3210, 345, 1080, 'wood');
+        addProp(3290, 345, 56, 36, 'logPile');
+        addPower('pepper', 3395, 310);
+        addLedge(3465, 245, 185, 'wood');
+        addDogs(3505, 210, 3);
+        addLedge(3750, 185, 190, 'wood');
+        addBone(2, 3845, 145);
+        addLedge(4020, 250, 165, 'wood');
+        addEnemy('ball', 3690, 345, 3460, 3960, 1);
+        addEnemy('snowman', 4085, 345, 3940, 4220, -1);
 
-        // Warm Mountain Lodge Valley Finale
-        addGround(4365, 375, 860, 'snow');
-        addProp(4375, 375, 56, 36, 'logPile');
-        addCrawl(4510, 375, 180, 'wood');
-        addDig(4775, 375);
-        addEnemy('goose', 4940, 375, 4845, 5100, -1);
-        addEnemy('snowman', 5040, 375, 4850, 5110, 1);
-        goal = { x: 5120, y: 323 };
-        width = 5235;
+        // Warm Mountain Lodge Valley Finale (exiting the Snow Lodge back into the snowy mountains!)
+        addGround(4395, 375, 860, 'snow');
+        addProp(4405, 375, 56, 36, 'logPile');
+        addCrawl(4540, 375, 180, 'wood');
+        addDig(4805, 375);
+        addEnemy('goose', 4970, 375, 4875, 5130, -1);
+        addEnemy('snowman', 5070, 375, 4880, 5140, 1);
+        goal = { x: 5150, y: 323 };
+        width = 5265;
 
       } else if (index === 6) {
         // ZONE 7: SUNSET CITY ROOFTOPS — Water-Tower Ascent, Crane Skybridge & Penthouse Parkour!
@@ -1837,7 +1866,8 @@
         addEnemy('crab', 2360, 375, 2255, 2755, -1);
         addEnemy('mole', 2620, 375, 2270, 2755, 1);
 
-        // Grand Stepped Aztec Sun-Altar!
+        // HALF 2: ENTER THE ANCIENT JUNGLE TEMPLE INTERIOR! (Torch-lit Mayan stone chambers all the way to the finish!)
+        interiorSections.push({ kind: 'jungleTemple', startX: 2900, endX: Infinity, label: '🏛️ ANCIENT TEMPLE' });
         addGround(2900, 375, 1240, 'temple');
         addGround(3045, 325, 950, 'temple');
         addGround(3195, 275, 650, 'temple');
@@ -1989,23 +2019,33 @@
         addEnemy('tiki', 2690, 375, 2630, 3080, -1);
         addEnemy('bat', 2580, 295, 2080, 3020, 1);
 
-        // Erupting Caldera Rim & Obsidian Finish
-        addGround(3235, 300, 350, 'volcanoRock');
-        addProp(3275, 300, 54, 42, 'basaltPillar');
-        addPower('pepper', 3410, 265);
-        addGround(3705, 250, 360, 'volcanoRock');
-        addDogs(3800, 196, 3, 40, true);
-        addEnemy('crab', 3890, 250, 3730, 4045, -1);
-        addGround(4185, 315, 340, 'volcanoRock');
-        addLedge(4270, 210, 165, 'volcanoRock');
-        addBone(2, 4352, 170);
-        addGround(4645, 370, 720, 'volcanoRock');
-        addDig(4765, 370);
-        addPuddle(4885, 370, 100);
-        addEnemy('tiki', 5065, 370, 5005, 5215, -1);
-        addEnemy('crab', 5150, 370, 5010, 5230, 1);
-        goal = { x: 5255, y: 318 };
-        width = 5370;
+        // VOLCANO SUMMIT CLIMB & ERUPTING LAVA CRATER GAP (Halfway Through Zone 13!)
+        volcanoPeak = { startX: 3180, endX: 4680, craterX: 3930, craterW: 148, rimY: 195 };
+        // Rising Left Volcano Slope
+        addGround(3210, 325, 220, 'volcanoRock');
+        addDogs(3265, 290, 3);
+        addGround(3485, 260, 225, 'volcanoRock');
+        addPower('pepper', 3595, 225);
+        // Left Volcano Crater Rim
+        addGround(3765, 195, 165, 'volcanoRock');
+        // ERUPTING LAVA CRATER GAP (3930..4078) — Time your leap over the spewing lava plume!
+        lavaGeysers.push({ x: 3944, w: 120, rimY: 195, phaseOffset: 0 });
+        addDogArc(4004, 118, 5, 145);
+        // Right Volcano Crater Rim & Descending Slope
+        addGround(4078, 195, 210, 'volcanoRock');
+        addBone(2, 4185, 145);
+        addEnemy('crab', 4180, 195, 4095, 4270, -1);
+        addGround(4345, 275, 240, 'volcanoRock');
+        addProp(4475, 275, 54, 40, 'basaltPillar');
+
+        // Obsidian Lava Basin Finale
+        addGround(4695, 370, 720, 'volcanoRock');
+        addDig(4815, 370);
+        addPuddle(4935, 370, 100);
+        addEnemy('tiki', 5115, 370, 5055, 5265, -1);
+        addEnemy('crab', 5200, 370, 5060, 5280, 1);
+        goal = { x: 5305, y: 318 };
+        width = 5420;
 
       } else if (index === 14) {
         // ZONE 15: WHISPERING PINE FOREST — Ranger Lookout, Redwood Tunnel, Waterfall Steps & Grizzly Ridge!
@@ -2034,8 +2074,9 @@
         addBone(1, 2548, 135);
         addLedge(2755, 255, 180, 'wood');
 
-        // Grizzly Bear Clearing & Sunlit Pine Ridge
-        addGround(3050, 375, 1180, 'forestMoss');
+        // RUSTIC WOODLAND CABIN INTERIOR IN THE MIDDLE OF ZONE 15!
+        interiorSections.push({ kind: 'forestCabin', startX: 3080, endX: 4200, label: '🪵 PINE CABIN' });
+        addGround(3050, 375, 1180, 'wood');
         addProp(3085, 375, 54, 38, 'treeStump');
         addDig(3185, 375);
         addPower('pepper', 3300, 340);
@@ -2123,29 +2164,34 @@
         addEnemy('evilDachshund', 1680, 375, 1485, 2245, -1);
         addEnemy('evilDachshund', 1290, 260, 1045, 1615, 1);
 
-        // Suspended Drop-Ceiling Air-Duct Shafts!
-        addLedge(2395, 315, 180, 'yellowWall');
-        addDogs(2435, 261, 3, 40, true);
-        addLedge(2690, 250, 190, 'yellowWall');
-        addLedge(2995, 190, 190, 'yellowWall');
-        addBone(1, 3090, 150);
-        addEnemy('evilDachshund', 2780, 250, 2705, 2865, -1);
+        // BROKEN-UP / SHATTERED LIMINAL SECTION IN THE MIDDLE OF ZONE 17!
+        interiorSections.push({ kind: 'brokenYellow', startX: 2350, endX: 3560, label: '⚠️ CORRUPTED HALL' });
+        addLedge(2385, 330, 145, 'yellowWall');
+        addDogs(2415, 295, 3);
+        addGround(2620, 375, 165, 'yellowCarpet');
+        addProp(2675, 375, 42, 40, 'fileCabinet');
+        addLedge(2865, 295, 155, 'yellowWall');
+        addEnemy('evilDachshund', 2935, 295, 2875, 3005, -1);
+        addLedge(3105, 220, 165, 'yellowWall');
+        addBone(1, 3188, 180);
+        addGround(3325, 355, 175, 'yellowCarpet');
+        addDogs(3365, 318, 3);
 
         // Twin-Tier Endless Hallway Showdown
-        addGround(3305, 375, 1920, 'yellowCarpet');
-        addProp(3320, 375, 42, 42, 'fileCabinet');
-        addPower('pepper', 3395, 340);
-        addProp(3415, 375, 58, 36, 'officeDesk');
-        addCrawl(3550, 375, 200, 'yellowWall', 80);
-        addLedge(3520, 240, 340, 'yellowWall');
-        addLedge(3990, 185, 260, 'yellowWall');
-        addBone(2, 4120, 145);
-        addCrawl(4350, 375, 195, 'yellowWall', 76);
-        addEnemy('evilDachshund', 3960, 375, 3775, 4325, -1);
-        addEnemy('evilDachshund', 4740, 375, 4570, 5060, -1);
-        addEnemy('evilDachshund', 4940, 375, 4620, 5100, 1);
-        goal = { x: 5120, y: 323 };
-        width = 5235;
+        addGround(3595, 375, 1920, 'yellowCarpet');
+        addProp(3610, 375, 42, 42, 'fileCabinet');
+        addPower('pepper', 3685, 340);
+        addProp(3705, 375, 58, 36, 'officeDesk');
+        addCrawl(3840, 375, 200, 'yellowWall', 80);
+        addLedge(3810, 240, 340, 'yellowWall');
+        addLedge(4280, 185, 260, 'yellowWall');
+        addBone(2, 4410, 145);
+        addCrawl(4640, 375, 195, 'yellowWall', 76);
+        addEnemy('evilDachshund', 4250, 375, 4065, 4615, -1);
+        addEnemy('evilDachshund', 5030, 375, 4860, 5350, -1);
+        addEnemy('evilDachshund', 5230, 375, 4910, 5390, 1);
+        goal = { x: 5410, y: 323 };
+        width = 5525;
 
       } else if (index === 17) {
         // ZONE 18: PREHISTORIC PLAINS — Tar-Pit Rocks, Brontosaurus Ribcage Tunnel & Jurassic Crater Cliffs!
@@ -2371,7 +2417,7 @@
         16: { ground: 'yellowCarpet',  ledge: 'yellowWall',   crawl: 'yellowWall',   prop1: 'officeDesk',     prop2: 'fileCabinet',    style: 'labyrinth',  dig: false },
         17: { ground: 'dinoPlains',    ledge: 'dinoStone',    crawl: 'dinoRibs',     prop1: 'dinoNest',       prop2: 'dinoNest',       style: 'canyonHop',  dig: true  },
         18: { ground: 'hotelCarpet',   ledge: 'hotelBalcony', crawl: 'luggageCart',  prop1: 'luggageStack',   prop2: 'luggageStack',   style: 'labyrinth',  dig: false },
-        19: { ground: 'spookyTurf',    ledge: 'hauntedWood',  crawl: 'ironGate',     prop1: 'cauldron',       prop2: 'tombstone',      style: 'splitDeck',  dig: true  },
+        19: { ground: 'hauntedWood',   ledge: 'hauntedWood',  crawl: 'ironGate',     prop1: 'cauldron',       prop2: 'tombstone',      style: 'labyrinth',  dig: false, continuous: true, hauntedFinale: true },
         20: { ground: 'festivalDeck',  ledge: 'neonStage',    crawl: 'fireworkArch', prop1: 'fireworkCrate',  prop2: 'fireworkCrate',  style: 'towerClimb', dig: false }
       };
 
@@ -2382,6 +2428,9 @@
         const e1 = m.enemies[1] || e0;
         const e2 = m.enemies[2] || e0;
         const ex = cfg.continuous ? (width - 15) : (width + 90);
+        if (cfg.hauntedFinale) {
+          interiorSections.push({ kind: 'hauntedHouse', startX: ex + 20, endX: Infinity, label: '👻 HAUNTED HOUSE' });
+        }
         if (!cfg.continuous) {
           addDogArc(width + 40, baseY - 84, 3, 76);
         }
@@ -2520,7 +2569,9 @@
       }
 
       return {
-        ...m, width, houseStartX, courtyardStartX, courtyardEndX, spawn, goal,
+        ...m, width, houseStartX, courtyardStartX, courtyardEndX,
+        fountainZone, ferrisWheel, volcanoPeak, interiorSections, lavaGeysers,
+        spawn, goal,
         platforms, dirtBlocks, puddles, enemies, hotDogs, bones, powerUps
       };
     }
@@ -2641,6 +2692,8 @@
       player.salsaCooldown = 0;
       player.camoTimer = 0;
       player.camoCooldown = 0;
+      player.ferrisRide = null;
+      player.ferrisCooldown = 0;
     }
 
     const keys = {
@@ -2664,8 +2717,19 @@
       fwCharges: 3, fwCooldown: 0,
       dinoGrowTimer: 0, dinoGrowCooldown: 0,
       salsaCharges: 3, salsaCooldown: 0,
-      camoTimer: 0, camoCooldown: 0
+      camoTimer: 0, camoCooldown: 0,
+      ferrisRide: null, ferrisCooldown: 0
     };
+
+    function getLavaGeyserState(g) {
+      const cycle = 4.3;
+      const t = (timeElapsed + (g.phaseOffset || 0)) % cycle;
+      if (t < 2.3) return { mode: 'calm', height: 0, t };
+      if (t < 3.05) return { mode: 'warn', height: 0, warnFrac: (t - 2.3) / 0.75, t };
+      const eT = (t - 3.05) / 1.25;
+      const env = Math.sin(eT * Math.PI);
+      return { mode: 'erupt', height: Math.max(0, env * 165), env, t };
+    }
 
     function addShake(intensity, duration) {
       shakeIntensity = Math.max(shakeIntensity, intensity);
@@ -4044,6 +4108,71 @@
 
       const inUfo = player.ufoTimer > 0;
       const isDinoGiant = player.dinoGrowTimer > 0;
+
+      // Zone 5 Starlight Carnival: Interactive Ferris Wheel Transport Ride!
+      if (zone.ferrisWheel) {
+        const fw = zone.ferrisWheel;
+        if (player.ferrisCooldown > 0) player.ferrisCooldown = Math.max(0, player.ferrisCooldown - dt);
+        if (player.ferrisRide) {
+          player.ferrisRide.angle += 1.38 * dt;
+          const ang = Math.min(player.ferrisRide.endAngle, player.ferrisRide.angle);
+          player.x = fw.cx + Math.cos(ang) * fw.r - player.w / 2;
+          player.y = fw.cy + Math.sin(ang) * fw.r - player.h + 4;
+          player.vx = 0;
+          player.vy = 0;
+          player.facing = 1;
+          player.onGround = true;
+          keys.jumpJustPressed = false;
+          keys.dashJustPressed = false;
+
+          // Collect hotdogs soaring right over the top of the Ferris wheel!
+          const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'celestialPup', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry', 'yl_liminal', 'bn_celestial', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 2 : 1;
+          for (const h of zone.hotDogs) {
+            if (!h.collected && rectOverlap(player, { x: h.x - 18, y: h.y - 18, w: 36, h: 36 })) {
+              h.collected = true;
+              player.hotDogs += dogVal;
+              saveData.hotDogBank += dogVal;
+              persistSave();
+              sfx.playHotDog();
+              spawnParticles(h.x, h.y, '#fbbf24', 8, 100, 3.5);
+              spawnPopup(h.x, h.y - 10, '+' + dogVal + '🌭', '#fde047');
+            }
+          }
+          if (Math.random() < 8 * dt) {
+            spawnParticles(player.x + player.w / 2, player.y + player.h, '#fde047', 1, 45, 2.5);
+          }
+
+          if (player.ferrisRide.angle >= player.ferrisRide.endAngle) {
+            player.ferrisRide = null;
+            player.ferrisCooldown = 2.5;
+            player.x = fw.exitX;
+            player.y = 330;
+            player.vx = 110;
+            player.vy = -135;
+            player.invulnTimer = Math.max(player.invulnTimer, 0.9);
+            sfx.playWin();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 16, 150, 4);
+            spawnPopup(player.x + player.w / 2, player.y - 16, '🎡 HALF 2 ARRIVAL!', '#38bdf8');
+          }
+
+          const targetCamX = Math.max(0, Math.min(zone.width - viewWidth, player.x - viewWidth * 0.44));
+          cameraX += (targetCamX - cameraX) * Math.min(1, 8 * dt);
+          updateHUD();
+          return;
+        } else if (player.ferrisCooldown <= 0 && !inUfo) {
+          const pcxTmp = player.x + player.w / 2;
+          if (pcxTmp >= fw.boardX - 42 && pcxTmp <= fw.boardX + 70 && player.y + player.h >= 245 && player.y + player.h <= 395) {
+            player.ferrisRide = { angle: Math.PI * 0.78, endAngle: Math.PI * 2.22 };
+            player.crawling = false; player.standing = false; player.stretching = false;
+            player.dashTimer = 0; player.fireworkDash = false;
+            setPlayerPose(44, 30);
+            sfx.playPowerUp(); sfx.playPop();
+            spawnParticles(fw.boardX, 330, '#fde047', 16, 155, 4);
+            spawnPopup(fw.boardX, 300, '🎡 FERRIS WHEEL RIDE!', '#fde047');
+            return;
+          }
+        }
+      }
       const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo && !isDinoGiant && player.standCooldown <= 0;
       if (!inUfo && !isDinoGiant) {
         if (keys.down && !player.ridingBall) {
@@ -4319,6 +4448,26 @@
       if (player.y > LOGICAL_HEIGHT + 70) {
         damagePlayer(true);
         return;
+      }
+
+      // Zone 13 Volcano Erupting Lava Crater Geysers!
+      if (zone.lavaGeysers && zone.lavaGeysers.length) {
+        for (const g of zone.lavaGeysers) {
+          const st = getLavaGeyserState(g);
+          if (st.mode === 'warn' && Math.random() < 12 * dt) {
+            spawnParticles(g.x + Math.random() * g.w, g.rimY + 8, '#f97316', 1, 95, 3.2);
+          } else if (st.mode === 'erupt') {
+            if (Math.random() < 18 * dt) {
+              spawnParticles(g.x + Math.random() * g.w, g.rimY - st.height * Math.random(), Math.random() < 0.5 ? '#fde047' : '#ef4444', 1, 130, 3.8);
+            }
+            if (st.height > 26) {
+              const gBox = { x: g.x + 14, y: g.rimY - st.height + 12, w: g.w - 28, h: st.height + 64 };
+              if (rectOverlap(player, gBox)) {
+                damagePlayer(false);
+              }
+            }
+          }
+        }
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
@@ -7703,6 +7852,384 @@
               drawRoundedRect(edgeX - 38, 188, 76, 20, 5); ctx.stroke();
               ctx.fillStyle = '#451a03'; ctx.font = 'bold 9.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
               ctx.fillText(label, edgeX, 201);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // =====================================================================
+      //  SPECIAL SET-PIECE BACKDROPS (Zones 3, 6, 9, 13, 15, 17 & 20!)
+      // =====================================================================
+
+      // 1. ZONE 3: GRAND PARK FOUNTAIN PLAZA (Tiered Stone Fountain, Arching Water Sprays & Rose Hedges!)
+      if (zone.fountainZone) {
+        const fz = zone.fountainZone;
+        const fLeft = fz.startX - cameraX;
+        const fRight = fz.endX - cameraX;
+        const fMid = fz.centerX - cameraX;
+        if (fRight > -60 && fLeft < viewWidth + 60) {
+          ctx.save();
+          // Decorative stone balustrade wall & trimmed flowering hedges behind the fountain plaza
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(Math.max(0, fLeft), 312, Math.min(viewWidth, fRight) - Math.max(0, fLeft), 58);
+          ctx.fillStyle = '#22c55e';
+          for (let hx = fLeft + 18; hx < fRight - 14; hx += 42) {
+            if (hx < -40 || hx > viewWidth + 40) continue;
+            ctx.beginPath(); ctx.arc(hx, 314, 24, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(hx - 6, 306, 3.2, 0, Math.PI * 2); ctx.arc(hx + 8, 309, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#22c55e';
+          }
+          // Stone plaza columns & Victorian lamps at both ends of the Fountain Plaza
+          for (const px of [fLeft + 26, fRight - 26]) {
+            if (px < -40 || px > viewWidth + 40) continue;
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+            ctx.fillRect(px - 10, 290, 20, 80); ctx.strokeRect(px - 10, 290, 20, 80);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(px - 3, 242, 6, 48);
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(px, 236, 9, 0, Math.PI * 2); ctx.fill();
+          }
+          // GRAND TIERED CENTRAL STONE FOUNTAIN!
+          if (fMid > -220 && fMid < viewWidth + 220) {
+            // Wide sparkling lower stone pool basin
+            ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5;
+            drawRoundedRect(fMid - 115, 336, 230, 34, 8); ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(fMid - 106, 330, 212, 10);
+            // Middle stone pedestal & basin
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(fMid - 18, 256, 36, 80); ctx.strokeRect(fMid - 18, 256, 36, 80);
+            drawRoundedRect(fMid - 64, 260, 128, 18, 8); ctx.stroke();
+            // Upper finial basin
+            ctx.fillRect(fMid - 11, 200, 22, 60); ctx.strokeRect(fMid - 11, 200, 22, 60);
+            drawRoundedRect(fMid - 34, 200, 68, 14, 6); ctx.stroke();
+            // Animated sparkling water jets arching gracefully out of all 3 tiers!
+            const pulse = Math.sin(timeElapsed * 7) * 6;
+            ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+            // Top geyser jet
+            ctx.beginPath(); ctx.moveTo(fMid, 200); ctx.lineTo(fMid, 142 - pulse); ctx.stroke();
+            // Upper & middle graceful parabolic arcs
+            for (const dir of [-1, 1]) {
+              ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.8;
+              ctx.beginPath(); ctx.moveTo(fMid, 152 - pulse); ctx.quadraticCurveTo(fMid + dir * 42, 138 - pulse, fMid + dir * 56, 260); ctx.stroke();
+              ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 3.2;
+              ctx.beginPath(); ctx.moveTo(fMid + dir * 56, 268); ctx.quadraticCurveTo(fMid + dir * 88, 248 + pulse * 0.5, fMid + dir * 102, 334); ctx.stroke();
+            }
+            // Sparkling animated water droplets & splash foam
+            ctx.fillStyle = '#ffffff';
+            for (let d = 0; d < 10; d++) {
+              const dt2 = (timeElapsed * 2.2 + d * 0.37) % 1;
+              const dx = fMid + (d % 2 === 0 ? 1 : -1) * (20 + dt2 * 85);
+              const dy = 148 + dt2 * dt2 * 185;
+              ctx.beginPath(); ctx.arc(dx, dy, 2.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      // 2. ZONE 13: MASSIVE WORLD-ALIGNED VOLCANO MOUNTAIN PEAK & GLOWING CRATER!
+      if (zone.volcanoPeak) {
+        const vp = zone.volcanoPeak;
+        const vLeft = vp.startX - cameraX;
+        const vRight = vp.endX - cameraX;
+        const vCrater = (vp.craterX + vp.craterW * 0.5) - cameraX;
+        if (vRight > -120 && vLeft < viewWidth + 120) {
+          ctx.save();
+          // Fiery crimson sky glow radiating above the volcano crater
+          const vGlow = ctx.createRadialGradient(vCrater, vp.rimY, 20, vCrater, vp.rimY - 35, 240);
+          vGlow.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+          vGlow.addColorStop(0.5, 'rgba(220, 38, 38, 0.25)');
+          vGlow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = vGlow;
+          ctx.beginPath(); ctx.arc(vCrater, vp.rimY - 20, 240, 0, Math.PI * 2); ctx.fill();
+          // Towering dark obsidian volcano mountain cone matching the climb & crater rim!
+          ctx.fillStyle = '#290c0c';
+          ctx.beginPath();
+          ctx.moveTo(vLeft - 60, LOGICAL_HEIGHT);
+          ctx.lineTo(vCrater - vp.craterW * 0.55, vp.rimY);
+          ctx.lineTo(vCrater + vp.craterW * 0.55, vp.rimY);
+          ctx.lineTo(vRight + 60, LOGICAL_HEIGHT);
+          ctx.closePath(); ctx.fill();
+          // Glowing lava rivers running down both outer slopes
+          ctx.strokeStyle = '#f97316'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(vCrater - 55, vp.rimY + 12); ctx.quadraticCurveTo(vCrater - 140, vp.rimY + 95, vCrater - 240, 385);
+          ctx.moveTo(vCrater + 55, vp.rimY + 12); ctx.quadraticCurveTo(vCrater + 150, vp.rimY + 90, vCrater + 250, 385);
+          ctx.stroke();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(vCrater - 55, vp.rimY + 12); ctx.quadraticCurveTo(vCrater - 140, vp.rimY + 95, vCrater - 240, 385);
+          ctx.moveTo(vCrater + 55, vp.rimY + 12); ctx.quadraticCurveTo(vCrater + 150, vp.rimY + 90, vCrater + 250, 385);
+          ctx.stroke();
+          // Crater mouth glowing rim & rising volcanic ash plumes
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath(); ctx.ellipse(vCrater, vp.rimY + 6, vp.craterW * 0.55, 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.25)';
+          for (let s = 0; s < 4; s++) {
+            const lift = ((timeElapsed * 24 + s * 28) % 110);
+            ctx.beginPath(); ctx.arc(vCrater + Math.sin(timeElapsed + s * 2) * 28, vp.rimY - 14 - lift, 22 + lift * 0.22, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      // 3. UNIFIED SPECIAL INTERIOR SECTIONS (Zone 6 Snow Lodge, Zone 9 Jungle Temple, Zone 15 Pine Cabin, Zone 17 Broken Yellow Rooms, Zone 20 Haunted House!)
+      if (zone.interiorSections && zone.interiorSections.length) {
+        for (const sec of zone.interiorSections) {
+          const sLeft = sec.startX - cameraX;
+          const sRight = (sec.endX === Infinity) ? (viewWidth + 80) : (sec.endX - cameraX);
+          if (sRight < -90 || sLeft > viewWidth + 90) continue;
+          const cX = Math.max(0, sLeft);
+          const cW = Math.min(viewWidth + 20, sRight) - cX;
+          if (cW > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(cX, 0, cW, LOGICAL_HEIGHT);
+            ctx.clip();
+
+            const intScroll = cameraX * 0.42;
+
+            if (sec.kind === 'snowLodge' || sec.kind === 'forestCabin') {
+              const isSnow = sec.kind === 'snowLodge';
+              // Warm notched timber-log cabin interior walls!
+              const wGrad = ctx.createLinearGradient(0, 0, 0, 380);
+              wGrad.addColorStop(0, isSnow ? '#92400e' : '#78350f');
+              wGrad.addColorStop(0.5, isSnow ? '#b45309' : '#92400e');
+              wGrad.addColorStop(1, isSnow ? '#78350f' : '#5c2410');
+              ctx.fillStyle = wGrad; ctx.fillRect(cX, 0, cW, LOGICAL_HEIGHT);
+              // Horizontal wooden log-plank seams
+              ctx.strokeStyle = 'rgba(69, 26, 3, 0.45)'; ctx.lineWidth = 2.2;
+              for (let ly = 24; ly < 366; ly += 22) {
+                ctx.beginPath(); ctx.moveTo(cX, ly); ctx.lineTo(cX + cW, ly); ctx.stroke();
+              }
+              // Warm pine floorboards below y=350
+              ctx.fillStyle = '#5c2410'; ctx.fillRect(cX, 348, cW, LOGICAL_HEIGHT - 344);
+              // Repeating Cabin Interior Decor (Window looking outside, Hearth/Wood Stove, Wall Art!)
+              const cLoop = 520, cBase = Math.floor(intScroll / cLoop);
+              for (let i = -1; i < Math.ceil(viewWidth / cLoop) + 2; i++) {
+                const rx = (cBase + i) * cLoop - intScroll;
+                // Cozy paned cabin window looking out at snow or tall forest pines!
+                ctx.fillStyle = isSnow ? '#1e3a8a' : '#166534';
+                ctx.fillRect(rx + 54, 78, 110, 96);
+                if (isSnow) {
+                  ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.moveTo(rx + 54, 174); ctx.lineTo(rx + 96, 122); ctx.lineTo(rx + 138, 174); ctx.closePath(); ctx.fill();
+                  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(rx + 82, 104, 3, 0, Math.PI * 2); ctx.arc(rx + 134, 112, 2.5, 0, Math.PI * 2); ctx.fill();
+                } else {
+                  ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.moveTo(rx + 90, 98); ctx.lineTo(rx + 64, 174); ctx.lineTo(rx + 116, 174); ctx.closePath(); ctx.fill();
+                  ctx.beginPath(); ctx.moveTo(rx + 138, 110); ctx.lineTo(rx + 114, 174); ctx.lineTo(rx + 162, 174); ctx.closePath(); ctx.fill();
+                }
+                ctx.strokeStyle = '#451a03'; ctx.lineWidth = 6; ctx.strokeRect(rx + 54, 78, 110, 96);
+                ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(rx + 109, 78); ctx.lineTo(rx + 109, 174); ctx.moveTo(rx + 54, 126); ctx.lineTo(rx + 164, 126); ctx.stroke();
+
+                // Stone Fireplace (Snow Lodge) or Cast-Iron Wood Stove (Forest Cabin) with crackling warm glow!
+                const fx = rx + 275;
+                const hGlow = ctx.createRadialGradient(fx + 50, 290, 10, fx + 50, 290, 95);
+                hGlow.addColorStop(0, 'rgba(251, 146, 60, 0.55)'); hGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = hGlow; ctx.beginPath(); ctx.arc(fx + 50, 290, 95, 0, Math.PI * 2); ctx.fill();
+                if (isSnow) {
+                  ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+                  ctx.fillRect(fx, 195, 102, 155); ctx.strokeRect(fx, 195, 102, 155);
+                  ctx.fillStyle = '#451a03'; drawRoundedRect(fx - 8, 188, 118, 14, 4);
+                  ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(fx + 51, 296, 30, Math.PI, 0); ctx.lineTo(fx + 81, 350); ctx.lineTo(fx + 21, 350); ctx.closePath(); ctx.fill();
+                } else {
+                  ctx.fillStyle = '#334155'; ctx.fillRect(fx + 42, 22, 16, 210);
+                  ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                  drawRoundedRect(fx + 14, 230, 74, 108, 8); ctx.stroke();
+                  ctx.fillStyle = '#0f172a'; ctx.fillRect(fx + 24, 336, 10, 14); ctx.fillRect(fx + 68, 336, 10, 14);
+                }
+                const fl = 20 + Math.sin(timeElapsed * 11 + i) * 5;
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.moveTo(fx + 34, 326); ctx.quadraticCurveTo(fx + 51, 326 - fl * 1.4, fx + 68, 326); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.moveTo(fx + 41, 326); ctx.quadraticCurveTo(fx + 51, 326 - fl, fx + 61, 326); ctx.closePath(); ctx.fill();
+
+                // Hanging crossed wooden skis (Snow Lodge) or green pine wreath (Forest Cabin)
+                if (isSnow) {
+                  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+                  ctx.beginPath(); ctx.moveTo(rx + 420, 96); ctx.lineTo(rx + 468, 168); ctx.moveTo(rx + 468, 96); ctx.lineTo(rx + 420, 168); ctx.stroke();
+                } else {
+                  ctx.strokeStyle = '#15803d'; ctx.lineWidth = 8;
+                  ctx.beginPath(); ctx.arc(rx + 444, 128, 22, 0, Math.PI * 2); ctx.stroke();
+                  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(rx + 444, 150, 5, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+              // Dark timber ceiling rafters
+              ctx.fillStyle = '#451a03'; ctx.fillRect(cX, 0, cW, 24);
+
+            } else if (sec.kind === 'jungleTemple') {
+              // Deep torch-lit Ancient Mayan Jungle Temple Chamber Interior!
+              const tGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
+              tGrad.addColorStop(0, '#0f172a'); tGrad.addColorStop(0.5, '#1e293b'); tGrad.addColorStop(1, '#334155');
+              ctx.fillStyle = tGrad; ctx.fillRect(cX, 0, cW, LOGICAL_HEIGHT);
+              // Carved temple ashlar stone block grid
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)'; ctx.lineWidth = 2;
+              for (let ty = 32; ty < 370; ty += 36) {
+                ctx.beginPath(); ctx.moveTo(cX, ty); ctx.lineTo(cX + cW, ty); ctx.stroke();
+                const off = ((ty / 36) % 2) * 32;
+                for (let tx = -64; tx < viewWidth + 64; tx += 64) {
+                  const gx = tx - (((intScroll + off) % 64) + 64) % 64;
+                  ctx.beginPath(); ctx.moveTo(gx, ty); ctx.lineTo(gx, ty + 36); ctx.stroke();
+                }
+              }
+              // Repeating carved stone temple columns, golden Mayan sun medallions & flickering wall torches!
+              const jLoop = 480, jBase = Math.floor(intScroll / jLoop);
+              for (let i = -1; i < Math.ceil(viewWidth / jLoop) + 2; i++) {
+                const rx = (jBase + i) * jLoop - intScroll;
+                // Tall carved stone temple pillar
+                ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.fillRect(rx + 36, 26, 48, 344); ctx.strokeRect(rx + 36, 26, 48, 344);
+                ctx.fillStyle = '#10b981'; ctx.fillRect(rx + 42, 42, 36, 12); ctx.fillRect(rx + 42, 160, 36, 12); ctx.fillRect(rx + 42, 280, 36, 12);
+                // Giant carved golden Mayan sun medallion on the chamber wall
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(rx + 250, 152, 44, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.16)'; ctx.fill();
+                ctx.beginPath(); ctx.arc(rx + 250, 152, 22, 0, Math.PI * 2); ctx.stroke();
+                // Flickering golden wall torches casting warm amber light pools!
+                for (const tx of [rx + 148, rx + 356]) {
+                  const tf = Math.sin(timeElapsed * 14 + tx) * 4;
+                  const tg = ctx.createRadialGradient(tx, 194, 6, tx, 194, 72);
+                  tg.addColorStop(0, 'rgba(251, 146, 60, 0.52)'); tg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                  ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(tx, 194, 72, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = '#78350f'; ctx.fillRect(tx - 4, 202, 8, 28);
+                  ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(tx - 8, 202); ctx.quadraticCurveTo(tx, 178 - tf, tx + 8, 202); ctx.closePath(); ctx.fill();
+                  ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(tx - 4, 202); ctx.quadraticCurveTo(tx, 186 - tf * 0.6, tx + 4, 202); ctx.closePath(); ctx.fill();
+                }
+              }
+              // Heavy mossy temple stone ceiling
+              ctx.fillStyle = '#0f172a'; ctx.fillRect(cX, 0, cW, 28);
+              ctx.fillStyle = '#10b981'; ctx.fillRect(cX, 24, cW, 5);
+
+            } else if (sec.kind === 'brokenYellow') {
+              // SHATTERED / BROKEN-UP CORRUPTED YELLOW ROOMS SECTION!
+              ctx.fillStyle = '#1c1917'; ctx.fillRect(cX, 0, cW, LOGICAL_HEIGHT);
+              // Jagged torn yellow wallpaper patches clinging to cracked dark concrete!
+              const bLoop = 380, bBase = Math.floor(intScroll / bLoop);
+              for (let i = -1; i < Math.ceil(viewWidth / bLoop) + 2; i++) {
+                const tIdx = bBase + i;
+                const rx = tIdx * bLoop - intScroll;
+                // Torn ragged mustard wallpaper island
+                ctx.fillStyle = '#ca8a04';
+                ctx.beginPath();
+                ctx.moveTo(rx + 20, 56); ctx.lineTo(rx + 185, 56); ctx.lineTo(rx + 158, 138);
+                ctx.lineTo(rx + 196, 224); ctx.lineTo(rx + 142, 345); ctx.lineTo(rx + 28, 345);
+                ctx.lineTo(rx + 56, 212); ctx.lineTo(rx + 12, 136); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = 'rgba(113, 63, 18, 0.28)';
+                for (let sx = rx + 36; sx < rx + 156; sx += 26) ctx.fillRect(sx, 72, 9, 255);
+                // Jagged dark concrete void crack + exposed rusted steel rebar bars!
+                ctx.fillStyle = '#09090b';
+                ctx.beginPath();
+                ctx.moveTo(rx + 220, 48); ctx.lineTo(rx + 335, 48); ctx.lineTo(rx + 360, 195);
+                ctx.lineTo(rx + 310, 365); ctx.lineTo(rx + 210, 365); ctx.lineTo(rx + 245, 195); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(rx + 225, 128); ctx.lineTo(rx + 340, 138);
+                ctx.moveTo(rx + 235, 226); ctx.lineTo(rx + 335, 214);
+                ctx.stroke();
+                // Dangling crooked broken ceiling tile & sparking flickering fluorescent tube!
+                ctx.save();
+                ctx.translate(rx + 125, 42);
+                ctx.rotate(0.24 + Math.sin(timeElapsed * 2.2 + tIdx) * 0.04);
+                ctx.fillStyle = '#854d0e'; ctx.strokeStyle = '#422006'; ctx.lineWidth = 2;
+                ctx.fillRect(-42, 0, 84, 22); ctx.strokeRect(-42, 0, 84, 22);
+                const spark = Math.sin(timeElapsed * 35 + tIdx * 3) > 0.72;
+                ctx.fillStyle = spark ? '#fef9c3' : '#57534e';
+                ctx.fillRect(-34, 22, 68, 8);
+                ctx.restore();
+                // Hanging exposed black wires from broken ceiling
+                ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(rx + 280, 0); ctx.quadraticCurveTo(rx + 266, 65, rx + 292, 118); ctx.stroke();
+              }
+              // Cracked ceiling frame strip
+              ctx.fillStyle = '#422006'; ctx.fillRect(cX, 0, cW, 42);
+
+            } else if (sec.kind === 'hauntedHouse') {
+              // SPOOKY VICTORIAN HAUNTED HOUSE INTERIOR FINALE (Zone 20)!
+              const hGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
+              hGrad.addColorStop(0, '#1e1038'); hGrad.addColorStop(0.55, '#3b155e'); hGrad.addColorStop(1, '#1c0b2e');
+              ctx.fillStyle = hGrad; ctx.fillRect(cX, 0, cW, LOGICAL_HEIGHT);
+              // Vertical Victorian purple damask stripes
+              ctx.fillStyle = 'rgba(15, 5, 30, 0.35)';
+              for (let wx = -40; wx < viewWidth + 40; wx += 40) {
+                ctx.fillRect(wx - (((intScroll % 40) + 40) % 40), 26, 16, 260);
+              }
+              // Dark creaky gothic wainscoting & floorboards
+              ctx.fillStyle = '#1e1b4b'; ctx.fillRect(cX, 286, cW, 84);
+              ctx.fillStyle = '#0f172a'; ctx.fillRect(cX, 282, cW, 6);
+              ctx.fillStyle = '#291509'; ctx.fillRect(cX, 366, cW, LOGICAL_HEIGHT - 362);
+              // Occasional dramatic distant lightning flash illuminating the gothic windows!
+              const lightning = (Math.sin(timeElapsed * 1.9) > 0.965);
+              const hhLoop = 540, hhBase = Math.floor(intScroll / hhLoop);
+              for (let i = -1; i < Math.ceil(viewWidth / hhLoop) + 2; i++) {
+                const rx = (hhBase + i) * hhLoop - intScroll;
+                // Tall Gothic Arched Window looking out at the eerie orange Full Moon!
+                ctx.fillStyle = lightning ? '#fef08a' : '#090418';
+                ctx.beginPath(); ctx.arc(rx + 108, 128, 44, Math.PI, 0); ctx.lineTo(rx + 152, 232); ctx.lineTo(rx + 64, 232); ctx.closePath(); ctx.fill();
+                if (!lightning) {
+                  ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(rx + 120, 126, 16, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.arc(rx + 108, 128, 44, Math.PI, 0); ctx.lineTo(rx + 152, 232); ctx.lineTo(rx + 64, 232); ctx.closePath(); ctx.stroke();
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(rx + 108, 84); ctx.lineTo(rx + 108, 232); ctx.moveTo(rx + 64, 158); ctx.lineTo(rx + 152, 158); ctx.stroke();
+
+                // Crooked Spooky Portrait with Glinting Yellow Eyes!
+                ctx.save(); ctx.translate(rx + 286, 152); ctx.rotate(0.08);
+                ctx.fillStyle = '#78350f'; ctx.fillRect(-34, -42, 68, 84);
+                ctx.fillStyle = '#090418'; ctx.fillRect(-28, -36, 56, 72);
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(-9, -6, 3.5, 0, Math.PI * 2); ctx.arc(9, -6, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                // Flickering Golden Wall Candelabra
+                const cx2 = rx + 432;
+                const cg = ctx.createRadialGradient(cx2, 174, 6, cx2, 174, 66);
+                cg.addColorStop(0, 'rgba(250, 204, 21, 0.42)'); cg.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx2, 174, 66, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx2, 182); ctx.lineTo(cx2, 216); ctx.moveTo(cx2 - 18, 186); ctx.quadraticCurveTo(cx2, 204, cx2 + 18, 186); ctx.stroke();
+                for (const ox of [-18, 0, 18]) {
+                  ctx.fillStyle = '#fef9c3'; ctx.fillRect(cx2 + ox - 3, 170, 6, 15);
+                  ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(cx2 + ox, 166 + Math.sin(timeElapsed * 15 + ox) * 1.5, 4, 0, Math.PI * 2); ctx.fill();
+                }
+                // Dusty Corner Cobweb hanging from ceiling
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.34)'; ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(rx, 24); ctx.lineTo(rx + 64, 24); ctx.moveTo(rx, 24); ctx.lineTo(rx + 52, 62); ctx.moveTo(rx, 24); ctx.lineTo(rx + 28, 86);
+                ctx.moveTo(rx, 50); ctx.quadraticCurveTo(rx + 24, 52, rx + 36, 24);
+                ctx.stroke();
+              }
+              // Dark carved gothic ceiling beam
+              ctx.fillStyle = '#090418'; ctx.fillRect(cX, 0, cW, 24);
+            }
+            ctx.restore();
+          }
+
+          // Entrance & Exit Architectural Doorway Facades (skipped for brokenYellow which is a torn open wall!)
+          if (sec.kind !== 'brokenYellow') {
+            const edges = [[sLeft, sec.label, true]];
+            if (sec.endX !== Infinity) edges.push([sRight, 'EXIT ▶', false]);
+            for (const [edgeX, lbl, isStart] of edges) {
+              if (edgeX < -95 || edgeX > viewWidth + 95) continue;
+              ctx.save();
+              const roofCol = sec.kind === 'snowLodge' ? '#f8fafc' : (sec.kind === 'jungleTemple' ? '#334155' : (sec.kind === 'hauntedHouse' ? '#3b0764' : '#78350f'));
+              const wallCol = sec.kind === 'jungleTemple' ? '#475569' : (sec.kind === 'hauntedHouse' ? '#1e1b4b' : '#78350f');
+              // Exterior wall frame above doorway
+              ctx.fillStyle = wallCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+              ctx.fillRect(edgeX - 14, 20, 28, 206); ctx.strokeRect(edgeX - 14, 20, 28, 206);
+              // Peaked roof overhang / stone lintel
+              ctx.fillStyle = roofCol;
+              ctx.beginPath();
+              ctx.moveTo(edgeX + (isStart ? -54 : 54), 92);
+              ctx.lineTo(edgeX, 14);
+              ctx.lineTo(edgeX + (isStart ? 18 : -18), 92);
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              // Tall open doorway arch
+              ctx.fillStyle = sec.kind === 'jungleTemple' ? '#10b981' : '#92400e';
+              drawRoundedRect(edgeX - 12, 224, 24, 152, 4); ctx.stroke();
+              // Crisp themed section sign plaque!
+              ctx.fillStyle = sec.kind === 'hauntedHouse' ? '#f97316' : '#fde047';
+              ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+              drawRoundedRect(edgeX - 54, 188, 108, 22, 6); ctx.stroke();
+              ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(lbl, edgeX, 203);
               ctx.restore();
             }
           }
@@ -13378,6 +13905,138 @@
       ctx.restore();
     }
 
+    function drawSpecialSetPiecesBack() {
+      // 1. ZONE 5: GIANT GLOWING INTERACTIVE STARLIGHT FERRIS WHEEL!
+      if (zone.ferrisWheel) {
+        const fw = zone.ferrisWheel;
+        if (fw.cx + fw.r + 80 > cameraX && fw.cx - fw.r - 80 < cameraX + viewWidth) {
+          ctx.save();
+          // Heavy steel A-frame support tower anchored to the ground
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(fw.cx, fw.cy); ctx.lineTo(fw.cx - 82, 425);
+          ctx.moveTo(fw.cx, fw.cy); ctx.lineTo(fw.cx + 82, 425);
+          ctx.stroke();
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(fw.cx - 46, 330); ctx.lineTo(fw.cx + 46, 330); ctx.stroke();
+
+          // Glowing Starlight Outer & Inner Wheel Rings
+          const baseRot = player.ferrisRide ? player.ferrisRide.angle : (timeElapsed * 0.52);
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(fw.cx, fw.cy, fw.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(fw.cx, fw.cy, fw.r * 0.72, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(fw.cx, fw.cy, fw.r * 0.42, 0, Math.PI * 2); ctx.stroke();
+
+          // 8 Radial Spokes, Twinkling Rim Bulbs & Colorful Passenger Gondolas!
+          const gondCols = ['#ec4899', '#38bdf8', '#fde047', '#4ade80', '#f97316', '#c084fc', '#ef4444', '#22d3ee'];
+          for (let g = 0; g < 8; g++) {
+            const ang = baseRot + (g * Math.PI) / 4;
+            const gx = fw.cx + Math.cos(ang) * fw.r;
+            const gy = fw.cy + Math.sin(ang) * fw.r;
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(fw.cx, fw.cy); ctx.lineTo(gx, gy); ctx.stroke();
+            // Twinkling rim bulb
+            ctx.fillStyle = (Math.floor(timeElapsed * 6 + g) % 2 === 0) ? '#ffffff' : '#fde047';
+            ctx.beginPath(); ctx.arc(gx, gy, 4.5, 0, Math.PI * 2); ctx.fill();
+            // Hanging gondola cabin (back layer)
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 12, gy + 10); ctx.moveTo(gx, gy); ctx.lineTo(gx + 12, gy + 10); ctx.stroke();
+            ctx.fillStyle = gondCols[g]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            drawRoundedRect(gx - 18, gy + 8, 36, 20, 6); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(gx - 13, gy + 10, 26, 8);
+          }
+          // Glowing Golden Center Hub Star
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(fw.cx, fw.cy, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fw.cx, fw.cy, 6, 0, Math.PI * 2); ctx.fill();
+
+          // Glowing Neon "🎡 HOP IN! →" Boarding Sign on Left Pier
+          const pulse = 0.8 + Math.sin(timeElapsed * 6) * 0.2;
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+          drawRoundedRect(fw.boardX - 48, 304, 96, 24, 7); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🎡 HOP IN! →', fw.boardX, 320);
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+      }
+
+      // 2. ZONE 13: ERUPTING VOLCANO CRATER LAVA GEYSER!
+      if (zone.lavaGeysers && zone.lavaGeysers.length) {
+        for (const g of zone.lavaGeysers) {
+          if (g.x + g.w < cameraX - 80 || g.x > cameraX + viewWidth + 80) continue;
+          const st = getLavaGeyserState(g);
+          const gcx = g.x + g.w * 0.5;
+          ctx.save();
+          // Bubbling molten lava pool nestled inside the crater gap
+          const poolGrad = ctx.createLinearGradient(0, g.rimY + 10, 0, LOGICAL_HEIGHT);
+          poolGrad.addColorStop(0, '#f97316'); poolGrad.addColorStop(0.4, '#dc2626'); poolGrad.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = poolGrad;
+          ctx.fillRect(g.x - 14, g.rimY + 26, g.w + 28, LOGICAL_HEIGHT - g.rimY);
+          // Bubbling surface globs
+          ctx.fillStyle = '#fde047';
+          for (let b = 0; b < 5; b++) {
+            const bx2 = g.x + 14 + b * (g.w - 28) / 4;
+            const br = 5 + Math.abs(Math.sin(timeElapsed * 5 + b * 1.6)) * 5;
+            ctx.beginPath(); ctx.arc(bx2, g.rimY + 28, br, Math.PI, 0); ctx.fill();
+          }
+          if (st.mode === 'warn') {
+            // Intense rumbling orange glow & clear warning badge right before eruption!
+            const wg = ctx.createRadialGradient(gcx, g.rimY + 10, 8, gcx, g.rimY + 10, 72);
+            wg.addColorStop(0, 'rgba(254, 240, 138, 0.78)'); wg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(gcx, g.rimY + 10, 72, 0, Math.PI * 2); ctx.fill();
+            if (Math.floor(timeElapsed * 12) % 2 === 0) {
+              ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 3;
+              ctx.font = 'bold 13px Fredoka, sans-serif'; ctx.textAlign = 'center';
+              ctx.strokeText('🌋 ERUPTING!', gcx, g.rimY - 12);
+              ctx.fillText('🌋 ERUPTING!', gcx, g.rimY - 12);
+            }
+          } else if (st.mode === 'erupt' && st.height > 4) {
+            // Roaring multi-layered spewing molten lava column!
+            const topY = g.rimY - st.height;
+            const sway = Math.sin(timeElapsed * 22) * 5;
+            // Outer crimson-orange plume
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(g.x + 10, g.rimY + 34);
+            ctx.quadraticCurveTo(g.x + 16 + sway, topY + 25, gcx - 26 + sway, topY);
+            ctx.arc(gcx + sway, topY + 4, 28, Math.PI, 0);
+            ctx.quadraticCurveTo(g.x + g.w - 16 + sway, topY + 25, g.x + g.w - 10, g.rimY + 34);
+            ctx.closePath(); ctx.fill();
+            // Mid blazing orange core
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(g.x + 22, g.rimY + 34);
+            ctx.lineTo(gcx - 16 + sway, topY + 8);
+            ctx.arc(gcx + sway, topY + 10, 18, Math.PI, 0);
+            ctx.lineTo(g.x + g.w - 22, g.rimY + 34);
+            ctx.closePath(); ctx.fill();
+            // White-hot yellow center jet
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(gcx - 9 + sway * 0.6, topY + 16, 18, st.height + 16);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawFerrisGondolaFront() {
+      if (!zone.ferrisWheel || !player.ferrisRide) return;
+      const fw = zone.ferrisWheel;
+      const ang = player.ferrisRide.angle;
+      const gx = fw.cx + Math.cos(ang) * fw.r;
+      const gy = fw.cy + Math.sin(ang) * fw.r;
+      ctx.save();
+      // Draw front lower bucket rim & gold safety bar cleanly in front of the riding dachshund!
+      ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      drawRoundedRect(gx - 19, gy + 16, 38, 13, 5); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.fillRect(gx - 17, gy + 16, 34, 3.5);
+      ctx.restore();
+    }
+
     function render() {
       ctx.save();
       const scale = canvas.width / Math.max(1, viewWidth);
@@ -13425,12 +14084,14 @@
       ctx.translate(-cameraX + sx, sy);
 
       drawPlatforms();
+      drawSpecialSetPiecesBack();
       drawCollectibles();
       drawEnemies();
       drawBoss();
       drawInfiniteTony();
       drawFireHoopsBack();
       drawPlayer();
+      drawFerrisGondolaFront();
       drawFireHoopsFront();
       drawBarkWaves();
 
