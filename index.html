@@ -263,7 +263,7 @@
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
-          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>Q</b> Crawl/Dig · <b>S/↓</b> Stand/Block (5s CD) · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow/Salsa/Camo)
+          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S/↓</b> Crawl/Dig · <b>Q</b> Stand/Block (5s CD) · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow/Salsa/Camo)
         </div>
       </div>
     </div>
@@ -13269,7 +13269,7 @@
 
       if (code === 'ArrowLeft' || code === 'KeyA' || k === 'a') keys.left = down;
       if (code === 'ArrowRight' || code === 'KeyD' || k === 'd') keys.right = down;
-      if (code === 'KeyQ' || k === 'q') keys.down = down;
+      if (code === 'ArrowDown' || code === 'KeyS' || k === 's') keys.down = down;
       if (code === 'ArrowUp' || code === 'KeyW' || k === 'w') {
         if (down && !keys.jump) keys.jumpJustPressed = true;
         keys.jump = down;
@@ -13278,7 +13278,7 @@
       if (code === 'Space' || k === ' ') {
         if (down) keys.dashJustPressed = true;
       }
-      if (code === 'ArrowDown' || code === 'KeyS' || k === 's') keys.standHold = down;
+      if (code === 'KeyQ' || k === 'q') keys.standHold = down;
       if (down && !e.repeat && (code === 'ShiftLeft' || code === 'ShiftRight' || k === 'shift')) {
         const cid = getEquippedCoat().id;
         if (cid === 'sp_alien') activateAlienUfo();
