@@ -3097,10 +3097,10 @@
         const b = zone.boss;
         const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
         if (Math.hypot(bcx - bx, bcy - by) < 210) {
-          b.hp = Math.max(0, b.hp - 10);
+          b.hp = Math.max(0, b.hp - 20);
           b.hitFlash = 0.35;
           b.invuln = 0.65;
-          spawnPopup(bcx, b.y - 14, '🌮 SPICY HIT! -10 HP', '#fb923c');
+          spawnPopup(bcx, b.y - 14, '🌮 SPICY HIT! -20 HP', '#fb923c');
           if (b.hp <= 0) {
             b.defeated = true;
             fireHoops = [];
@@ -3113,6 +3113,13 @@
             sfx.playWin();
             addShake(11, 0.4);
             spawnPopup(bcx, b.y - 22, 'BOSS DEFEATED! +' + bonus + '🌭', '#fef08a');
+          } else if (!b.rageAnnounced && b.hp <= Math.floor(b.maxHp * 0.5)) {
+            b.rageAnnounced = true;
+            if (b.specialCooldown) b.specialCooldown *= 0.75;
+            if (b.tossCooldown) b.tossCooldown *= 0.75;
+            if (b.enemySpawnCooldown) b.enemySpawnCooldown *= 0.75;
+            if (b.platJumpCooldown) b.platJumpCooldown *= 0.75;
+            spawnPopup(bcx, b.y - 28, '🔥 RAGE MODE! FASTER COOLDOWNS!', '#ef4444');
           }
         }
       }
@@ -3161,10 +3168,10 @@
         const b = zone.boss;
         const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
         if (Math.hypot(bcx - bx, bcy - by) < 220) {
-          b.hp = Math.max(0, b.hp - 10);
+          b.hp = Math.max(0, b.hp - 20);
           b.hitFlash = 0.35;
           b.invuln = 0.65;
-          spawnPopup(bcx, b.y - 14, '🎆 FIREWORK HIT! -10 HP', '#fde047');
+          spawnPopup(bcx, b.y - 14, '🎆 FIREWORK HIT! -20 HP', '#fde047');
           if (b.hp <= 0) {
             b.defeated = true;
             fireHoops = [];
@@ -3177,6 +3184,13 @@
             sfx.playWin();
             addShake(11, 0.4);
             spawnPopup(bcx, b.y - 22, 'BOSS DEFEATED! +' + bonus + '🌭', '#fef08a');
+          } else if (!b.rageAnnounced && b.hp <= Math.floor(b.maxHp * 0.5)) {
+            b.rageAnnounced = true;
+            if (b.specialCooldown) b.specialCooldown *= 0.75;
+            if (b.tossCooldown) b.tossCooldown *= 0.75;
+            if (b.enemySpawnCooldown) b.enemySpawnCooldown *= 0.75;
+            if (b.platJumpCooldown) b.platJumpCooldown *= 0.75;
+            spawnPopup(bcx, b.y - 28, '🔥 RAGE MODE! FASTER COOLDOWNS!', '#ef4444');
           }
         }
       }
@@ -6265,14 +6279,14 @@
           b.wantsDrop = false;
         }
 
-        const hitBoss = (label) => {
-          b.hp = Math.max(0, b.hp - 10);
+        const hitBoss = (label, dmg = 5) => {
+          b.hp = Math.max(0, b.hp - dmg);
           b.hitFlash = 0.35;
           b.invuln = 0.65;
           sfx.playBark();
           addShake(7, 0.22);
           spawnParticles(b.x + b.w / 2, b.y + 24, '#fde047', 16, 170, 4.5);
-          spawnPopup(b.x + b.w / 2, b.y - 12, label + ' -10 HP', '#fde047');
+          spawnPopup(b.x + b.w / 2, b.y - 12, label + ' -' + dmg + ' HP', '#fde047');
           if (b.hp <= 0) {
             b.defeated = true;
             fireHoops = [];
@@ -6316,12 +6330,24 @@
         const bossAirborne = !b.onGround || b.state === 'platJump' || b.state === 'jumpSlam';
         if (b.invuln <= 0) {
           if (stretchBox && rectOverlap(stretchBox, b)) {
-            hitBoss('STRETCH HIT!');
+            hitBoss('STRETCH HIT!', 10);
           } else if (rectOverlap(player, b)) {
             const stomping = player.vy > 30 && (player.y + player.h - player.vy * dt) <= b.y + 24;
-            if (isDinoGiant || stomping || player.dashTimer > 0 || (player.ridingBall && Math.abs(player.vx) > 90)) {
+            const ballAttack = player.ridingBall && (Math.abs(player.vx) > 90 || stomping);
+            const dashAttack = player.dashTimer > 0;
+            if (isDinoGiant || ballAttack || dashAttack || stomping) {
               player.vy = -420;
-              hitBoss(isDinoGiant ? '🦖 DINO CRUSH!' : (player.ridingBall ? 'BALL SLAM!' : 'BOSS BONK!'));
+              if (isDinoGiant) {
+                const randDmg = 5 + Math.floor(Math.random() * 16); // Random 5-20 damage!
+                hitBoss('🦖 DINO CRUSH!', randDmg);
+              } else if (ballAttack) {
+                const randDmg = 5 + Math.floor(Math.random() * 16); // Random 5-20 damage!
+                hitBoss('🎪 BALL SLAM!', randDmg);
+              } else if (dashAttack) {
+                hitBoss(player.fireworkDash ? '🎆 FIREWORK DASH!' : '💨 DASH SMASH!', 15);
+              } else {
+                hitBoss('BOSS BONK!', 5);
+              }
             } else if (!bossAirborne) {
               damagePlayer(false);
             }
