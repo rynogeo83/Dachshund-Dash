@@ -1504,9 +1504,10 @@
         addPower('shield', 1645, 335);
         addEnemy('ball', 1775, 370, 1575, 1920, -1);
 
-        // PART 2: TWO-STORY LIVING ROOM INTERIOR (seamless indoor house transition at houseStartX!)
+        // PART 2: TWO-STORY LIVING ROOM INTERIOR (cozy wooden porch entrance at houseStartX — no floating door!)
         houseStartX = 2050;
-        addGround(2050, 370, 1340, 'carpet');
+        addGround(1985, 370, 72, 'wood'); // Front porch & welcome steps connecting smoothly into the front door!
+        addGround(2050, 370, 1460, 'carpet');
         addDogs(2135, 335, 3);
         addLedge(2220, 275, 200, 'shelf');
         addCrawl(2320, 370, 200, 'couch', 72);
@@ -1516,13 +1517,15 @@
         addDogs(2840, 120, 3);
         addCrawl(2880, 370, 205, 'couch', 72);
         addEnemy('roomba', 2680, 370, 2545, 2860, 1);
-        addEnemy('roomba', 3220, 370, 3105, 3365, -1);
+        addEnemy('roomba', 3240, 370, 3115, 3470, -1);
 
-        // Living Room Loft Staircase & Fireplace Mantle Finale
-        addLedge(3500, 305, 170, 'shelf');
-        addLedge(3770, 240, 185, 'shelf');
-        addPower('pepper', 3862, 205);
-        addGround(4060, 370, 1040, 'carpet');
+        // Living Room Loft Staircase & Cozy Hearthside Finale (continuous home floor with playful upper shelves!)
+        addLedge(3520, 295, 175, 'shelf');
+        addLedge(3765, 225, 185, 'shelf');
+        addPower('pepper', 3858, 190);
+        addGround(3595, 370, 1505, 'carpet');
+        addDogs(3675, 335, 3);
+        addEnemy('roomba', 3840, 370, 3625, 4120, 1);
         addCrawl(4210, 370, 195, 'couch', 72);
         addLedge(4245, 235, 195, 'shelf');
         addLedge(4510, 170, 175, 'shelf');
@@ -5532,10 +5535,13 @@
           const tx = cx - (wallScroll % 64);
           ctx.strokeRect(tx, 0, 64, 54);
         }
-        // Buzzing & occasionally flickering fluorescent light panels
-        for (let i = -1; i < Math.ceil(viewWidth / 220) + 2; i++) {
-          const lx = i * 220 - (wallScroll % 220) + 45;
-          const flicker = (Math.abs(i) % 3 === 1 && Math.sin(timeElapsed * 29 + i) > 0.85) ? 0.35 : 0.96;
+        // Buzzing & occasionally flickering fluorescent light panels (wider 440px liminal loop!)
+        const ylLightLoop = 440;
+        const ylBase = Math.floor(wallScroll / ylLightLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / ylLightLoop) + 2; i++) {
+          const tIdx = ylBase + i;
+          const lx = tIdx * ylLightLoop - wallScroll + 75;
+          const flicker = (Math.abs(tIdx) % 3 === 1 && Math.sin(timeElapsed * 29 + tIdx) > 0.85) ? 0.35 : 0.96;
           ctx.fillStyle = `rgba(254, 249, 195, ${flicker.toFixed(2)})`;
           ctx.fillRect(lx, 12, 92, 26);
           ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2; ctx.strokeRect(lx, 12, 92, 26);
@@ -5565,9 +5571,11 @@
         ctx.fillRect(0, 0, viewWidth, 42);
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(0, 38, viewWidth, 5);
-        // Hanging Crystal Chandeliers with warm golden glow
-        for (let i = -1; i < Math.ceil(viewWidth / 250) + 2; i++) {
-          const cx = i * 250 - (hScroll % 250) + 120;
+        // Hanging Crystal Chandeliers with warm golden glow (spacious 500px grand ballroom spacing!)
+        const chLoop = 500;
+        const chBase = Math.floor(hScroll / chLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / chLoop) + 2; i++) {
+          const cx = (chBase + i) * chLoop - hScroll + 210;
           const glow = ctx.createRadialGradient(cx, 82, 8, cx, 82, 95);
           glow.addColorStop(0, 'rgba(254, 240, 138, 0.42)');
           glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
@@ -5601,9 +5609,9 @@
         }
         ctx.globalAlpha = 1;
 
-        // Sloped big-top tent ceiling canopy panels radiating from upper peaks
+        // Sloped big-top tent ceiling canopy panels radiating from upper peaks (wider 760px span!)
         const roofScroll = cameraX * 0.12;
-        const peakSpacing = 420;
+        const peakSpacing = 760;
         for (let i = -1; i < Math.ceil(viewWidth / peakSpacing) + 2; i++) {
           const peakX = i * peakSpacing - (roofScroll % peakSpacing) + peakSpacing * 0.5;
           for (let ray = -5; ray <= 5; ray++) {
@@ -5689,58 +5697,68 @@
         }
         ctx.stroke();
 
-        // Far Towering Snow-Capped Alpine Mountain Range (0.12x parallax)
+        // Far Towering Snow-Capped Alpine Mountain Range (0.12x parallax — wide 660px ranges!)
         const farMtnScroll = cameraX * 0.12;
-        const farSpacing = 340;
+        const farSpacing = 660;
+        const farMtnBase = Math.floor(farMtnScroll / farSpacing);
         for (let i = -1; i < Math.ceil(viewWidth / farSpacing) + 2; i++) {
-          const mx = i * farSpacing - (farMtnScroll % farSpacing);
-          const peakH = 92 + (Math.abs(i) % 3) * 28;
+          const tIdx = farMtnBase + i;
+          const mx = tIdx * farSpacing - farMtnScroll;
+          const peakH = 88 + (Math.abs(tIdx) % 3) * 26;
           // Sunlit icy left face & shaded slate-indigo right face
           ctx.fillStyle = '#334155';
           ctx.beginPath();
-          ctx.moveTo(mx - 40, 385); ctx.lineTo(mx + 145, peakH); ctx.lineTo(mx + 350, 385);
+          ctx.moveTo(mx - 60, 385); ctx.lineTo(mx + 225, peakH); ctx.lineTo(mx + 510, 385);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#1e293b';
           ctx.beginPath();
-          ctx.moveTo(mx + 145, peakH); ctx.lineTo(mx + 190, 260); ctx.lineTo(mx + 350, 385); ctx.lineTo(mx + 145, 385);
+          ctx.moveTo(mx + 225, peakH); ctx.lineTo(mx + 280, 260); ctx.lineTo(mx + 510, 385); ctx.lineTo(mx + 225, 385);
           ctx.closePath(); ctx.fill();
           // Crisp gleaming snow cap with jagged ridgeline
           ctx.fillStyle = '#f8fafc';
           ctx.beginPath();
-          ctx.moveTo(mx + 145, peakH);
-          ctx.lineTo(mx + 92, peakH + 74); ctx.lineTo(mx + 122, peakH + 62);
-          ctx.lineTo(mx + 148, peakH + 84); ctx.lineTo(mx + 178, peakH + 66); ctx.lineTo(mx + 206, peakH + 78);
+          ctx.moveTo(mx + 225, peakH);
+          ctx.lineTo(mx + 158, peakH + 80); ctx.lineTo(mx + 195, peakH + 66);
+          ctx.lineTo(mx + 228, peakH + 90); ctx.lineTo(mx + 266, peakH + 70); ctx.lineTo(mx + 302, peakH + 84);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#bae6fd';
           ctx.beginPath();
-          ctx.moveTo(mx + 145, peakH); ctx.lineTo(mx + 148, peakH + 84); ctx.lineTo(mx + 178, peakH + 66); ctx.lineTo(mx + 206, peakH + 78);
+          ctx.moveTo(mx + 225, peakH); ctx.lineTo(mx + 228, peakH + 90); ctx.lineTo(mx + 266, peakH + 70); ctx.lineTo(mx + 302, peakH + 84);
           ctx.closePath(); ctx.fill();
+          // Secondary alpine shoulder peak in the same long range
+          const p2H = 140 + ((Math.abs(tIdx) + 1) % 2) * 24;
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.moveTo(mx + 360, 385); ctx.lineTo(mx + 515, p2H); ctx.lineTo(mx + 675, 385); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.moveTo(mx + 515, p2H); ctx.lineTo(mx + 474, p2H + 54); ctx.lineTo(mx + 518, p2H + 62); ctx.lineTo(mx + 558, p2H + 52); ctx.closePath(); ctx.fill();
         }
 
-        // Mid-Distance Dramatic Snowy Peaks (0.22x parallax)
+        // Mid-Distance Dramatic Snowy Peaks (0.22x parallax — wider 540px spacing!)
         const midMtnScroll = cameraX * 0.22;
-        const midSpacing = 280;
+        const midSpacing = 540;
+        const midMtnBase = Math.floor(midMtnScroll / midSpacing);
         for (let i = -1; i < Math.ceil(viewWidth / midSpacing) + 2; i++) {
-          const mx = i * midSpacing - (midMtnScroll % midSpacing) + 75;
-          const peakH = 152 + ((Math.abs(i) + 1) % 3) * 24;
+          const tIdx = midMtnBase + i;
+          const mx = tIdx * midSpacing - midMtnScroll + 75;
+          const peakH = 148 + ((Math.abs(tIdx) + 1) % 3) * 24;
           ctx.fillStyle = '#1e3a8a';
           ctx.beginPath();
-          ctx.moveTo(mx - 65, 385); ctx.lineTo(mx + 105, peakH); ctx.lineTo(mx + 275, 385);
+          ctx.moveTo(mx - 85, 385); ctx.lineTo(mx + 145, peakH); ctx.lineTo(mx + 380, 385);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#172554';
           ctx.beginPath();
-          ctx.moveTo(mx + 105, peakH); ctx.lineTo(mx + 132, 285); ctx.lineTo(mx + 275, 385); ctx.lineTo(mx + 105, 385);
+          ctx.moveTo(mx + 145, peakH); ctx.lineTo(mx + 185, 285); ctx.lineTo(mx + 380, 385); ctx.lineTo(mx + 145, 385);
           ctx.closePath(); ctx.fill();
           // Sweeping alpine snow cap & icy highlights
           ctx.fillStyle = '#e0f2fe';
           ctx.beginPath();
-          ctx.moveTo(mx + 105, peakH);
-          ctx.lineTo(mx + 60, peakH + 58); ctx.lineTo(mx + 86, peakH + 50);
-          ctx.lineTo(mx + 108, peakH + 68); ctx.lineTo(mx + 132, peakH + 52); ctx.lineTo(mx + 152, peakH + 60);
+          ctx.moveTo(mx + 145, peakH);
+          ctx.lineTo(mx + 92, peakH + 62); ctx.lineTo(mx + 122, peakH + 52);
+          ctx.lineTo(mx + 148, peakH + 72); ctx.lineTo(mx + 178, peakH + 56); ctx.lineTo(mx + 204, peakH + 64);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#93c5fd';
           ctx.beginPath();
-          ctx.moveTo(mx + 105, peakH); ctx.lineTo(mx + 108, peakH + 68); ctx.lineTo(mx + 132, peakH + 52); ctx.lineTo(mx + 152, peakH + 60);
+          ctx.moveTo(mx + 145, peakH); ctx.lineTo(mx + 148, peakH + 72); ctx.lineTo(mx + 178, peakH + 56); ctx.lineTo(mx + 204, peakH + 64);
           ctx.closePath(); ctx.fill();
         }
         // Soft frosty mountain mist along the lower valley
@@ -5813,54 +5831,67 @@
         }
       }
 
-      // UPGRADED FAR-HORIZON PARALLAX LAYER (0.16x) — Adds Fresh Depth & New Scenic Landmarks to Every Map!
+      // UPGRADED FAR-HORIZON PARALLAX LAYER (0.16x) — Extra-Long Scenic Segments (600–780px!) so Backgrounds Feel Vast!
       const farScroll = cameraX * 0.16;
       ctx.save();
       if (theme === 'backyard' || theme === 'bossTony') {
-        // Soft sunlit ridge + distant pastel neighborhood gables & warm sunbeams
+        // Soft sunlit ridge + distant pastel neighborhood gables, barn & warm sunbeams
         ctx.fillStyle = 'rgba(254,249,195,0.14)';
         for (let r = 0; r < 3; r++) {
           ctx.beginPath(); ctx.moveTo(viewWidth * 0.82, 74);
           ctx.lineTo(viewWidth * (0.15 + r * 0.28), 390); ctx.lineTo(viewWidth * (0.28 + r * 0.28), 390); ctx.closePath(); ctx.fill();
         }
-        for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
-          const fx = i * 300 - (farScroll % 300);
+        const fLoop = 640, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(34,197,94,0.34)';
-          ctx.beginPath(); ctx.arc(fx + 140, 415, 195, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(fx + 180, 425, 245, Math.PI, 0); ctx.arc(fx + 490, 415, 220, Math.PI, 0); ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,0.38)';
-          ctx.fillRect(fx + 44, 294, 48, 38);
-          ctx.beginPath(); ctx.moveTo(fx + 38, 296); ctx.lineTo(fx + 68, 272); ctx.lineTo(fx + 98, 296); ctx.closePath(); ctx.fill();
+          ctx.fillRect(fx + 62, 294, 52, 40);
+          ctx.beginPath(); ctx.moveTo(fx + 54, 296); ctx.lineTo(fx + 88, 270); ctx.lineTo(fx + 122, 296); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(254,243,199,0.36)';
+          ctx.fillRect(fx + 390, 286, 62, 46);
+          ctx.beginPath(); ctx.moveTo(fx + 382, 288); ctx.lineTo(fx + 421, 260); ctx.lineTo(fx + 460, 288); ctx.closePath(); ctx.fill();
         }
       } else if (theme === 'burrow') {
-        // Distant glowing underground crystal cathedrals & amber cavern depths
-        for (let i = -1; i < Math.ceil(viewWidth / 280) + 2; i++) {
-          const fx = i * 280 - (farScroll % 280);
+        // Distant glowing underground crystal cathedrals & amber cavern depths (620px span!)
+        const fLoop = 620, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(15,23,42,0.45)';
-          ctx.beginPath(); ctx.arc(fx + 140, 380, 125, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(fx + 170, 380, 160, Math.PI, 0); ctx.arc(fx + 470, 380, 145, Math.PI, 0); ctx.fill();
           ctx.fillStyle = 'rgba(56,189,248,0.22)';
-          ctx.beginPath(); ctx.moveTo(fx + 110, 380); ctx.lineTo(fx + 128, 260); ctx.lineTo(fx + 146, 380); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(fx + 150, 380); ctx.lineTo(fx + 165, 290); ctx.lineTo(fx + 178, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 125, 380); ctx.lineTo(fx + 148, 248); ctx.lineTo(fx + 170, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 172, 380); ctx.lineTo(fx + 190, 284); ctx.lineTo(fx + 206, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(192,132,252,0.2)';
+          ctx.beginPath(); ctx.moveTo(fx + 445, 380); ctx.lineTo(fx + 466, 262); ctx.lineTo(fx + 488, 380); ctx.closePath(); ctx.fill();
         }
       } else if (theme === 'parkRoom') {
-        // Distant sunlit city-park skyline silhouette & gazebo arches
-        for (let i = -1; i < Math.ceil(viewWidth / 320) + 2; i++) {
-          const fx = i * 320 - (farScroll % 320);
-          ctx.fillStyle = 'rgba(56,189,248,0.28)';
-          ctx.fillRect(fx + 25, 210, 42, 165); ctx.fillRect(fx + 80, 185, 52, 190); ctx.fillRect(fx + 210, 225, 48, 150);
-          ctx.fillStyle = 'rgba(34,197,94,0.32)';
-          ctx.beginPath(); ctx.arc(fx + 175, 405, 175, Math.PI, 0); ctx.fill();
+        // Distant sunlit city-park skyline silhouette & sweeping green park ridge (680px span!)
+        const fLoop = 680, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
+          ctx.fillStyle = 'rgba(56,189,248,0.26)';
+          ctx.fillRect(fx + 40, 205, 48, 170); ctx.fillRect(fx + 102, 175, 58, 200); ctx.fillRect(fx + 176, 220, 44, 155);
+          ctx.fillRect(fx + 455, 195, 54, 180); ctx.fillRect(fx + 522, 228, 46, 147);
+          ctx.fillStyle = 'rgba(34,197,94,0.3)';
+          ctx.beginPath(); ctx.arc(fx + 220, 420, 235, Math.PI, 0); ctx.arc(fx + 530, 412, 215, Math.PI, 0); ctx.fill();
         }
       } else if (theme === 'beach') {
-        // Sparkling turquoise ocean horizon, distant tropical volcanic islands & gliding sailboats!
+        // Sparkling turquoise ocean horizon, distant tropical volcanic islands & gliding sailboats (720px span!)
         const seaGrad = ctx.createLinearGradient(0, 275, 0, 380);
         seaGrad.addColorStop(0, '#0284c7'); seaGrad.addColorStop(1, '#38bdf8');
         ctx.fillStyle = seaGrad; ctx.fillRect(0, 278, viewWidth, 102);
-        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
-          const fx = i * 340 - (farScroll % 340);
+        const fLoop = 720, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const tIdx = fBase + i;
+          const fx = tIdx * fLoop - farScroll;
           ctx.fillStyle = 'rgba(13,148,136,0.45)';
-          ctx.beginPath(); ctx.moveTo(fx + 20, 280); ctx.quadraticCurveTo(fx + 95, 215, fx + 175, 280); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 35, 280); ctx.quadraticCurveTo(fx + 140, 202, fx + 260, 280); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(15,118,110,0.32)';
+          ctx.beginPath(); ctx.moveTo(fx + 460, 280); ctx.quadraticCurveTo(fx + 530, 232, fx + 605, 280); ctx.closePath(); ctx.fill();
           // Gliding white sailboat
-          const bx = fx + 245 + Math.sin(timeElapsed + i) * 6;
+          const bx = fx + 355 + Math.sin(timeElapsed + tIdx) * 8;
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.moveTo(bx, 274); ctx.lineTo(bx + 12, 242); ctx.lineTo(bx + 14, 274); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#dc2626';
@@ -5871,24 +5902,26 @@
           ctx.fillRect(wx + Math.sin(timeElapsed * 2.5 + wx) * 6, 294 + (wx % 3) * 14, 26, 2.5);
         }
       } else if (theme === 'carnival') {
-        // Distant roller-coaster arches & glowing fairy-light garlands draped across the twilight sky!
+        // Distant roller-coaster arches & wide glowing fairy-light garlands draped across the twilight sky!
         ctx.strokeStyle = 'rgba(244,114,182,0.35)'; ctx.lineWidth = 3;
         ctx.beginPath();
         for (let rx = -40; rx <= viewWidth + 60; rx += 20) {
-          const ry = 235 + Math.sin((rx + farScroll) * 0.018) * 58;
+          const ry = 235 + Math.sin((rx + farScroll) * 0.011) * 62;
           if (rx === -40) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
         }
         ctx.stroke();
-        // Twinkling festoon light garland across top
+        // Twinkling festoon light garland across top (380px wide arches!)
         ctx.strokeStyle = 'rgba(254,240,138,0.45)'; ctx.lineWidth = 1.5;
-        for (let i = -1; i < Math.ceil(viewWidth / 180) + 2; i++) {
-          const gx = i * 180 - (farScroll % 180);
-          ctx.beginPath(); ctx.moveTo(gx, 18); ctx.quadraticCurveTo(gx + 90, 56, gx + 180, 18); ctx.stroke();
-          for (let b = 1; b <= 5; b++) {
-            const t = b / 6;
-            const bx = gx + t * 180;
-            const by = 18 + Math.sin(t * Math.PI) * 20;
-            ctx.fillStyle = ['#fde047', '#38bdf8', '#f472b6', '#4ade80'][(i + b + 8) % 4];
+        const gLoop = 380, gBase = Math.floor(farScroll / gLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / gLoop) + 2; i++) {
+          const tIdx = gBase + i;
+          const gx = tIdx * gLoop - farScroll;
+          ctx.beginPath(); ctx.moveTo(gx, 18); ctx.quadraticCurveTo(gx + 190, 62, gx + 380, 18); ctx.stroke();
+          for (let b = 1; b <= 7; b++) {
+            const t = b / 8;
+            const bx = gx + t * 380;
+            const by = 18 + Math.sin(t * Math.PI) * 24;
+            ctx.fillStyle = ['#fde047', '#38bdf8', '#f472b6', '#4ade80'][(Math.abs(tIdx) + b + 8) % 4];
             ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
           }
         }
@@ -5900,34 +5933,39 @@
           ctx.beginPath(); ctx.arc(bx, 18, 4.2, 0, Math.PI * 2); ctx.fill();
         }
       } else if (theme === 'city') {
-        // Dramatic sunset solar halo + distant suspension bridge silhouette across the harbor!
+        // Dramatic sunset solar halo + grand long-span suspension bridge silhouette across the harbor (720px!)
         const sGlow = ctx.createRadialGradient(viewWidth * 0.82, 74, 24, viewWidth * 0.82, 74, 150);
         sGlow.addColorStop(0, 'rgba(253,224,71,0.38)'); sGlow.addColorStop(1, 'rgba(251,146,60,0)');
         ctx.fillStyle = sGlow; ctx.beginPath(); ctx.arc(viewWidth * 0.82, 74, 150, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(49,46,129,0.5)'; ctx.lineWidth = 3;
-        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
-          const fx = i * 340 - (farScroll % 340);
+        const fLoop = 720, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(49,46,129,0.48)';
-          ctx.fillRect(fx + 80, 175, 10, 195); ctx.fillRect(fx + 260, 175, 10, 195);
-          ctx.beginPath(); ctx.moveTo(fx + 85, 185); ctx.quadraticCurveTo(fx + 175, 290, fx + 265, 185); ctx.stroke();
+          ctx.fillRect(fx + 120, 168, 12, 202); ctx.fillRect(fx + 510, 168, 12, 202);
+          ctx.beginPath(); ctx.moveTo(fx + 126, 180); ctx.quadraticCurveTo(fx + 318, 295, fx + 516, 180); ctx.stroke();
         }
       } else if (theme === 'bakery') {
-        // Dreamy distant whipped-cream mountain peaks & wafer-cookie castle silhouettes!
-        for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
-          const fx = i * 300 - (farScroll % 300);
+        // Dreamy distant whipped-cream mountain peaks & wafer-cookie castle silhouettes (640px span!)
+        const fLoop = 640, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(255,255,255,0.48)';
-          ctx.beginPath(); ctx.moveTo(fx, 380); ctx.quadraticCurveTo(fx + 85, 185, fx + 170, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 10, 380); ctx.quadraticCurveTo(fx + 135, 175, fx + 265, 380); ctx.closePath(); ctx.fill();
           ctx.fillStyle = 'rgba(244,114,182,0.28)';
-          ctx.beginPath(); ctx.arc(fx + 235, 275, 42, Math.PI, 0); ctx.fillRect(fx + 193, 275, 84, 105); ctx.fill();
+          ctx.beginPath(); ctx.arc(fx + 440, 268, 52, Math.PI, 0); ctx.fillRect(fx + 388, 268, 104, 112); ctx.fill();
         }
       } else if (theme === 'jungle') {
-        // Misty far emerald temple mountain ridge & golden jungle sun shafts
-        for (let i = -1; i < Math.ceil(viewWidth / 320) + 2; i++) {
-          const fx = i * 320 - (farScroll % 320);
+        // Misty far emerald temple mountain ridge & golden jungle sun shafts (680px span!)
+        const fLoop = 680, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(4,120,87,0.45)';
-          ctx.beginPath(); ctx.moveTo(fx - 20, 380); ctx.lineTo(fx + 95, 175); ctx.lineTo(fx + 225, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx - 30, 380); ctx.lineTo(fx + 150, 162); ctx.lineTo(fx + 345, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(6,95,70,0.36)';
+          ctx.beginPath(); ctx.moveTo(fx + 320, 380); ctx.lineTo(fx + 485, 205); ctx.lineTo(fx + 665, 380); ctx.closePath(); ctx.fill();
           ctx.fillStyle = 'rgba(254,249,195,0.09)';
-          ctx.beginPath(); ctx.moveTo(fx + 130, 0); ctx.lineTo(fx + 190, 0); ctx.lineTo(fx + 260, 380); ctx.lineTo(fx + 175, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 210, 0); ctx.lineTo(fx + 285, 0); ctx.lineTo(fx + 370, 380); ctx.lineTo(fx + 265, 380); ctx.closePath(); ctx.fill();
         }
       } else if (theme === 'space') {
         // Swirling cyan-magenta galaxy ribbon + shooting star streak!
@@ -5942,59 +5980,73 @@
           ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 38, sy - 16); ctx.stroke();
         }
       } else if (theme === 'volcano') {
-        // Distant glowing caldera range & rising magma glow horizon
+        // Distant glowing caldera range & rising magma glow horizon (680px span!)
         const magGlow = ctx.createLinearGradient(0, 260, 0, 390);
         magGlow.addColorStop(0, 'rgba(249,115,22,0)'); magGlow.addColorStop(1, 'rgba(249,115,22,0.42)');
         ctx.fillStyle = magGlow; ctx.fillRect(0, 260, viewWidth, 130);
-        for (let i = -1; i < Math.ceil(viewWidth / 320) + 2; i++) {
-          const fx = i * 320 - (farScroll % 320);
+        const fLoop = 680, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(69,10,10,0.62)';
-          ctx.beginPath(); ctx.moveTo(fx, 385); ctx.lineTo(fx + 125, 130); ctx.lineTo(fx + 165, 130); ctx.lineTo(fx + 300, 385); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx, 385); ctx.lineTo(fx + 180, 122); ctx.lineTo(fx + 235, 122); ctx.lineTo(fx + 430, 385); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(69,10,10,0.45)';
+          ctx.beginPath(); ctx.moveTo(fx + 390, 385); ctx.lineTo(fx + 520, 185); ctx.lineTo(fx + 660, 385); ctx.closePath(); ctx.fill();
         }
       } else if (theme === 'forest') {
-        // Layered misty alpine pine mountain silhouettes behind the redwoods!
-        for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
-          const fx = i * 300 - (farScroll % 300);
+        // Layered misty alpine pine mountain silhouettes behind the redwoods (640px span!)
+        const fLoop = 640, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(6,78,59,0.48)';
-          ctx.beginPath(); ctx.moveTo(fx - 20, 380); ctx.lineTo(fx + 120, 145); ctx.lineTo(fx + 275, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx - 30, 380); ctx.lineTo(fx + 165, 132); ctx.lineTo(fx + 380, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(6,78,59,0.34)';
+          ctx.beginPath(); ctx.moveTo(fx + 310, 380); ctx.lineTo(fx + 480, 178); ctx.lineTo(fx + 650, 380); ctx.closePath(); ctx.fill();
         }
       } else if (theme === 'desert') {
-        // Layered Monument Valley far buttes & shimmering amber sunset halo!
+        // Layered Monument Valley far buttes & shimmering amber sunset halo (720px span!)
         const dHalo = ctx.createRadialGradient(viewWidth * 0.82, 74, 22, viewWidth * 0.82, 74, 145);
         dHalo.addColorStop(0, 'rgba(254,240,138,0.42)'); dHalo.addColorStop(1, 'rgba(245,158,11,0)');
         ctx.fillStyle = dHalo; ctx.beginPath(); ctx.arc(viewWidth * 0.82, 74, 145, 0, Math.PI * 2); ctx.fill();
-        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
-          const fx = i * 340 - (farScroll % 340);
+        const fLoop = 720, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(154,52,18,0.38)';
-          ctx.beginPath(); ctx.moveTo(fx + 10, 380); ctx.lineTo(fx + 45, 185); ctx.lineTo(fx + 150, 185); ctx.lineTo(fx + 195, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 20, 380); ctx.lineTo(fx + 65, 180); ctx.lineTo(fx + 215, 180); ctx.lineTo(fx + 275, 380); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(154,52,18,0.28)';
+          ctx.beginPath(); ctx.moveTo(fx + 440, 380); ctx.lineTo(fx + 475, 222); ctx.lineTo(fx + 565, 222); ctx.lineTo(fx + 610, 380); ctx.closePath(); ctx.fill();
         }
       } else if (theme === 'prehistoricPlains') {
-        // Giant walking Brontosaurus silhouettes & distant soaring pterosaurs on the Jurassic horizon!
-        for (let i = -1; i < Math.ceil(viewWidth / 380) + 2; i++) {
-          const fx = i * 380 - (farScroll % 380);
+        // Giant walking Brontosaurus silhouettes & distant soaring pterosaurs on the Jurassic horizon (780px span!)
+        const fLoop = 780, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const tIdx = fBase + i;
+          const fx = tIdx * fLoop - farScroll;
           ctx.fillStyle = 'rgba(120,53,15,0.42)';
           // Distant Brontosaurus silhouette
-          ctx.beginPath(); ctx.ellipse(fx + 220, 345, 36, 18, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillRect(fx + 196, 354, 10, 28); ctx.fillRect(fx + 234, 354, 10, 28);
+          ctx.beginPath(); ctx.ellipse(fx + 420, 345, 40, 19, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(fx + 394, 354, 10, 28); ctx.fillRect(fx + 436, 354, 10, 28);
           ctx.strokeStyle = 'rgba(120,53,15,0.42)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(fx + 246, 336); ctx.quadraticCurveTo(fx + 266, 290, fx + 278, 260); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(fx + 188, 344); ctx.quadraticCurveTo(fx + 152, 355, fx + 132, 370); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(fx + 450, 336); ctx.quadraticCurveTo(fx + 472, 288, fx + 486, 256); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(fx + 384, 344); ctx.quadraticCurveTo(fx + 344, 355, fx + 322, 370); ctx.stroke();
           // Distant gliding pterosaur V-silhouette
-          const px = fx + 95 + Math.sin(timeElapsed * 1.4 + i) * 18;
-          const py = 115 + Math.cos(timeElapsed * 2.1 + i) * 10;
+          const px = fx + 150 + Math.sin(timeElapsed * 1.4 + tIdx) * 20;
+          const py = 112 + Math.cos(timeElapsed * 2.1 + tIdx) * 10;
           ctx.strokeStyle = 'rgba(69,26,3,0.5)'; ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.moveTo(px - 14, py); ctx.quadraticCurveTo(px - 6, py - 8, px, py); ctx.quadraticCurveTo(px + 6, py - 8, px + 14, py); ctx.stroke();
         }
       } else if (theme === 'halloweenHaunts') {
-        // Distant crooked haunted mansion silhouette on hilltop + flapping bats crossing the moon!
-        for (let i = -1; i < Math.ceil(viewWidth / 360) + 2; i++) {
-          const fx = i * 360 - (farScroll % 360);
+        // Distant crooked haunted mansion silhouette on hilltop + flapping bats crossing the moon (740px span!)
+        const fLoop = 740, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(30,11,54,0.68)';
-          ctx.beginPath(); ctx.arc(fx + 180, 415, 165, Math.PI, 0); ctx.fill();
-          ctx.fillRect(fx + 148, 200, 64, 65);
-          ctx.beginPath(); ctx.moveTo(fx + 138, 202); ctx.lineTo(fx + 180, 162); ctx.lineTo(fx + 222, 202); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(fx + 260, 420, 210, Math.PI, 0); ctx.fill();
+          ctx.fillRect(fx + 225, 196, 70, 68);
+          ctx.beginPath(); ctx.moveTo(fx + 214, 198); ctx.lineTo(fx + 260, 156); ctx.lineTo(fx + 306, 198); ctx.closePath(); ctx.fill();
           ctx.fillStyle = 'rgba(251,146,60,0.75)';
-          ctx.fillRect(fx + 162, 218, 10, 14); ctx.fillRect(fx + 188, 218, 10, 14);
+          ctx.fillRect(fx + 240, 214, 11, 15); ctx.fillRect(fx + 268, 214, 11, 15);
+          ctx.fillStyle = 'rgba(30,11,54,0.52)';
+          ctx.beginPath(); ctx.arc(fx + 590, 425, 170, Math.PI, 0); ctx.fill();
         }
         // Silhouetted bats fluttering across the moonlit sky
         for (let b = 0; b < 4; b++) {
@@ -6030,77 +6082,92 @@
           ctx.fillStyle = '#fef08a'; ctx.fillRect(gx - 5, gy + 13, 10, 5);
         }
       } else if (theme === 'yellowRooms') {
-        // Distant receding dark corridor arches & overhead air-duct vents!
-        for (let i = -1; i < Math.ceil(viewWidth / 340) + 2; i++) {
-          const fx = i * 340 - (farScroll % 340);
+        // Distant receding dark corridor arches & overhead air-duct vents (680px span!)
+        const fLoop = 680, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(66,32,6,0.28)';
-          ctx.fillRect(fx + 110, 54, 88, 308);
+          ctx.fillRect(fx + 140, 54, 96, 308);
           ctx.fillStyle = 'rgba(161,98,7,0.38)';
-          ctx.fillRect(fx + 124, 68, 60, 294);
-          ctx.fillStyle = '#713f12'; ctx.fillRect(fx + 22, 62, 34, 10);
+          ctx.fillRect(fx + 156, 68, 64, 294);
+          ctx.fillStyle = '#713f12'; ctx.fillRect(fx + 38, 62, 38, 10); ctx.fillRect(fx + 455, 62, 38, 10);
         }
       } else if (theme === 'hotelHavoc') {
-        // Framed golden portraits of royal dachshunds & scalloped crimson drapes along the grand hotel hallway!
-        for (let i = -1; i < Math.ceil(viewWidth / 280) + 2; i++) {
-          const fx = i * 280 - (farScroll % 280);
-          ctx.fillStyle = '#facc15'; ctx.fillRect(fx + 116, 134, 46, 56);
-          ctx.fillStyle = '#1e293b'; ctx.fillRect(fx + 121, 139, 36, 46);
-          ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(fx + 139, 164, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(fx + 146, 156, 5, 0, Math.PI * 2); ctx.fill();
+        // Framed golden portraits of royal dachshunds along the grand hotel hallway (620px span!)
+        const fLoop = 620, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
+          ctx.fillStyle = '#facc15'; ctx.fillRect(fx + 156, 134, 48, 58);
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(fx + 161, 139, 38, 48);
+          ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(fx + 180, 165, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(fx + 187, 157, 5, 0, Math.PI * 2); ctx.fill();
         }
       } else if (theme === 'boss') {
-        // Sun-dappled giant oak canopy depths for Squirrel King's Treehouse!
-        for (let i = -1; i < Math.ceil(viewWidth / 280) + 2; i++) {
-          const fx = i * 280 - (farScroll % 280);
+        // Sun-dappled giant oak canopy depths for Squirrel King's Treehouse (600px span!)
+        const fLoop = 600, fBase = Math.floor(farScroll / fLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / fLoop) + 2; i++) {
+          const fx = (fBase + i) * fLoop - farScroll;
           ctx.fillStyle = 'rgba(254,249,195,0.12)';
-          ctx.beginPath(); ctx.moveTo(fx + 50, 0); ctx.lineTo(fx + 120, 0); ctx.lineTo(fx + 210, 380); ctx.lineTo(fx + 110, 380); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx + 90, 0); ctx.lineTo(fx + 175, 0); ctx.lineTo(fx + 280, 380); ctx.lineTo(fx + 165, 380); ctx.closePath(); ctx.fill();
           ctx.fillStyle = 'rgba(20,83,45,0.45)';
-          ctx.beginPath(); ctx.arc(fx + 140, 60, 120, 0, Math.PI); ctx.fill();
+          ctx.beginPath(); ctx.arc(fx + 290, 60, 160, 0, Math.PI); ctx.fill();
         }
       }
       ctx.restore();
 
-      // Mid Parallax Layer (0.34x) — Rich Themed Landmarks!
+      // Mid Parallax Layer (0.34x) — Extra-Long 560px Varied Themed Sections (more than 2x longer, zero cramped repetition!)
       const pScroll = cameraX * 0.34;
-      for (let i = -1; i < Math.ceil(viewWidth / 260) + 2; i++) {
-        const bx = i * 260 - (pScroll % 260);
+      const MID_LOOP = 560;
+      const midBase = Math.floor(pScroll / MID_LOOP);
+      for (let i = -1; i < Math.ceil(viewWidth / MID_LOOP) + 2; i++) {
+        const tileIdx = midBase + i;
+        const bx = tileIdx * MID_LOOP - pScroll;
+        const bx2 = bx + 280;
         if (theme === 'backyard') {
-          // Layered rolling sunny backyard hills + cozy neighborhood houses + blooming garden!
+          // Layered rolling sunny backyard hills + cozy neighborhood houses + blooming garden across full 560px!
           ctx.fillStyle = '#86efac';
-          ctx.beginPath(); ctx.arc(bx + 70, 412, 165, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx + 110, 415, 190, Math.PI, 0); ctx.arc(bx2 + 160, 410, 185, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#4ade80';
-          ctx.beginPath(); ctx.arc(bx + 175, 405, 145, Math.PI, 0); ctx.fill();
-          // Distant white backyard garden fence
+          ctx.beginPath(); ctx.arc(bx + 260, 408, 175, Math.PI, 0); ctx.arc(bx2 + 270, 412, 155, Math.PI, 0); ctx.fill();
+          // Continuous white backyard garden fence spanning 562px
           ctx.fillStyle = 'rgba(255,255,255,0.65)';
-          ctx.fillRect(bx, 344, 262, 5); ctx.fillRect(bx, 360, 262, 5);
-          for (let px = bx + 6; px < bx + 260; px += 18) ctx.fillRect(px, 336, 7, 36);
-          // Lush shaded apple tree with dappled crown & ripe apples
+          ctx.fillRect(bx, 344, 562, 5); ctx.fillRect(bx, 360, 562, 5);
+          for (let px = bx + 6; px < bx + 560; px += 18) ctx.fillRect(px, 336, 7, 36);
+          // Half 1: Lush shaded apple tree + Red Barn Doghouse
           ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 40, 282, 20, 92);
           ctx.fillStyle = '#5c3317'; ctx.fillRect(bx + 52, 282, 8, 92);
           ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(bx + 50, 266, 38, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(bx + 40, 256, 25, 0, Math.PI * 2); ctx.arc(bx + 65, 264, 22, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.arc(bx + 36, 248, 12, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx + 34, 272, 4, 0, Math.PI * 2); ctx.arc(bx + 64, 264, 4, 0, Math.PI * 2); ctx.arc(bx + 50, 248, 3.8, 0, Math.PI * 2); ctx.fill();
-          // Detailed Red Barn Doghouse with bone nameplate & shingle roof
           ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
           ctx.fillRect(bx + 150, 318, 60, 52); ctx.strokeRect(bx + 150, 318, 60, 52);
           ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(bx + 140, 322); ctx.lineTo(bx + 180, 288); ctx.lineTo(bx + 220, 322); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(bx + 180, 350, 14, Math.PI, 0); ctx.lineTo(bx + 194, 370); ctx.lineTo(bx + 166, 370); ctx.fill();
           ctx.fillStyle = '#fde047'; drawRoundedRect(bx + 168, 322, 24, 9, 4);
-          // Blooming backyard wildflowers
-          for (const [fx, fc] of [[bx + 98, '#f472b6'], [bx + 114, '#fde047'], [bx + 230, '#38bdf8']]) {
+          // Half 2: Stone Birdbath, Shady Oak Tree & Wooden Garden Shed!
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx2 + 38, 336, 8, 34); ctx.fillRect(bx2 + 26, 332, 32, 6);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx2 + 30, 330, 24, 3);
+          ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          ctx.fillRect(bx2 + 92, 304, 72, 66); ctx.strokeRect(bx2 + 92, 304, 72, 66);
+          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.moveTo(bx2 + 82, 306); ctx.lineTo(bx2 + 128, 274); ctx.lineTo(bx2 + 174, 306); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx2 + 116, 332, 24, 38); ctx.fillStyle = '#7dd3fc'; ctx.fillRect(bx2 + 120, 314, 16, 12);
+          ctx.fillStyle = '#78350f'; ctx.fillRect(bx2 + 216, 290, 16, 82);
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(bx2 + 224, 274, 32, 0, Math.PI * 2); ctx.arc(bx2 + 206, 282, 22, 0, Math.PI * 2); ctx.fill();
+          // Blooming backyard wildflowers across both halves
+          for (const [fx, fc] of [[bx + 98, '#f472b6'], [bx + 114, '#fde047'], [bx + 230, '#38bdf8'], [bx2 + 68, '#f472b6'], [bx2 + 190, '#fde047'], [bx2 + 258, '#a855f7']]) {
             ctx.fillStyle = fc; ctx.beginPath(); ctx.arc(fx, 362, 4, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx, 362, 1.6, 0, Math.PI * 2); ctx.fill();
           }
         } else if (theme === 'burrow') {
-          // Deep subterranean cavern arches, mine-shaft beams, glowing lanterns & radiant crystal geodes!
+          // Deep subterranean cavern arches, mine-shaft beams, glowing lanterns & crystal geodes across 560px!
           ctx.fillStyle = '#291509';
-          ctx.beginPath(); ctx.arc(bx + 130, 95, 112, 0, Math.PI); ctx.fill();
-          // Hanging stalactites & twisting tree roots
+          ctx.beginPath(); ctx.arc(bx + 140, 95, 130, 0, Math.PI); ctx.arc(bx2 + 145, 90, 135, 0, Math.PI); ctx.fill();
           ctx.fillStyle = '#451a03';
           ctx.beginPath(); ctx.moveTo(bx + 24, 0); ctx.lineTo(bx + 36, 74); ctx.lineTo(bx + 48, 0); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(bx + 190, 0); ctx.lineTo(bx + 206, 92); ctx.lineTo(bx + 220, 0); ctx.closePath(); ctx.fill();
-          // Wooden mine-shaft support pillar + swinging warm miner lantern!
+          ctx.beginPath(); ctx.moveTo(bx2 + 95, 0); ctx.lineTo(bx2 + 112, 82); ctx.lineTo(bx2 + 128, 0); ctx.closePath(); ctx.fill();
+          // Half 1: Mine-shaft pillar, miner lantern, crystals & mushroom
           ctx.fillStyle = '#5c3317'; ctx.fillRect(bx + 132, 85, 14, 290);
           ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 124, 85, 30, 12);
           const lGlow = ctx.createRadialGradient(bx + 154, 134, 4, bx + 154, 134, 42);
@@ -6108,7 +6175,6 @@
           ctx.fillStyle = lGlow; ctx.beginPath(); ctx.arc(bx + 154, 134, 42, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
           drawRoundedRect(bx + 148, 126, 12, 16, 3); ctx.stroke();
-          // Radiant cyan & amethyst crystal clusters with glow halos
           const cGlow = ctx.createRadialGradient(bx + 66, 345, 6, bx + 66, 345, 52);
           cGlow.addColorStop(0, 'rgba(34, 211, 238, 0.35)'); cGlow.addColorStop(1, 'rgba(34, 211, 238, 0)');
           ctx.fillStyle = cGlow; ctx.beginPath(); ctx.arc(bx + 66, 345, 52, 0, Math.PI * 2); ctx.fill();
@@ -6116,48 +6182,57 @@
           ctx.beginPath(); ctx.moveTo(bx + 44, 372); ctx.lineTo(bx + 56, 314); ctx.lineTo(bx + 70, 372); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#6b21a8';
           ctx.beginPath(); ctx.moveTo(bx + 64, 372); ctx.lineTo(bx + 78, 330); ctx.lineTo(bx + 90, 372); ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Bioluminescent spotted cavern mushroom
           ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx + 188, 344, 10, 28);
           ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(bx + 193, 344, 17, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(bx + 187, 336, 3, 0, Math.PI * 2); ctx.arc(bx + 199, 338, 2.5, 0, Math.PI * 2); ctx.fill();
+          // Half 2: Underground Ore Cart & Glowing Golden Crystal Geode!
+          ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bx2 + 52, 338); ctx.lineTo(bx2 + 112, 338); ctx.lineTo(bx2 + 104, 362); ctx.lineTo(bx2 + 60, 362); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bx2 + 72, 336, 9, Math.PI, 0); ctx.arc(bx2 + 88, 334, 11, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(bx2 + 68, 366, 6, 0, Math.PI * 2); ctx.arc(bx2 + 96, 366, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(bx2 + 188, 372); ctx.lineTo(bx2 + 206, 304); ctx.lineTo(bx2 + 224, 372); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(bx2 + 216, 372); ctx.lineTo(bx2 + 230, 328); ctx.lineTo(bx2 + 244, 372); ctx.closePath(); ctx.fill();
         } else if (theme === 'parkRoom') {
-          ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.arc(bx + 70, 412, 160, Math.PI, 0); ctx.fill();
-          ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(bx + 165, 405, 145, Math.PI, 0); ctx.fill();
-          // Shaded leafy park tree
+          // Lush park hills spanning 560px: Tree + Lamp + Bench in Half 1, Stone Fountain + Oak Tree + Hedge in Half 2!
+          ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.arc(bx + 110, 412, 185, Math.PI, 0); ctx.arc(bx2 + 150, 410, 185, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(bx + 260, 405, 165, Math.PI, 0); ctx.arc(bx2 + 260, 412, 150, Math.PI, 0); ctx.fill();
+          // Half 1: Leafy park tree, Victorian lamp & wooden park bench
           ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 20, 288, 14, 84);
           ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(bx + 27, 272, 28, 0, Math.PI * 2); ctx.fill();
-          // Victorian park lamp post with warm glow
           const pGlow = ctx.createRadialGradient(bx + 78, 238, 6, bx + 78, 238, 34);
           pGlow.addColorStop(0, 'rgba(254, 240, 138, 0.5)'); pGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
           ctx.fillStyle = pGlow; ctx.beginPath(); ctx.arc(bx + 78, 238, 34, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#1e293b'; ctx.fillRect(bx + 74, 246, 8, 126); ctx.fillRect(bx + 68, 362, 20, 10);
           ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(bx + 78, 238, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Classic wooden park bench with iron armrests
           ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
           drawRoundedRect(bx + 132, 342, 74, 8, 2); ctx.stroke();
           drawRoundedRect(bx + 132, 326, 74, 9, 2); ctx.stroke();
           ctx.fillStyle = '#1e293b'; ctx.fillRect(bx + 142, 344, 6, 26); ctx.fillRect(bx + 190, 344, 6, 26);
+          // Half 2: Charming Stone Park Fountain & Shady Park Gazebo Oak!
+          ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+          drawRoundedRect(bx2 + 52, 348, 76, 22, 6); ctx.stroke();
+          ctx.fillRect(bx2 + 83, 316, 14, 34);
+          drawRoundedRect(bx2 + 68, 312, 44, 8, 4); ctx.stroke();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+          const spH = 14 + Math.sin(timeElapsed * 8) * 3;
+          ctx.beginPath(); ctx.moveTo(bx2 + 90, 312); ctx.quadraticCurveTo(bx2 + 74, 312 - spH, bx2 + 66, 348); ctx.moveTo(bx2 + 90, 312); ctx.quadraticCurveTo(bx2 + 106, 312 - spH, bx2 + 114, 348); ctx.stroke();
+          ctx.fillStyle = '#78350f'; ctx.fillRect(bx2 + 196, 276, 18, 96);
+          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(bx2 + 205, 258, 36, 0, Math.PI * 2); ctx.arc(bx2 + 184, 268, 22, 0, Math.PI * 2); ctx.fill();
         } else if (theme === 'beach') {
-          // Distant tropical island & striped lighthouse on the shimmering ocean horizon!
-          ctx.fillStyle = '#0369a1'; ctx.fillRect(bx, 304, 262, 74);
-          ctx.fillStyle = '#0ea5e9'; ctx.fillRect(bx, 322, 262, 56);
+          // Ocean horizon spans full 562px: Sailboat & Palm in Half 1, Striped Lighthouse Islet & Beach Umbrella in Half 2!
+          ctx.fillStyle = '#0369a1'; ctx.fillRect(bx, 304, 562, 74);
+          ctx.fillStyle = '#0ea5e9'; ctx.fillRect(bx, 322, 562, 56);
           ctx.fillStyle = 'rgba(255,255,255,0.55)';
-          const waveShift = Math.sin(timeElapsed * 2.5 + i) * 8;
+          const waveShift = Math.sin(timeElapsed * 2.5 + tileIdx) * 8;
           ctx.fillRect(bx + 14 + waveShift, 316, 58, 3.5); ctx.fillRect(bx + 128 - waveShift, 336, 74, 4);
-          // Striped coastal lighthouse on distant sandy islet
-          if (Math.abs(i) % 2 === 1) {
-            ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(bx + 115, 314, 34, Math.PI, 0); ctx.fill();
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 106, 242, 18, 56);
-            ctx.fillStyle = '#dc2626'; ctx.fillRect(bx + 106, 254, 18, 12); ctx.fillRect(bx + 106, 278, 18, 12);
-            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(bx + 115, 236, 7, 0, Math.PI * 2); ctx.fill();
-          }
-          // Colorful sailboat bobbing gently on the waves
-          const boatBob = Math.sin(timeElapsed * 2.4 + i) * 2.5;
+          ctx.fillRect(bx2 + 34 - waveShift, 318, 66, 3.5); ctx.fillRect(bx2 + 170 + waveShift, 338, 62, 4);
+          // Half 1: Sailboat & Tall Curved Palm Tree
+          const boatBob = Math.sin(timeElapsed * 2.4 + tileIdx) * 2.5;
           ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(bx + 36, 314 + boatBob); ctx.lineTo(bx + 82, 314 + boatBob); ctx.lineTo(bx + 74, 325 + boatBob); ctx.lineTo(bx + 44, 325 + boatBob); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(bx + 58, 268 + boatBob); ctx.lineTo(bx + 82, 310 + boatBob); ctx.lineTo(bx + 58, 310 + boatBob); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(bx + 56, 276 + boatBob); ctx.lineTo(bx + 40, 310 + boatBob); ctx.lineTo(bx + 56, 310 + boatBob); ctx.closePath(); ctx.fill();
-          // Tall curved tropical palm tree with layered fronds & coconuts
           ctx.strokeStyle = '#78350f'; ctx.lineWidth = 12; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(bx + 188, 372); ctx.quadraticCurveTo(bx + 172, 286, bx + 194, 224); ctx.stroke();
           ctx.fillStyle = '#15803d';
@@ -6166,37 +6241,57 @@
             ctx.beginPath(); ctx.ellipse(bx + 194 + Math.cos(ang) * 28, 224 + Math.sin(ang) * 15, 29, 8.5, ang, 0, Math.PI * 2); ctx.fill();
           }
           ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.arc(bx + 188, 234, 5.2, 0, Math.PI * 2); ctx.arc(bx + 198, 236, 5.2, 0, Math.PI * 2); ctx.fill();
+          // Half 2: Striped Coastal Lighthouse Islet & Striped Beach Umbrella!
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(bx2 + 95, 314, 38, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(bx2 + 86, 240, 18, 58);
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(bx2 + 86, 252, 18, 12); ctx.fillRect(bx2 + 86, 276, 18, 12);
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(bx2 + 95, 234, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(bx2 + 210, 372); ctx.lineTo(bx2 + 218, 314); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx2 + 218, 316, 30, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(bx2 + 218, 286); ctx.lineTo(bx2 + 206, 316); ctx.lineTo(bx2 + 230, 316); ctx.closePath(); ctx.fill();
         } else if (theme === 'carnival') {
-          // Animated Glowing Ferris Wheel + Festive Carousel Big-Top with Twinkling Bulbs!
-          if (Math.abs(i) % 2 === 0) {
-            const wx = bx + 68, wy = 228, wr = 78;
-            ctx.strokeStyle = 'rgba(250,204,21,0.72)'; ctx.lineWidth = 3.5;
-            ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = 'rgba(236,72,153,0.5)'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(wx, wy, wr * 0.65, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 40, 375); ctx.moveTo(wx, wy); ctx.lineTo(wx + 40, 375); ctx.stroke();
-            for (let g = 0; g < 8; g++) {
-              const a = timeElapsed * 0.45 + (g * Math.PI) / 4;
-              const gx = wx + Math.cos(a) * wr, gy = wy + Math.sin(a) * wr;
-              ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.6;
-              ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(gx, gy); ctx.stroke();
-              ctx.fillStyle = g % 2 === 0 ? '#ec4899' : '#38bdf8';
-              drawRoundedRect(gx - 7, gy - 4, 14, 11, 3);
-            }
-            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(wx, wy, 7, 0, Math.PI * 2); ctx.fill();
+          // Half 1: Glowing Ferris Wheel & Big-Top Tent; Half 2: Festive Prize Booth & Balloon Cluster!
+          const wx = bx + 84, wy = 228, wr = 78;
+          ctx.strokeStyle = 'rgba(250,204,21,0.72)'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(236,72,153,0.5)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(wx, wy, wr * 0.65, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 40, 375); ctx.moveTo(wx, wy); ctx.lineTo(wx + 40, 375); ctx.stroke();
+          for (let g = 0; g < 8; g++) {
+            const a = timeElapsed * 0.45 + (g * Math.PI) / 4;
+            const gx = wx + Math.cos(a) * wr, gy = wy + Math.sin(a) * wr;
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(gx, gy); ctx.stroke();
+            ctx.fillStyle = g % 2 === 0 ? '#ec4899' : '#38bdf8';
+            drawRoundedRect(gx - 7, gy - 4, 14, 11, 3);
           }
-          // Striped Big-Top Tent with golden marquee entrance & fluttering pennant
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(wx, wy, 7, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#db2777';
-          ctx.beginPath(); ctx.moveTo(bx + 132, 372); ctx.lineTo(bx + 198, 220); ctx.lineTo(bx + 264, 372); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx + 152, 372); ctx.lineTo(bx + 218, 220); ctx.lineTo(bx + 284, 372); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.moveTo(bx + 198, 220); ctx.lineTo(bx + 174, 372); ctx.lineTo(bx + 222, 372); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#4c1d95';
-          ctx.beginPath(); ctx.arc(bx + 198, 372, 22, Math.PI, 0); ctx.fill();
-          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(bx + 198, 200); ctx.lineTo(bx + 224, 210); ctx.lineTo(bx + 198, 219); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx + 218, 220); ctx.lineTo(bx + 194, 372); ctx.lineTo(bx + 242, 372); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.arc(bx + 218, 372, 22, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(bx + 218, 200); ctx.lineTo(bx + 244, 210); ctx.lineTo(bx + 218, 219); ctx.closePath(); ctx.fill();
+          // Half 2: Striped Carnival Prize Booth & Floating Balloon Bouquet!
+          ctx.fillStyle = '#312e81'; ctx.fillRect(bx2 + 52, 294, 108, 78);
+          for (let s = 0; s < 6; s++) {
+            ctx.fillStyle = s % 2 === 0 ? '#ef4444' : '#fef08a';
+            ctx.fillRect(bx2 + 46 + s * 20, 276, 20, 22);
+          }
+          ctx.fillStyle = '#fde047'; ctx.fillRect(bx2 + 64, 314, 84, 28);
+          const bCols = ['#ec4899', '#38bdf8', '#fde047', '#4ade80'];
+          for (let b = 0; b < 4; b++) {
+            const blX = bx2 + 206 + (b - 1.5) * 14;
+            const blY = 262 + (b % 2) * 14 + Math.sin(timeElapsed * 2.5 + b) * 4;
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(bx2 + 206, 368); ctx.lineTo(blX, blY + 12); ctx.stroke();
+            ctx.fillStyle = bCols[b]; ctx.beginPath(); ctx.ellipse(blX, blY, 10, 13, 0, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (theme === 'funhouse' || theme === 'bossFunhouse') {
           const isBossTent = theme === 'bossFunhouse';
-          // Striped Circus Support Pole with Gold Finial & Ring Base
+          // Striped Circus Support Pole spaced cleanly every 560px!
           const poleX = bx + 26;
           ctx.fillStyle = '#991b1b'; ctx.fillRect(poleX, 0, 18, 375);
           ctx.fillStyle = '#fef3c7';
@@ -6205,24 +6300,23 @@
           ctx.fillStyle = '#facc15'; ctx.fillRect(poleX - 4, 354, 26, 16);
           ctx.beginPath(); ctx.arc(poleX + 9, 108, 12, 0, Math.PI * 2); ctx.fill();
 
-          // Draped Circus Pennant Bunting & Glowing String Lights between poles
+          // Wide Sweeping Circus Pennant Bunting & Glowing String Lights across the full 560px bay!
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(poleX + 9, 108); ctx.quadraticCurveTo(bx + 156, 152, bx + 295, 108); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(poleX + 9, 108); ctx.quadraticCurveTo(bx + 306, 168, bx + 595, 108); ctx.stroke();
           const flagCols = ['#ef4444', '#facc15', '#38bdf8', '#ec4899', '#22c55e'];
-          for (let f = 0; f < 7; f++) {
-            const t = (f + 0.5) / 7;
-            const fx = (poleX + 9) + t * 260;
-            const fy = 108 + Math.sin(t * Math.PI) * 22;
+          for (let f = 0; f < 13; f++) {
+            const t = (f + 0.5) / 13;
+            const fx = (poleX + 9) + t * 560;
+            const fy = 108 + Math.sin(t * Math.PI) * 30;
             ctx.fillStyle = flagCols[f % flagCols.length];
             ctx.beginPath(); ctx.moveTo(fx - 10, fy); ctx.lineTo(fx + 10, fy); ctx.lineTo(fx, fy + 18); ctx.closePath(); ctx.fill();
-            // Twinkling bulb
             ctx.fillStyle = (Math.floor(timeElapsed * 5 + f) % 2 === 0) ? '#ffffff' : '#fde047';
             ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
           }
 
           // Swaying Trapeze Bar hanging from the rafters
-          const trapX = bx + 152;
-          const trapSway = Math.sin(timeElapsed * 2.1 + i) * 14;
+          const trapX = bx + 285;
+          const trapSway = Math.sin(timeElapsed * 2.1 + tileIdx) * 14;
           ctx.strokeStyle = 'rgba(254,243,199,0.55)'; ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.moveTo(trapX - 16, 0); ctx.lineTo(trapX - 16 + trapSway, 92);
@@ -6232,67 +6326,59 @@
           ctx.beginPath(); ctx.moveTo(trapX - 20 + trapSway, 92); ctx.lineTo(trapX + 20 + trapSway, 92); ctx.stroke();
 
           if (isBossTent) {
-            // Tiered Big-Top Bleachers & Cheering Crowd Silhouettes
-            ctx.fillStyle = '#450a0a';
-            ctx.fillRect(bx + 54, 286, 196, 86);
+            // Wide Tiered Big-Top Bleachers & Cheering Crowd Silhouettes
+            ctx.fillStyle = '#450a0a'; ctx.fillRect(bx + 62, 286, 466, 86);
             ctx.fillStyle = '#7f1d1d';
-            ctx.fillRect(bx + 54, 286, 196, 10);
-            ctx.fillRect(bx + 54, 316, 196, 10);
-            ctx.fillRect(bx + 54, 346, 196, 10);
+            ctx.fillRect(bx + 62, 286, 466, 10); ctx.fillRect(bx + 62, 316, 466, 10); ctx.fillRect(bx + 62, 346, 466, 10);
             ctx.fillStyle = '#1e1b4b';
-            for (let c = 0; c < 8; c++) {
+            for (let c = 0; c < 18; c++) {
               const bobC = Math.abs(Math.sin(timeElapsed * 5 + c * 1.4)) * 4;
-              ctx.beginPath(); ctx.arc(bx + 70 + c * 23, 280 - bobC, 7.5, 0, Math.PI * 2); ctx.fill();
-              ctx.beginPath(); ctx.arc(bx + 80 + c * 22, 310 - bobC * 0.7, 7.5, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(bx + 80 + c * 25, 280 - bobC, 7.5, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(bx + 92 + c * 24, 310 - bobC * 0.7, 7.5, 0, Math.PI * 2); ctx.fill();
             }
           } else {
-            // Funhouse Interior Props: Ornate Wavy Mirror + Spinning Hypnotic Spiral!
-            // 1. Wavy Golden Funhouse Mirror
-            const mx = bx + 78, my = 216;
+            // Spacious Funhouse Interior: Wavy Golden Mirror + Hypnotic Spiral + Clown Archway!
+            const mx = bx + 92, my = 216;
             ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2.5;
             drawRoundedRect(mx - 6, my - 6, 56, 128, 22); ctx.stroke();
-            ctx.fillStyle = '#bae6fd';
-            drawRoundedRect(mx, my, 44, 116, 18);
+            ctx.fillStyle = '#bae6fd'; drawRoundedRect(mx, my, 44, 116, 18);
             ctx.fillStyle = 'rgba(255,255,255,0.55)';
             ctx.beginPath(); ctx.moveTo(mx + 6, my + 24); ctx.lineTo(mx + 38, my + 8); ctx.lineTo(mx + 38, my + 26); ctx.lineTo(mx + 6, my + 42); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(mx + 6, my + 74); ctx.lineTo(mx + 38, my + 58); ctx.lineTo(mx + 38, my + 68); ctx.lineTo(mx + 6, my + 84); ctx.closePath(); ctx.fill();
-            // Wavy playful reflection silhouette inside mirror
             ctx.fillStyle = 'rgba(236,72,153,0.28)';
-            ctx.beginPath(); ctx.ellipse(mx + 22, my + 68, 12 + Math.sin(timeElapsed * 4 + i) * 4, 34, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(mx + 22, my + 68, 12 + Math.sin(timeElapsed * 4 + tileIdx) * 4, 34, 0, 0, Math.PI * 2); ctx.fill();
 
-            // 2. Spinning Hypnotic Funhouse Spiral Wheel
-            const spX = bx + 194, spY = 264;
-            ctx.save();
-            ctx.translate(spX, spY);
-            ctx.rotate(timeElapsed * 1.4 * (i % 2 === 0 ? 1 : -1));
+            const spX = bx + 275, spY = 258;
+            ctx.save(); ctx.translate(spX, spY); ctx.rotate(timeElapsed * 1.4 * (tileIdx % 2 === 0 ? 1 : -1));
             ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             for (let s = 0; s < 6; s++) {
               ctx.fillStyle = s % 2 === 0 ? '#ec4899' : '#38bdf8';
-              ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 36, (s * Math.PI) / 3, ((s + 1) * Math.PI) / 3); ctx.closePath(); ctx.fill();
+              ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 38, (s * Math.PI) / 3, ((s + 1) * Math.PI) / 3); ctx.closePath(); ctx.fill();
             }
             ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
+
+            // Playful Striped Funhouse Mirror Archway in Half 2
+            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#be185d'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(bx2 + 165, 290, 48, Math.PI, 0); ctx.lineTo(bx2 + 213, 354); ctx.lineTo(bx2 + 117, 354); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#4c1d95';
+            ctx.beginPath(); ctx.arc(bx2 + 165, 296, 32, Math.PI, 0); ctx.lineTo(bx2 + 197, 354); ctx.lineTo(bx2 + 133, 354); ctx.closePath(); ctx.fill();
           }
 
-          // Low Circus Ring Barrier Wall along the floor
-          ctx.fillStyle = isBossTent ? '#dc2626' : '#7c3aed';
-          ctx.fillRect(bx, 346, 262, 26);
-          ctx.fillStyle = '#fde047';
-          ctx.fillRect(bx, 344, 262, 5);
+          // Low Circus Ring Barrier Wall spanning full 562px
+          ctx.fillStyle = isBossTent ? '#dc2626' : '#7c3aed'; ctx.fillRect(bx, 346, 562, 26);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(bx, 344, 562, 5);
         } else if (theme === 'snow') {
-          // Multi-tiered snow-draped evergreen pines + Cozy Timber Mountain Lodge Cabin with smoking chimney!
+          // Half 1: Snow-draped pine + Smoking Timber Mountain Lodge Cabin; Half 2: Tall Alpine Pines & Warm Ski-Trail Lantern!
           ctx.fillStyle = '#065f46';
           ctx.beginPath(); ctx.moveTo(bx + 54, 232); ctx.lineTo(bx + 22, 305); ctx.lineTo(bx + 86, 305); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(bx + 54, 268); ctx.lineTo(bx + 16, 354); ctx.lineTo(bx + 92, 354); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#f8fafc';
           ctx.beginPath(); ctx.moveTo(bx + 54, 232); ctx.lineTo(bx + 36, 276); ctx.lineTo(bx + 72, 276); ctx.closePath(); ctx.fill();
-          // Smoking stone chimney
           ctx.fillStyle = '#64748b'; ctx.fillRect(bx + 202, 274, 14, 34);
-          const smk = (timeElapsed * 16 + i * 20) % 34;
+          const smk = (timeElapsed * 16 + tileIdx * 20) % 34;
           ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
           ctx.beginPath(); ctx.arc(bx + 209 + Math.sin(timeElapsed * 2) * 4, 264 - smk * 0.7, 7, 0, Math.PI * 2); ctx.arc(bx + 215, 250 - smk, 9, 0, Math.PI * 2); ctx.fill();
-          // Log mountain cabin with warm glowing windows & snow roof
           ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
           ctx.fillRect(bx + 140, 310, 84, 62); ctx.strokeRect(bx + 140, 310, 84, 62);
           ctx.strokeStyle = '#5c3317'; ctx.lineWidth = 1.4;
@@ -6302,276 +6388,316 @@
           ctx.fillStyle = '#fde047'; ctx.fillRect(bx + 154, 326, 20, 20); ctx.fillRect(bx + 190, 326, 20, 20);
           ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
           ctx.strokeRect(bx + 154, 326, 20, 20); ctx.strokeRect(bx + 190, 326, 20, 20);
+          // Half 2: Tall Snow-Capped Spruce Duo & Glowing Wooden Ski-Trail Lamp!
+          for (const [px, py, sc] of [[bx2 + 64, 218, 1.05], [bx2 + 124, 246, 0.85]]) {
+            ctx.fillStyle = '#064e3b';
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 34 * sc, py + 82 * sc); ctx.lineTo(px + 34 * sc, py + 82 * sc); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(px, py + 42 * sc); ctx.lineTo(px - 42 * sc, py + 132 * sc); ctx.lineTo(px + 42 * sc, py + 132 * sc); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 18 * sc, py + 44 * sc); ctx.lineTo(px + 18 * sc, py + 44 * sc); ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = '#78350f'; ctx.fillRect(bx2 + 208, 294, 7, 78); ctx.fillRect(bx2 + 208, 294, 22, 6);
+          ctx.fillStyle = '#fde047'; drawRoundedRect(bx2 + 220, 300, 12, 16, 3);
         } else if (theme === 'city') {
-          // Layered Sunset Metropolis Skyline: far rose towers, near lit skyscrapers, blinking beacons & water towers!
+          // Varied 560px Sunset Metropolis Skyline: Radio Spire + Water Tower in Half 1, Twin Glass Towers & Rooftop Billboard in Half 2!
           ctx.fillStyle = 'rgba(88, 28, 135, 0.58)';
-          ctx.fillRect(bx + 64, 152, 68, 226); ctx.fillRect(bx + 188, 168, 72, 210);
+          ctx.fillRect(bx + 64, 152, 68, 226); ctx.fillRect(bx + 188, 168, 72, 210); ctx.fillRect(bx2 + 34, 140, 82, 238); ctx.fillRect(bx2 + 186, 174, 78, 204);
           ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#312e81'; ctx.lineWidth = 1.6;
           ctx.fillRect(bx + 12, 178, 78, 200); ctx.strokeRect(bx + 12, 178, 78, 200);
           ctx.fillRect(bx + 104, 126, 96, 252); ctx.strokeRect(bx + 104, 126, 96, 252);
-          // Rooftop radio spire with blinking red aircraft beacon
+          ctx.fillRect(bx2 + 22, 162, 86, 216); ctx.strokeRect(bx2 + 22, 162, 86, 216);
+          ctx.fillRect(bx2 + 126, 112, 84, 266); ctx.strokeRect(bx2 + 126, 112, 84, 266);
           ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(bx + 152, 126); ctx.lineTo(bx + 152, 86); ctx.stroke();
-          if (Math.floor(timeElapsed * 3 + i) % 2 === 0) {
+          if (Math.floor(timeElapsed * 3 + tileIdx) % 2 === 0) {
             ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx + 152, 86, 4, 0, Math.PI * 2); ctx.fill();
           }
-          // Glowing sunset office windows + neon rooftop billboard
           for (let wy = 144; wy < 342; wy += 22) {
             ctx.fillStyle = wy % 44 === 0 ? '#fde047' : '#fb923c';
             ctx.fillRect(bx + 116, wy, 14, 12); ctx.fillRect(bx + 144, wy, 14, 12); ctx.fillRect(bx + 172, wy, 14, 12);
+            ctx.fillStyle = wy % 44 === 0 ? '#38bdf8' : '#fde047';
+            ctx.fillRect(bx2 + 138, wy - 10, 14, 12); ctx.fillRect(bx2 + 166, wy - 10, 14, 12);
+            if (wy >= 180) { ctx.fillStyle = '#fb923c'; ctx.fillRect(bx2 + 34, wy, 14, 12); ctx.fillRect(bx2 + 64, wy, 14, 12); }
           }
           ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
           drawRoundedRect(bx + 116, 102, 54, 18, 4); ctx.stroke();
-          // Classic timber rooftop water tower
           ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(bx + 36, 178); ctx.lineTo(bx + 40, 162); ctx.moveTo(bx + 62, 178); ctx.lineTo(bx + 58, 162); ctx.stroke();
           ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 32, 140, 34, 24);
           ctx.beginPath(); ctx.moveTo(bx + 27, 142); ctx.lineTo(bx + 49, 124); ctx.lineTo(bx + 71, 142); ctx.closePath(); ctx.fill();
         } else if (theme === 'bakery') {
-          // Pastel Frosting Hills, Giant Glossy Swirl Lollipops, Tiered Cupcakes & Candy-Cane Lamps!
-          ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.arc(bx + 75, 408, 150, Math.PI, 0); ctx.fill();
-          ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(bx + 170, 398, 130, Math.PI, 0); ctx.fill();
-          // Giant swirled peppermint lollipop with glossy highlight
+          // Pastel Frosting Hills spanning 560px: Lollipop & Cupcake in Half 1, Giant Glazed Donut & Candy Cane in Half 2!
+          ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.arc(bx + 115, 412, 185, Math.PI, 0); ctx.arc(bx2 + 150, 408, 185, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(bx + 260, 402, 160, Math.PI, 0); ctx.arc(bx2 + 260, 405, 145, Math.PI, 0); ctx.fill();
+          // Half 1: Peppermint Lollipop & Giant Frosted Cupcake
           ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 52, 248, 9, 126);
           ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(bx + 56.5, 236, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4.5;
           ctx.beginPath(); ctx.arc(bx + 56.5, 236, 18, 0, Math.PI * 1.5); ctx.stroke();
           ctx.beginPath(); ctx.arc(bx + 56.5, 236, 8, Math.PI * 0.4, Math.PI * 1.9); ctx.stroke();
-          // Giant frosted bakery cupcake with sprinkles & cherry on top!
           ctx.fillStyle = '#fcd34d'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(bx + 150, 322); ctx.lineTo(bx + 218, 322); ctx.lineTo(bx + 206, 372); ctx.lineTo(bx + 162, 372); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(bx + 184, 322, 34, Math.PI, 0); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fde047'; ctx.fillRect(bx + 168, 304, 7, 3); ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx + 194, 308, 7, 3);
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx + 184, 284, 8, 0, Math.PI * 2); ctx.fill();
+          // Half 2: Giant Sprinkle Donut Stand & Striped Candy-Cane Arch!
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx2 + 94, 322, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(bx2 + 94, 322, 33, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.arc(bx2 + 94, 322, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx2 + 208, 372); ctx.lineTo(bx2 + 208, 258); ctx.arc(bx2 + 224, 258, 16, Math.PI, 0); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.setLineDash([8, 8]);
+          ctx.beginPath(); ctx.moveTo(bx2 + 208, 372); ctx.lineTo(bx2 + 208, 258); ctx.arc(bx2 + 224, 258, 16, Math.PI, 0); ctx.stroke();
+          ctx.setLineDash([]);
         } else if (theme === 'jungle') {
-          // Ancient Stepped Mayan Jungle Pyramid, Cascading Waterfall with Splash Mist & Hanging Vines!
+          // Half 1: Mayan Stepped Pyramid, Cascading Waterfall & Liana; Half 2: Mossy Stone Tiki Totem & Giant Jungle Canopy!
           ctx.fillStyle = '#065f46';
-          ctx.beginPath(); ctx.arc(bx + 80, 400, 140, Math.PI, 0); ctx.fill();
-          // Stepped Mayan stone pyramid silhouette
+          ctx.beginPath(); ctx.arc(bx + 110, 404, 165, Math.PI, 0); ctx.arc(bx2 + 150, 400, 175, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#334155'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
           ctx.fillRect(bx + 24, 322, 114, 54); ctx.fillRect(bx + 42, 286, 78, 36); ctx.fillRect(bx + 60, 254, 42, 32);
           ctx.fillStyle = '#facc15'; ctx.fillRect(bx + 73, 268, 16, 18);
-          // Cascading turquoise waterfall with animated foam streaks
           ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx + 164, 212, 42, 164);
           ctx.fillStyle = 'rgba(255,255,255,0.62)';
           ctx.fillRect(bx + 172, 224 + (timeElapsed * 55) % 90, 7, 26);
           ctx.fillRect(bx + 189, 256 + (timeElapsed * 48) % 80, 6, 22);
-          ctx.fillStyle = 'rgba(224,242,254,0.75)';
-          ctx.beginPath(); ctx.arc(bx + 185, 370, 26, Math.PI, 0); ctx.fill();
-          // Hanging leafy jungle liana
+          ctx.fillStyle = 'rgba(224,242,254,0.75)'; ctx.beginPath(); ctx.arc(bx + 185, 370, 26, Math.PI, 0); ctx.fill();
           ctx.strokeStyle = '#15803d'; ctx.lineWidth = 4.5;
           ctx.beginPath(); ctx.moveTo(bx + 45, 0); ctx.quadraticCurveTo(bx + 74, 95, bx + 42, 200); ctx.stroke();
+          // Half 2: Carved Mossy Stone Jungle Totem & Tropical Banana Palm!
+          ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+          drawRoundedRect(bx2 + 78, 254, 42, 120, 6); ctx.stroke();
+          ctx.fillStyle = '#4ade80'; ctx.fillRect(bx2 + 86, 272, 10, 8); ctx.fillRect(bx2 + 102, 272, 10, 8);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(bx2 + 88, 294, 22, 6); ctx.fillRect(bx2 + 86, 322, 26, 8);
+          ctx.strokeStyle = '#15803d'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(bx2 + 198, 0); ctx.quadraticCurveTo(bx2 + 174, 110, bx2 + 212, 220); ctx.stroke();
         } else if (theme === 'volcano') {
-          // Erupting Magma Caldera Peaks, Glowing Molten Lava Falls & Basalt Spires!
+          // Half 1: Erupting Magma Caldera & Lava Fall; Half 2: Jagged Basalt Canyon Spires & Smoking Vent!
           ctx.fillStyle = '#290c0c';
-          ctx.beginPath(); ctx.moveTo(bx - 10, 385); ctx.lineTo(bx + 85, 168); ctx.lineTo(bx + 135, 168); ctx.lineTo(bx + 230, 385); ctx.closePath(); ctx.fill();
-          // Glowing lava river pouring down the caldera face
+          ctx.beginPath(); ctx.moveTo(bx - 10, 385); ctx.lineTo(bx + 95, 162); ctx.lineTo(bx + 150, 162); ctx.lineTo(bx + 260, 385); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#f97316';
-          ctx.beginPath(); ctx.moveTo(bx + 100, 168); ctx.lineTo(bx + 120, 168); ctx.lineTo(bx + 148, 385); ctx.lineTo(bx + 92, 385); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx + 112, 162); ctx.lineTo(bx + 132, 162); ctx.lineTo(bx + 162, 385); ctx.lineTo(bx + 102, 385); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.moveTo(bx + 106, 168); ctx.lineTo(bx + 114, 168); ctx.lineTo(bx + 126, 385); ctx.lineTo(bx + 106, 385); ctx.closePath(); ctx.fill();
-          // Jagged dark obsidian spire
+          ctx.beginPath(); ctx.moveTo(bx + 118, 162); ctx.lineTo(bx + 126, 162); ctx.lineTo(bx + 138, 385); ctx.lineTo(bx + 118, 385); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#1c1917';
-          ctx.beginPath(); ctx.moveTo(bx + 195, 385); ctx.lineTo(bx + 220, 232); ctx.lineTo(bx + 248, 385); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx2 + 24, 385); ctx.lineTo(bx2 + 64, 212); ctx.lineTo(bx2 + 108, 385); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx2 + 146, 385); ctx.lineTo(bx2 + 194, 242); ctx.lineTo(bx2 + 244, 385); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(249,115,22,0.55)'; ctx.beginPath(); ctx.ellipse(bx2 + 194, 244, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
         } else if (theme === 'space') {
-          // Distant Sci-Fi Space Station Observation Domes & Glowing Cyan Docking Spires!
+          // Half 1: Sci-Fi Observation Dome & Docking Spire; Half 2: Rotating Satellite Dish & Neon Conduit Tower!
           ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
           ctx.fillRect(bx + 42, 268, 84, 110); ctx.strokeRect(bx + 42, 268, 84, 110);
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-          ctx.beginPath(); ctx.arc(bx + 84, 268, 38, Math.PI, 0); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.beginPath(); ctx.arc(bx + 84, 268, 38, Math.PI, 0); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#22d3ee'; ctx.fillRect(bx + 54, 294, 60, 6); ctx.fillRect(bx + 54, 316, 60, 6);
           ctx.fillStyle = '#312e81'; ctx.fillRect(bx + 186, 210, 26, 168);
           ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bx + 199, 206, 6, 0, Math.PI * 2); ctx.fill();
+          // Half 2: Space Radar Dish & Glowing Purple Relay Tower
+          ctx.fillStyle = '#312e81'; ctx.fillRect(bx2 + 78, 304, 16, 74);
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(bx2 + 86, 294, 28, Math.PI * 0.85, Math.PI * 1.85); ctx.stroke();
+          ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2;
+          ctx.fillRect(bx2 + 184, 232, 46, 146); ctx.strokeRect(bx2 + 184, 232, 46, 146);
+          ctx.fillStyle = '#e879f9'; ctx.fillRect(bx2 + 194, 252, 26, 6); ctx.fillRect(bx2 + 194, 282, 26, 6);
         } else if (theme === 'forest') {
-          // Sunbeam shaft through misty pine forest
+          // Half 1: Sunbeam shaft, Giant Redwoods & Red Toadstool; Half 2: Mossy Hollow Log, Towering Pines & Fern Glade!
           ctx.fillStyle = 'rgba(254, 249, 195, 0.12)';
-          ctx.beginPath(); ctx.moveTo(bx + 60, 0); ctx.lineTo(bx + 130, 0); ctx.lineTo(bx + 210, 380); ctx.lineTo(bx + 115, 380); ctx.closePath(); ctx.fill();
-          // Tall pine trees & redwoods
+          ctx.beginPath(); ctx.moveTo(bx + 60, 0); ctx.lineTo(bx + 145, 0); ctx.lineTo(bx + 235, 380); ctx.lineTo(bx + 125, 380); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#451a03'; ctx.fillRect(bx + 42, 230, 18, 150); ctx.fillRect(bx + 174, 210, 22, 170);
           ctx.fillStyle = '#14532d';
           ctx.beginPath(); ctx.moveTo(bx + 51, 145); ctx.lineTo(bx + 6, 285); ctx.lineTo(bx + 96, 285); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#166534';
           ctx.beginPath(); ctx.moveTo(bx + 185, 115); ctx.lineTo(bx + 130, 265); ctx.lineTo(bx + 240, 265); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(bx + 185, 175); ctx.lineTo(bx + 122, 315); ctx.lineTo(bx + 248, 315); ctx.closePath(); ctx.fill();
-          // Lush ferns & toadstool mushroom
           ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(bx + 112, 370, 22, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx + 126, 354, 7, 16);
           ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(bx + 129.5, 354, 11, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx + 126, 349, 2, 0, Math.PI * 2); ctx.arc(bx + 133, 350, 1.8, 0, Math.PI * 2); ctx.fill();
+          // Half 2: Tall Spruce & Moss-Covered Hollow Log!
+          ctx.fillStyle = '#451a03'; ctx.fillRect(bx2 + 138, 196, 20, 184);
+          ctx.fillStyle = '#14532d';
+          ctx.beginPath(); ctx.moveTo(bx2 + 148, 108); ctx.lineTo(bx2 + 94, 252); ctx.lineTo(bx2 + 202, 252); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx2 + 148, 168); ctx.lineTo(bx2 + 86, 312); ctx.lineTo(bx2 + 210, 312); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#78350f'; drawRoundedRect(bx2 + 24, 348, 86, 24, 10);
+          ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(bx2 + 52, 350, 14, Math.PI, 0); ctx.arc(bx2 + 224, 370, 26, Math.PI, 0); ctx.fill();
         } else if (theme === 'desert') {
-          // Layered red-rock desert mesas & rolling sand dunes
+          // Half 1: Red-Rock Mesa, Sand Dune & Saguaro; Half 2: Natural Desert Stone Arch & Prickly Pear Cacti!
           ctx.fillStyle = '#c2410c';
           ctx.beginPath(); ctx.moveTo(bx + 12, 375); ctx.lineTo(bx + 36, 228); ctx.lineTo(bx + 126, 228); ctx.lineTo(bx + 148, 375); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#ea580c'; ctx.fillRect(bx + 36, 228, 90, 14);
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath(); ctx.arc(bx + 185, 420, 130, Math.PI, 0); ctx.fill();
-          // Distant Saguaro cactus silhouette
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(bx + 185, 420, 155, Math.PI, 0); ctx.arc(bx2 + 190, 424, 150, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#15803d';
           drawRoundedRect(bx + 196, 275, 14, 95, 7);
-          drawRoundedRect(bx + 180, 300, 18, 10, 5);
-          drawRoundedRect(bx + 180, 286, 10, 22, 5);
-          drawRoundedRect(bx + 206, 314, 18, 10, 5);
-          drawRoundedRect(bx + 214, 294, 10, 28, 5);
+          drawRoundedRect(bx + 180, 300, 18, 10, 5); drawRoundedRect(bx + 180, 286, 10, 22, 5);
+          drawRoundedRect(bx + 206, 314, 18, 10, 5); drawRoundedRect(bx + 214, 294, 10, 28, 5);
+          // Half 2: Weathered Red-Rock Natural Arch & Desert Spire
+          ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(bx2 + 112, 374, 62, Math.PI, 0); ctx.stroke();
+          ctx.fillStyle = '#15803d'; drawRoundedRect(bx2 + 224, 305, 12, 65, 6);
         } else if (theme === 'yellowRooms') {
-          // Liminal receding hallway doorways, yellow pillars & mysterious arrows
-          ctx.fillStyle = '#854d0e';
-          ctx.fillRect(bx + 38, 170, 74, 195);
-          ctx.fillStyle = '#422006';
-          ctx.fillRect(bx + 46, 178, 58, 187);
-          // Distant dimly lit inner yellow room inside doorway
-          ctx.fillStyle = '#a16207';
-          ctx.fillRect(bx + 54, 188, 42, 165);
-          ctx.fillStyle = '#fde047';
-          ctx.fillRect(bx + 62, 196, 26, 7);
-          // Yellow partition pillar with shadow
+          // Half 1: Liminal Receding Hallway Doorway, Yellow Partition Pillar & Uncanny Embedded Object; Half 2: Wide Eerie Bare Wall & Corner Arch!
+          ctx.fillStyle = '#854d0e'; ctx.fillRect(bx + 38, 170, 74, 195);
+          ctx.fillStyle = '#422006'; ctx.fillRect(bx + 46, 178, 58, 187);
+          ctx.fillStyle = '#a16207'; ctx.fillRect(bx + 54, 188, 42, 165);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(bx + 62, 196, 26, 7);
           ctx.fillStyle = '#d97706'; ctx.fillRect(bx + 178, 54, 46, 312);
           ctx.fillStyle = '#facc15'; ctx.fillRect(bx + 178, 54, 34, 312);
           ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2; ctx.strokeRect(bx + 178, 54, 46, 312);
+          // Half 2: Wide liminal empty partition wall & dark recessed hallway turn
+          ctx.fillStyle = '#ca8a04'; ctx.fillRect(bx2 + 150, 54, 54, 312);
+          ctx.fillStyle = 'rgba(66,32,6,0.34)'; ctx.fillRect(bx2 + 204, 54, 24, 312);
 
-          // Random uncanny objects embedded halfway into the Yellow Rooms background walls!
-          const wallObjType = ((i % 4) + 4) % 4;
+          // Uncanny objects stably indexed by tileIdx so they NEVER jump when scrolling!
+          const wallObjType = ((tileIdx % 4) + 4) % 4;
           if (wallObjType === 0) {
-            // Crooked wall clock half-sunk into the wallpaper
             ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#422006'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(bx + 148, 128, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
             ctx.beginPath(); ctx.moveTo(bx + 148, 128); ctx.lineTo(bx + 148, 118); ctx.moveTo(bx + 148, 128); ctx.lineTo(bx + 156, 132); ctx.stroke();
-            ctx.fillStyle = '#eab308'; ctx.fillRect(bx + 148, 112, 18, 32); // wallpaper clipping over half of it
+            ctx.fillStyle = '#eab308'; ctx.fillRect(bx + 148, 112, 18, 32);
           } else if (wallObjType === 1) {
-            // Office chair sticking sideways out of the yellow pillar
             ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
             drawRoundedRect(bx + 158, 224, 22, 10, 3); ctx.stroke();
             drawRoundedRect(bx + 154, 200, 8, 28, 3); ctx.stroke();
             ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(bx + 168, 234); ctx.lineTo(bx + 168, 248); ctx.moveTo(bx + 158, 248); ctx.lineTo(bx + 178, 248); ctx.stroke();
           } else if (wallObjType === 2) {
-            // Upside-down EXIT sign + crooked electrical outlet embedded in the wall
             ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5;
-            drawRoundedRect(bx + 124, 92, 42, 18, 3); ctx.stroke();
+            drawRoundedRect(bx2 + 54, 92, 42, 18, 3); ctx.stroke();
             ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
-            ctx.save(); ctx.translate(bx + 145, 104); ctx.rotate(Math.PI); ctx.fillText('EXIT', 0, 3); ctx.restore();
+            ctx.save(); ctx.translate(bx2 + 75, 104); ctx.rotate(Math.PI); ctx.fillText('EXIT', 0, 3); ctx.restore();
             ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.2;
             ctx.fillRect(bx + 188, 290, 12, 18); ctx.strokeRect(bx + 188, 290, 12, 18);
             ctx.fillStyle = '#422006'; ctx.fillRect(bx + 191, 294, 2, 4); ctx.fillRect(bx + 195, 294, 2, 4);
           } else {
-            // Vintage CRT monitor & lonely coffee mug clipped into the pillar
             ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
-            drawRoundedRect(bx + 184, 152, 26, 22, 3); ctx.stroke();
-            ctx.fillStyle = '#14532d'; ctx.fillRect(bx + 188, 156, 18, 13);
-            ctx.fillStyle = '#4ade80'; ctx.fillRect(bx + 190, 160, 10, 2);
+            drawRoundedRect(bx2 + 154, 152, 26, 22, 3); ctx.stroke();
+            ctx.fillStyle = '#14532d'; ctx.fillRect(bx2 + 158, 156, 18, 13);
+            ctx.fillStyle = '#4ade80'; ctx.fillRect(bx2 + 160, 160, 10, 2);
             ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
             drawRoundedRect(bx + 132, 274, 12, 13, 2); ctx.stroke();
           }
         } else if (theme === 'prehistoricPlains') {
-          // Smoking distant Jurassic volcano, lush prehistoric cycad palms & giant ferns
+          // Half 1: Smoking Jurassic Volcano & Cycad Palm; Half 2: Prehistoric Araucaria Pine, Mossy Boulders & Giant Fern Grove!
           ctx.fillStyle = '#7c2d12';
           ctx.beginPath(); ctx.moveTo(bx + 10, 385); ctx.lineTo(bx + 92, 182); ctx.lineTo(bx + 132, 182); ctx.lineTo(bx + 216, 385); ctx.closePath(); ctx.fill();
-          // Glowing lava rim & rising smoke puffs
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath(); ctx.ellipse(bx + 112, 182, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(bx + 112, 182, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(226,232,240,0.45)';
-          const smokeLift = (timeElapsed * 18 + i * 25) % 40;
+          const smokeLift = (timeElapsed * 18 + tileIdx * 25) % 40;
           ctx.beginPath(); ctx.arc(bx + 106, 164 - smokeLift * 0.6, 14, 0, Math.PI * 2); ctx.arc(bx + 124, 150 - smokeLift, 18, 0, Math.PI * 2); ctx.fill();
-          // Prehistoric palm cycad tree
           ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 206, 265, 16, 112);
           ctx.fillStyle = '#15803d';
           for (let f = -2; f <= 2; f++) {
             ctx.beginPath(); ctx.ellipse(bx + 214 + f * 16, 266 + Math.abs(f) * 6, 22, 8, f * 0.36, 0, Math.PI * 2); ctx.fill();
           }
-          // Lush jungle hills & giant ferns
           ctx.fillStyle = '#166534';
-          ctx.beginPath(); ctx.arc(bx + 65, 390, 95, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx + 65, 390, 95, Math.PI, 0); ctx.arc(bx2 + 125, 392, 115, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#22c55e';
           ctx.beginPath(); ctx.ellipse(bx + 36, 354, 24, 9, -0.45, 0, Math.PI * 2); ctx.ellipse(bx + 62, 354, 24, 9, 0.45, 0, Math.PI * 2); ctx.fill();
+          // Half 2: Prehistoric Monkey-Puzzle Pine & Ancient Mossy Rock Arch
+          ctx.fillStyle = '#5c3317'; ctx.fillRect(bx2 + 148, 225, 16, 150);
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.ellipse(bx2 + 156, 225, 44, 13, 0, 0, Math.PI * 2); ctx.ellipse(bx2 + 156, 258, 36, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.arc(bx2 + 64, 372, 28, Math.PI, 0); ctx.fill();
         } else if (theme === 'hotelHavoc') {
-          // Luxury numbered hotel room doors, gold wall sconces & velvet hallway drapes
-          const roomNum = 101 + ((i % 24) + 24) % 24;
-          // Ornate mahogany hotel door
+          // Half 1: Luxury Room Door, Sconce & Elevator; Half 2: Second Suite Door, Velvet Bench & Potted Parlor Palm!
+          const roomNum1 = 101 + (((tileIdx * 2) % 40) + 40) % 40;
+          const roomNum2 = roomNum1 + 1;
           ctx.fillStyle = '#5c2410'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
           ctx.fillRect(bx + 36, 178, 72, 182); ctx.strokeRect(bx + 36, 178, 72, 182);
           ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
           ctx.strokeRect(bx + 46, 192, 52, 62); ctx.strokeRect(bx + 46, 266, 52, 78);
-          // Gold door number plaque & knob
           ctx.fillStyle = '#fbbf24'; drawRoundedRect(bx + 56, 206, 32, 16, 3);
           ctx.fillStyle = '#451a03'; ctx.font = 'bold 10px Fredoka, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(String(roomNum), bx + 72, 218);
+          ctx.fillText(String(roomNum1), bx + 72, 218);
           ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bx + 96, 272, 4, 0, Math.PI * 2); ctx.fill();
-          // Brass wall sconce lamp
           ctx.fillStyle = 'rgba(254, 240, 138, 0.32)'; ctx.beginPath(); ctx.arc(bx + 152, 212, 32, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#f59e0b'; ctx.fillRect(bx + 149, 214, 6, 22);
           ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.moveTo(bx + 142, 216); ctx.lineTo(bx + 146, 198); ctx.lineTo(bx + 158, 198); ctx.lineTo(bx + 162, 216); ctx.closePath(); ctx.fill();
-          // Golden elevator archway
           ctx.fillStyle = '#334155'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
           ctx.fillRect(bx + 188, 168, 60, 192); ctx.strokeRect(bx + 188, 168, 60, 192);
           ctx.fillStyle = '#94a3b8'; ctx.fillRect(bx + 194, 174, 22, 184); ctx.fillRect(bx + 220, 174, 22, 184);
           ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(bx + 218, 154, 14, Math.PI, 0); ctx.fill();
+          // Half 2: Velvet Lobby Bench, Potted Parlor Palm & Suite Door
+          ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          drawRoundedRect(bx2 + 34, 324, 78, 18, 6); ctx.stroke();
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(bx2 + 44, 342, 6, 18); ctx.fillRect(bx2 + 96, 342, 6, 18);
+          ctx.fillStyle = '#5c2410'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+          ctx.fillRect(bx2 + 154, 178, 72, 182); ctx.strokeRect(bx2 + 154, 178, 72, 182);
+          ctx.fillStyle = '#fbbf24'; drawRoundedRect(bx2 + 174, 206, 32, 16, 3);
+          ctx.fillStyle = '#451a03'; ctx.fillText(String(roomNum2), bx2 + 190, 218);
         } else if (theme === 'halloweenHaunts') {
-          // Spooky haunted manor silhouette, gnarled dead tree, gravestones & glowing jack-o'-lantern
+          // Half 1: Haunted Manor, Dead Tree, Gravestone & Jack-o'-Lantern; Half 2: Iron Graveyard Gate & Glowing Pumpkin Patch!
           ctx.fillStyle = '#1e1b4b';
           ctx.fillRect(bx + 24, 210, 92, 165);
           ctx.beginPath(); ctx.moveTo(bx + 14, 214); ctx.lineTo(bx + 70, 150); ctx.lineTo(bx + 126, 214); ctx.closePath(); ctx.fill();
           ctx.fillRect(bx + 94, 158, 28, 70);
           ctx.beginPath(); ctx.moveTo(bx + 88, 160); ctx.lineTo(bx + 108, 120); ctx.lineTo(bx + 128, 160); ctx.closePath(); ctx.fill();
-          // Eerie glowing amber haunted windows
           ctx.fillStyle = '#fb923c';
-          ctx.fillRect(bx + 42, 232, 16, 24); ctx.fillRect(bx + 78, 232, 16, 24);
-          ctx.fillRect(bx + 102, 172, 12, 18);
-          // Twisted dead tree silhouette
+          ctx.fillRect(bx + 42, 232, 16, 24); ctx.fillRect(bx + 78, 232, 16, 24); ctx.fillRect(bx + 102, 172, 12, 18);
           ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(bx + 178, 374); ctx.quadraticCurveTo(bx + 170, 310, bx + 186, 250); ctx.stroke();
           ctx.lineWidth = 4;
           ctx.beginPath(); ctx.moveTo(bx + 178, 294); ctx.lineTo(bx + 152, 266); ctx.moveTo(bx + 182, 274); ctx.lineTo(bx + 210, 246); ctx.stroke();
-          // Gravestone + glowing jack-o'-lantern
           ctx.fillStyle = '#475569';
           ctx.beginPath(); ctx.arc(bx + 224, 344, 14, Math.PI, 0); ctx.lineTo(bx + 238, 374); ctx.lineTo(bx + 210, 374); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(bx + 148, 362, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fef08a'; ctx.fillRect(bx + 142, 358, 4, 3); ctx.fillRect(bx + 150, 358, 4, 3); ctx.fillRect(bx + 144, 364, 8, 2.5);
+          // Half 2: Wrought-Iron Cemetery Archway & Pumpkin Trio
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+          ctx.fillStyle = '#334155'; ctx.fillRect(bx2 + 52, 272, 16, 102); ctx.fillRect(bx2 + 152, 272, 16, 102);
+          ctx.beginPath(); ctx.arc(bx2 + 110, 276, 52, Math.PI, 0); ctx.stroke();
+          for (let px = bx2 + 76; px < bx2 + 150; px += 14) { ctx.beginPath(); ctx.moveTo(px, 296); ctx.lineTo(px, 374); ctx.stroke(); }
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.ellipse(bx2 + 210, 362, 14, 11, 0, 0, Math.PI * 2); ctx.ellipse(bx2 + 234, 365, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
         } else if (theme === 'fireworkFrenzy') {
-          // Glowing midnight festival skyline, pier light garlands & festive towers
+          // Wide 560px Festival Waterfront Skyline & Pier Lantern Garland!
           ctx.fillStyle = '#0f172a';
-          ctx.fillRect(bx + 16, 226, 62, 150);
-          ctx.fillRect(bx + 92, 186, 56, 190);
-          ctx.fillRect(bx + 162, 242, 74, 134);
-          // Colorful lit festival skyline windows
+          ctx.fillRect(bx + 16, 226, 62, 150); ctx.fillRect(bx + 92, 186, 56, 190); ctx.fillRect(bx + 162, 242, 74, 134);
+          ctx.fillRect(bx2 + 26, 212, 68, 164); ctx.fillRect(bx2 + 118, 168, 60, 208); ctx.fillRect(bx2 + 194, 246, 68, 130);
           const winCols = ['#fde047', '#38bdf8', '#f472b6', '#4ade80'];
           for (let wy = 200; wy < 355; wy += 22) {
-            ctx.fillStyle = winCols[((wy / 22) + i) % winCols.length | 0];
+            ctx.fillStyle = winCols[(((wy / 22) + tileIdx) % winCols.length + winCols.length) % winCols.length | 0];
             ctx.fillRect(bx + 104, wy, 10, 10); ctx.fillRect(bx + 124, wy, 10, 10);
+            ctx.fillRect(bx2 + 132, wy - 14, 10, 10); ctx.fillRect(bx2 + 154, wy - 14, 10, 10);
             if (wy >= 240) {
               ctx.fillRect(bx + 28, wy, 10, 10); ctx.fillRect(bx + 50, wy, 10, 10);
               ctx.fillRect(bx + 176, wy + 12, 12, 10); ctx.fillRect(bx + 206, wy + 12, 12, 10);
+              ctx.fillRect(bx2 + 40, wy, 10, 10); ctx.fillRect(bx2 + 68, wy, 10, 10);
             }
           }
-          // Glowing pier lantern garland arch
+          // Glowing clockface on Half 2 festival clocktower
+          ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(bx2 + 148, 194, 12, 0, Math.PI * 2); ctx.fill();
+          // Sweeping 560px pier lantern garland arch
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(bx, 178); ctx.quadraticCurveTo(bx + 130, 220, bx + 260, 178); ctx.stroke();
-          for (let l = 1; l <= 5; l++) {
-            const t = l / 6;
-            const lx = bx + t * 260;
-            const ly = 178 + Math.sin(t * Math.PI) * 24;
-            ctx.fillStyle = winCols[(l + i) % winCols.length];
+          ctx.beginPath(); ctx.moveTo(bx, 178); ctx.quadraticCurveTo(bx + 280, 228, bx + 560, 178); ctx.stroke();
+          for (let l = 1; l <= 9; l++) {
+            const t = l / 10;
+            const lx = bx + t * 560;
+            const ly = 178 + Math.sin(t * Math.PI) * 28;
+            ctx.fillStyle = winCols[((l + tileIdx) % winCols.length + winCols.length) % winCols.length];
             ctx.beginPath(); ctx.arc(lx, ly + 4, 5, 0, Math.PI * 2); ctx.fill();
           }
         } else if (theme === 'boss') {
-          // Ancient oak trunk & royal banners
-          ctx.fillStyle = '#5c3317'; ctx.fillRect(bx + 36, 120, 48, 260);
-          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(bx + 60, 120, 70, 0, Math.PI * 2); ctx.fill();
+          // Ancient oak trunks & royal banners spaced cleanly across 560px!
+          ctx.fillStyle = '#5c3317'; ctx.fillRect(bx + 46, 120, 48, 260); ctx.fillRect(bx2 + 140, 134, 42, 246);
+          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(bx + 70, 120, 74, 0, Math.PI * 2); ctx.arc(bx2 + 161, 132, 68, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#dc2626';
-          ctx.beginPath(); ctx.moveTo(bx + 160, 175); ctx.lineTo(bx + 204, 175); ctx.lineTo(bx + 204, 255); ctx.lineTo(bx + 182, 238); ctx.lineTo(bx + 160, 255); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bx + 182, 210, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx + 220, 175); ctx.lineTo(bx + 264, 175); ctx.lineTo(bx + 264, 255); ctx.lineTo(bx + 242, 238); ctx.lineTo(bx + 220, 255); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bx + 242, 210, 9, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       // Tony's Backyard Boss Arena: Grey House + Surrounding Black Wrought-Iron Fencing!
       if (theme === 'bossTony') {
-        // Distant neighborhood trees
+        // Distant neighborhood trees (wider 460px spacing!)
         const tScroll = cameraX * 0.25;
-        for (let i = -1; i < Math.ceil(viewWidth / 220) + 2; i++) {
-          const tx = i * 220 - (tScroll % 220);
+        const tLoop = 460, tBase = Math.floor(tScroll / tLoop);
+        for (let i = -1; i < Math.ceil(viewWidth / tLoop) + 2; i++) {
+          const tx = (tBase + i) * tLoop - tScroll;
           ctx.fillStyle = '#16a34a';
-          ctx.beginPath(); ctx.arc(tx + 110, 355, 78, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(tx + 120, 355, 84, Math.PI, 0); ctx.arc(tx + 340, 360, 72, Math.PI, 0); ctx.fill();
         }
 
         // Large Detailed Grey House right next to the backyard!
@@ -6643,109 +6769,210 @@
         }
       }
 
-      // Cozy Living Room House Interior Section for Zone 3 (Busy Park & Living Room)
+      // Cozy Living Room House Interior Section for Zone 3 (Busy Park & Living Room) — Redesigned 960px Panorama & Porch!
       if (theme === 'parkRoom' && zone.houseStartX != null) {
         const houseScreenX = zone.houseStartX - cameraX;
-        if (houseScreenX < viewWidth + 40) {
+        if (houseScreenX < viewWidth + 90) {
           const clipX = Math.max(0, houseScreenX);
           ctx.save();
           ctx.beginPath();
           ctx.rect(clipX, 0, viewWidth - clipX + 20, LOGICAL_HEIGHT);
           ctx.clip();
 
-          // Warm cream striped living room wallpaper
+          // Warm cream sunlit living room plaster walls
           const wallGrad = ctx.createLinearGradient(0, 0, 0, 370);
-          wallGrad.addColorStop(0, '#fef3c7');
+          wallGrad.addColorStop(0, '#fffbeb');
+          wallGrad.addColorStop(0.65, '#fef3c7');
           wallGrad.addColorStop(1, '#fde68a');
           ctx.fillStyle = wallGrad;
           ctx.fillRect(clipX, 0, viewWidth - clipX + 20, 380);
 
-          const roomScroll = cameraX * 0.45;
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
-          for (let sx = -40; sx < viewWidth + 40; sx += 36) {
-            ctx.fillRect(sx - (roomScroll % 36), 0, 14, 370);
+          const roomScroll = cameraX * 0.42;
+          // Subtle wide vertical cottage wallpaper paneling
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.08)';
+          for (let sx = -48; sx < viewWidth + 48; sx += 48) {
+            ctx.fillRect(sx - (((roomScroll % 48) + 48) % 48), 22, 16, 250);
           }
 
-          // Wooden wainscoting & molding
-          ctx.fillStyle = '#fef9c3';
-          ctx.fillRect(clipX, 278, viewWidth - clipX + 20, 96);
+          // Classic Cream Wainscoting, Oak Chair Rail & Warm Hardwood Baseboard
+          ctx.fillStyle = '#fffdf2';
+          ctx.fillRect(clipX, 276, viewWidth - clipX + 20, 96);
+          ctx.strokeStyle = 'rgba(180, 83, 9, 0.16)'; ctx.lineWidth = 1.5;
+          for (let wx = -54; wx < viewWidth + 54; wx += 54) {
+            const px = wx - (((roomScroll % 54) + 54) % 54);
+            ctx.strokeRect(px + 6, 286, 42, 66);
+          }
           ctx.fillStyle = '#b45309';
-          ctx.fillRect(clipX, 272, viewWidth - clipX + 20, 8);
+          ctx.fillRect(clipX, 272, viewWidth - clipX + 20, 6);
           ctx.fillStyle = '#78350f';
-          ctx.fillRect(clipX, 360, viewWidth - clipX + 20, 12);
+          ctx.fillRect(clipX, 358, viewWidth - clipX + 20, 14);
 
-          // Living Room Decor (Windows with Curtains, Bookshelves, Framed Paw Art & Floor Lamps)
-          for (let i = -1; i < Math.ceil(viewWidth / 300) + 2; i++) {
-            const rx = i * 300 - (roomScroll % 300);
+          // Long 960px Living Room Panorama (Bay Window → Brick Fireplace → Tall Bookshelf & Grandfather Clock!)
+          const roomLoop = 960;
+          const roomBase = Math.floor(roomScroll / roomLoop);
+          for (let i = -1; i < Math.ceil(viewWidth / roomLoop) + 2; i++) {
+            const rx = (roomBase + i) * roomLoop - roomScroll;
 
-            // Living room window looking out at blue sky
-            ctx.fillStyle = '#7dd3fc';
-            ctx.fillRect(rx + 28, 72, 86, 102);
+            // --- SECTION A (0..310): Wide Sunlit Bay Window & Cozy Reading Nook ---
+            // Window looking out at sunny park sky & green treetops
+            ctx.fillStyle = '#7dd3fc'; ctx.fillRect(rx + 42, 66, 144, 118);
             ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(rx + 60, 108, 12, 0, Math.PI * 2); ctx.arc(rx + 74, 104, 15, 0, Math.PI * 2); ctx.fill();
-            // Window panes & wooden frame
-            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 6;
-            ctx.strokeRect(rx + 28, 72, 86, 102);
+            ctx.beginPath(); ctx.arc(rx + 84, 102, 14, 0, Math.PI * 2); ctx.arc(rx + 102, 96, 18, 0, Math.PI * 2); ctx.arc(rx + 120, 103, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.arc(rx + 78, 184, 34, Math.PI, 0); ctx.arc(rx + 138, 184, 40, Math.PI, 0); ctx.fill();
+            // Window mullions & white wooden trim
+            ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 6;
+            ctx.strokeRect(rx + 42, 66, 144, 118);
             ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(rx + 71, 72); ctx.lineTo(rx + 71, 174); ctx.moveTo(rx + 28, 123); ctx.lineTo(rx + 114, 123); ctx.stroke();
-            // Cozy red curtains
-            ctx.fillStyle = '#dc2626';
-            drawRoundedRect(rx + 18, 66, 20, 118, 5);
-            drawRoundedRect(rx + 104, 66, 20, 118, 5);
-            ctx.fillStyle = '#78350f'; ctx.fillRect(rx + 12, 62, 118, 6);
-
-            // Framed Dog Bone Wall Portrait
-            ctx.fillStyle = '#78350f'; drawRoundedRect(rx + 150, 92, 54, 64, 5);
-            ctx.fillStyle = '#fffbeb'; ctx.fillRect(rx + 156, 98, 42, 52);
-            ctx.fillStyle = '#f59e0b';
-            ctx.beginPath(); ctx.arc(rx + 177, 128, 9, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(rx + 168, 115, 4, 0, Math.PI * 2); ctx.arc(rx + 177, 111, 4, 0, Math.PI * 2); ctx.arc(rx + 186, 115, 4, 0, Math.PI * 2); ctx.fill();
-
-            // Standing Floor Lamp with warm glow
-            const lampX = rx + 245;
-            const lGlow = ctx.createRadialGradient(lampX, 222, 8, lampX, 222, 65);
-            lGlow.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
-            lGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
-            ctx.fillStyle = lGlow; ctx.beginPath(); ctx.arc(lampX, 222, 65, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#78350f'; ctx.fillRect(lampX - 3, 230, 6, 132);
-            ctx.fillRect(lampX - 16, 356, 32, 6);
-            ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(lampX - 18, 232); ctx.lineTo(lampX - 11, 198); ctx.lineTo(lampX + 11, 198); ctx.lineTo(lampX + 18, 232); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-            // Potted Houseplant
+            ctx.beginPath();
+            ctx.moveTo(rx + 90, 66); ctx.lineTo(rx + 90, 184);
+            ctx.moveTo(rx + 138, 66); ctx.lineTo(rx + 138, 184);
+            ctx.moveTo(rx + 42, 125); ctx.lineTo(rx + 186, 125);
+            ctx.stroke();
+            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+            ctx.strokeRect(rx + 39, 63, 150, 124);
+            // Soft sage-teal draped curtains & brass rod
+            ctx.fillStyle = '#0f766e';
+            drawRoundedRect(rx + 26, 60, 24, 138, 6);
+            drawRoundedRect(rx + 178, 60, 24, 138, 6);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(rx + 26, 142, 24, 5); ctx.fillRect(rx + 178, 142, 24, 5);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(rx + 18, 56, 192, 6);
+            // Potted Monstera Plant beside the bay window
             ctx.fillStyle = '#c2410c';
-            ctx.beginPath(); ctx.moveTo(rx + 162, 338); ctx.lineTo(rx + 192, 338); ctx.lineTo(rx + 186, 364); ctx.lineTo(rx + 168, 364); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#16a34a';
-            ctx.beginPath(); ctx.ellipse(rx + 170, 326, 8, 16, -0.35, 0, Math.PI * 2); ctx.ellipse(rx + 184, 326, 8, 16, 0.35, 0, Math.PI * 2); ctx.ellipse(rx + 177, 318, 7, 18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(rx + 234, 328); ctx.lineTo(rx + 272, 328); ctx.lineTo(rx + 264, 360); ctx.lineTo(rx + 242, 360); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath(); ctx.ellipse(rx + 242, 312, 10, 20, -0.42, 0, Math.PI * 2); ctx.ellipse(rx + 264, 312, 10, 20, 0.42, 0, Math.PI * 2); ctx.ellipse(rx + 253, 302, 9, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+            // --- SECTION B (310..640): Cozy Brick Fireplace, Mantel Clock & Dachshund Portrait ---
+            // Chimney breast
+            ctx.fillStyle = '#fde68a'; ctx.fillRect(rx + 372, 20, 156, 205);
+            ctx.strokeStyle = 'rgba(146, 64, 14, 0.25)'; ctx.lineWidth = 2; ctx.strokeRect(rx + 372, 20, 156, 205);
+            // Framed Golden Dachshund Portrait over the Mantel
+            ctx.fillStyle = '#92400e'; drawRoundedRect(rx + 408, 72, 84, 68, 6);
+            ctx.fillStyle = '#fef9c3'; ctx.fillRect(rx + 415, 79, 70, 54);
+            ctx.fillStyle = '#b45309';
+            drawRoundedRect(rx + 432, 106, 30, 12, 6);
+            ctx.beginPath(); ctx.arc(rx + 462, 104, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(rx + 455, 106, 5, 10);
+            // Red-brick fireplace surround & hearth
+            ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2;
+            ctx.fillRect(rx + 378, 222, 144, 138); ctx.strokeRect(rx + 378, 222, 144, 138);
+            ctx.fillStyle = '#7f1d1d';
+            for (let by = 232; by < 354; by += 14) {
+              for (let bx2 = 384 + ((by / 14) % 2) * 14; bx2 < 514; bx2 += 28) {
+                ctx.fillRect(rx + bx2, by, 22, 9);
+              }
+            }
+            // Oak Mantel Shelf + Brass Mantel Clock
+            ctx.fillStyle = '#78350f'; drawRoundedRect(rx + 366, 212, 168, 16, 4);
+            ctx.fillStyle = '#92400e'; drawRoundedRect(rx + 432, 182, 36, 30, 8);
+            ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(rx + 450, 197, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(rx + 450, 197); ctx.lineTo(rx + 450, 190); ctx.moveTo(rx + 450, 197); ctx.lineTo(rx + 455, 199); ctx.stroke();
+            // Firebox & warm flickering hearth glow!
+            ctx.fillStyle = '#1c1917';
+            ctx.beginPath(); ctx.arc(rx + 450, 306, 38, Math.PI, 0); ctx.lineTo(rx + 488, 360); ctx.lineTo(rx + 412, 360); ctx.closePath(); ctx.fill();
+            const fGlow = ctx.createRadialGradient(rx + 450, 332, 8, rx + 450, 332, 68);
+            fGlow.addColorStop(0, 'rgba(251, 146, 60, 0.55)'); fGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = fGlow; ctx.beginPath(); ctx.arc(rx + 450, 332, 68, 0, Math.PI * 2); ctx.fill();
+            const flameH = 26 + Math.sin(timeElapsed * 12 + i) * 5;
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(rx + 430, 354); ctx.quadraticCurveTo(rx + 450, 354 - flameH * 1.4, rx + 470, 354); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.moveTo(rx + 438, 354); ctx.quadraticCurveTo(rx + 450, 354 - flameH, rx + 462, 354); ctx.closePath(); ctx.fill();
+            // Standing Floor Lamp beside fireplace
+            const lampX = rx + 585;
+            const lGlow = ctx.createRadialGradient(lampX, 212, 8, lampX, 212, 72);
+            lGlow.addColorStop(0, 'rgba(254, 240, 138, 0.55)'); lGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = lGlow; ctx.beginPath(); ctx.arc(lampX, 212, 72, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#78350f'; ctx.fillRect(lampX - 3, 222, 6, 138); ctx.fillRect(lampX - 18, 354, 36, 6);
+            ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(lampX - 20, 224); ctx.lineTo(lampX - 12, 188); ctx.lineTo(lampX + 12, 188); ctx.lineTo(lampX + 20, 224); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // --- SECTION C (640..960): Tall Mahogany Bookshelf, Gallery Wall & Grandfather Clock ---
+            // Tall wooden bookcase packed with colorful storybooks
+            ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
+            ctx.fillRect(rx + 662, 128, 118, 232); ctx.strokeRect(rx + 662, 128, 118, 232);
+            ctx.fillStyle = '#451a03';
+            const bkCols = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899'];
+            for (let sh = 0; sh < 4; sh++) {
+              const sy = 140 + sh * 52;
+              ctx.fillStyle = '#451a03'; ctx.fillRect(rx + 670, sy, 102, 42);
+              for (let b = 0; b < 7; b++) {
+                ctx.fillStyle = bkCols[(sh * 3 + b) % bkCols.length];
+                const bh = 28 + ((b + sh) % 3) * 4;
+                ctx.fillRect(rx + 674 + b * 14, sy + 42 - bh, 11, bh);
+              }
+            }
+            // Classic Wooden Grandfather Clock with Swinging Brass Pendulum!
+            const ckX = rx + 848;
+            ctx.fillStyle = '#5c2410'; ctx.strokeStyle = '#290c0c'; ctx.lineWidth = 2;
+            ctx.fillRect(ckX - 22, 152, 44, 208); ctx.strokeRect(ckX - 22, 152, 44, 208);
+            ctx.beginPath(); ctx.arc(ckX, 152, 22, Math.PI, 0); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(ckX, 162, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(ckX, 162); ctx.lineTo(ckX, 153); ctx.moveTo(ckX, 162); ctx.lineTo(ckX + 8, 165); ctx.stroke();
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(ckX - 13, 194, 26, 112);
+            const pendSwing = Math.sin(timeElapsed * 2.4) * 7;
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(ckX, 198); ctx.lineTo(ckX + pendSwing, 286); ctx.stroke();
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ckX + pendSwing, 288, 6.5, 0, Math.PI * 2); ctx.fill();
           }
 
-          // Ceiling crown molding
+          // Cozy ceiling crown molding & roof rafters along the top of the house interior
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(clipX, 0, viewWidth - clipX + 20, 22);
           ctx.fillStyle = '#92400e';
-          ctx.fillRect(clipX, 0, viewWidth - clipX + 20, 14);
+          ctx.fillRect(clipX, 18, viewWidth - clipX + 20, 6);
           ctx.restore();
 
-          // House Exterior Wall & Open Front Doorway Entrance Frame at houseScreenX
-          if (houseScreenX > -60 && houseScreenX < viewWidth + 60) {
+          // Grounded Architectural House Exterior Facade, Porch Column & Arched Front Door at houseScreenX!
+          if (houseScreenX > -110 && houseScreenX < viewWidth + 110) {
             ctx.save();
-            // Red brick / clapboard wall edge
-            ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.5;
-            ctx.fillRect(houseScreenX - 14, 48, 24, 210);
-            ctx.strokeRect(houseScreenX - 14, 48, 24, 210);
-            // Sloped shingled roof overhang
-            ctx.fillStyle = '#78350f';
+            // Sloped shingled front porch roof overhang connecting smoothly into the house roofline!
+            ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(houseScreenX - 42, 64); ctx.lineTo(houseScreenX + 16, 12); ctx.lineTo(houseScreenX + 24, 64);
+            ctx.moveTo(houseScreenX - 72, 134);
+            ctx.lineTo(houseScreenX + 12, 22);
+            ctx.lineTo(houseScreenX + 22, 22);
+            ctx.lineTo(houseScreenX + 22, 134);
             ctx.closePath(); ctx.fill(); ctx.stroke();
-            // Open front doorway archway
-            ctx.fillStyle = '#92400e';
-            drawRoundedRect(houseScreenX - 12, 250, 22, 122, 4); ctx.stroke();
-            ctx.fillStyle = '#fef3c7';
-            ctx.fillRect(houseScreenX - 6, 260, 16, 112);
-            // Cute "HOME" welcome sign above doorway
+            // Roof shingle rows
+            ctx.strokeStyle = 'rgba(254, 243, 199, 0.25)'; ctx.lineWidth = 1.5;
+            for (let ry = 46; ry <= 122; ry += 18) {
+              const frac = (ry - 22) / 112;
+              ctx.beginPath(); ctx.moveTo(houseScreenX + 12 - frac * 80, ry); ctx.lineTo(houseScreenX + 20, ry); ctx.stroke();
+            }
+            // Crisp white wooden porch support column resting solidly on the wooden front porch floor!
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+            ctx.fillRect(houseScreenX - 58, 134, 12, 236); ctx.strokeRect(houseScreenX - 58, 134, 12, 236);
+            ctx.fillRect(houseScreenX - 64, 134, 24, 10); ctx.strokeRect(houseScreenX - 64, 134, 24, 10);
+            ctx.fillRect(houseScreenX - 64, 358, 24, 12); ctx.strokeRect(houseScreenX - 64, 358, 24, 12);
+            // Warm cream clapboard exterior house wall above the open front doorway
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
+            ctx.fillRect(houseScreenX - 10, 22, 26, 206); ctx.strokeRect(houseScreenX - 10, 22, 26, 206);
+            ctx.strokeStyle = 'rgba(146, 64, 14, 0.3)'; ctx.lineWidth = 1.5;
+            for (let sy = 40; sy < 224; sy += 16) {
+              ctx.beginPath(); ctx.moveTo(houseScreenX - 10, sy); ctx.lineTo(houseScreenX + 16, sy); ctx.stroke();
+            }
+            // Warm Glowing Brass Porch Lantern hanging under the porch eave!
+            const pGlow = ctx.createRadialGradient(houseScreenX - 30, 158, 4, houseScreenX - 30, 158, 36);
+            pGlow.addColorStop(0, 'rgba(254, 240, 138, 0.7)'); pGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = pGlow; ctx.beginPath(); ctx.arc(houseScreenX - 30, 158, 36, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(houseScreenX - 30, 134); ctx.lineTo(houseScreenX - 30, 148); ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8;
+            drawRoundedRect(houseScreenX - 37, 148, 14, 18, 3); ctx.stroke();
+            // Open Front Doorway Frame resting directly on the porch/carpet floor (y=228..370)
+            ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+            drawRoundedRect(houseScreenX - 12, 226, 26, 144, 4); ctx.stroke();
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(houseScreenX - 4, 236, 18, 134);
+            // Cozy Welcome Plaque above doorway
             ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
-            drawRoundedRect(houseScreenX - 30, 222, 58, 22, 6); ctx.stroke();
+            drawRoundedRect(houseScreenX - 32, 194, 62, 22, 6); ctx.stroke();
             ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px Fredoka, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('HOME 🏠', houseScreenX - 1, 237);
+            ctx.fillText('HOME 🏠', houseScreenX - 1, 209);
             ctx.restore();
           }
         }
