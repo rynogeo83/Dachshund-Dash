@@ -512,7 +512,11 @@
 
     // ---------- Synthesized Web Audio SFX ----------
     class SoundFX {
-      constructor() { this.ctx = null; }
+      constructor() {
+        this.ctx = null;
+        this.noiseBuf = null;
+        this.lastAmbientTime = 0;
+      }
       unlock() {
         try {
           if (!this.ctx) {
@@ -520,6 +524,39 @@
             if (AC) this.ctx = new AC();
           }
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      }
+      getNoiseBuffer() {
+        if (!this.ctx) return null;
+        if (!this.noiseBuf) {
+          const len = Math.floor(this.ctx.sampleRate * 0.45);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+          this.noiseBuf = buf;
+        }
+        return this.noiseBuf;
+      }
+      noiseBurst(dur = 0.14, freq = 1000, vol = 0.08, delay = 0, filterType = 'bandpass') {
+        if (!this.ctx) return;
+        try {
+          const buf = this.getNoiseBuffer();
+          if (!buf) return;
+          const now = this.ctx.currentTime + delay;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = filterType;
+          filter.frequency.setValueAtTime(freq, now);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(now);
+          src.stop(now + dur + 0.02);
         } catch (e) {}
       }
       tone(f1, f2, dur, type = 'sine', vol = 0.12, delay = 0) {
@@ -544,7 +581,7 @@
       playDoubleJump() { this.tone(420, 820, 0.14, 'triangle', 0.14); }
       playHotDog() { this.tone(587, 880, 0.1, 'sine', 0.12); this.tone(880, 1174, 0.11, 'sine', 0.1, 0.06); }
       playBone() { [523, 659, 784, 1046].forEach((n, i) => this.tone(n, n * 1.03, 0.14, 'triangle', 0.13, i * 0.055)); }
-      playDig() { this.tone(160, 75, 0.11, 'sawtooth', 0.1); }
+      playDig() { this.tone(160, 75, 0.11, 'sawtooth', 0.1); this.noiseBurst(0.1, 520, 0.07, 0, 'lowpass'); }
       playDash() { this.tone(320, 740, 0.14, 'sawtooth', 0.1); }
       playStretch() { this.tone(240, 420, 0.12, 'sine', 0.1); }
       playStand() { this.tone(310, 520, 0.11, 'triangle', 0.11); }
@@ -556,6 +593,170 @@
       playHonk() { this.tone(360, 290, 0.12, 'sawtooth', 0.12); this.tone(390, 260, 0.14, 'square', 0.1, 0.08); }
       playBuzz() { this.tone(180, 240, 0.18, 'sawtooth', 0.1); }
       playLaser() { this.tone(760, 240, 0.15, 'square', 0.09); }
+      playEnemySound(type, mode = 'act') {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const isAmbient = mode === 'ambient';
+        if (isAmbient && now - this.lastAmbientTime < 0.75) return;
+        if (isAmbient) this.lastAmbientTime = now;
+        const v = isAmbient ? 0.62 : 1.0;
+
+        if (type === 'squirrel') {
+          this.tone(1120, 1680, 0.05, 'triangle', 0.085 * v);
+          this.tone(1450, 960, 0.055, 'triangle', 0.08 * v, 0.055);
+          this.tone(1250, 1720, 0.05, 'triangle', 0.075 * v, 0.115);
+        } else if (type === 'bee') {
+          this.tone(165, 225, 0.12, 'sawtooth', 0.075 * v);
+          this.tone(220, 158, 0.13, 'sawtooth', 0.07 * v, 0.1);
+        } else if (type === 'mole' || type === 'sandMole') {
+          this.noiseBurst(0.14, type === 'sandMole' ? 1400 : 480, 0.08 * v, 0, 'bandpass');
+          this.tone(170, 92, 0.12, 'triangle', 0.09 * v);
+        } else if (type === 'bat') {
+          this.tone(2150, 1280, 0.045, 'sine', 0.075 * v);
+          this.tone(2350, 1380, 0.045, 'sine', 0.07 * v, 0.06);
+          this.tone(1980, 1180, 0.05, 'sine', 0.065 * v, 0.12);
+        } else if (type === 'roomba') {
+          this.tone(115, 130, 0.16, 'sawtooth', 0.045 * v);
+          this.tone(740, 988, 0.06, 'sine', 0.08 * v, 0.04);
+        } else if (type === 'goose') {
+          this.tone(360, 275, 0.13, 'sawtooth', 0.1 * v);
+          this.tone(395, 240, 0.15, 'square', 0.085 * v, 0.09);
+        } else if (type === 'ball') {
+          this.tone(190, 440, 0.11, 'sine', 0.085 * v);
+          this.tone(420, 220, 0.09, 'sine', 0.065 * v, 0.08);
+        } else if (type === 'crab') {
+          this.tone(1350, 420, 0.045, 'square', 0.085 * v);
+          this.tone(1520, 480, 0.045, 'square', 0.08 * v, 0.065);
+        } else if (type === 'seagull') {
+          this.tone(1180, 560, 0.14, 'sawtooth', 0.085 * v);
+          this.tone(1020, 480, 0.15, 'sawtooth', 0.075 * v, 0.13);
+        } else if (type === 'cart') {
+          this.tone(380, 980, 0.045, 'triangle', 0.085 * v);
+          this.tone(460, 1120, 0.045, 'triangle', 0.08 * v, 0.065);
+          this.tone(340, 920, 0.05, 'triangle', 0.085 * v, 0.13);
+        } else if (type === 'snowman') {
+          this.tone(1320, 1760, 0.12, 'sine', 0.08 * v);
+          this.noiseBurst(0.14, 2400, 0.06 * v, 0.02, 'highpass');
+        } else if (type === 'pigeon') {
+          this.tone(420, 520, 0.09, 'triangle', 0.085 * v);
+          this.tone(490, 380, 0.12, 'triangle', 0.08 * v, 0.08);
+        } else if (type === 'gingerbread') {
+          this.noiseBurst(0.06, 1800, 0.08 * v, 0, 'bandpass');
+          this.tone(760, 1080, 0.08, 'triangle', 0.085 * v, 0.04);
+        } else if (type === 'tiki') {
+          this.tone(240, 118, 0.12, 'triangle', 0.11 * v);
+          this.tone(392, 294, 0.1, 'triangle', 0.085 * v, 0.08);
+        } else if (type === 'ufo') {
+          this.tone(520, 920, 0.1, 'sine', 0.085 * v);
+          this.tone(920, 440, 0.11, 'sine', 0.085 * v, 0.09);
+          this.tone(440, 860, 0.1, 'sine', 0.075 * v, 0.18);
+        } else if (type === 'jester') {
+          this.tone(330, 260, 0.11, 'sawtooth', 0.085 * v);
+          this.tone(1568, 2093, 0.08, 'sine', 0.075 * v, 0.06);
+        } else if (type === 'skunk') {
+          this.noiseBurst(0.22, 1600, 0.09 * v, 0, 'bandpass');
+          this.tone(250, 125, 0.14, 'sawtooth', 0.07 * v, 0.04);
+        } else if (type === 'rabbit') {
+          this.tone(330, 720, 0.09, 'triangle', 0.08 * v);
+        } else if (type === 'bear') {
+          this.tone(128, 62, 0.28, 'sawtooth', 0.12 * v);
+          this.tone(96, 52, 0.26, 'square', 0.08 * v, 0.05);
+        } else if (type === 'tumbleweed') {
+          this.noiseBurst(0.24, 820, 0.065 * v, 0, 'bandpass');
+          this.tone(380, 260, 0.18, 'sine', 0.045 * v);
+        } else if (type === 'cactus') {
+          this.tone(960, 1520, 0.07, 'triangle', 0.085 * v);
+          this.tone(1240, 680, 0.08, 'sawtooth', 0.065 * v, 0.05);
+        } else if (type === 'evilDachshund') {
+          if (mode === 'friendly') {
+            this.tone(620, 980, 0.075, 'triangle', 0.1 * v);
+            this.tone(740, 1120, 0.085, 'triangle', 0.095 * v, 0.08);
+          } else {
+            this.tone(270, 138, 0.13, 'sawtooth', 0.11 * v);
+            this.tone(420, 195, 0.12, 'square', 0.095 * v, 0.08);
+          }
+        } else if (type === 'babyRex') {
+          this.tone(560, 190, 0.22, 'sawtooth', 0.11 * v);
+          this.tone(380, 130, 0.18, 'square', 0.08 * v, 0.07);
+        } else if (type === 'pterosaur') {
+          this.tone(1520, 740, 0.16, 'sawtooth', 0.09 * v);
+          this.tone(1320, 640, 0.14, 'triangle', 0.075 * v, 0.11);
+        } else if (type === 'triceratops') {
+          this.tone(120, 48, 0.18, 'sawtooth', 0.12 * v);
+          this.tone(190, 105, 0.15, 'triangle', 0.09 * v, 0.05);
+        } else if (type === 'bellhopCart') {
+          this.tone(1568, 1560, 0.22, 'sine', 0.1 * v);
+          this.tone(2349, 2340, 0.18, 'sine', 0.065 * v, 0.01);
+          this.tone(1568, 1560, 0.18, 'sine', 0.085 * v, 0.13);
+        } else if (type === 'angryMaid') {
+          this.noiseBurst(0.15, 2200, 0.08 * v, 0, 'highpass');
+          this.tone(680, 420, 0.09, 'triangle', 0.08 * v, 0.04);
+        } else if (type === 'flyingPillow') {
+          this.noiseBurst(0.14, 420, 0.07 * v, 0, 'lowpass');
+          this.tone(230, 150, 0.09, 'sine', 0.065 * v);
+        } else if (type === 'ghost') {
+          this.tone(440, 660, 0.14, 'sine', 0.09 * v);
+          this.tone(660, 340, 0.18, 'sine', 0.085 * v, 0.12);
+          this.tone(360, 520, 0.14, 'sine', 0.07 * v, 0.26);
+        } else if (type === 'pumpkinHead') {
+          this.tone(340, 520, 0.07, 'triangle', 0.095 * v);
+          this.tone(290, 480, 0.07, 'triangle', 0.09 * v, 0.08);
+          this.tone(260, 440, 0.08, 'triangle', 0.085 * v, 0.16);
+        } else if (type === 'skeleton') {
+          [0, 0.045, 0.09, 0.135].forEach((d, k) => this.tone(1180 + k * 110, 640, 0.032, 'square', 0.075 * v, d));
+        } else if (type === 'firecracker') {
+          this.noiseBurst(0.18, 2800, 0.09 * v, 0, 'highpass');
+          this.tone(860, 1480, 0.09, 'sawtooth', 0.08 * v, 0.06);
+        } else if (type === 'sparklerBot') {
+          this.tone(1420, 560, 0.07, 'square', 0.08 * v);
+          this.tone(1680, 740, 0.08, 'square', 0.075 * v, 0.07);
+          this.noiseBurst(0.1, 3200, 0.065 * v, 0.03, 'highpass');
+        } else if (type === 'partyCannon') {
+          this.tone(145, 38, 0.22, 'sawtooth', 0.13 * v);
+          this.noiseBurst(0.18, 900, 0.1 * v, 0.01, 'lowpass');
+          this.tone(880, 1320, 0.08, 'triangle', 0.075 * v, 0.08);
+        }
+      }
+      playBossSound(kind, action = 'roar') {
+        if (!this.ctx) return;
+        if (kind === 'squirrelKing') {
+          if (action === 'summon') {
+            [980, 1280, 1560, 1180].forEach((n, i) => this.tone(n, n * 1.18, 0.08, 'triangle', 0.12, i * 0.065));
+            this.tone(240, 130, 0.22, 'sawtooth', 0.1, 0.05);
+          } else if (action === 'toss') {
+            this.tone(860, 1420, 0.07, 'triangle', 0.11);
+            this.tone(1120, 740, 0.08, 'triangle', 0.1, 0.06);
+          } else {
+            this.tone(920, 1380, 0.08, 'sawtooth', 0.1);
+            this.tone(280, 120, 0.22, 'sawtooth', 0.12, 0.06);
+          }
+        } else if (kind === 'ringmaster') {
+          if (action === 'hoops') {
+            [523, 659, 784, 1046].forEach((n, i) => this.tone(n, n * 1.04, 0.11, 'triangle', 0.11, i * 0.055));
+            this.noiseBurst(0.18, 1200, 0.07, 0.12, 'bandpass');
+          } else if (action === 'toss') {
+            this.tone(1380, 1840, 0.06, 'sine', 0.1);
+            this.tone(360, 290, 0.1, 'sawtooth', 0.1, 0.05);
+          } else {
+            this.tone(420, 290, 0.12, 'sawtooth', 0.11);
+            this.tone(1680, 1280, 0.09, 'triangle', 0.09, 0.08);
+          }
+        } else if (kind === 'tony') {
+          if (action === 'bark' || action === 'soundwave') {
+            // Deep powerful German Shepherd double WOOF-WOOF!
+            this.tone(250, 115, 0.13, 'sawtooth', 0.14);
+            this.tone(190, 88, 0.14, 'square', 0.11, 0.02);
+            this.tone(280, 110, 0.16, 'sawtooth', 0.14, 0.15);
+            this.tone(210, 82, 0.16, 'square', 0.11, 0.17);
+          } else if (action === 'speedBurst') {
+            this.tone(165, 80, 0.22, 'sawtooth', 0.13);
+            this.tone(340, 680, 0.14, 'triangle', 0.09, 0.14);
+          } else {
+            this.tone(235, 105, 0.18, 'sawtooth', 0.13);
+            this.tone(160, 72, 0.2, 'square', 0.1, 0.06);
+          }
+        }
+      }
       playPowerUp() { [440, 554, 659, 880].forEach((n, i) => this.tone(n, n, 0.11, 'sine', 0.12, i * 0.05)); }
       playWin() { [523, 659, 784, 1046, 1318].forEach((n, i) => this.tone(n, n * 1.02, 0.2, 'triangle', 0.15, i * 0.09)); }
       playCrateOpen(rarity) {
@@ -2099,6 +2300,14 @@
       e.attackAnim = 0;
       e.chargeDir = e.vx >= 0 ? 1 : -1;
       e.squash = 1;
+      e.soundTimer = 1.6 + (idx % 4) * 0.85;
+      if (e.type === 'evilDachshund') {
+        // Some Yellow Rooms dachshunds are friendly buddies, while others will attack!
+        e.friendly = (idx === 0) ? true : (idx === 1 ? false : Math.random() < 0.45);
+        e.happyTimer = 0;
+        e.petCooldown = 0;
+        e.giftedHotDog = false;
+      }
       return e;
     }
 
@@ -2912,7 +3121,7 @@
           tony.jumpCooldown = 0.65;
           tony.barkAnim = 0.5;
           sfx.playJump();
-          sfx.playBark();
+          sfx.playBossSound('tony', 'bark');
           spawnParticles(nextTonyCx, prevTonyBottom - 4, '#fbbf24', 10, 130, 3.5);
           spawnPopup(nextTonyCx, tony.y - 12, 'LEAP! 🐕', '#fb923c');
         }
@@ -2989,7 +3198,7 @@
         if (Math.abs(dx) < 280 && tony.barkTimer <= 0) {
           tony.barkTimer = 2.6;
           tony.barkAnim = 0.45;
-          sfx.playBark();
+          sfx.playBossSound('tony', 'bark');
           spawnPopup(nextTonyCx, tony.y - 12, 'WOOF! 🐕', '#fb923c');
         }
 
@@ -3728,6 +3937,13 @@
         const distToPlayer = Math.abs(ecx - pcx);
         const dirToPlayer = pcx >= ecx ? 1 : -1;
 
+        // Gentle on-screen animal / element ambient voice calls!
+        e.soundTimer = (e.soundTimer == null ? 2.5 : e.soundTimer) - dt;
+        if (e.soundTimer <= 0 && distToPlayer < 320 && !((e.type === 'mole' || e.type === 'sandMole') && e.state === 'burrowed')) {
+          e.soundTimer = 3.2 + Math.random() * 2.4;
+          sfx.playEnemySound(e.type, e.type === 'evilDachshund' && e.friendly ? 'friendly' : 'ambient');
+        }
+
         // Distinct Operators & Telegraphs for All 16 Enemies
         if (e.type === 'squirrel') {
           if (e.state === 'windup') {
@@ -3740,7 +3956,7 @@
                 vx: dirToPlayer * (175 + Math.min(70, distToPlayer * 0.28)), vy: -245,
                 r: 6.5, kind: 'acorn', life: 2.6
               });
-              sfx.playPop();
+              sfx.playEnemySound('squirrel', 'act');
               e.attackAnim = 0.3;
               e.state = 'patrol';
               e.actionCooldown = 2.0;
@@ -3766,7 +3982,7 @@
               e.state = 'dash';
               e.stateTimer = 0.65;
               e.vx = e.chargeDir * e.baseSpeed * 2.75;
-              sfx.playBuzz();
+              sfx.playEnemySound('bee', 'act');
             }
           } else if (e.state === 'dash') {
             e.stateTimer -= dt;
@@ -3805,7 +4021,7 @@
               e.state = 'ambush';
               e.vy = -260;
               e.y = e.baseY;
-              sfx.playDig();
+              sfx.playEnemySound(e.type, 'act');
               spawnParticles(ecx, e.baseY + e.h, e.type === 'sandMole' ? '#fbbf24' : '#92400e', 12, 130, 4.5);
               spawnPopup(ecx, e.y - 10, 'AMBUSH!', '#fbbf24');
             }
@@ -3864,7 +4080,7 @@
               e.stateTimer = 0.35;
               e.telegraphTimer = 0.35;
               if (e.type === 'seagull') spawnPopup(ecx, e.y - 12, 'SQUAWK!', '#f8fafc');
-              sfx.playPop();
+              sfx.playEnemySound(e.type, 'act');
             }
           }
         } else if (e.type === 'pigeon') {
@@ -3877,7 +4093,7 @@
             e.actionCooldown = 1.9;
             e.attackAnim = 0.35;
             projectiles.push({ x: ecx, y: e.y + e.h, vx: e.vx * 0.25, vy: 110, r: 5.5, kind: 'drop', life: 2.2 });
-            sfx.playPop();
+            sfx.playEnemySound('pigeon', 'act');
           }
         } else if (e.type === 'roomba') {
           e.x += e.vx * dt;
@@ -3917,7 +4133,7 @@
               e.state = 'honk';
               e.stateTimer = 0.42;
               e.telegraphTimer = 0.42;
-              sfx.playHonk();
+              sfx.playEnemySound('goose', 'act');
               spawnPopup(ecx, e.y - 12, 'HONK!', '#fb923c');
             }
           }
@@ -3936,7 +4152,7 @@
             e.state = e.state === 'guard' ? 'patrol' : 'guard';
             e.stateTimer = e.state === 'guard' ? 1.5 : 2.1;
             if (e.state === 'guard') {
-              sfx.playPop();
+              sfx.playEnemySound('crab', 'act');
               spawnPopup(ecx, e.y - 12, 'PINCH GUARD!', '#fde047');
             }
           }
@@ -3957,7 +4173,7 @@
                   r: 5.5, kind: 'popcorn', life: 2.5
                 });
               }
-              sfx.playPop();
+              sfx.playEnemySound('cart', 'act');
               e.state = 'patrol';
               e.actionCooldown = 2.3;
             }
@@ -3983,7 +4199,7 @@
                 vx: dirToPlayer * 190, vy: -235,
                 r: 6, kind: e.type === 'snowman' ? 'snowball' : 'gumdrop', life: 2.6
               });
-              sfx.playPop();
+              sfx.playEnemySound(e.type, 'act');
               e.state = 'patrol';
               e.actionCooldown = 2.1;
             }
@@ -4009,7 +4225,7 @@
                 vx: dirToPlayer * 270, vy: 0,
                 r: 5.5, kind: 'dart', life: 2.2, noGrav: true
               });
-              sfx.playPop();
+              sfx.playEnemySound('tiki', 'act');
               e.state = 'patrol';
               e.actionCooldown = 2.2;
             }
@@ -4037,7 +4253,7 @@
                 vx: (dx / len) * 245, vy: (dy / len) * 245,
                 r: 6, kind: 'plasma', life: 2.4, noGrav: true
               });
-              sfx.playLaser();
+              sfx.playEnemySound('ufo', 'act');
               e.state = 'patrol';
               e.actionCooldown = 2.2;
             }
@@ -4067,7 +4283,7 @@
               { x: ecx, y: e.y, vx: dirToPlayer * 160, vy: -220, r: 6, kind: 'confetti', life: 2.5 },
               { x: ecx, y: e.y, vx: dirToPlayer * 95, vy: -260, r: 6, kind: 'confetti', life: 2.5 }
             );
-            sfx.playPop();
+            sfx.playEnemySound('jester', 'act');
           }
         } else if (e.type === 'skunk') {
           if (e.state === 'spray') {
@@ -4081,7 +4297,7 @@
                   r: 9, kind: 'stink', life: 2.6, noGrav: true
                 });
               }
-              sfx.playPop();
+              sfx.playEnemySound('skunk', 'act');
               e.attackAnim = 0.4;
               e.state = 'patrol';
               e.actionCooldown = 2.4;
@@ -4138,7 +4354,7 @@
               e.state = 'roar';
               e.stateTimer = 0.5;
               e.telegraphTimer = 0.5;
-              sfx.playBossRoar();
+              sfx.playEnemySound('bear', 'act');
               spawnPopup(ecx, e.y - 14, 'ROAR!', '#fb923c');
             }
           }
@@ -4154,7 +4370,7 @@
             e.state = e.state === 'guard' ? 'patrol' : 'guard';
             e.stateTimer = e.state === 'guard' ? 1.55 : 2.1;
             if (e.state === 'guard') {
-              sfx.playPop();
+              sfx.playEnemySound('cactus', 'act');
               spawnPopup(ecx, e.y - 14, 'SPIKE GUARD!', '#fde047');
             }
           }
@@ -4168,7 +4384,18 @@
             e.y = e.baseY;
           }
         } else if (e.type === 'evilDachshund') {
-          if (e.state === 'growl') {
+          if (e.petCooldown > 0) e.petCooldown = Math.max(0, e.petCooldown - dt);
+          if (e.happyTimer > 0) e.happyTimer = Math.max(0, e.happyTimer - dt);
+          if (e.friendly) {
+            // Friendly Yellow Rooms Dachshund! Trots calmly, hops happily & greets you instead of attacking!
+            e.x += e.vx * dt;
+            if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.baseSpeed * 0.85); }
+            if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.baseSpeed * 0.85); }
+            e.chargeDir = distToPlayer < 130 ? dirToPlayer : (e.vx >= 0 ? 1 : -1);
+            e.y = e.happyTimer > 0
+              ? (e.baseY - Math.abs(Math.sin(timeElapsed * 14)) * 18)
+              : (distToPlayer < 150 ? (e.baseY - Math.abs(Math.sin(timeElapsed * 8 + e.minX)) * 6) : e.baseY);
+          } else if (e.state === 'growl') {
             e.stateTimer -= dt;
             e.chargeDir = dirToPlayer;
             if (e.stateTimer <= 0) {
@@ -4180,7 +4407,7 @@
                 vx: e.chargeDir * 230, vy: 0,
                 r: 7, kind: 'barkWave', life: 1.5, noGrav: true
               });
-              sfx.playBark();
+              sfx.playEnemySound('evilDachshund', 'hostile');
             }
           } else if (e.state === 'lunge') {
             e.stateTimer -= dt;
@@ -4201,6 +4428,7 @@
               e.state = 'growl';
               e.stateTimer = 0.42;
               e.telegraphTimer = 0.42;
+              sfx.playEnemySound('evilDachshund', 'hostile');
               spawnPopup(ecx, e.y - 12, 'GRRR!', '#ef4444');
             }
           }
@@ -4228,7 +4456,7 @@
             e.chargeDir = e.vx >= 0 ? 1 : -1;
             if (distToPlayer < 225 && Math.abs(pcy - ecy) < 82 && e.actionCooldown <= 0) {
               e.state = 'roar'; e.stateTimer = 0.45; e.telegraphTimer = 0.45;
-              sfx.playBossRoar(); spawnPopup(ecx, e.y - 12, 'RAWR!', '#22c55e');
+              sfx.playEnemySound('babyRex', 'act'); spawnPopup(ecx, e.y - 12, 'RAWR!', '#22c55e');
             }
           }
         } else if (e.type === 'pterosaur') {
@@ -4251,7 +4479,7 @@
             e.y = e.baseY + Math.sin(timeElapsed * 5 + e.minX) * 14;
             if (distToPlayer < 150 && pcy > ecy && e.actionCooldown <= 0) {
               e.state = 'telegraph'; e.stateTimer = 0.36; e.telegraphTimer = 0.36;
-              sfx.playPop(); spawnPopup(ecx, e.y - 12, 'SCREECH!', '#f97316');
+              sfx.playEnemySound('pterosaur', 'act'); spawnPopup(ecx, e.y - 12, 'SCREECH!', '#f97316');
             }
           }
         } else if (e.type === 'triceratops') {
@@ -4259,7 +4487,7 @@
           if (e.stateTimer <= 0) {
             e.state = e.state === 'guard' ? 'patrol' : 'guard';
             e.stateTimer = e.state === 'guard' ? 1.45 : 2.2;
-            if (e.state === 'guard') { sfx.playPop(); spawnPopup(ecx, e.y - 14, 'HORN GUARD!', '#fde047'); }
+            if (e.state === 'guard') { sfx.playEnemySound('triceratops', 'act'); spawnPopup(ecx, e.y - 14, 'HORN GUARD!', '#fde047'); }
           }
           if (e.state !== 'guard') {
             e.x += e.vx * dt;
@@ -4283,7 +4511,7 @@
             e.chargeDir = e.vx >= 0 ? 1 : -1;
             if (distToPlayer < 220 && Math.abs(pcy - ecy) < 70 && e.actionCooldown <= 0) {
               e.state = 'beep'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
-              sfx.playHonk(); spawnPopup(ecx, e.y - 12, 'BEEP BEEP!', '#facc15');
+              sfx.playEnemySound('bellhopCart', 'act'); spawnPopup(ecx, e.y - 12, 'DING DING!', '#facc15');
             }
           }
         } else if (e.type === 'angryMaid') {
@@ -4291,7 +4519,7 @@
             e.stateTimer -= dt; e.chargeDir = dirToPlayer;
             if (e.stateTimer <= 0) {
               projectiles.push({ x: ecx + dirToPlayer * 12, y: e.y + 10, vx: dirToPlayer * 185, vy: -195, r: 7, kind: 'soap', life: 2.5 });
-              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.1;
+              sfx.playEnemySound('angryMaid', 'act'); e.state = 'patrol'; e.actionCooldown = 2.1;
             }
           } else {
             e.x += e.vx * dt;
@@ -4329,7 +4557,7 @@
             e.y = e.baseY + Math.sin(timeElapsed * 4.8 + e.minX) * 18;
             if (distToPlayer < 210 && Math.abs(pcy - ecy) < 95 && e.actionCooldown <= 0) {
               e.state = 'boo'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
-              sfx.playBuzz(); spawnPopup(ecx, e.y - 12, 'BOO! 👻', '#c084fc');
+              sfx.playEnemySound('ghost', 'act'); spawnPopup(ecx, e.y - 12, 'BOO! 👻', '#c084fc');
             }
           }
         } else if (e.type === 'pumpkinHead') {
@@ -4337,7 +4565,7 @@
             e.stateTimer -= dt; e.chargeDir = dirToPlayer;
             if (e.stateTimer <= 0) {
               projectiles.push({ x: ecx + dirToPlayer * 10, y: e.y + 8, vx: dirToPlayer * 185, vy: -245, r: 6.5, kind: 'pumpkinOrb', life: 2.6 });
-              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.1;
+              sfx.playEnemySound('pumpkinHead', 'act'); e.state = 'patrol'; e.actionCooldown = 2.1;
             }
           } else {
             e.x += e.vx * dt;
@@ -4355,7 +4583,7 @@
             e.stateTimer -= dt; e.chargeDir = dirToPlayer;
             if (e.stateTimer <= 0) {
               projectiles.push({ x: ecx + dirToPlayer * 12, y: e.y + 12, vx: dirToPlayer * 245, vy: 0, r: 6.5, kind: 'boneShot', life: 2.0, noGrav: true });
-              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.2;
+              sfx.playEnemySound('skeleton', 'act'); e.state = 'patrol'; e.actionCooldown = 2.2;
             }
           } else {
             e.x += e.vx * dt;
@@ -4384,7 +4612,7 @@
             e.chargeDir = e.vx >= 0 ? 1 : -1;
             if (distToPlayer < 235 && Math.abs(pcy - ecy) < 75 && e.actionCooldown <= 0) {
               e.state = 'fuse'; e.stateTimer = 0.42; e.telegraphTimer = 0.42;
-              sfx.playBuzz(); spawnPopup(ecx, e.y - 12, 'FZZZT! 🧨', '#fde047');
+              sfx.playEnemySound('firecracker', 'act'); spawnPopup(ecx, e.y - 12, 'FZZZT! 🧨', '#fde047');
             }
           }
         } else if (e.type === 'sparklerBot') {
@@ -4394,7 +4622,7 @@
               const dx = pcx - ecx, dy = pcy - ecy;
               const len = Math.max(1, Math.hypot(dx, dy));
               projectiles.push({ x: ecx, y: ecy, vx: (dx / len) * 235, vy: (dy / len) * 235, r: 6.5, kind: 'sparkStar', life: 2.3, noGrav: true });
-              sfx.playLaser(); e.state = 'patrol'; e.actionCooldown = 2.2;
+              sfx.playEnemySound('sparklerBot', 'act'); e.state = 'patrol'; e.actionCooldown = 2.2;
             }
           } else {
             e.x += e.vx * dt;
@@ -4414,7 +4642,7 @@
               for (let k = -1; k <= 1; k += 2) {
                 projectiles.push({ x: ecx, y: e.y - 2, vx: dirToPlayer * (120 + k * 45), vy: -290, r: 6.5, kind: 'sparkStar', life: 2.6 });
               }
-              sfx.playPop(); e.state = 'patrol'; e.actionCooldown = 2.3;
+              sfx.playEnemySound('partyCannon', 'act'); e.state = 'patrol'; e.actionCooldown = 2.3;
             }
           } else {
             e.x += e.vx * dt;
@@ -4430,6 +4658,27 @@
 
         // Skip combat if mole or sandMole is burrowed
         if ((e.type === 'mole' || e.type === 'sandMole') && e.state === 'burrowed') continue;
+
+        // Friendly Yellow Rooms Dachshunds never hurt you — greet them for happy hearts & a bonus treat!
+        if (e.type === 'evilDachshund' && e.friendly) {
+          if (rectOverlap(player, e) && e.petCooldown <= 0) {
+            e.petCooldown = 1.6;
+            e.happyTimer = 0.85;
+            sfx.playEnemySound('evilDachshund', 'friendly');
+            spawnParticles(ecx, e.y, '#f472b6', 10, 115, 3.8);
+            spawnParticles(ecx, e.y, '#fde047', 6, 95, 3.2);
+            if (!e.giftedHotDog) {
+              e.giftedHotDog = true;
+              player.hotDogs += 2;
+              saveData.hotDogBank += 2;
+              persistSave();
+              spawnPopup(ecx, e.y - 16, '💛 FRIENDLY PUP! +2🌭', '#fde047');
+            } else {
+              spawnPopup(ecx, e.y - 14, '💛 FRIEND!', '#f9a8d4');
+            }
+          }
+          continue;
+        }
 
         // Stretch KO check
         if (stretchBox && e.invuln <= 0 && rectOverlap(stretchBox, e)) {
@@ -4625,7 +4874,7 @@
                 b.state = 'summon';
                 b.stateTimer = 0.8;
                 b.specialCooldown = 5.0;
-                sfx.playBossRoar();
+                sfx.playBossSound('squirrelKing', 'summon');
                 addShake(5, 0.2);
                 spawnPopup(bcx, b.y - 16, '🐿️ SUMMON SQUIRRELS!', '#fde047');
                 const dim = ENEMY_DIMS.squirrel;
@@ -4648,7 +4897,7 @@
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 285 : 225);
-                sfx.playBossRoar();
+                sfx.playBossSound('squirrelKing', 'charge');
               } else if (roll < 0.78 && b.tossCooldown <= 0) {
                 // Acorn projectile toss (10-second cooldown!)
                 b.state = 'toss';
@@ -4662,7 +4911,7 @@
                     r: 7, kind: 'acorn', life: 3.0
                   });
                 }
-                sfx.playPop();
+                sfx.playBossSound('squirrelKing', 'toss');
               } else if (roll < 0.9 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
@@ -4679,7 +4928,7 @@
                 b.state = 'fireHoops';
                 b.stateTimer = 0.85;
                 b.specialCooldown = 5.0;
-                sfx.playPowerUp();
+                sfx.playBossSound('ringmaster', 'hoops');
                 spawnPopup(bcx, b.y - 16, '🔥 JUMP THE FIRE HOOPS! (+15🌭)', '#fde047');
                 const fromRight = bcx > zone.width / 2;
                 const dir = fromRight ? -1 : 1;
@@ -4699,7 +4948,7 @@
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 290 : 230);
-                sfx.playBossRoar();
+                sfx.playBossSound('ringmaster', 'charge');
               } else if (roll < 0.84 || b.tossCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
@@ -4720,7 +4969,7 @@
                     r: 7, kind: 'confetti', life: 3.0
                   });
                 }
-                sfx.playPop();
+                sfx.playBossSound('ringmaster', 'toss');
               }
             } else if (b.kind === 'tony') {
               if (roll < 0.38 && b.specialCooldown <= 0) {
@@ -4729,7 +4978,7 @@
                 b.stateTimer = 0.42;
                 b.specialCooldown = 5.0;
                 b.vx = 0;
-                sfx.playBossRoar();
+                sfx.playBossSound('tony', 'speedBurst');
                 spawnPopup(bcx, b.y - 16, '⚡ SPEED BURST!', '#facc15');
                 spawnParticles(bcx, bBottom - 10, '#facc15', 14, 150, 4);
               } else if (roll < 0.74 && b.specialCooldown <= 0) {
@@ -4740,13 +4989,13 @@
                 b.stateTimer = (phase2 ? 2.8 : 1.95);
                 b.specialCooldown = 5.0;
                 b.vx = 0;
-                sfx.playBark();
+                sfx.playBossSound('tony', 'bark');
                 spawnPopup(bcx, b.y - 16, '🔊 SOUNDWAVE! GET IN THE GAP!', '#fb923c');
               } else if (roll < 0.52) {
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.2;
                 b.vx = b.facing * (phase2 ? 275 : 215);
-                sfx.playBossRoar();
+                sfx.playBossSound('tony', 'charge');
               } else if (roll < 0.88 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
@@ -4815,7 +5064,7 @@
               dodged: false,
               life: 6.5
             });
-            sfx.playBark();
+            sfx.playBossSound('tony', 'soundwave');
             addShake(4, 0.12);
           }
           if (b.stateTimer <= 0 && b.waveShotsLeft <= 0) {
@@ -8113,63 +8362,166 @@
           ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4;
           drawRoundedRect(6, 7, 10, 5.8, 2.5); ctx.stroke();
         } else if (e.type === 'evilDachshund') {
-          const lunging = e.state === 'lunge' || e.state === 'growl';
-          // Remastered Backrooms Mimic Dachshund: glossy shaded Classic Red coat, still keeping its iconic 3 back legs & 2 noses!
-          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-17, -1); ctx.quadraticCurveTo(-24, -5, -27, -10.5 + Math.sin(timeElapsed * 15) * 3); ctx.stroke();
+          // REMODELED YELLOW ROOMS DACHSHUND: Matches our new seamless vector-cartoon dachshund look
+          // with normal Classic Red colors, THREE stubby legs at the back end, TWO noses at the front,
+          // and Friendly vs. Hostile expressions!
+          const lunging = !e.friendly && (e.state === 'lunge' || e.state === 'growl');
+          const happy = Boolean(e.friendly && (e.happyTimer > 0 || e.giftedHotDog));
+          const INK = '#542104';
+          const FEATURE_INK = '#0f172a';
+          const bodyColor = '#c04b0a';
+          const earColor = '#8e3508';
+          const bellyColor = '#f08222';
+          const hBody = 16.5;
+          const bodyLen = 44;
+          const bodyY = -21.2;
+          const rearX = -22;
+          const headX = rearX + bodyLen;
+          const headY = bodyY - 2;
+          const hipY = bodyY + hBody - 2.6;
+          const legLen = -hipY;
+          const walkS = Math.sin(timeElapsed * (lunging ? 18 : (happy ? 13 : 10)) + e.minX);
+          const tailWag = Math.sin(timeElapsed * (happy ? 20 : 13) + e.minX) * (happy ? 4.8 : 3.2);
 
-          // THREE legs at the back end!
-          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
-          drawRoundedRect(-19.5 + step * 0.8, 6, 5.8, 8.8, 2.8); ctx.stroke();
-          ctx.fillStyle = '#92400e';
-          drawRoundedRect(-14 - step, 6, 5.8, 9.2, 2.8); ctx.stroke();
-          ctx.fillStyle = '#78350f';
-          drawRoundedRect(-8.8 + step * 0.6, 6, 5.8, 8.8, 2.8); ctx.stroke();
+          ctx.save();
+          ctx.translate(0, 14); // align y=0 cleanly to the ground!
 
-          // Normal front legs
-          ctx.fillStyle = '#78350f';
-          drawRoundedRect(6 + step, 6, 6, 8.8, 3); ctx.stroke();
-          ctx.fillStyle = '#92400e';
-          drawRoundedRect(10 - step, 6, 6, 8.8, 3); ctx.stroke();
+          const drawMimicLeg = (hipX, angle, fillCol, isFg) => {
+            ctx.save();
+            ctx.translate(hipX, hipY);
+            ctx.rotate(angle);
+            const w = isFg ? 6.8 : 6.0;
+            const hw = w / 2;
+            ctx.fillStyle = fillCol;
+            ctx.beginPath();
+            ctx.moveTo(-hw, -2.5); ctx.lineTo(-hw, legLen - 2.4);
+            ctx.quadraticCurveTo(-hw, legLen, 0, legLen);
+            ctx.quadraticCurveTo(hw, legLen, hw, legLen - 2.4);
+            ctx.lineTo(hw, -2.5); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = isFg ? 1.6 : 1.5; ctx.lineCap = 'round';
+            const sy = isFg ? 1.3 : -1.0;
+            ctx.beginPath();
+            ctx.moveTo(-hw, sy); ctx.lineTo(-hw, legLen - 2.4);
+            ctx.quadraticCurveTo(-hw, legLen, 0, legLen);
+            ctx.quadraticCurveTo(hw, legLen, hw, legLen - 2.4);
+            ctx.lineTo(hw, sy); ctx.stroke();
+            ctx.restore();
+          };
 
-          // Shaded auburn body with glossy back highlight & tan belly
-          ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-          drawRoundedRect(-19, -7, 37.5, 15.2, 7.5); ctx.stroke();
-          ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
-          drawRoundedRect(-15, -5.5, 29, 3.2, 1.6);
-          ctx.fillStyle = '#d97706';
-          drawRoundedRect(-13, 2.2, 25, 4.5, 2.2);
+          // 1. Curved tapering upward tail
+          ctx.fillStyle = bodyColor; ctx.strokeStyle = INK; ctx.lineWidth = 1.65; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(rearX + 2, bodyY + 4.5);
+          ctx.quadraticCurveTo(rearX - 7, bodyY + 2, rearX - 11.5, bodyY - 9.5 + tailWag);
+          ctx.quadraticCurveTo(rearX - 13, bodyY - 12.5 + tailWag, rearX - 10, bodyY - 12 + tailWag);
+          ctx.quadraticCurveTo(rearX - 6, bodyY - 4 + tailWag * 0.5, rearX + 3, bodyY + 1);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
 
-          // Red collar + gleaming gold tag
-          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
-          drawRoundedRect(10, -6.5, 5, 14.2, 2); ctx.stroke();
-          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(14, 8.2, 2.7, 0, Math.PI * 2); ctx.fill();
+          // 2. Shaded background legs (1 back-end rear leg + 1 normal front leg)
+          drawMimicLeg(rearX + 14.5, -walkS * 0.34, earColor, false);
+          drawMimicLeg(headX - 8.2, walkS * 0.36, earColor, false);
 
-          // Sculpted head & snout
-          ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(17, -6, 9.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          drawRoundedRect(20, -9, 13, 8.4, 3.8); ctx.stroke();
+          // 3. ONE SEAMLESS UNIFIED LONGER BODY + NECK + DOME HEAD + FLAT-TOPPED SNOUT!
+          const buildMimicSilhouette = () => {
+            ctx.beginPath();
+            ctx.moveTo(rearX + 7, bodyY);
+            ctx.lineTo(headX - 10, bodyY);
+            ctx.bezierCurveTo(headX - 10, headY - 13.5, headX + 7, headY - 14, headX + 8.5, headY - 2.5);
+            ctx.lineTo(headX + 17.5, headY - 2.5);
+            ctx.quadraticCurveTo(headX + 21.2, headY - 2.2, headX + 20.5, headY + 2.5);
+            ctx.quadraticCurveTo(headX + 19.5, headY + 6.8, headX + 14.5, headY + 6.8);
+            ctx.lineTo(headX + 5.2, headY + 6.8);
+            ctx.quadraticCurveTo(headX + 1.5, headY + 13, headX - 2, bodyY + hBody);
+            ctx.lineTo(rearX + 7, bodyY + hBody);
+            ctx.bezierCurveTo(rearX - 2.5, bodyY + hBody, rearX - 2.5, bodyY, rearX + 7, bodyY);
+            ctx.closePath();
+          };
+          ctx.fillStyle = bodyColor; buildMimicSilhouette(); ctx.fill();
+          ctx.save(); buildMimicSilhouette(); ctx.clip();
+          ctx.fillStyle = bellyColor;
+          ctx.fillRect(rearX + 5, bodyY + hBody - 4.6, bodyLen - 9, 5);
+          ctx.restore();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.65; ctx.lineJoin = 'round';
+          buildMimicSilhouette(); ctx.stroke();
 
-          // TWO NOSES at the front of the snout!
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath(); ctx.ellipse(33, -7.8, 2.7, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(33, -2.4, 2.7, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+          // 4. Foreground stubby legs: TWO foreground legs at the back end (+1 shaded = THREE BACK LEGS!) + 1 foreground front leg!
+          drawMimicLeg(rearX + 5.8, walkS * 0.34, bodyColor, true);
+          drawMimicLeg(rearX + 12.2, -walkS * 0.28, bodyColor, true);
+          drawMimicLeg(headX - 11.2, -walkS * 0.36, bodyColor, true);
+
+          // 5. Diagonal Curved Red Collar + Hanging Round Gold Medallion Tag
+          ctx.fillStyle = '#e11d48'; ctx.strokeStyle = INK; ctx.lineWidth = 1.45; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(headX - 10.5, bodyY + 1);
+          ctx.quadraticCurveTo(headX - 5, bodyY + 8.5, headX + 2.5, bodyY + 10.5);
+          ctx.lineTo(headX + 0.8, bodyY + 14.5);
+          ctx.quadraticCurveTo(headX - 7.5, bodyY + 12.8, headX - 13, bodyY + 4.5);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(headX + 0.5, bodyY + 17.8, 4.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(headX - 0.6, bodyY + 16.6, 1.3, 0, Math.PI * 2); ctx.fill();
+
+          // 6. TWO PLUMP GLOSSY BLACK NOSES at the front of the snout!
+          ctx.fillStyle = FEATURE_INK;
+          ctx.beginPath(); ctx.ellipse(headX + 19.8, headY - 2.2, 2.85, 2.15, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(headX + 19.6, headY + 2.5, 2.85, 2.15, 0.1, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(32.5, -8.6, 0.9, 0, Math.PI * 2); ctx.arc(32.5, -3.2, 0.9, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(headX + 18.9, headY - 3.0, 0.9, 0.55, -0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(headX + 18.7, headY + 1.7, 0.9, 0.55, -0.2, 0, Math.PI * 2); ctx.fill();
 
-          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.arc(21, -8.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = lunging ? '#dc2626' : '#0f172a'; ctx.beginPath(); ctx.arc(22.1, -8.5, 1.6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(22.7, -9.2, 0.7, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(21, -12.2, 2.6, 1.2, 0, 0, Math.PI * 2); ctx.fill();
-
+          // Mouth: friendly smile vs hostile snarling teeth when attacking!
           if (lunging) {
-            ctx.fillStyle = '#7f1d1d'; ctx.fillRect(23, -1.5, 6.5, 3.5);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(24, -1.5, 2.2, 2); ctx.fillRect(27.2, -1.5, 2.2, 2);
+            ctx.fillStyle = '#7f1d1d'; ctx.fillRect(headX + 7, headY + 2.5, 7.5, 3.8);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(headX + 8, headY + 2.5); ctx.lineTo(headX + 9.5, headY + 5.5); ctx.lineTo(headX + 11, headY + 2.5);
+            ctx.moveTo(headX + 11.5, headY + 2.5); ctx.lineTo(headX + 13, headY + 5.5); ctx.lineTo(headX + 14.5, headY + 2.5);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(headX + 11.2, headY + 2.2, 4.4, 0.55, 2.05); ctx.stroke();
           }
 
-          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6;
-          drawRoundedRect(10.5, -7, 7, 13.8, 3.4); ctx.stroke();
+          // 7. Big White Oval Eye + Pupil + Sparkle + Petite Color-Matched Eyebrow
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(headX + 3.8, headY - 3.6, 3.2, 3.9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = lunging ? '#dc2626' : FEATURE_INK;
+          ctx.beginPath(); ctx.ellipse(headX + 5.1, headY - 3.6, 2.05, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(headX + 5.7, headY - 4.8, 0.9, 0, Math.PI * 2); ctx.fill();
+          if (lunging) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.0; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(headX + 0.8, headY - 9.2); ctx.lineTo(headX + 7.2, headY - 7.0); ctx.stroke();
+          } else {
+            ctx.fillStyle = bellyColor;
+            ctx.beginPath(); ctx.ellipse(headX + 3.4, headY - 8.7, 1.9, 0.88, -0.24, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 8. Smooth Teardrop Floppy Ear
+          ctx.save();
+          ctx.translate(headX - 5.2, headY - 5.5);
+          ctx.rotate(Math.sin(timeElapsed * 10 + e.minX) * 0.1);
+          ctx.fillStyle = earColor; ctx.strokeStyle = INK; ctx.lineWidth = 1.55; ctx.lineJoin = 'round';
+          const earLen = 15.5;
+          ctx.beginPath();
+          ctx.moveTo(0.5, -2.5);
+          ctx.bezierCurveTo(-5.8, -0.5, -7.8, earLen * 0.58, -6.2, earLen * 0.85);
+          ctx.bezierCurveTo(-4.8, earLen + 1.5, 2.2, earLen + 1.5, 3.4, earLen * 0.78);
+          ctx.bezierCurveTo(4.2, earLen * 0.48, 3.2, 2, 2.4, -1.5);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // Cute tiny floating heart above friendly Yellow Rooms buddies once greeted!
+          if (happy) {
+            const hy = headY - 19 - Math.abs(Math.sin(timeElapsed * 6)) * 4;
+            ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(headX + 1.5, hy, 2.6, 0, Math.PI * 2);
+            ctx.arc(headX + 5.5, hy, 2.6, 0, Math.PI * 2);
+            ctx.moveTo(headX - 0.8, hy + 1); ctx.lineTo(headX + 3.5, hy + 6); ctx.lineTo(headX + 7.8, hy + 1);
+            ctx.fill();
+          }
+          ctx.restore();
         } else if (e.type === 'babyRex') {
           const chomp = (e.state === 'chomp' || e.state === 'roar') ? 5.2 : 0;
           const tailWag = Math.sin(timeElapsed * 11 + e.minX) * 3.2;
@@ -8949,81 +9301,148 @@
     }
 
     function drawTonySprite(stride, tailWag, barking, redEyes) {
-      // Bushy tan-and-black German Shepherd tail
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2.2;
+      // UPGRADED VECTOR-CARTOON TONY THE GERMAN SHEPHERD (Powers BOTH Boss Arena & Infinite Survival Chaser!)
+      const INK = '#291509';
+      const legAng = stride * 0.085;
+      const tanGrad = ctx.createLinearGradient(-30, -56, 30, -10);
+      tanGrad.addColorStop(0, '#f59e0b'); tanGrad.addColorStop(0.55, '#d97706'); tanGrad.addColorStop(1, '#92400e');
+      const saddleGrad = ctx.createLinearGradient(-26, -50, 14, -22);
+      saddleGrad.addColorStop(0, '#334155'); saddleGrad.addColorStop(0.5, '#1e293b'); saddleGrad.addColorStop(1, '#0f172a');
+
+      const drawTonyLeg = (hipX, ang, fillCol, isFg) => {
+        ctx.save();
+        ctx.translate(hipX, -21);
+        ctx.rotate(ang);
+        ctx.fillStyle = fillCol; ctx.strokeStyle = INK; ctx.lineWidth = isFg ? 2.1 : 1.8; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-6, -3); ctx.lineTo(-5.5, 16);
+        ctx.quadraticCurveTo(-5.5, 21, 1.5, 21);
+        ctx.quadraticCurveTo(8, 21, 7.5, 16);
+        ctx.lineTo(6.5, -3); ctx.closePath(); ctx.fill();
+        // Dark sculpted paw toes
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.ellipse(1.5, 18.5, 6.8, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = isFg ? 2.1 : 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-6, isFg ? 2 : -2); ctx.lineTo(-5.5, 16);
+        ctx.quadraticCurveTo(-5.5, 21, 1.5, 21);
+        ctx.quadraticCurveTo(8, 21, 7.5, 16);
+        ctx.lineTo(6.5, isFg ? 2 : -2); ctx.stroke();
+        ctx.restore();
+      };
+
+      // 1. Lush bushy two-tone German Shepherd plume tail
+      ctx.fillStyle = saddleGrad; ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(-24, -28); ctx.quadraticCurveTo(-48, -22 + tailWag, -44, -6 + tailWag);
-      ctx.quadraticCurveTo(-32, -8, -22, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#d97706';
-      ctx.beginPath(); ctx.ellipse(-34, -18 + tailWag * 0.5, 8, 4, -0.4, 0, Math.PI * 2); ctx.fill();
-
-      // Muscular back & front German Shepherd legs with dark paws
-      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-      drawRoundedRect(-26 - stride, -22, 13, 22, 5); ctx.stroke();
-      drawRoundedRect(12 + stride, -22, 13, 22, 5); ctx.stroke();
-      ctx.fillStyle = '#d97706';
-      drawRoundedRect(-17 + stride, -20, 13, 20, 5); ctx.stroke();
-      drawRoundedRect(21 - stride, -20, 13, 20, 5); ctx.stroke();
-      // Dark paw tips
-      ctx.fillStyle = '#1e293b';
-      drawRoundedRect(-26 - stride, -6, 14, 6, 3); drawRoundedRect(12 + stride, -6, 14, 6, 3);
-      drawRoundedRect(-17 + stride, -6, 14, 6, 3); drawRoundedRect(21 - stride, -6, 14, 6, 3);
-
-      // Athletic tan German Shepherd torso + iconic black saddle coat!
-      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.4;
-      drawRoundedRect(-30, -48, 60, 32, 14); ctx.stroke();
-      // Fluffy cream chest fur
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath(); ctx.ellipse(24, -31, 10, 13, 0.2, 0, Math.PI * 2); ctx.fill();
-      // Black German Shepherd saddle across the back
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.moveTo(-24, -47); ctx.lineTo(14, -47); ctx.quadraticCurveTo(18, -32, 4, -27);
-      ctx.quadraticCurveTo(-12, -25, -26, -34); ctx.closePath(); ctx.fill();
-
-      // Heavy black collar with silver studs & shiny golden "T" tag!
-      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
-      drawRoundedRect(14, -48, 10, 29, 4); ctx.stroke();
-      ctx.fillStyle = '#cbd5e1';
-      ctx.beginPath(); ctx.arc(19, -43, 2.2, 0, Math.PI * 2); ctx.arc(19, -35, 2.2, 0, Math.PI * 2); ctx.arc(19, -27, 2.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(25, -20, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#451a03'; ctx.font = 'bold 9px Fredoka, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('T', 25, -17);
-
-      // Tall, alert pointed German Shepherd ears (black outer, warm tan inner)
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(12, -62); ctx.lineTo(8, -86); ctx.lineTo(22, -67); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(22, -64); ctx.lineTo(29, -86); ctx.lineTo(32, -60); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.moveTo(-25, -32);
+      ctx.bezierCurveTo(-48, -32 + tailWag * 0.7, -54, -12 + tailWag, -42, -4 + tailWag);
+      ctx.quadraticCurveTo(-30, -8 + tailWag * 0.4, -22, -20);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#f59e0b';
-      ctx.beginPath(); ctx.moveTo(13, -64); ctx.lineTo(11, -80); ctx.lineTo(19, -66); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(24, -64); ctx.lineTo(28, -80); ctx.lineTo(30, -62); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-34, -17 + tailWag * 0.5, 9, 4.2, -0.35, 0, Math.PI * 2); ctx.fill();
 
-      // Strong German Shepherd head & dark masked muzzle
-      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(23, -55, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Black forehead mask
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath(); ctx.arc(23, -59, 13, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();
-      // Long dark snout with fierce bark jaw
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
-      drawRoundedRect(30, -58, 22, 11.5, 5); ctx.stroke();
-      if (barking) {
-        ctx.fillStyle = '#991b1b'; drawRoundedRect(31, -48, 16, 7, 3);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.moveTo(35, -48); ctx.lineTo(37, -43); ctx.lineTo(39, -48); ctx.moveTo(42, -48); ctx.lineTo(44, -43); ctx.lineTo(46, -48); ctx.fill();
+      // 2. Shaded far-side muscular legs (hip-pivoted for athletic running & leaping!)
+      drawTonyLeg(-20, -legAng, '#92400e', false);
+      drawTonyLeg(19, legAng, '#92400e', false);
+
+      // 3. Sculpted athletic torso + fluffy chest mane + glossy black German Shepherd saddle!
+      ctx.fillStyle = tanGrad; ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-22, -49);
+      ctx.quadraticCurveTo(0, -52, 22, -48);
+      ctx.quadraticCurveTo(35, -45, 34, -30);
+      ctx.quadraticCurveTo(33, -15, 16, -16);
+      ctx.lineTo(-18, -16);
+      ctx.quadraticCurveTo(-34, -16, -33, -33);
+      ctx.quadraticCurveTo(-32, -49, -22, -49);
+      ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.clip();
+      // Fluffy cream chest fur ruff
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.ellipse(27, -30, 12, 16, 0.2, 0, Math.PI * 2); ctx.fill();
+      // Iconic sleek black German Shepherd saddle blanket
+      ctx.fillStyle = saddleGrad;
+      ctx.beginPath();
+      ctx.moveTo(-28, -50); ctx.lineTo(15, -50);
+      ctx.quadraticCurveTo(19, -31, 4, -27);
+      ctx.quadraticCurveTo(-12, -24, -29, -34);
+      ctx.closePath(); ctx.fill();
+      // Sleek top coat highlight sheen
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      drawRoundedRect(-20, -47, 30, 4.5, 2.2);
+      ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.stroke();
+
+      // 4. Foreground muscular legs (seamless upper join!)
+      drawTonyLeg(-13, legAng, '#d97706', true);
+      drawTonyLeg(24, -legAng, '#d97706', true);
+
+      // 5. Heavy spiked black leather collar + metallic studs + gleaming golden "T" medallion!
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(13, -49); ctx.quadraticCurveTo(22, -42, 29, -35);
+      ctx.lineTo(25, -24); ctx.quadraticCurveTo(16, -30, 9, -40); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Metallic silver spikes/studs
+      ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.1;
+      for (const [sx, sy] of [[15, -43], [19, -37], [23, -31]]) {
+        ctx.beginPath(); ctx.moveTo(sx - 2, sy - 2); ctx.lineTo(sx + 4, sy - 4); ctx.lineTo(sx + 2, sy + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
-      // Shiny black nose
-      ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.ellipse(52, -54, 4.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(51, -55, 1.2, 0, Math.PI * 2); ctx.fill();
+      const tagGrad = ctx.createRadialGradient(24, -21, 1, 26, -19, 7.5);
+      tagGrad.addColorStop(0, '#fef9c3'); tagGrad.addColorStop(0.5, '#facc15'); tagGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = tagGrad; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(26, -19, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#451a03'; ctx.font = 'bold 9.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('T', 26, -16);
 
-      // Intense golden/amber eyes & bold eyebrows
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(29, -58, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = redEyes ? '#ef4444' : '#b45309'; ctx.beginPath(); ctx.arc(30.5, -58, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(31, -58, 1.3, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.moveTo(23, -64.5); ctx.lineTo(34.5, -61.5); ctx.stroke();
+      // 6. Sculpted tall pointed German Shepherd ears (far ear + near ear with soft inner folds!)
+      ctx.fillStyle = saddleGrad; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(11, -63); ctx.quadraticCurveTo(7, -80, 10, -89); ctx.quadraticCurveTo(18, -80, 22, -66); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.moveTo(13, -65); ctx.lineTo(12, -82); ctx.lineTo(19, -67); ctx.closePath(); ctx.fill();
+
+      // 7. Expressive sculpted German Shepherd head, dark mask & barking muzzle!
+      const headGrad = ctx.createRadialGradient(20, -61, 3, 24, -55, 18);
+      headGrad.addColorStop(0, '#fbbf24'); headGrad.addColorStop(0.65, '#d97706'); headGrad.addColorStop(1, '#92400e');
+      ctx.fillStyle = headGrad; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(23.5, -55.5, 16.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Sleek charcoal forehead mask
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(23.5, -59.5, 13.5, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();
+      // Near pointed ear
+      ctx.fillStyle = saddleGrad; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(22, -64); ctx.quadraticCurveTo(27, -80, 31, -89); ctx.quadraticCurveTo(35, -75, 33, -60); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(24.5, -64); ctx.lineTo(29.5, -81); ctx.lineTo(31, -62); ctx.closePath(); ctx.fill();
+
+      // Sculpted dark snout + animated barking jaw with fangs & pink tongue!
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(31, -60); ctx.lineTo(50, -59);
+      ctx.quadraticCurveTo(55, -59, 54, -53);
+      ctx.quadraticCurveTo(53, -47, 46, -47);
+      ctx.lineTo(31, -47); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (barking) {
+        ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.6;
+        drawRoundedRect(32, -48.5, 17, 8.2, 3.5); ctx.stroke();
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(40, -42.5, 5.5, 2.4, 0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(35, -48.5); ctx.lineTo(37.2, -42.8); ctx.lineTo(39.4, -48.5);
+        ctx.moveTo(42.5, -48.5); ctx.lineTo(44.8, -42.8); ctx.lineTo(47, -48.5);
+        ctx.fill();
+      }
+      // Wet glossy black nose with bright highlight
+      ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.ellipse(53, -55.5, 4.5, 3.4, 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(51.8, -56.8, 1.5, 0.9, -0.3, 0, Math.PI * 2); ctx.fill();
+
+      // Fierce glowing amber/crimson eyes & sculpted heavy brows
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(29.5, -58.5, 4.4, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = redEyes ? '#ef4444' : '#d97706'; ctx.beginPath(); ctx.arc(31, -58.5, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(31.5, -58.5, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(32.2, -59.7, 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.0; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(23.5, -65.5); ctx.lineTo(35.5, -61.8); ctx.stroke();
     }
 
     function drawInfiniteTony() {
@@ -9256,7 +9675,9 @@
         ctx.moveTo(-12, -52);
         ctx.quadraticCurveTo(-36, -30 + capeWave * 0.7, -38, -4 + capeWave * 0.5);
         ctx.lineTo(-4, -9); ctx.lineTo(12, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#581c87'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2.2;
+        const rmCapeGrad = ctx.createLinearGradient(-48, -54, -8, -4);
+        rmCapeGrad.addColorStop(0, '#9333ea'); rmCapeGrad.addColorStop(0.55, '#581c87'); rmCapeGrad.addColorStop(1, '#2e1065');
+        ctx.fillStyle = rmCapeGrad; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(-14, -54);
         ctx.quadraticCurveTo(-46, -34 + capeWave, -48, -6 + capeWave * 0.65);
@@ -9284,9 +9705,14 @@
         ctx.fillRect(-10 - stride, -10, 5.5, 4.5); ctx.strokeRect(-10 - stride, -10, 5.5, 4.5);
         ctx.fillRect(9 + stride, -10, 5.5, 4.5); ctx.strokeRect(9 + stride, -10, 5.5, 4.5);
 
-        // 5. Tailored crimson Ringmaster tailcoat, striped gold waistcoat & white pleated shirt
-        ctx.fillStyle = '#be123c'; ctx.strokeStyle = '#4c0519'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.ellipse(0, -33, 22, 23, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 5. Tailored 3D-shaded crimson Ringmaster tailcoat, striped satin gold waistcoat & white pleated shirt
+        const coatGrad = ctx.createLinearGradient(-22, -54, 22, -12);
+        coatGrad.addColorStop(0, '#f43f5e'); coatGrad.addColorStop(0.5, '#be123c'); coatGrad.addColorStop(1, '#881337');
+        ctx.fillStyle = coatGrad; ctx.strokeStyle = '#4c0519'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, -33, 22.5, 23.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Specular velvet sheen on shoulder
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath(); ctx.ellipse(-9, -44, 6, 3.2, -0.4, 0, Math.PI * 2); ctx.fill();
         // Striped golden waistcoat
         ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.ellipse(7, -32, 10.5, 16.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -9369,8 +9795,10 @@
         ctx.beginPath(); ctx.arc(-9, -68, 6.2, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(16, -71, 5.5, 0, Math.PI * 2); ctx.fill();
 
-        // Mouse head & pointed showman snout
-        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
+        // Mouse head & pointed showman snout with 3D plush shading!
+        const mouseHeadGrad = ctx.createRadialGradient(0, -64, 3, 4, -60, 17);
+        mouseHeadGrad.addColorStop(0, '#f8fafc'); mouseHeadGrad.addColorStop(0.6, '#cbd5e1'); mouseHeadGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = mouseHeadGrad; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(4, -60, 14.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         // Pointed cheek/snout extending right
         ctx.fillStyle = '#e2e8f0';
@@ -9430,8 +9858,10 @@
         ctx.ellipse(-7 + plumeSway * 0.3, -95, 3.8, 10.5, -0.25 + plumeSway * 0.02, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
 
-        // Curved stovepipe silk top hat
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+        // Curved stovepipe silk top hat with 3D satin gradient!
+        const hatSilkGrad = ctx.createLinearGradient(-12, -104, 20, -76);
+        hatSilkGrad.addColorStop(0, '#334155'); hatSilkGrad.addColorStop(0.45, '#0f172a'); hatSilkGrad.addColorStop(1, '#020617');
+        ctx.fillStyle = hatSilkGrad; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(-9, -76); ctx.lineTo(-12, -102); ctx.quadraticCurveTo(4, -106, 20, -102); ctx.lineTo(17, -76);
         ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -9454,75 +9884,96 @@
         ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.ellipse(4, -75.5, 17, 2.5, 0, 0.2, Math.PI - 0.2); ctx.stroke();
       } else {
-        // BOSS 1: SQUIRREL KING
-        ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.2;
+        // BOSS 1: UPGRADED VECTOR-CARTOON SQUIRREL KING (3D chestnut fur, plush swirling tail, velvet cape & gleaming crown!)
+        const furGrad = ctx.createLinearGradient(-22, -74, 24, -10);
+        furGrad.addColorStop(0, '#f59e0b'); furGrad.addColorStop(0.5, '#b45309'); furGrad.addColorStop(1, '#78350f');
+        const capeGrad = ctx.createLinearGradient(-42, -52, 10, -4);
+        capeGrad.addColorStop(0, '#dc2626'); capeGrad.addColorStop(0.6, '#991b1b'); capeGrad.addColorStop(1, '#450a0a');
+        const crownGrad = ctx.createLinearGradient(-9, -96, 24, -74);
+        crownGrad.addColorStop(0, '#fef9c3'); crownGrad.addColorStop(0.45, '#facc15'); crownGrad.addColorStop(1, '#b45309');
+
+        // Royal velvet cape with spotted ermine trim
+        ctx.fillStyle = capeGrad; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.1; ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(-14, -52); ctx.quadraticCurveTo(-40, -34 + capeWave, -42, -5 + capeWave * 0.5);
+        ctx.moveTo(-14, -52); ctx.quadraticCurveTo(-42, -34 + capeWave, -44, -5 + capeWave * 0.5);
         ctx.lineTo(-8, -7); ctx.lineTo(10, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#f8fafc';
-        ctx.beginPath(); ctx.moveTo(-42, -5 + capeWave * 0.5); ctx.lineTo(-8, -7); ctx.lineTo(-8, -13); ctx.lineTo(-40, -11 + capeWave * 0.5); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-44, -5 + capeWave * 0.5); ctx.lineTo(-8, -7); ctx.lineTo(-8, -13.5); ctx.lineTo(-42, -11.5 + capeWave * 0.5); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(-32, -8.5 + capeWave * 0.4, 1.8, 0, Math.PI * 2); ctx.arc(-20, -9.5 + capeWave * 0.2, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-34, -8.5 + capeWave * 0.4, 1.9, 0, Math.PI * 2); ctx.arc(-22, -9.5 + capeWave * 0.2, 1.9, 0, Math.PI * 2); ctx.arc(-13, -10, 1.7, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(-10, -14); ctx.bezierCurveTo(-48, -12, -50, -64, -14, -56); ctx.bezierCurveTo(-4, -52, -16, -30, -22, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(-28, -36, 7.5, 14, -0.3, 0, Math.PI * 2); ctx.fill();
+        // Lush plush S-curve squirrel tail with golden fur-swirl stripe!
+        ctx.fillStyle = furGrad; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.3;
+        ctx.beginPath(); ctx.moveTo(-10, -14); ctx.bezierCurveTo(-52, -10, -54, -68, -14, -58); ctx.bezierCurveTo(-3, -54, -15, -30, -22, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.ellipse(-30, -37, 8.5, 15.5, -0.32, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-24, -47, 7, Math.PI * 0.6, Math.PI * 1.65); ctx.stroke();
 
+        // Hip-pivoted squirrel paws
         ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-        drawRoundedRect(-15 - stride, -13, 14, 13, 5); ctx.stroke();
-        drawRoundedRect(3 + stride, -13, 14, 13, 5); ctx.stroke();
+        drawRoundedRect(-16 - stride, -13, 14.5, 13, 5.5); ctx.stroke();
+        drawRoundedRect(3 + stride, -13, 14.5, 13, 5.5); ctx.stroke();
 
-        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.ellipse(0, -30, 23, 25, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(8, -28, 12, 18, 0, 0, Math.PI * 2); ctx.fill();
+        // Plump 3D-shaded royal torso + creamy belly + jeweled acorn belt
+        ctx.fillStyle = furGrad; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, -30, 23.5, 25.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(8.5, -28, 12.5, 18.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#451a03'; ctx.fillRect(-21, -26, 42, 7.2);
+        ctx.fillStyle = crownGrad; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
+        drawRoundedRect(2, -28.5, 11.5, 11.5, 3); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(7.8, -22.8, 3.2, 0, Math.PI * 2); ctx.fill();
+        // Ruby cape clasp
+        ctx.fillStyle = crownGrad; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(4, -50, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(4, -50, 2.4, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#451a03'; ctx.fillRect(-21, -26, 42, 7);
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
-        drawRoundedRect(2, -28, 11, 11, 3); ctx.stroke();
-        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(7.5, -22, 3, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(4, -50, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
+        // Gleaming Golden Acorn Scepter with aura & highlight
         ctx.save();
         ctx.translate(18, -34); ctx.rotate(Math.sin(timeElapsed * 7) * 0.14);
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4.8; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-2, 10); ctx.lineTo(14, -22); ctx.stroke();
-        ctx.fillStyle = 'rgba(250,204,21,0.32)'; ctx.beginPath(); ctx.arc(15, -25, 11, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.arc(15, -25, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(15, -28, 7.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(254,240,138,0.42)'; ctx.beginPath(); ctx.arc(15, -25, 12 + Math.sin(timeElapsed * 10) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = crownGrad; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(15, -25, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(15, -28, 8.0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(13, -24, 1.8, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.ellipse(2, 0, 7, 5, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-6, -68); ctx.lineTo(-10, -86); ctx.lineTo(3, -72); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(10, -68); ctx.lineTo(15, -86); ctx.lineTo(20, -70); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fca5a5'; ctx.beginPath(); ctx.moveTo(-5, -70); ctx.lineTo(-8, -81); ctx.lineTo(0, -72); ctx.closePath(); ctx.fill();
+        // Sculpted tufted squirrel ears
+        ctx.fillStyle = furGrad; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-6, -68); ctx.quadraticCurveTo(-12, -80, -10, -88); ctx.lineTo(3, -72); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(10, -68); ctx.quadraticCurveTo(16, -82, 15, -88); ctx.lineTo(20, -70); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fca5a5'; ctx.beginPath(); ctx.moveTo(-5, -70); ctx.lineTo(-8, -82); ctx.lineTo(0, -72); ctx.closePath(); ctx.fill();
 
-        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(8, -60, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.ellipse(15, -54, 8, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-
+        // Expressive Squirrel King head, puffy cheeks, fierce eyes & buck teeth
+        ctx.fillStyle = furGrad; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(8, -60, 17.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(15.5, -54, 8.5, 5.8, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(15, -63, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = phase2 ? '#ef4444' : '#0f172a'; ctx.beginPath(); ctx.arc(16.5, -63, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(17.2, -64, 0.9, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(9, -70); ctx.lineTo(21, -66.5); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(24.5, -58, 3.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(15, -63, 4.8, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = phase2 ? '#ef4444' : '#0f172a'; ctx.beginPath(); ctx.arc(16.5, -63, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(17.3, -64.2, 1.0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(9, -70.5); ctx.lineTo(21.5, -66.5); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(24.8, -58, 3.8, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(23.8, -59, 1.1, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.2;
-        ctx.fillRect(18, -53, 4.5, 5.5); ctx.strokeRect(18, -53, 4.5, 5.5);
-        ctx.fillRect(22.5, -53, 4, 5); ctx.strokeRect(22.5, -53, 4, 5);
+        drawRoundedRect(18, -53, 4.5, 5.6, 1.2); ctx.stroke();
+        drawRoundedRect(22.5, -53, 4, 5.2, 1.2); ctx.stroke();
 
-        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(8, -77, 13, 6, 0, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2;
+        // 3D-shaded jeweled royal crown + crimson velvet cushion
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(8, -77, 13.5, 6.2, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = crownGrad; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(-6, -74); ctx.lineTo(-9, -92); ctx.lineTo(0, -82); ctx.lineTo(8, -96);
-        ctx.lineTo(16, -82); ctx.lineTo(25, -92); ctx.lineTo(22, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(8, -79, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(-1, -78.5, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(17, -78.5, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.moveTo(-6.5, -74); ctx.lineTo(-9.5, -93); ctx.lineTo(0, -82); ctx.lineTo(8, -97);
+        ctx.lineTo(16, -82); ctx.lineTo(25.5, -93); ctx.lineTo(22.5, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(8, -79.5, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(-1, -78.8, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(17, -78.8, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(7.2, -80.5, 1, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
