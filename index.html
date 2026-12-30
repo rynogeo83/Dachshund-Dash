@@ -7265,7 +7265,7 @@
           }
           ctx.restore();
         }
-      } else if (theme !== 'burrow' && theme !== 'volcano' && theme !== 'funhouse' && theme !== 'bossFunhouse' && theme !== 'yellowRooms' && theme !== 'hotelHavoc') {
+      } else if (theme !== 'burrow' && theme !== 'volcano' && theme !== 'funhouse' && theme !== 'bossFunhouse' && theme !== 'yellowRooms' && theme !== 'hotelHavoc' && theme !== 'ominousOcean') {
         const sunX = viewWidth * 0.82, sunY = 74;
         const sunColor = theme === 'city' ? '#fb923c' : (theme === 'desert' ? '#fde047' : '#fef08a');
         // Soft rotating golden sunbeams + layered atmospheric solar glow!
@@ -9376,26 +9376,6 @@
       // 5. ZONE 23: BLUE SUNNY SKY + HALFWAY ⛈️ THUNDERSTORM CLOUD ZONE!
       if (theme === 'blueSunnySky') {
         ctx.save();
-        // Bright radiant sun with gently rotating golden sunbeams in the sunny blue sky!
-        const sunX = viewWidth * 0.78;
-        ctx.save();
-        ctx.translate(sunX, 74);
-        ctx.rotate(timeElapsed * 0.14);
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
-        for (let ri = 0; ri < 8; ri++) {
-          ctx.rotate(Math.PI / 4);
-          ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.lineTo(28, 165); ctx.lineTo(-28, 165); ctx.closePath(); ctx.fill();
-        }
-        ctx.restore();
-        const sunG = ctx.createRadialGradient(sunX, 74, 14, sunX, 74, 115);
-        sunG.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
-        sunG.addColorStop(0.4, 'rgba(253, 224, 71, 0.45)');
-        sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = sunG;
-        ctx.beginPath(); ctx.arc(sunX, 74, 115, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(sunX, 74, 30, 0, Math.PI * 2); ctx.fill();
-
         // Cheerful drifting distant Hot-Air Balloons in the sunny sky!
         const balLoop = 640;
         const balScroll = cameraX * 0.18;
