@@ -782,8 +782,8 @@
     const SPACE_CRATE_COST = 50;
     const FESTIVE_CRATE_COST = 50;
     const DINO_CRATE_COST = 50;
-    const LONGHAIR_CRATE_COST = 250;
-    const FOOD_CRATE_COST = 500;
+    const LONGHAIR_CRATE_COST = 1000;
+    const FOOD_CRATE_COST = 1000;
     const HAT_CRATE_COST = 30;
     const TOTAL_ZONES = 22;
 
@@ -919,13 +919,13 @@
       { id: 'sp_blackhole', name: 'Black Hole Wiener', rarity: 'legendary', crateOnly: 'space', cost: null, perkName: 'Event Horizon', perkDesc: '4 Lives, Snack Magnet, 2x 🌭 & Triple Jump!', body: '#09090b', head: '#18181b', belly: '#f97316', ear: '#7c3aed', spaceStyle: 'blackhole', swatch: 'radial-gradient(circle,#020617 35%,#f97316 58%,#7c3aed 100%)' },
       { id: 'sp_alien', name: 'The Alien Wiener', rarity: 'spaceMythic', crateOnly: 'space', cost: null, perkName: 'GALACTIC INVADER!', perkDesc: '1% Space Rare! 5 Hearts, Low-G 3-Jump, Free Shield, Magnet, 2x 🌭, +2 🌭 KO & Fly a UFO for 10s (Shift, 20s CD)!', body: '#4ade80', head: '#22c55e', belly: '#bef264', ear: '#15803d', spaceStyle: 'alien', swatch: 'radial-gradient(circle at 35% 35%,#bef264 20%,#22c55e 60%,#14532d 100%)' },
 
-      // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 250🌭!)
+      // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 1000🌭!)
       { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
       { id: 'lh_blackBrown', name: 'Black & Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blackBrown', perkName: 'Silky Sprint', perkDesc: '3 Air Jumps + Slow Glide + +18% Speed, Flame Dash & Fast Stamina!', body: '#1e293b', head: '#0f172a', belly: '#b45309', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 55%,#b45309 55%,#d97706 100%)' },
       { id: 'lh_brown', name: 'Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'brown', perkName: 'Cozy Toughness', perkDesc: '3 Air Jumps + Slow Glide + 4 Hearts, Auto-Dig & Puddle-Proof!', body: '#7c2d12', head: '#5c1d0c', belly: '#c2410c', ear: '#431407', swatch: 'linear-gradient(135deg,#431407,#7c2d12,#c2410c)' },
       { id: 'lh_dappled', name: 'Dappled Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, dapple: true, lhStyle: 'dappled', perkName: 'Dapple Charm', perkDesc: '3 Air Jumps + Slow Glide + Snack Magnet, Super Stretch & +2🌭 KO!', body: '#94a3b8', head: '#64748b', belly: '#f1f5f9', ear: '#334155', swatch: 'radial-gradient(circle at 28% 32%,#1e293b 16%,transparent 18%),radial-gradient(circle at 70% 62%,#334155 18%,transparent 20%),linear-gradient(135deg,#e2e8f0,#94a3b8)' },
 
-      // Exclusive Food Crate Skins (500 🌭 unlocks ALL 4!)
+      // Exclusive Food Crate Skins (1000 🌭 unlocks ALL 4!)
       { id: 'fd_sub', name: 'Sub Sandwich', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'sub', perkName: 'Footlong Feast', perkDesc: '+20% Speed + 5 Hearts, Free Shield & Footlong +60% Stretch!', body: '#d97706', head: '#b45309', belly: '#fef3c7', ear: '#92400e', swatch: 'linear-gradient(180deg,#f59e0b 26%,#22c55e 26%,#22c55e 44%,#ef4444 44%,#ef4444 62%,#facc15 62%,#facc15 74%,#d97706 74%)' },
       { id: 'fd_fry', name: 'French Fry', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'fry', perkName: 'Crispy Fry Rush', perkDesc: '+20% Speed + Triple Jump, Cheap Flame Dash, Fast Stamina & 2x Hot Dogs!', body: '#facc15', head: '#eab308', belly: '#fef08a', ear: '#ca8a04', swatch: 'linear-gradient(180deg,#fde047 50%,#dc2626 50%,#b91c1c 100%)' },
       { id: 'fd_pickle', name: 'Pickle', rarity: 'food', crateOnly: 'food', cost: null, foodStyle: 'pickle', perkName: 'Brine Bounce', perkDesc: '+20% Speed + +18% Super Springy Jump, Low-Gravity Glide, Auto-Dig & Puddle-Proof!', body: '#16a34a', head: '#15803d', belly: '#86efac', ear: '#166534', swatch: 'radial-gradient(circle at 28% 34%,#14532d 13%,transparent 15%),radial-gradient(circle at 72% 64%,#14532d 13%,transparent 15%),linear-gradient(135deg,#22c55e,#15803d)' },
@@ -4743,6 +4743,7 @@
       // Projectiles update
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
+        if (pr.accelX) pr.vx += pr.accelX * dt;
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
         if (!pr.noGrav) pr.vy += 460 * dt;
@@ -4869,8 +4870,8 @@
               startBossPlatformJump(true);
             } else if (b.kind === 'squirrelKing') {
               const activeMinions = zone.enemies.filter(e => !e.defeated && e.summonedByBoss).length;
-              if (roll < 0.42 && activeMinions <= 2 && b.specialCooldown <= 0) {
-                // SIGNATURE: Summon 2 non-acorn squirrels at once! (5s special cooldown)
+              if (roll < 0.28 && activeMinions <= 2 && b.specialCooldown <= 0) {
+                // SIGNATURE 1: Summon 2 non-acorn squirrels at once! (5s special cooldown)
                 b.state = 'summon';
                 b.stateTimer = 0.8;
                 b.specialCooldown = 5.0;
@@ -4893,12 +4894,28 @@
                   zone.enemies.push(sq);
                   spawnParticles(sx + dim.w / 2, 370 - dim.h / 2, '#facc15', 12, 135, 4);
                 }
-              } else if (roll < 0.62) {
+              } else if (roll < 0.50 && b.specialCooldown <= 0) {
+                // NEW ABILITY: Golden Acorn Rain! (Evenly spaced gentle falling acorns with clear top warnings!)
+                b.state = 'acornRain';
+                b.stateTimer = 0.58;
+                b.specialCooldown = 5.0;
+                b.vx = 0;
+                const rainCount = phase2 ? 5 : 4;
+                const margin = 120;
+                const span = (zone.width - margin * 2) / Math.max(1, rainCount - 1);
+                const jitter = (Math.random() - 0.5) * 55;
+                b.rainTargets = [];
+                for (let k = 0; k < rainCount; k++) {
+                  b.rainTargets.push(Math.max(85, Math.min(zone.width - 85, margin + k * span + jitter)));
+                }
+                sfx.playBossSound('squirrelKing', 'summon');
+                spawnPopup(bcx, b.y - 16, '🌰 ACORN RAIN!', '#fde047');
+              } else if (roll < 0.68) {
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 285 : 225);
                 sfx.playBossSound('squirrelKing', 'charge');
-              } else if (roll < 0.78 && b.tossCooldown <= 0) {
+              } else if (roll < 0.82 && b.tossCooldown <= 0) {
                 // Acorn projectile toss (10-second cooldown!)
                 b.state = 'toss';
                 b.stateTimer = 0.9;
@@ -4912,7 +4929,7 @@
                   });
                 }
                 sfx.playBossSound('squirrelKing', 'toss');
-              } else if (roll < 0.9 || b.platJumpCooldown > 0) {
+              } else if (roll < 0.92 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -530;
@@ -4923,8 +4940,8 @@
                 startBossPlatformJump(playerHigher);
               }
             } else if (b.kind === 'ringmaster') {
-              if (roll < 0.44 && fireHoops.length <= 2 && b.specialCooldown <= 0) {
-                // SIGNATURE: Summon moving fire hoops (+15🌭 each when jumped through!) (5s special cooldown)
+              if (roll < 0.30 && fireHoops.length <= 2 && b.specialCooldown <= 0) {
+                // SIGNATURE 1: Summon moving fire hoops (+15🌭 each when jumped through!) (5s special cooldown)
                 b.state = 'fireHoops';
                 b.stateTimer = 0.85;
                 b.specialCooldown = 5.0;
@@ -4944,12 +4961,24 @@
                     life: 10.5
                   });
                 }
-              } else if (roll < 0.66) {
+              } else if (roll < 0.54 && b.specialCooldown <= 0) {
+                // NEW ABILITY: Spotlight Magic Warp! (Telegraphs a glowing spotlight on the far side, warps & pops 2 confetti stars!)
+                b.state = 'magicWarp';
+                b.stateTimer = 0.58;
+                b.specialCooldown = 5.0;
+                b.vx = 0;
+                // Pick a safe spotlight destination on the opposite side of the arena (never right on top of the player!)
+                const goRight = pcx < zone.width * 0.5;
+                b.warpTargetX = goRight ? (zone.width - 190 - Math.random() * 140) : (120 + Math.random() * 140);
+                sfx.playBossSound('ringmaster', 'hoops');
+                spawnPopup(bcx, b.y - 16, '🎩 MAGIC WARP!', '#e879f9');
+                spawnParticles(bcx, b.y + b.h / 2, '#c084fc', 14, 150, 4);
+              } else if (roll < 0.72) {
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.25;
                 b.vx = b.facing * (phase2 ? 290 : 230);
                 sfx.playBossSound('ringmaster', 'charge');
-              } else if (roll < 0.84 || b.tossCooldown > 0) {
+              } else if (roll < 0.86 || b.tossCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -540;
@@ -4972,7 +5001,7 @@
                 sfx.playBossSound('ringmaster', 'toss');
               }
             } else if (b.kind === 'tony') {
-              if (roll < 0.38 && b.specialCooldown <= 0) {
+              if (roll < 0.28 && b.specialCooldown <= 0) {
                 // SIGNATURE 1: Blazing Speed Burst! (5s special cooldown)
                 b.state = 'speedBurstWindup';
                 b.stateTimer = 0.42;
@@ -4981,7 +5010,7 @@
                 sfx.playBossSound('tony', 'speedBurst');
                 spawnPopup(bcx, b.y - 16, '⚡ SPEED BURST!', '#facc15');
                 spawnParticles(bcx, bBottom - 10, '#facc15', 14, 150, 4);
-              } else if (roll < 0.74 && b.specialCooldown <= 0) {
+              } else if (roll < 0.54 && b.specialCooldown <= 0) {
                 // SIGNATURE 2: Gapped Bark Soundwave Walls! (5s special cooldown)
                 b.state = 'soundwave';
                 b.waveShotsLeft = phase2 ? 3 : 2;
@@ -4991,12 +5020,20 @@
                 b.vx = 0;
                 sfx.playBossSound('tony', 'bark');
                 spawnPopup(bcx, b.y - 16, '🔊 SOUNDWAVE! GET IN THE GAP!', '#fb923c');
-              } else if (roll < 0.52) {
+              } else if (roll < 0.78 && b.specialCooldown <= 0) {
+                // NEW ABILITY: Boomerang Bone Throw! (Hurls a spinning golden bone that arcs out & zips back to Tony!)
+                b.state = 'boneThrow';
+                b.stateTimer = 0.48;
+                b.specialCooldown = 5.0;
+                b.vx = 0;
+                sfx.playBossSound('tony', 'bark');
+                spawnPopup(bcx, b.y - 16, '🦴 BOOMERANG BONE!', '#fde047');
+              } else if (roll < 0.86) {
                 b.state = 'charge';
                 b.stateTimer = phase2 ? 1.05 : 1.2;
                 b.vx = b.facing * (phase2 ? 275 : 215);
                 sfx.playBossSound('tony', 'charge');
-              } else if (roll < 0.88 || b.platJumpCooldown > 0) {
+              } else if (roll < 0.93 || b.platJumpCooldown > 0) {
                 b.state = 'jumpSlam';
                 b.wantsDrop = playerBottom > bBottom + 24;
                 b.vy = -545;
@@ -5085,6 +5122,61 @@
               { x: b.x + b.w, y: b.y + b.h - 10, vx: 225, vy: 0, r: 7, kind: 'shock', life: 2.2, noGrav: true }
             );
             b.state = 'idle'; b.stateTimer = phase2 ? 0.65 : 0.95;
+          }
+        } else if (b.state === 'acornRain') {
+          b.vx *= 0.82;
+          if (b.stateTimer <= 0) {
+            const targets = b.rainTargets || [220, 440, 660, 860];
+            for (const tx of targets) {
+              projectiles.push({
+                x: tx, y: 26, vx: 0, vy: phase2 ? 210 : 182,
+                r: 7.5, kind: 'acorn', life: 3.2, noGrav: true
+              });
+              spawnParticles(tx, 34, '#fde047', 6, 95, 3);
+            }
+            sfx.playBossSound('squirrelKing', 'toss');
+            b.rainTargets = null;
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.65 : 0.95;
+          }
+        } else if (b.state === 'magicWarp') {
+          b.vx *= 0.8;
+          if (b.stateTimer <= 0) {
+            const destX = b.warpTargetX != null ? b.warpTargetX : (zone.width - b.x - b.w);
+            spawnParticles(bcx, b.y + b.h / 2, '#f472b6', 16, 175, 4.5);
+            b.x = Math.max(40, Math.min(zone.width - b.w - 40, destX));
+            b.y = 370 - b.h;
+            b.vy = 0;
+            b.onGround = true;
+            b.facing = pcx >= (b.x + b.w / 2) ? 1 : -1;
+            const ncx = b.x + b.w / 2;
+            spawnParticles(ncx, b.y + b.h / 2, '#fde047', 18, 185, 4.5);
+            for (let k = -1; k <= 1; k += 2) {
+              projectiles.push({
+                x: ncx, y: b.y + 18, vx: k * (phase2 ? 155 : 130), vy: -245,
+                r: 6.5, kind: 'sparkStar', life: 2.5
+              });
+            }
+            sfx.playBossSound('ringmaster', 'toss');
+            b.warpTargetX = null;
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.65 : 0.95;
+          }
+        } else if (b.state === 'boneThrow') {
+          b.vx *= 0.82;
+          if (b.stateTimer <= 0) {
+            const throwDir = pcx >= bcx ? 1 : -1;
+            b.facing = throwDir;
+            const spd = phase2 ? 315 : 275;
+            projectiles.push({
+              x: bcx + throwDir * 24, y: b.y + b.h - 24,
+              vx: throwDir * spd, vy: 0,
+              accelX: -throwDir * (phase2 ? 340 : 300),
+              r: 9, kind: 'boomerangBone', life: 2.15, noGrav: true
+            });
+            sfx.playDash();
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.7 : 0.98;
           }
         } else if (b.state === 'summon' || b.state === 'fireHoops' || b.state === 'toss') {
           b.vx *= 0.85;
@@ -9271,6 +9363,18 @@
           ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.arc(0, 0, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-1.5, -1, 1.5, 0, Math.PI * 2); ctx.arc(2, -1, 1.5, 0, Math.PI * 2); ctx.fill();
+        } else if (pr.kind === 'boomerangBone') {
+          // Gleaming Golden-Studded Boomerang Bone hurled by Tony!
+          ctx.rotate(timeElapsed * 18);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(0, 0, pr.r + 4, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.8;
+          ctx.fillRect(-9, -3.2, 18, 6.4);
+          ctx.beginPath();
+          ctx.arc(-9, -3.6, 3.6, 0, Math.PI * 2); ctx.arc(-9, 3.6, 3.6, 0, Math.PI * 2);
+          ctx.arc(9, -3.6, 3.6, 0, Math.PI * 2); ctx.arc(9, 3.6, 3.6, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(-2.5, -3.2, 5, 6.4);
         } else if (pr.kind === 'boneShot') {
           // Spinning spooky white bone!
           ctx.rotate(timeElapsed * 14);
@@ -9631,6 +9735,28 @@
       if (isTony && (b.state === 'speedBurstWindup' || b.state === 'speedBurst')) {
         ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
         ctx.beginPath(); ctx.arc(cx, b.y + b.h / 2, 58 + Math.sin(timeElapsed * 24) * 6, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Telegraph visuals for new Boss Abilities (Acorn Rain sky markers & Magic Warp spotlight!)
+      if (b.state === 'acornRain' && Array.isArray(b.rainTargets)) {
+        for (const tx of b.rainTargets) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+          ctx.fillRect(tx - 11, 0, 22, 370);
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(tx - 10, 26); ctx.lineTo(tx + 10, 26); ctx.lineTo(tx, 42); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      } else if (b.state === 'magicWarp' && b.warpTargetX != null) {
+        const destCx = b.warpTargetX + b.w / 2;
+        ctx.save();
+        const beam = ctx.createLinearGradient(destCx, 0, destCx, 370);
+        beam.addColorStop(0, 'rgba(232, 121, 249, 0.14)'); beam.addColorStop(1, 'rgba(250, 204, 21, 0.36)');
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(destCx - 16, 0); ctx.lineTo(destCx + 16, 0); ctx.lineTo(destCx + 42, 370); ctx.lineTo(destCx - 42, 370); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(destCx, 370, 34, 8, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       }
 
       if (phase2) {
