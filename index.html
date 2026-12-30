@@ -2350,6 +2350,175 @@
         width = 5270;
       }
 
+      // =====================================================================
+      //  ACT 3 GRAND ADVENTURE EXTENSION (+2,450px for all 19 Non-Boss Maps!)
+      // =====================================================================
+      const EXT_CFG = {
+        0:  { ground: 'grass',         ledge: 'wood',         crawl: 'fence',        prop1: 'picnicTable',    prop2: 'doghouse',       style: 'canyonHop',  dig: false },
+        1:  { ground: 'earth',         ledge: 'earth',        crawl: 'earth',        prop1: 'mineCart',       prop2: 'crystalCluster', style: 'splitDeck',  dig: true  },
+        2:  { ground: 'carpet',        ledge: 'shelf',        crawl: 'couch',        prop1: 'ottoman',        prop2: 'tvConsole',      style: 'labyrinth',  dig: false, continuous: true },
+        3:  { ground: 'sand',          ledge: 'wood',         crawl: 'umbrella',     prop1: 'sandcastle',     prop2: 'beachCooler',    style: 'skyline',    dig: true  },
+        4:  { ground: 'stage',         ledge: 'stage',        crawl: 'tent',         prop1: 'carnivalStand',  prop2: 'circusDrum',     style: 'towerClimb', dig: false },
+        5:  { ground: 'snow',          ledge: 'snow',         crawl: 'wood',         prop1: 'snowFort',       prop2: 'logPile',        style: 'skyline',    dig: true  },
+        6:  { ground: 'roof',          ledge: 'roof',         crawl: 'roof',         prop1: 'acUnit',         prop2: 'acUnit',         style: 'skyline',    dig: false },
+        7:  { ground: 'cake',          ledge: 'frosting',     crawl: 'frosting',     prop1: 'giantCake',      prop2: 'giantCake',      style: 'towerClimb', dig: true  },
+        8:  { ground: 'temple',        ledge: 'temple',       crawl: 'temple',       prop1: 'stoneIdol',      prop2: 'stoneIdol',      style: 'canyonHop',  dig: true  },
+        9:  { ground: 'spaceDeck',     ledge: 'spaceDeck',    crawl: 'spaceDeck',    prop1: 'astroCrate',     prop2: 'astroCrate',     style: 'splitDeck',  dig: false },
+        11: { ground: 'funhouseFloor', ledge: 'funhouseFloor',crawl: 'tent',         prop1: 'circusDrum',     prop2: 'carnivalStand',  style: 'labyrinth',  dig: true  },
+        12: { ground: 'volcanoRock',   ledge: 'volcanoRock',  crawl: 'volcanoRock',  prop1: 'basaltPillar',   prop2: 'basaltPillar',   style: 'canyonHop',  dig: true  },
+        14: { ground: 'forestMoss',    ledge: 'wood',         crawl: 'log',          prop1: 'treeStump',      prop2: 'logPile',        style: 'canyonHop',  dig: true  },
+        15: { ground: 'desertSand',    ledge: 'sandstone',    crawl: 'cactusArch',   prop1: 'sandstoneRuins', prop2: 'sandstoneRuins', style: 'towerClimb', dig: true  },
+        16: { ground: 'yellowCarpet',  ledge: 'yellowWall',   crawl: 'yellowWall',   prop1: 'officeDesk',     prop2: 'fileCabinet',    style: 'labyrinth',  dig: false },
+        17: { ground: 'dinoPlains',    ledge: 'dinoStone',    crawl: 'dinoRibs',     prop1: 'dinoNest',       prop2: 'dinoNest',       style: 'canyonHop',  dig: true  },
+        18: { ground: 'hotelCarpet',   ledge: 'hotelBalcony', crawl: 'luggageCart',  prop1: 'luggageStack',   prop2: 'luggageStack',   style: 'labyrinth',  dig: false },
+        19: { ground: 'spookyTurf',    ledge: 'hauntedWood',  crawl: 'ironGate',     prop1: 'cauldron',       prop2: 'tombstone',      style: 'splitDeck',  dig: true  },
+        20: { ground: 'festivalDeck',  ledge: 'neonStage',    crawl: 'fireworkArch', prop1: 'fireworkCrate',  prop2: 'fireworkCrate',  style: 'towerClimb', dig: false }
+      };
+
+      const cfg = EXT_CFG[index];
+      if (cfg) {
+        const baseY = goal.y + 52;
+        const e0 = m.enemies[0];
+        const e1 = m.enemies[1] || e0;
+        const e2 = m.enemies[2] || e0;
+        const ex = cfg.continuous ? (width - 15) : (width + 90);
+        if (!cfg.continuous) {
+          addDogArc(width + 40, baseY - 84, 3, 76);
+        }
+
+        if (cfg.style === 'skyline') {
+          addGround(ex, baseY - 45, 380, cfg.ground);
+          addProp(ex + 24, baseY - 45, 54, 36, cfg.prop1);
+          addDogs(ex + 120, baseY - 80, 3);
+          addEnemy(e0, ex + 260, baseY - 45, ex + 115, ex + 360, -1);
+
+          addGround(ex + 490, baseY - 95, 410, cfg.ground);
+          addDogArc(ex + 435, baseY - 148, 3, 76);
+          addPower(index % 2 === 0 ? 'shield' : 'pepper', ex + 545, baseY - 130);
+          addLedge(ex + 595, baseY - 190, 195, cfg.ledge);
+          addDogs(ex + 635, baseY - 225, 3);
+          addEnemy(e1, ex + 735, baseY - 95, ex + 560, ex + 880, -1);
+
+          addLedge(ex + 1015, baseY - 65, 185, cfg.ledge);
+          addDogs(ex + 1055, baseY - 100, 3);
+
+          addGround(ex + 1315, baseY, 1125, cfg.ground);
+          addProp(ex + 1330, baseY, 54, 36, cfg.prop2);
+          addCrawl(ex + 1495, baseY, 190, cfg.crawl, 72);
+          if (cfg.dig) addDig(ex + 1785, baseY);
+          addLedge(ex + 1845, baseY - 115, 220, cfg.ledge);
+          addDogs(ex + 1895, baseY - 150, 3);
+          addEnemy(e2, ex + 2020, baseY, ex + 1865, ex + 2230, -1);
+          addEnemy(e0, ex + 2160, baseY, ex + 1895, ex + 2265, 1);
+          goal = { x: ex + 2330, y: baseY - 52 };
+          width = ex + 2450;
+
+        } else if (cfg.style === 'splitDeck') {
+          addGround(ex, baseY, 1180, cfg.ground);
+          addProp(ex + 22, baseY, 54, 36, cfg.prop1);
+          addCrawl(ex + 185, baseY, 195, cfg.crawl, 72);
+          if (cfg.dig) addDig(ex + 470, baseY);
+          addLedge(ex + 205, baseY - 125, 760, cfg.ledge);
+          addDogs(ex + 260, baseY - 160, 4);
+          addPower(index % 2 === 0 ? 'pepper' : 'shield', ex + 585, baseY - 160);
+          addDogs(ex + 710, baseY - 160, 4);
+          addEnemy(e0, ex + 760, baseY, ex + 545, ex + 1140, -1);
+          addEnemy(e1, ex + 510, baseY - 125, ex + 235, ex + 935, 1);
+
+          addGround(ex + 1295, baseY - 50, 365, cfg.ground);
+          addDogArc(ex + 1238, baseY - 105, 3, 76);
+          addProp(ex + 1315, baseY - 50, 54, 36, cfg.prop2);
+          addEnemy(e2, ex + 1515, baseY - 50, ex + 1410, ex + 1640, -1);
+
+          addGround(ex + 1775, baseY, 695, cfg.ground);
+          addDogs(ex + 1845, baseY - 35, 3);
+          addEnemy(e0, ex + 2060, baseY, ex + 1840, ex + 2280, -1);
+          addEnemy(e1, ex + 2195, baseY, ex + 1900, ex + 2300, 1);
+          goal = { x: ex + 2360, y: baseY - 52 };
+          width = ex + 2480;
+
+        } else if (cfg.style === 'canyonHop') {
+          addGround(ex, baseY - 35, 355, cfg.ground);
+          addProp(ex + 24, baseY - 35, 54, 36, cfg.prop1);
+          addDogs(ex + 125, baseY - 70, 3);
+          addEnemy(e0, ex + 255, baseY - 35, ex + 115, ex + 335, -1);
+
+          addGround(ex + 470, baseY - 80, 365, cfg.ground);
+          addDogArc(ex + 412, baseY - 135, 3, 76);
+          addPower(index % 2 === 0 ? 'shield' : 'pepper', ex + 545, baseY - 115);
+          addEnemy(e1, ex + 705, baseY - 80, ex + 565, ex + 815, -1);
+
+          addGround(ex + 950, baseY, 765, cfg.ground);
+          addProp(ex + 965, baseY, 54, 36, cfg.prop2);
+          addCrawl(ex + 1115, baseY, 190, cfg.crawl, 72);
+          addLedge(ex + 1115, baseY - 135, 240, cfg.ledge);
+          addDogs(ex + 1165, baseY - 170, 4);
+          if (cfg.dig) addDig(ex + 1400, baseY);
+          addEnemy(e2, ex + 1575, baseY, ex + 1470, ex + 1695, -1);
+
+          addGround(ex + 1830, baseY, 655, cfg.ground);
+          addDogArc(ex + 1772, baseY - 76, 3, 76);
+          addLedge(ex + 1905, baseY - 105, 210, cfg.ledge);
+          addDogs(ex + 1955, baseY - 140, 3);
+          addEnemy(e0, ex + 2090, baseY, ex + 1875, ex + 2295, -1);
+          addEnemy(e1, ex + 2215, baseY, ex + 1945, ex + 2315, 1);
+          goal = { x: ex + 2375, y: baseY - 52 };
+          width = ex + 2495;
+
+        } else if (cfg.style === 'towerClimb') {
+          addGround(ex, baseY - 55, 360, cfg.ground);
+          addProp(ex + 24, baseY - 55, 54, 36, cfg.prop1);
+          addDogs(ex + 125, baseY - 90, 3);
+          addEnemy(e0, ex + 260, baseY - 55, ex + 120, ex + 340, -1);
+
+          addGround(ex + 475, baseY - 115, 445, cfg.ground);
+          addDogArc(ex + 418, baseY - 168, 3, 76);
+          addPower(index % 2 === 0 ? 'pepper' : 'shield', ex + 545, baseY - 150);
+          addEnemy(e1, ex + 765, baseY - 115, ex + 580, ex + 900, -1);
+
+          addLedge(ex + 1035, baseY - 125, 185, cfg.ledge);
+          addDogs(ex + 1075, baseY - 160, 3);
+          addLedge(ex + 1325, baseY - 65, 190, cfg.ledge);
+          addDogs(ex + 1365, baseY - 100, 3);
+
+          addGround(ex + 1630, baseY, 865, cfg.ground);
+          addProp(ex + 1645, baseY, 54, 36, cfg.prop2);
+          addCrawl(ex + 1795, baseY, 190, cfg.crawl, 72);
+          if (cfg.dig) addDig(ex + 2075, baseY);
+          addEnemy(e2, ex + 2215, baseY, ex + 2145, ex + 2335, -1);
+          addEnemy(e0, ex + 2285, baseY, ex + 2150, ex + 2345, 1);
+          goal = { x: ex + 2385, y: baseY - 52 };
+          width = ex + 2505;
+
+        } else {
+          // 'labyrinth' — Multi-tier indoor/corridor chambers (Living Room, Funhouse, Yellow Rooms, Hotel Havoc!)
+          addGround(ex, baseY, 1220, cfg.ground);
+          addProp(ex + 35, baseY, 54, 36, cfg.prop1);
+          addCrawl(ex + 195, baseY, 195, cfg.crawl, 72);
+          addLedge(ex + 205, baseY - 125, 320, cfg.ledge);
+          addDogs(ex + 255, baseY - 160, 4);
+          addLedge(ex + 630, baseY - 180, 250, cfg.ledge);
+          addPower(index % 2 === 0 ? 'shield' : 'pepper', ex + 755, baseY - 215);
+          addEnemy(e0, ex + 625, baseY, ex + 425, ex + 805, -1);
+          addCrawl(ex + 845, baseY, 190, cfg.crawl, 72);
+          if (cfg.dig) addDig(ex + 1110, baseY);
+          else addEnemy(e1, ex + 1125, baseY, ex + 1055, ex + 1200, -1);
+
+          const bX = cfg.continuous ? (ex + 1215) : (ex + 1335);
+          if (!cfg.continuous) addDogArc(ex + 1278, baseY - 78, 3, 76);
+          addGround(bX, baseY, 1125, cfg.ground);
+          addProp(bX + 32, baseY, 54, 36, cfg.prop2);
+          addLedge(bX + 205, baseY - 115, 240, cfg.ledge);
+          addDogs(bX + 255, baseY - 150, 3);
+          addLedge(bX + 530, baseY - 165, 225, cfg.ledge);
+          addDogs(bX + 580, baseY - 200, 3);
+          addEnemy(e2, bX + 420, baseY, bX + 165, bX + 665, 1);
+          addEnemy(e0, bX + 795, baseY, bX + 580, bX + 950, -1);
+          goal = { x: bX + 1015, y: baseY - 52 };
+          width = bX + 1135;
+        }
+      }
+
       return {
         ...m, width, houseStartX, courtyardStartX, courtyardEndX, spawn, goal,
         platforms, dirtBlocks, puddles, enemies, hotDogs, bones, powerUps
