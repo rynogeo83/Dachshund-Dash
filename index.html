@@ -263,7 +263,7 @@
         <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
-          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S</b> Crawl/Dig · <b>Q</b> Stand/Block (5s CD) · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow)
+          Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>Q</b> Crawl/Dig · <b>S/↓</b> Stand/Block (5s CD) · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow/Salsa/Camo)
         </div>
       </div>
     </div>
@@ -407,8 +407,8 @@
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
       <button id="btnLeft" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">◀</button>
       <button id="btnRight" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">▶</button>
-      <button id="btnCrawl" class="ctrl-btn px-2 sm:px-2.5 h-11 sm:h-12 rounded-2xl bg-amber-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight">
-        CRAWL<br>DIG
+      <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-11 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
+        🛡️ STAND
       </button>
     </div>
 
@@ -428,8 +428,11 @@
       <button id="btnSalsa" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-900 shadow ring-2 ring-lime-300">
         🌮 SALSA (3)
       </button>
-      <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
-        🛡️ STAND
+      <button id="btnCamo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 text-amber-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-yellow-200">
+        🟨 CAMO
+      </button>
+      <button id="btnCrawl" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-amber-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight">
+        CRAWL<br>DIG
       </button>
       <button id="btnStretch" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-fuchsia-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-fuchsia-900 shadow">
         STRETCH
@@ -782,6 +785,7 @@
     const SPACE_CRATE_COST = 50;
     const FESTIVE_CRATE_COST = 50;
     const DINO_CRATE_COST = 50;
+    const YELLOW_CRATE_COST = 50;
     const LONGHAIR_CRATE_COST = 1000;
     const FOOD_CRATE_COST = 1000;
     const HAT_CRATE_COST = 30;
@@ -823,6 +827,15 @@
       dinoMythic: 1.0
     };
 
+    const YELLOW_TIER_ODDS = {
+      common: 46.0,
+      uncommon: 28.0,
+      rare: 14.0,
+      epic: 7.5,
+      legendary: 3.5,
+      yellowMythic: 1.0
+    };
+
     const RARITY_META = {
       common: { label: 'Common', pillClass: 'bg-emerald-100 text-emerald-800', borderClass: 'border-emerald-400', refund: 15 },
       uncommon: { label: 'Uncommon', pillClass: 'bg-sky-100 text-sky-800', borderClass: 'border-sky-400', refund: 25 },
@@ -833,6 +846,7 @@
       spaceMythic: { label: '1% ALIEN', pillClass: 'bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-300 text-slate-950', borderClass: 'border-lime-400 mythic-glow', refund: 220 },
       festiveMythic: { label: '1% NEW YEAR', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 text-slate-950', borderClass: 'border-amber-400 mythic-glow', refund: 250 },
       dinoMythic: { label: '1% PREHISTORIC', pillClass: 'bg-gradient-to-r from-red-400 via-orange-300 to-yellow-300 text-slate-950', borderClass: 'border-orange-500 mythic-glow', refund: 250 },
+      yellowMythic: { label: '1% UNKNOWN', pillClass: 'bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-500 text-amber-950', borderClass: 'border-yellow-400 mythic-glow', refund: 250 },
       longhair: { label: 'LONG-HAIRED', pillClass: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
       food: { label: 'FOOD CRATE', pillClass: 'bg-gradient-to-r from-orange-400 via-amber-300 to-lime-300 text-slate-950', borderClass: 'border-orange-500 legendary-glow', refund: 0 },
       boneReward: { label: '🦴 Bone Skin', pillClass: 'bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-400 text-amber-950', borderClass: 'border-amber-400 legendary-glow', refund: 0 },
@@ -870,6 +884,15 @@
       { id: 'rainbow', name: 'Rainbow Mythic', rarity: 'legendary', cost: 360, perkName: 'Prismatic Power', perkDesc: '2x Hot Dogs, Snack Magnet & Triple Jump!', body: '#ec4899', head: '#a855f7', belly: '#38bdf8', ear: '#facc15', rainbow: true, swatch: 'linear-gradient(135deg,#ef4444,#f59e0b,#22c55e,#38bdf8,#a855f7)' },
       { id: 'diamond', name: 'Diamond Dachshund', rarity: 'legendary', cost: 380, perkName: 'Crystal Armor', perkDesc: '4 Lives, Free Shield, Magnet & +2 🌭 KO!', body: '#67e8f9', head: '#22d3ee', belly: '#ecfeff', ear: '#0284c7', themeStyle: 'diamond', swatch: 'linear-gradient(135deg,#ecfeff,#67e8f9,#0ea5e9,#ffffff)' },
       { id: 'royalDragon', name: 'Golden Dragon Pup', rarity: 'legendary', cost: 400, perkName: 'Dragon Royalty', perkDesc: '4 Lives, Free Shield, Glide & +2 🌭 KO!', body: '#f59e0b', head: '#d97706', belly: '#fef08a', ear: '#b45309', dragon: true, swatch: 'linear-gradient(135deg,#f59e0b,#fde047,#dc2626)' },
+      // Extra Original Kennel Dachshund Skins!
+      { id: 'brindle', name: 'Tiger Brindle', rarity: 'common', cost: 30, perkName: 'Stripe Sprint', perkDesc: '+10% run speed & +10% jump height!', body: '#9a3412', head: '#7c2d12', belly: '#fb923c', ear: '#431407', origStyle: 'brindle', swatch: 'repeating-linear-gradient(125deg,#9a3412,#9a3412 6px,#431407 6px,#431407 10px)' },
+      { id: 'isabella', name: 'Blue & Tan', rarity: 'common', cost: 40, perkName: 'Blue Breeze', perkDesc: 'Faster stamina regen & cheaper Dashes!', body: '#64748b', head: '#475569', belly: '#f59e0b', ear: '#334155', swatch: 'linear-gradient(135deg,#64748b 60%,#f59e0b 60%)' },
+      { id: 'redMerle', name: 'Red Piebald Pup', rarity: 'uncommon', cost: 70, perkName: 'Patch Bounce', perkDesc: '+12% jump height & ignores puddles!', body: '#fff7ed', head: '#c2410c', belly: '#fed7aa', ear: '#9a3412', piebald: true, origStyle: 'redMerle', swatch: 'radial-gradient(circle at 30% 35%,#c2410c 22%,transparent 24%),#fff7ed' },
+      { id: 'detective', name: 'Detective Wiener', rarity: 'uncommon', cost: 90, perkName: 'Clue Sniffer', perkDesc: 'Snack Magnet & Auto-Digs hidden dirt!', body: '#a16207', head: '#854d0e', belly: '#fef3c7', ear: '#713f12', origStyle: 'detective', swatch: 'repeating-linear-gradient(45deg,#a16207,#a16207 6px,#713f12 6px,#713f12 10px)' },
+      { id: 'piratePup', name: 'Captain Pawbeard', rarity: 'rare', cost: 145, perkName: 'Plunder Paws', perkDesc: '+12% speed & +1🌭 bonus on every KO!', body: '#7f1d1d', head: '#450a0a', belly: '#f8fafc', ear: '#0f172a', origStyle: 'piratePup', swatch: 'repeating-linear-gradient(90deg,#dc2626,#dc2626 7px,#f8fafc 7px,#f8fafc 13px)' },
+      { id: 'knightPup', name: 'Sir Sausage', rarity: 'rare', cost: 165, perkName: 'Steel Armor', perkDesc: 'Starts with 4 Hearts & Free Shield!', body: '#cbd5e1', head: '#94a3b8', belly: '#64748b', ear: '#475569', origStyle: 'knightPup', swatch: 'linear-gradient(135deg,#f1f5f9 50%,#64748b 50%,#dc2626 100%)' },
+      { id: 'lavaPup', name: 'Magma Wiener', rarity: 'epic', cost: 250, perkName: 'Molten Dash', perkDesc: 'Flame Dash, Auto-Dig & ignores puddles!', body: '#1c1917', head: '#292524', belly: '#f97316', ear: '#991b1b', inferno: true, origStyle: 'lavaPup', swatch: 'linear-gradient(135deg,#1c1917 45%,#f97316 58%,#fde047 68%,#1c1917 80%)' },
+      { id: 'celestialPup', name: 'Solar Eclipse Pup', rarity: 'legendary', cost: 420, perkName: 'Eclipse Power', perkDesc: '4 Hearts, Triple Jump, Glide & 2x Hot Dogs!', body: '#0f172a', head: '#020617', belly: '#facc15', ear: '#f59e0b', galaxy: true, origStyle: 'celestialPup', swatch: 'radial-gradient(circle,#020617 34%,#facc15 52%,#f97316 74%,#0f172a 100%)' },
 
       // 14 Map-Themed Reward Skins (each with custom theme artwork!)
       { id: 'zone_backyard', name: 'Backyard Lawn Pup', rarity: 'reward', rewardZone: 0, cost: null, perkName: 'Yard Zoom', perkDesc: '+12% run speed & faster stamina regen', body: '#16a34a', head: '#15803d', belly: '#86efac', ear: '#14532d', swatch: 'radial-gradient(circle at 30% 30%,#ffffff 12%,#fde047 13%,#16a34a 26%),linear-gradient(135deg,#22c55e,#15803d)' },
@@ -955,6 +978,18 @@
       { id: 'dn_amber', name: 'Amber Dino King', rarity: 'legendary', crateOnly: 'dino', cost: null, dinoStyle: 'amber', perkName: 'Jurassic Majesty', perkDesc: '4 Hearts, Free Shield, Triple Jump, 2x 🌭 & Flame Dash!', body: '#d97706', head: '#b45309', belly: '#fef08a', ear: '#78350f', inferno: true, swatch: 'radial-gradient(circle,#fef08a 20%,#f59e0b 55%,#78350f 100%)' },
       { id: 'dn_prehistoric', name: 'Savage Sausage Rex', rarity: 'dinoMythic', crateOnly: 'dino', cost: null, dinoStyle: 'prehistoric', inferno: true, perkName: 'FIERY T-REX TITAN!', perkDesc: '1% Dino Mythic! 6 Hearts, +50% Stretch & Grow GIANT to squish enemies for 15s (Shift, 15s CD)!', body: '#991b1b', head: '#7f1d1d', belly: '#fb923c', ear: '#450a0a', swatch: 'linear-gradient(135deg,#450a0a,#dc2626,#f97316,#facc15)' },
 
+      // EXCLUSIVE YELLOW CRATE SKINS (The Yellow Rooms + 1% Unknown Long-Dog!)
+      { id: 'yl_carpet', name: 'Damp Carpet Pup', rarity: 'common', crateOnly: 'yellow', cost: null, yellowStyle: 'carpet', perkName: 'Musty Sprint', perkDesc: '+10% run speed & ignores puddles!', body: '#ca8a04', head: '#a16207', belly: '#fef08a', ear: '#854d0e', swatch: 'repeating-linear-gradient(45deg,#ca8a04,#ca8a04 6px,#a16207 6px,#a16207 10px)' },
+      { id: 'yl_tile', name: 'Ceiling Tile Pup', rarity: 'common', crateOnly: 'yellow', cost: null, yellowStyle: 'tile', perkName: 'Drop-Tile Bounce', perkDesc: '+12% jump height & cheaper Dashes!', body: '#d4d4a8', head: '#a3a37e', belly: '#fef9c3', ear: '#78716c', swatch: 'repeating-linear-gradient(0deg,#d4d4a8,#d4d4a8 8px,#854d0e 8px,#854d0e 10px)' },
+      { id: 'yl_lamp', name: 'Fluorescent Pup', rarity: 'uncommon', crateOnly: 'yellow', cost: null, yellowStyle: 'lamp', perkName: 'Buzzing Glow', perkDesc: 'Snack Magnet & super stamina regen!', body: '#fef08a', head: '#fde047', belly: '#ffffff', ear: '#ca8a04', swatch: 'linear-gradient(180deg,#ffffff 32%,#fef08a 58%,#eab308 100%)' },
+      { id: 'yl_exit', name: 'Red Exit Sign Pup', rarity: 'uncommon', crateOnly: 'yellow', cost: null, yellowStyle: 'exit', perkName: 'Emergency Exit', perkDesc: '+15% run speed & +1🌭 per enemy KO!', body: '#dc2626', head: '#991b1b', belly: '#fef08a', ear: '#450a0a', swatch: 'linear-gradient(135deg,#dc2626 55%,#fef08a 55%,#ca8a04 100%)' },
+      { id: 'yl_office', name: 'Cubicle Pup', rarity: 'rare', crateOnly: 'yellow', cost: null, yellowStyle: 'office', perkName: 'Overtime Dig', perkDesc: '4 Hearts & Auto-Digs through dirt!', body: '#d97706', head: '#b45309', belly: '#fef3c7', ear: '#78350f', swatch: 'linear-gradient(135deg,#d97706 50%,#fef3c7 50%,#dc2626 100%)' },
+      { id: 'yl_monitor', name: 'Static CRT Pup', rarity: 'rare', crateOnly: 'yellow', cost: null, yellowStyle: 'monitor', cyber: true, perkName: 'Glitch Float', perkDesc: 'Free Shield & Low-Gravity leaps!', body: '#cbd5e1', head: '#94a3b8', belly: '#4ade80', ear: '#334155', swatch: 'linear-gradient(135deg,#cbd5e1 45%,#14532d 45%,#4ade80 75%,#334155 100%)' },
+      { id: 'yl_corridor', name: 'Endless Hall Pup', rarity: 'epic', crateOnly: 'yellow', cost: null, yellowStyle: 'corridor', perkName: 'Infinite Hallway', perkDesc: 'Triple Jump, +14% speed & +2🌭 per KO!', body: '#a16207', head: '#713f12', belly: '#facc15', ear: '#422006', swatch: 'linear-gradient(90deg,#422006 25%,#a16207 25%,#eab308 75%,#422006 75%)' },
+      { id: 'yl_mimic', name: 'Three-Legged Mimic', rarity: 'epic', crateOnly: 'yellow', cost: null, yellowStyle: 'mimic', perkName: 'Uncanny Reach', perkDesc: '4 Hearts, Free Shield & +45% Super Stretch!', body: '#b45309', head: '#92400e', belly: '#eab308', ear: '#78350f', swatch: 'linear-gradient(135deg,#b45309 48%,#eab308 48%,#ef4444 100%)' },
+      { id: 'yl_liminal', name: 'Liminal King', rarity: 'legendary', crateOnly: 'yellow', cost: null, yellowStyle: 'liminal', inferno: true, perkName: 'Backrooms Ruler', perkDesc: '4 Hearts, Free Shield, Triple Jump, Flame Dash & 2x 🌭!', body: '#eab308', head: '#ca8a04', belly: '#fef9c3', ear: '#713f12', swatch: 'linear-gradient(135deg,#fef08a,#eab308,#713f12)' },
+      { id: 'yl_unknown', name: 'Unknown Long-Dog', rarity: 'yellowMythic', crateOnly: 'yellow', cost: null, yellowStyle: 'unknown', perkName: 'YELLOW ROOMS CAMOUFLAGE!', perkDesc: '1% Yellow Mythic! Looks like the Yellow Rooms! 4 Hearts, Triple Jump, +25% Speed & Camouflage invisible to enemies for 15s (Shift, 10s CD)!', body: '#eab308', head: '#ca8a04', belly: '#a16207', ear: '#854d0e', swatch: 'repeating-linear-gradient(90deg,#eab308,#eab308 6px,#ca8a04 6px,#ca8a04 11px,#fef9c3 11px,#fef9c3 13px)' },
+
       // SPECIAL GOLDEN BONE MILESTONE SKINS (Earned by collecting Golden Bones — NEVER spent!)
       { id: 'bn_golden', name: 'Golden Bone Pup', rarity: 'boneReward', crateOnly: 'bones', boneReq: 3, cost: null, boneStyle: 'golden', perkName: 'Bone Gleam', perkDesc: '3 🦴 Milestone! +12% speed & +1🌭 per enemy KO!', body: '#eab308', head: '#ca8a04', belly: '#fef9c3', ear: '#a16207', swatch: 'linear-gradient(135deg,#fef08a,#eab308,#a16207)' },
       { id: 'bn_knight', name: 'Bone Knight', rarity: 'boneReward', crateOnly: 'bones', boneReq: 7, cost: null, boneStyle: 'knight', perkName: 'Royal Bone Guard', perkDesc: '7 🦴 Milestone! Starts with 4 Hearts & Free Shield!', body: '#94a3b8', head: '#64748b', belly: '#facc15', ear: '#334155', swatch: 'linear-gradient(135deg,#e2e8f0 50%,#475569 50%,#facc15 100%)' },
@@ -985,6 +1020,11 @@
       if (coat.crateOnly === 'dino') {
         const tierChance = DINO_TIER_ODDS[coat.rarity] || 0;
         const sameTierCount = COATS.filter(c => c.crateOnly === 'dino' && c.rarity === coat.rarity).length || 1;
+        return Number((tierChance / sameTierCount).toFixed(2)) + '%';
+      }
+      if (coat.crateOnly === 'yellow') {
+        const tierChance = YELLOW_TIER_ODDS[coat.rarity] || 0;
+        const sameTierCount = COATS.filter(c => c.crateOnly === 'yellow' && c.rarity === coat.rarity).length || 1;
         return Number((tierChance / sameTierCount).toFixed(2)) + '%';
       }
       return null;
@@ -2321,7 +2361,7 @@
       player.h = 30;
       player.facing = 1;
       player.onGround = false;
-      player.jumpsLeft = (coat.longHair || coat.id === 'bn_supreme') ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry', 'bn_crystal', 'bn_phoenix', 'bn_emperor'].includes(coat.id) ? 3 : 2);
+      player.jumpsLeft = (coat.longHair || coat.id === 'bn_supreme') ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'celestialPup', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry', 'yl_corridor', 'yl_liminal', 'yl_unknown', 'bn_crystal', 'bn_phoenix', 'bn_emperor'].includes(coat.id) ? 3 : 2);
       player.crawling = false;
       player.standing = false;
       player.standCooldown = 0;
@@ -2330,10 +2370,10 @@
       player.stretchAmount = 0;
       player.dashTimer = 0;
       player.stamina = 100;
-      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien', 'fd_sub', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber', 'bn_knight', 'bn_celestial'].includes(coat.id) ? 4 : 3));
+      player.lives = coat.id === 'dn_prehistoric' ? 6 : (['fh_funhose', 'sp_alien', 'fd_sub', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 5 : (['chocTan', 'diamond', 'royalDragon', 'knightPup', 'celestialPup', 'zone_snow', 'zone_boss', 'zone_boss2', 'zone_desert', 'zone_firework', 'zone_boss3', 'fh_ringmaster', 'sp_blackhole', 'lh_brown', 'fe_thanksgiving', 'fe_christmas', 'fe_kwanzaa', 'fe_newyear', 'dn_trike', 'dn_amber', 'yl_office', 'yl_mimic', 'yl_liminal', 'yl_unknown', 'bn_knight', 'bn_celestial'].includes(coat.id) ? 4 : 3));
       player.invulnTimer = 0;
       player.zoomiesTimer = 0;
-      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber', 'fd_sub', 'bn_knight', 'bn_crystal', 'bn_emperor', 'bn_supreme'].includes(coat.id);
+      player.hasShield = ['cyber', 'diamond', 'royalDragon', 'knightPup', 'zone_jungle', 'zone_boss', 'zone_boss2', 'zone_firework', 'zone_boss3', 'fh_mirror', 'fh_carousel', 'fh_ringmaster', 'fh_funhose', 'sp_nova', 'sp_astrobot', 'sp_alien', 'lh_blonde', 'fe_hanukkah', 'fe_christmas', 'fe_kwanzaa', 'dn_ankylo', 'dn_fossil', 'dn_amber', 'fd_sub', 'yl_monitor', 'yl_mimic', 'yl_liminal', 'bn_knight', 'bn_crystal', 'bn_emperor', 'bn_supreme'].includes(coat.id);
       player.hotDogs = 0;
       player.bones = 0;
       player.ridingBall = false;
@@ -2348,6 +2388,8 @@
       player.dinoGrowCooldown = 0;
       player.salsaCharges = 3;
       player.salsaCooldown = 0;
+      player.camoTimer = 0;
+      player.camoCooldown = 0;
     }
 
     const keys = {
@@ -2370,7 +2412,8 @@
       ufoTimer: 0, ufoCooldown: 0,
       fwCharges: 3, fwCooldown: 0,
       dinoGrowTimer: 0, dinoGrowCooldown: 0,
-      salsaCharges: 3, salsaCooldown: 0
+      salsaCharges: 3, salsaCooldown: 0,
+      camoTimer: 0, camoCooldown: 0
     };
 
     function addShake(intensity, duration) {
@@ -2479,6 +2522,7 @@
       updateFireworkButtonVisual();
       updateDinoButtonVisual();
       updateSalsaButtonVisual();
+      updateCamoButtonVisual();
     }
 
     function updateFireworkButtonVisual() {
@@ -2533,6 +2577,48 @@
       } else {
         btn.classList.add('hidden');
       }
+    }
+
+    function updateCamoButtonVisual() {
+      const btn = document.getElementById('btnCamo');
+      if (!btn) return;
+      if (getEquippedCoat().id === 'yl_unknown') {
+        btn.classList.remove('hidden');
+        if (player.camoTimer > 0) {
+          btn.textContent = '🟨 ' + Math.ceil(player.camoTimer) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-200 via-amber-300 to-yellow-500 text-amber-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-white';
+        } else if (player.camoCooldown > 0) {
+          btn.textContent = '🟨 ' + Math.ceil(player.camoCooldown) + 's';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-[10px] sm:text-xs border-b-4 border-slate-950 shadow opacity-70';
+        } else {
+          btn.textContent = '🟨 CAMO';
+          btn.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 text-amber-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-yellow-200';
+        }
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function activateUnknownCamo() {
+      if (gameState !== 'playing' || !zone || getEquippedCoat().id !== 'yl_unknown') return;
+      if (player.camoTimer > 0) {
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🟨 CAMO ACTIVE (' + Math.ceil(player.camoTimer) + 's)', '#fef08a');
+        return;
+      }
+      if (player.camoCooldown > 0) {
+        sfx.playHurt();
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🟨 READY IN ' + Math.ceil(player.camoCooldown) + 's', '#94a3b8');
+        return;
+      }
+      player.camoTimer = 15.0;
+      sfx.playPowerUp();
+      sfx.playPop();
+      for (const col of ['#fef08a', '#eab308', '#ca8a04', '#ffffff']) {
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, col, 7, 130, 3.6);
+      }
+      spawnPopup(player.x + player.w / 2, player.y - 16, '🟨 CAMOUFLAGE! (15s)', '#fef08a');
+      updateCamoButtonVisual();
+      updateHUD();
     }
 
     function activateTacoSalsa() {
@@ -3114,7 +3200,7 @@
         // Launch an athletic leap upward if the player is on a platform / higher up nearby!
         const playerAboveTony = playerBottom < prevTonyBottom - 22;
         const tonyGrav = 1180;
-        if (!tony.jumping && tony.jumpCooldown <= 0 && Math.abs(dx) < 175 && playerAboveTony) {
+        if (player.camoTimer <= 0 && !tony.jumping && tony.jumpCooldown <= 0 && Math.abs(dx) < 175 && playerAboveTony) {
           const heightNeeded = Math.max(55, (prevTonyBottom - playerBottom) + 38);
           tony.vy = Math.max(-800, Math.min(-430, -Math.sqrt(2 * tonyGrav * heightNeeded)));
           tony.jumping = true;
@@ -3202,9 +3288,9 @@
           spawnPopup(nextTonyCx, tony.y - 12, 'WOOF! 🐕', '#fb923c');
         }
 
-        // Catch check — if Tony catches you, instant Game Over!
+        // Catch check — if Tony catches you, instant Game Over! (Camouflage lets Unknown Long-Dog slip right past!)
         const tonyBox = { x: tony.x + 12, y: tony.y + 10, w: tony.w - 24, h: tony.h - 12 };
-        if (rectOverlap(player, tonyBox)) {
+        if (player.camoTimer <= 0 && rectOverlap(player, tonyBox)) {
           infiniteState.caughtByTony = true;
           player.lives = 0;
           sfx.playBossRoar();
@@ -3312,6 +3398,7 @@
       if (player.ridingBall) badges += '<span class="bg-pink-500/80 text-yellow-200 px-1.5 py-0.5 rounded-full">🎪 ' + Math.ceil(player.ballTimer) + 's</span>';
       if (player.ufoTimer > 0) badges += '<span class="bg-cyan-400/90 text-slate-950 px-1.5 py-0.5 rounded-full">🛸 ' + Math.ceil(player.ufoTimer) + 's</span>';
       if (player.dinoGrowTimer > 0) badges += '<span class="bg-orange-500/90 text-yellow-200 px-1.5 py-0.5 rounded-full">🦖 ' + Math.ceil(player.dinoGrowTimer) + 's</span>';
+      if (player.camoTimer > 0) badges += '<span class="bg-yellow-300/95 text-amber-950 px-1.5 py-0.5 rounded-full">🟨 ' + Math.ceil(player.camoTimer) + 's</span>';
       mobP.innerHTML = badges;
       updateBallButtonVisual();
       updateStandButtonVisual();
@@ -3381,6 +3468,8 @@
       }
 
       if (player.invulnTimer > 0 && !fromPit) return;
+      // Unknown Long-Dog Camouflage! Enemies, projectiles & bosses can't notice or hurt you!
+      if (!fromPit && player.camoTimer > 0) return;
       // Defensive Stand Up Block! Blocks enemy/projectile/boss hits with a 5-second cooldown!
       if (!fromPit && player.standing && player.standCooldown <= 0) {
         player.standing = false;
@@ -3443,8 +3532,8 @@
       if (infiniteState.active) infiniteState.enemiesDefeated += 1;
       const coat = getEquippedCoat();
       let bonus = 0;
-      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil', 'fd_taco'].includes(coat.id)) bonus = 2;
-      else if (['goldenPup', 'zone_boss', 'zone_halloween', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo', 'bn_golden'].includes(coat.id)) bonus = 1;
+      if (['diamond', 'royalDragon', 'zone_boss2', 'zone_boss3', 'sp_alien', 'lh_dappled', 'fe_kwanzaa', 'dn_fossil', 'fd_taco', 'yl_corridor'].includes(coat.id)) bonus = 2;
+      else if (['goldenPup', 'piratePup', 'zone_boss', 'zone_halloween', 'fh_magic', 'fh_jester', 'sp_nova', 'fe_halloween', 'dn_ankylo', 'yl_exit', 'bn_golden'].includes(coat.id)) bonus = 1;
       if (bonus > 0) {
         player.hotDogs += bonus;
         saveData.hotDogBank += bonus;
@@ -3491,7 +3580,7 @@
       }
 
       // Stamina regen
-      const regenBoost = ['blackTan', 'inferno', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown', 'fe_valentine', 'fd_fry'].includes(coat.id) ? 1.55 : 1.0;
+      const regenBoost = ['blackTan', 'inferno', 'isabella', 'zone_backyard', 'zone_bakery', 'zone_volcano', 'fh_ringmaster', 'sp_star', 'sp_nova', 'lh_blackBrown', 'fe_valentine', 'fd_fry', 'yl_lamp'].includes(coat.id) ? 1.55 : 1.0;
       if (!player.stretching && player.dashTimer <= 0) {
         player.stamina = Math.min(100, player.stamina + 26 * regenBoost * dt);
       }
@@ -3612,6 +3701,33 @@
         }
       }
 
+      // Unknown Long-Dog 15s Camouflage stealth timer & 10s cooldown
+      if (player.camoTimer > 0) {
+        if (coat.id !== 'yl_unknown') {
+          player.camoTimer = 0;
+          updateCamoButtonVisual();
+        } else {
+          player.camoTimer -= dt;
+          if (Math.random() < 8 * dt) {
+            spawnParticles(player.x + player.w / 2 + (Math.random() - 0.5) * 32, player.y + player.h / 2 + (Math.random() - 0.5) * 18, Math.random() < 0.5 ? '#fef08a' : '#ca8a04', 1, 35, 2.4);
+          }
+          if (player.camoTimer <= 0) {
+            player.camoTimer = 0;
+            player.camoCooldown = 10.0;
+            sfx.playPop();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#eab308', 12, 120, 3.8);
+            spawnPopup(player.x + player.w / 2, player.y - 14, '🟨 CAMO DONE! (10s CD)', '#eab308');
+            updateCamoButtonVisual();
+          }
+        }
+      } else if (player.camoCooldown > 0) {
+        player.camoCooldown = Math.max(0, player.camoCooldown - dt);
+        if (player.camoCooldown === 0 && coat.id === 'yl_unknown') {
+          sfx.playPop();
+          spawnPopup(player.x + player.w / 2, player.y - 14, '🟨 CAMO READY!', '#fef08a');
+        }
+      }
+
       const inUfo = player.ufoTimer > 0;
       const isDinoGiant = player.dinoGrowTimer > 0;
       const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo && !isDinoGiant && player.standCooldown <= 0;
@@ -3645,7 +3761,7 @@
       // Stretch Bridge mechanic (Sub Sandwich = Footlong 102!, Savage Sausage Rex = 96!)
       const footlongStretch = coat.id === 'fd_sub';
       const dinoStretch = coat.id === 'dn_prehistoric';
-      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled', 'dn_bronto', 'bn_mummy', 'bn_supreme'].includes(coat.id);
+      const superStretch = ['piebald', 'zone_funhouse', 'fh_mirror', 'sp_nebula', 'lh_dappled', 'dn_bronto', 'yl_mimic', 'bn_mummy', 'bn_supreme'].includes(coat.id);
       const funhouseStretch = coat.id === 'fh_funhose';
       const maxStretch = footlongStretch ? 102 : (dinoStretch ? 96 : (superStretch ? 92 : (funhouseStretch ? 80 : 64)));
       const stretchDrain = (footlongStretch || dinoStretch || superStretch) ? 16 : 32;
@@ -3660,8 +3776,8 @@
       }
 
       // Dash mechanic
-      const cheapDash = ['tuxedo', 'ninja', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor', 'fd_fry'].includes(coat.id);
-      const flameDash = ['inferno', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric', 'fd_fry', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
+      const cheapDash = ['tuxedo', 'ninja', 'isabella', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor', 'fd_fry', 'yl_tile'].includes(coat.id);
+      const flameDash = ['inferno', 'lavaPup', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric', 'fd_fry', 'yl_liminal', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
       if (keys.dashJustPressed) {
         keys.dashJustPressed = false;
@@ -3677,18 +3793,19 @@
 
       // Horizontal Movement
       let speedMult = 1.0;
+      if (coat.id === 'yl_unknown') speedMult *= 1.25;
       if (coat.crateOnly === 'food' || coat.id === 'bn_supreme') speedMult *= 1.20;
       if (coat.id === 'blackTan' || coat.id === 'zone_bakery' || coat.id === 'fh_carousel' || coat.id === 'lh_blackBrown' || coat.id === 'dn_raptor' || coat.id === 'bn_emperor') speedMult *= 1.18;
-      if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'zone_hotel' || coat.id === 'dn_spino') speedMult *= 1.15;
-      if (coat.id === 'dalmatian' || coat.id === 'zone_forest' || coat.id === 'zone_prehistoric') speedMult *= 1.14;
-      if (coat.id === 'zone_backyard' || coat.id === 'sp_star' || coat.id === 'fe_valentine' || coat.id === 'fe_july4' || coat.id === 'dn_stego' || coat.id === 'bn_golden') speedMult *= 1.12;
-      if (coat.id === 'zone_snow' || coat.id === 'fh_polka') speedMult *= 1.10;
+      if (coat.id === 'cyber' || coat.id === 'fh_jester' || coat.id === 'zone_boss3' || coat.id === 'zone_hotel' || coat.id === 'dn_spino' || coat.id === 'yl_exit') speedMult *= 1.15;
+      if (coat.id === 'dalmatian' || coat.id === 'zone_forest' || coat.id === 'zone_prehistoric' || coat.id === 'yl_corridor') speedMult *= 1.14;
+      if (coat.id === 'piratePup' || coat.id === 'zone_backyard' || coat.id === 'sp_star' || coat.id === 'fe_valentine' || coat.id === 'fe_july4' || coat.id === 'dn_stego' || coat.id === 'bn_golden') speedMult *= 1.12;
+      if (coat.id === 'brindle' || coat.id === 'zone_snow' || coat.id === 'fh_polka' || coat.id === 'yl_carpet') speedMult *= 1.10;
       if (coat.id === 'fh_cotton') speedMult *= 1.08;
       if (player.zoomiesTimer > 0) speedMult *= 1.42;
       if (player.ridingBall) speedMult *= 1.24;
       if (isDinoGiant) speedMult *= 1.14;
 
-      const ignorePuddle = ['wirehair', 'dalmatian', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric', 'fd_pickle', 'bn_mummy'].includes(coat.id);
+      const ignorePuddle = ['wirehair', 'dalmatian', 'redMerle', 'lavaPup', 'zone_beach', 'zone_volcano', 'zone_forest', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_thanksgiving', 'dn_stego', 'dn_spino', 'dn_prehistoric', 'fd_pickle', 'yl_carpet', 'bn_mummy'].includes(coat.id);
       let inPuddle = false;
       if (!ignorePuddle) {
         for (const pud of zone.puddles) {
@@ -3718,12 +3835,12 @@
       }
 
       if (inUfo) {
-        // Full 360-degree smooth UFO flight! (Jump/W/Up flies up, Crawl/S/Down flies down, hovers effortlessly)
+        // Full 360-degree smooth UFO flight! (Jump/W/Up flies up, S/Down/Q flies down, hovers effortlessly)
         keys.jumpJustPressed = false;
         player.jumpBuffer = 0;
         let flyDirY = 0;
         if (keys.jump) flyDirY -= 1;
-        if (keys.down) flyDirY += 1;
+        if (keys.down || keys.standHold) flyDirY += 1;
         if (flyDirY !== 0) {
           player.vy += (flyDirY * 255 - player.vy) * Math.min(1, 12 * dt);
         } else {
@@ -3732,13 +3849,13 @@
         }
       } else {
         // Jump / Double Jump / Triple Jump / Long-Haired 3 Air Jumps (4 total)
-        const maxJumps = (coat.longHair || coat.id === 'bn_supreme') ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry', 'bn_crystal', 'bn_phoenix', 'bn_emperor'].includes(coat.id) ? 3 : 2);
+        const maxJumps = (coat.longHair || coat.id === 'bn_supreme') ? 4 : (['hotdogSuit', 'rainbow', 'ninja', 'celestialPup', 'zone_space', 'zone_boss2', 'zone_yellowRooms', 'zone_halloween', 'fh_jester', 'fh_carousel', 'fh_funhose', 'sp_astrobot', 'sp_blackhole', 'sp_alien', 'fe_hanukkah', 'fe_kwanzaa', 'fe_newyear', 'dn_spino', 'dn_amber', 'fd_fry', 'yl_corridor', 'yl_liminal', 'yl_unknown', 'bn_crystal', 'bn_phoenix', 'bn_emperor'].includes(coat.id) ? 3 : 2);
         let jumpPower = 470;
         if (coat.id === 'fh_funhose') jumpPower *= 1.25;
         else if (coat.id === 'fd_pickle') jumpPower *= 1.18;
         else if (['fh_clown', 'fe_easter', 'dn_ptero', 'bn_crystal'].includes(coat.id)) jumpPower *= 1.14;
-        else if (['zone_city', 'fh_polka', 'sp_moon', 'sp_saturn'].includes(coat.id)) jumpPower *= 1.12;
-        else if (['fawn', 'bumblepup', 'zone_parkRoom', 'fe_stpat'].includes(coat.id)) jumpPower *= 1.10;
+        else if (['redMerle', 'zone_city', 'fh_polka', 'sp_moon', 'sp_saturn', 'yl_tile'].includes(coat.id)) jumpPower *= 1.12;
+        else if (['fawn', 'bumblepup', 'brindle', 'zone_parkRoom', 'fe_stpat'].includes(coat.id)) jumpPower *= 1.10;
 
         if (player.onGround) {
           player.coyoteTimer = 0.11;
@@ -3773,8 +3890,8 @@
         }
 
         // Gravity & Glide
-        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil', 'fd_pickle', 'bn_celestial'].includes(coat.id);
-        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero', 'fd_pickle', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
+        const lowGrav = ['galaxy', 'zone_space', 'zone_halloween', 'fh_balloon', 'sp_moon', 'sp_nebula', 'sp_alien', 'fe_halloween', 'dn_fossil', 'fd_pickle', 'yl_monitor', 'bn_celestial'].includes(coat.id);
+        const canGlide = coat.longHair || ['cream', 'bumblepup', 'royalDragon', 'celestialPup', 'zone_beach', 'fh_cotton', 'fh_balloon', 'sp_comet', 'fe_easter', 'fe_newyear', 'dn_ptero', 'fd_pickle', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
         let grav = lowGrav ? 880 : 1220;
         if (canGlide && keys.jump && player.vy > 0 && !player.onGround) {
           if (coat.longHair) {
@@ -3792,7 +3909,7 @@
       }
 
       // Digging through soft dirt blocks
-      const autoDig = isDinoGiant || ['wirehair', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo', 'fd_pickle', 'bn_mummy'].includes(coat.id);
+      const autoDig = isDinoGiant || ['wirehair', 'detective', 'lavaPup', 'zone_burrow', 'zone_jungle', 'zone_volcano', 'zone_desert', 'zone_prehistoric', 'fh_funhose', 'sp_mars', 'lh_brown', 'fe_halloween', 'dn_trike', 'dn_ankylo', 'fd_pickle', 'yl_office', 'bn_mummy'].includes(coat.id);
       const digBox = { x: player.x - 10, y: player.y - 4, w: player.w + 20, h: player.h + 8 };
       for (const d of zone.dirtBlocks) {
         if (!d.dug && rectOverlap(digBox, d) && (keys.down || player.dashTimer > 0 || autoDig)) {
@@ -3855,8 +3972,8 @@
       }
 
       // Collectibles (Hot Dogs, Bones, Power-Ups)
-      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto', 'fd_taco', 'bn_celestial'].includes(coat.id);
-      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry', 'bn_celestial', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 2 : 1;
+      const hasMagnet = ['dapple', 'rainbow', 'diamond', 'detective', 'zone_carnival', 'zone_funhouse', 'zone_yellowRooms', 'zone_hotel', 'fh_mirror', 'fh_magic', 'fh_funhose', 'sp_saturn', 'sp_blackhole', 'sp_alien', 'lh_dappled', 'fe_stpat', 'fe_hanukkah', 'dn_bronto', 'fd_taco', 'yl_lamp', 'bn_celestial'].includes(coat.id);
+      const dogVal = ['fh_funhose', 'hotdogSuit', 'rainbow', 'celestialPup', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry', 'yl_liminal', 'bn_celestial', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 2 : 1;
       const pcx = player.x + player.w / 2;
       const pcy = player.y + player.h / 2;
 
@@ -3923,6 +4040,7 @@
       } : null;
 
       // Enemy AI & Combat
+      const camoActive = player.camoTimer > 0;
       for (const e of zone.enemies) {
         if (e.defeated) continue;
         if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -3934,7 +4052,7 @@
 
         const ecx = e.x + e.w / 2;
         const ecy = e.y + e.h / 2;
-        const distToPlayer = Math.abs(ecx - pcx);
+        const distToPlayer = camoActive ? 9999 : Math.abs(ecx - pcx);
         const dirToPlayer = pcx >= ecx ? 1 : -1;
 
         // Gentle on-screen animal / element ambient voice calls!
@@ -4101,7 +4219,7 @@
           if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
           e.chargeDir = e.vx >= 0 ? 1 : -1;
           const relX = pcx - ecx;
-          if (Math.sign(relX) === e.chargeDir && Math.abs(relX) < 135 && Math.abs(pcy - ecy) < 58) {
+          if (!camoActive && Math.sign(relX) === e.chargeDir && Math.abs(relX) < 135 && Math.abs(pcy - ecy) < 58) {
             player.x -= e.chargeDir * 105 * dt;
             e.attackAnim = 0.15;
           }
@@ -4734,7 +4852,7 @@
                 spawnPopup(e.x + e.w / 2, e.y - 8, '1 HP LEFT!', '#fb923c');
               }
             }
-          } else {
+          } else if (!camoActive) {
             damagePlayer(false);
           }
         }
@@ -10919,6 +11037,61 @@
         }
         ctx.restore();
       }
+
+      // Extra Original Kennel Skin Headgear!
+      if (coat.origStyle === 'detective') {
+        // Classic deerstalker detective cap!
+        ctx.fillStyle = '#a16207'; ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.35;
+        ctx.beginPath(); ctx.arc(headX, headY - 8.5, 8.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#713f12';
+        ctx.beginPath(); ctx.ellipse(headX + 6.5, headY - 8.5, 4.8, 1.8, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(headX - 6.5, headY - 8.5, 4.2, 1.6, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (coat.origStyle === 'piratePup') {
+        // Pirate bandana & golden hoop earring!
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(headX, headY - 8, 8.4, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(headX + 2, headY - 12.2, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(headX - 5.5, headY + 4, 2.4, 0, Math.PI * 2); ctx.stroke();
+      } else if (coat.origStyle === 'knightPup') {
+        // Steel knight helmet crest & red feather plume!
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(headX - 2, headY - 10); ctx.quadraticCurveTo(headX - 10, headY - 19, headX - 1, headY - 18); ctx.quadraticCurveTo(headX + 6, headY - 18, headX + 4, headY - 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (coat.origStyle === 'celestialPup') {
+        // Glowing golden Solar Eclipse halo!
+        ctx.save(); ctx.translate(headX, headY - 14.5);
+        ctx.fillStyle = '#020617'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Exclusive Yellow Crate Headgear (The Yellow Rooms theme!)
+      if (coat.yellowStyle === 'unknown') {
+        // Buzzing Yellow Rooms fluorescent ceiling light panel floating right over Unknown Long-Dog!
+        const flicker = Math.sin(timeElapsed * 28) > -0.82 ? 1 : 0.45;
+        ctx.save(); ctx.globalAlpha *= flicker;
+        ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.3;
+        drawRoundedRect(headX - 11, headY - 17, 22, 4.8, 1.5); ctx.stroke();
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.24)';
+        ctx.beginPath(); ctx.moveTo(headX - 9, headY - 12); ctx.lineTo(headX + 9, headY - 12); ctx.lineTo(headX + 14, headY - 3); ctx.lineTo(headX - 14, headY - 3); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else if (coat.yellowStyle === 'lamp') {
+        ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.3;
+        drawRoundedRect(headX - 9, headY - 15.5, 18, 4.5, 2); ctx.stroke();
+      } else if (coat.yellowStyle === 'exit') {
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.3;
+        drawRoundedRect(headX - 9, headY - 17.5, 18, 7.5, 1.8); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 5.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('EXIT', headX, headY - 12);
+      } else if (coat.yellowStyle === 'liminal') {
+        // Golden Backrooms Crown!
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(headX - 7, headY - 9); ctx.lineTo(headX - 8, headY - 17); ctx.lineTo(headX - 3, headY - 13);
+        ctx.lineTo(headX, headY - 18.5); ctx.lineTo(headX + 3, headY - 13); ctx.lineTo(headX + 8, headY - 17);
+        ctx.lineTo(headX + 7, headY - 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
     }
 
     function drawPlayer() {
@@ -10974,6 +11147,24 @@
         ctx.fillStyle = player.dinoGrowTimer <= 3 ? '#ef4444' : '#f97316';
         drawRoundedRect(cx - 23, player.y - 25, 46 * gPct, 4, 2);
         ctx.restore();
+      }
+
+      // Unknown Long-Dog Camouflage stealth aura + 15s timer bar (blends into surroundings!)
+      if (player.camoTimer > 0) {
+        ctx.save();
+        const pyCenter = player.y + player.h / 2;
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.ellipse(cx, pyCenter, player.w * 0.65, player.h * 0.68, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        const cPct = Math.max(0, Math.min(1, player.camoTimer / 15));
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        drawRoundedRect(cx - 24, player.y - 24, 48, 6, 3);
+        ctx.fillStyle = player.camoTimer <= 3 ? '#f97316' : '#facc15';
+        drawRoundedRect(cx - 23, player.y - 23, 46 * cPct, 4, 2);
+        ctx.restore();
+        ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.24 + Math.sin(timeElapsed * 8) * 0.05);
       }
 
       // Special Golden Bone Milestone Skin visual flair (aura & floating golden bone charm!)
@@ -11301,6 +11492,49 @@
         } else if (coat.festiveStyle === 'valentine') {
           ctx.fillStyle = '#ef4444';
           for (let vy = -30; vy <= -14; vy += 9) { ctx.beginPath(); ctx.arc(-2, vy, 2.2, 0, Math.PI * 2); ctx.arc(2, vy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (coat.yellowStyle) {
+          if (coat.yellowStyle === 'unknown') {
+            // Looks like The Yellow Rooms background! Wallpaper stripes, baseboard, ceiling glow & dark doorway!
+            ctx.fillStyle = '#ca8a04';
+            for (let uy = -38; uy <= -8; uy += 6) ctx.fillRect(-12, uy, 24, 2.5);
+            ctx.fillStyle = '#fef9c3'; ctx.fillRect(-12, -37, 5, 28);
+            ctx.fillStyle = '#713f12'; ctx.fillRect(6, -37, 6, 28);
+            ctx.fillStyle = '#422006'; ctx.fillRect(-4, -27, 9, 11);
+          } else if (coat.yellowStyle === 'carpet') {
+            ctx.fillStyle = '#a16207';
+            for (let cy = -35; cy <= -10; cy += 5) ctx.fillRect(-10, cy, 20, 2);
+          } else if (coat.yellowStyle === 'tile') {
+            ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.2;
+            for (let ty = -34; ty <= -12; ty += 7) { ctx.beginPath(); ctx.moveTo(-11, ty); ctx.lineTo(11, ty); ctx.stroke(); }
+          } else if (coat.yellowStyle === 'monitor') {
+            ctx.fillStyle = '#14532d'; ctx.fillRect(-8, -33, 16, 20);
+            ctx.fillStyle = '#4ade80';
+            for (let my = -31; my <= -15; my += 4) ctx.fillRect(-6, my, 12, 1.5);
+          } else if (coat.yellowStyle === 'corridor') {
+            ctx.fillStyle = '#422006'; ctx.fillRect(-6, -33, 12, 22);
+            ctx.fillStyle = '#eab308'; ctx.fillRect(-3, -29, 6, 14);
+          } else {
+            ctx.fillStyle = coat.belly; ctx.fillRect(2.5, -36, 9, 25);
+          }
+        } else if (coat.origStyle) {
+          if (coat.origStyle === 'brindle') {
+            ctx.fillStyle = '#431407';
+            for (let by = -35; by <= -11; by += 6) ctx.fillRect(-11, by, 22, 2.5);
+          } else if (coat.origStyle === 'detective') {
+            ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.2;
+            for (let dy = -34; dy <= -12; dy += 6) { ctx.beginPath(); ctx.moveTo(-11, dy); ctx.lineTo(11, dy + 4); ctx.stroke(); }
+          } else if (coat.origStyle === 'piratePup') {
+            ctx.fillStyle = '#f8fafc';
+            for (let py = -34; py <= -12; py += 6.5) ctx.fillRect(-11, py, 22, 3);
+          } else if (coat.origStyle === 'knightPup') {
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-10, -35, 20, 24);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(-2.5, -35, 5, 24);
+          } else if (coat.origStyle === 'lavaPup') {
+            ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-8, -34); ctx.lineTo(4, -24); ctx.lineTo(-5, -13); ctx.stroke();
+          } else {
+            ctx.fillStyle = coat.belly; ctx.fillRect(2.5, -36, 9, 25);
+          }
         } else if (coat.boneStyle) {
           if (coat.boneStyle === 'mummy') {
             ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
@@ -11750,6 +11984,90 @@
         } else if (coat.galaxy) {
           ctx.fillStyle = '#fde047';
           ctx.beginPath(); ctx.arc(-10, bodyY + 6, 1.5, 0, Math.PI * 2); ctx.arc(0, bodyY + 10, 1.6, 0, Math.PI * 2); ctx.arc(8, bodyY + 5, 1.4, 0, Math.PI * 2); ctx.fill();
+        } else if (coat.yellowStyle) {
+          const endX = -18 + bodyLen - 4;
+          if (coat.yellowStyle === 'unknown') {
+            // Looks just like The Yellow Rooms background: mustard wallpaper stripes, glowing ceiling light bar, dark baseboard & recessed dark hallway doorway!
+            ctx.fillStyle = '#eab308'; ctx.fillRect(-18, bodyY - 2, bodyLen + 4, hBody + 4);
+            ctx.fillStyle = '#ca8a04';
+            for (let ux = -16; ux < endX + 4; ux += 6) ctx.fillRect(ux, bodyY - 1, 2.5, hBody + 2);
+            // Pale ceiling fluorescent light bar along the top back
+            ctx.fillStyle = '#fef9c3'; ctx.fillRect(-15, bodyY, bodyLen - 10, 3);
+            // Recessed dark liminal doorway in the center of the body
+            ctx.fillStyle = '#422006'; ctx.fillRect(-4, bodyY + 4, 8, hBody - 4);
+            ctx.fillStyle = '#713f12'; ctx.fillRect(-2.5, bodyY + 5.5, 5, hBody - 6);
+            // Baseboard trim along bottom belly
+            ctx.fillStyle = '#713f12'; ctx.fillRect(-17, bodyY + hBody - 3.6, bodyLen + 2, 4);
+          } else if (coat.yellowStyle === 'carpet') {
+            ctx.fillStyle = '#a16207';
+            for (let cx2 = -15, ci = 0; cx2 < endX; cx2 += 6, ci++) ctx.fillRect(cx2, bodyY + 2 + (ci % 2) * 5, 3.5, 3.5);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(-13, bodyY + hBody - 4.4, bodyLen - 10, 4.5);
+          } else if (coat.yellowStyle === 'tile') {
+            ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.25;
+            for (let tx = -14; tx < endX; tx += 8) { ctx.beginPath(); ctx.moveTo(tx, bodyY); ctx.lineTo(tx, bodyY + hBody); ctx.stroke(); }
+            ctx.beginPath(); ctx.moveTo(-16, bodyY + hBody * 0.5); ctx.lineTo(endX + 2, bodyY + hBody * 0.5); ctx.stroke();
+          } else if (coat.yellowStyle === 'lamp') {
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(-14, bodyY + 1, bodyLen - 8, 5.5);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(-14, bodyY + 6.5, bodyLen - 8, hBody - 6);
+          } else if (coat.yellowStyle === 'exit') {
+            ctx.fillStyle = '#991b1b'; ctx.fillRect(-14, bodyY + 2, bodyLen - 10, hBody - 5);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(-10, bodyY + 5, bodyLen - 18, 5);
+          } else if (coat.yellowStyle === 'office') {
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(-13, bodyY + hBody - 5, bodyLen - 9, 5);
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.moveTo(endX - 10, bodyY + 4); ctx.lineTo(endX - 6, bodyY + 11); ctx.lineTo(endX - 10, bodyY + 14); ctx.lineTo(endX - 14, bodyY + 11); ctx.closePath(); ctx.fill();
+          } else if (coat.yellowStyle === 'monitor') {
+            ctx.fillStyle = '#14532d'; ctx.fillRect(-13, bodyY + 2, bodyLen - 12, hBody - 4);
+            ctx.fillStyle = '#4ade80';
+            for (let my = bodyY + 4; my < bodyY + hBody - 3; my += 3.5) ctx.fillRect(-11, my, bodyLen - 16, 1.4);
+          } else if (coat.yellowStyle === 'corridor') {
+            ctx.fillStyle = '#422006'; ctx.fillRect(-14, bodyY + 2, bodyLen - 10, hBody - 4);
+            ctx.fillStyle = '#a16207'; ctx.fillRect(-10, bodyY + 4, bodyLen - 18, hBody - 8);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(-5, bodyY + 6, Math.max(8, bodyLen - 28), hBody - 12);
+          } else if (coat.yellowStyle === 'mimic') {
+            ctx.fillStyle = '#eab308'; ctx.fillRect(-13, bodyY + hBody - 5, bodyLen - 9, 5);
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-4, bodyY + 6, 2.2, 0, Math.PI * 2); ctx.arc(4, bodyY + 6, 2.2, 0, Math.PI * 2); ctx.fill();
+          } else if (coat.yellowStyle === 'liminal') {
+            ctx.fillStyle = '#ca8a04';
+            for (let lx = -15; lx < endX; lx += 7) ctx.fillRect(lx, bodyY, 3, hBody);
+            ctx.fillStyle = '#fef9c3'; ctx.fillRect(-14, bodyY + hBody - 4.6, bodyLen - 9, 4.8);
+          } else {
+            ctx.fillStyle = coat.belly; ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 5);
+          }
+        } else if (coat.origStyle) {
+          const endX = -18 + bodyLen - 4;
+          if (coat.origStyle === 'brindle') {
+            ctx.fillStyle = '#431407';
+            for (let bx = -16; bx < endX; bx += 6.5) {
+              ctx.beginPath(); ctx.moveTo(bx, bodyY); ctx.lineTo(bx + 3.2, bodyY); ctx.lineTo(bx + 1, bodyY + hBody); ctx.lineTo(bx - 2.2, bodyY + hBody); ctx.closePath(); ctx.fill();
+            }
+            ctx.fillStyle = coat.belly; ctx.fillRect(-13, bodyY + hBody - 4.2, bodyLen - 10, 4.4);
+          } else if (coat.origStyle === 'detective') {
+            ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.3;
+            for (let dx = -16; dx < endX + 4; dx += 7) {
+              ctx.beginPath(); ctx.moveTo(dx, bodyY); ctx.lineTo(dx + 6, bodyY + hBody); ctx.moveTo(dx + 6, bodyY); ctx.lineTo(dx, bodyY + hBody); ctx.stroke();
+            }
+            ctx.fillStyle = coat.belly; ctx.fillRect(-13, bodyY + hBody - 4.2, bodyLen - 10, 4.4);
+          } else if (coat.origStyle === 'piratePup') {
+            ctx.fillStyle = '#f8fafc';
+            for (let px = -15; px < endX; px += 8) ctx.fillRect(px, bodyY, 4, hBody);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(-15, bodyY + hBody - 4.6, bodyLen - 6, 4.6);
+          } else if (coat.origStyle === 'knightPup') {
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-15, bodyY + 1, bodyLen - 6, hBody - 2);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(-15, bodyY + hBody * 0.42, bodyLen - 6, 3.6);
+            ctx.fillStyle = '#94a3b8'; for (let rx = -12; rx < endX - 6; rx += 8) { ctx.beginPath(); ctx.arc(rx, bodyY + 3.2, 1.2, 0, Math.PI * 2); ctx.fill(); }
+          } else if (coat.origStyle === 'lavaPup') {
+            ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(-14, bodyY + 4); ctx.lineTo(-4, bodyY + 10); ctx.lineTo(6, bodyY + 4); ctx.lineTo(endX - 6, bodyY + 11); ctx.stroke();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(-12, bodyY + 5); ctx.lineTo(-4, bodyY + 10); ctx.lineTo(6, bodyY + 5); ctx.stroke();
+          } else if (coat.origStyle === 'celestialPup') {
+            ctx.fillStyle = '#fde047';
+            for (let sx = -13, si = 0; sx < endX - 4; sx += 8, si++) { ctx.beginPath(); ctx.arc(sx, bodyY + 4.5 + (si % 2) * 5.5, 1.7, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#f97316'; ctx.fillRect(-13, bodyY + hBody - 4.4, bodyLen - 10, 4.6);
+          } else {
+            ctx.fillStyle = coat.belly; ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 5);
+          }
         } else if (coat.boneStyle) {
           if (coat.boneStyle === 'mummy') {
             ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.7;
@@ -12289,17 +12607,19 @@
       const cost = crateType === 'funhouse' ? FUNHOUSE_CRATE_COST
         : (crateType === 'space' ? SPACE_CRATE_COST
         : (crateType === 'festive' ? FESTIVE_CRATE_COST
-        : (crateType === 'dino' ? DINO_CRATE_COST : CRATE_COST)));
+        : (crateType === 'dino' ? DINO_CRATE_COST
+        : (crateType === 'yellow' ? YELLOW_CRATE_COST : CRATE_COST))));
       if (saveData.hotDogBank < cost) { sfx.playHurt(); return; }
       saveData.hotDogBank -= cost;
       lastCrateType = crateType;
 
       const r = Math.random() * 100;
       let rarity = 'common';
-      if (crateType === 'funhouse' || crateType === 'space' || crateType === 'festive' || crateType === 'dino') {
+      if (crateType === 'funhouse' || crateType === 'space' || crateType === 'festive' || crateType === 'dino' || crateType === 'yellow') {
         const mythicKey = crateType === 'funhouse' ? 'mythic'
           : (crateType === 'space' ? 'spaceMythic'
-          : (crateType === 'festive' ? 'festiveMythic' : 'dinoMythic'));
+          : (crateType === 'festive' ? 'festiveMythic'
+          : (crateType === 'dino' ? 'dinoMythic' : 'yellowMythic')));
         if (r < 1.0) rarity = mythicKey;
         else if (r < 4.5) rarity = 'legendary';
         else if (r < 12.0) rarity = 'epic';
@@ -12314,7 +12634,7 @@
         else rarity = 'common';
       }
 
-      const pool = (crateType === 'funhouse' || crateType === 'space' || crateType === 'festive' || crateType === 'dino')
+      const pool = (crateType === 'funhouse' || crateType === 'space' || crateType === 'festive' || crateType === 'dino' || crateType === 'yellow')
         ? COATS.filter(c => c.crateOnly === crateType && c.rarity === rarity)
         : COATS.filter(c => !c.crateOnly && c.rarity !== 'reward' && c.rarity === rarity);
       const chosen = pool[Math.floor(Math.random() * pool.length)] || COATS[0];
@@ -12328,7 +12648,7 @@
         saveData.equippedCoat = chosen.id;
       }
       persistSave();
-      const isMythicSfx = ['mythic', 'spaceMythic', 'festiveMythic', 'dinoMythic'].includes(chosen.rarity);
+      const isMythicSfx = ['mythic', 'spaceMythic', 'festiveMythic', 'dinoMythic', 'yellowMythic'].includes(chosen.rarity);
       sfx.playCrateOpen(isMythicSfx ? 'mythic' : chosen.rarity);
 
       const card = document.getElementById('crateRevealCard');
@@ -12384,6 +12704,7 @@
           { id: 'space', label: '🚀 Space', activeClass: 'bg-indigo-600 text-white border-indigo-900', filter: c => c.crateOnly === 'space' },
           { id: 'festive', label: '🎉 Festive', activeClass: 'bg-rose-600 text-white border-rose-900', filter: c => c.crateOnly === 'festive' },
           { id: 'dino', label: '🦖 Dino', activeClass: 'bg-emerald-600 text-white border-emerald-900', filter: c => c.crateOnly === 'dino' },
+          { id: 'yellow', label: '🟨 Yellow', activeClass: 'bg-yellow-400 text-amber-950 border-amber-700', filter: c => c.crateOnly === 'yellow' },
           { id: 'longhair', label: '✨ Long-Haired', activeClass: 'bg-orange-500 text-white border-orange-800', filter: c => c.crateOnly === 'longhair' },
           { id: 'food', label: '🍔 Food', activeClass: 'bg-red-600 text-white border-red-950', filter: c => c.crateOnly === 'food' }
         ];
@@ -12500,6 +12821,21 @@
             '<button id="btnOpenDnCrate" class="' + dnBtnClass + '">Open ' + DINO_CRATE_COST + '🌭</button>';
           grid.appendChild(dnCard);
           dnCard.querySelector('#btnOpenDnCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('dino'); });
+        } else if (activeCoatSection === 'yellow') {
+          const canAffordYl = saveData.hotDogBank >= YELLOW_CRATE_COST;
+          const ylBtnClass = canAffordYl
+            ? 'shrink-0 bg-yellow-500 hover:bg-yellow-400 text-amber-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-800'
+            : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
+          const ylCard = document.createElement('div');
+          ylCard.className = 'col-span-2 bg-gradient-to-r from-yellow-100 via-amber-100 to-yellow-200 border-2 border-amber-600 rounded-2xl p-3 flex items-center justify-between gap-2';
+          ylCard.innerHTML =
+            '<div>' +
+              '<div class="text-sm font-extrabold text-amber-950">🟨 Exclusive Yellow Crate (The Yellow Rooms)</div>' +
+              '<div class="text-[10px] text-amber-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% Unknown Long-Dog!</b></div>' +
+            '</div>' +
+            '<button id="btnOpenYlCrate" class="' + ylBtnClass + '">Open ' + YELLOW_CRATE_COST + '🌭</button>';
+          grid.appendChild(ylCard);
+          ylCard.querySelector('#btnOpenYlCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('yellow'); });
         } else if (activeCoatSection === 'longhair') {
           const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
           const allLhOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
@@ -12548,7 +12884,7 @@
           const equipped = saveData.equippedCoat === c.id;
           const meta = RARITY_META[c.rarity];
           const crateChance = getCrateSkinChance(c);
-          const chanceColor = c.crateOnly === 'space' ? 'text-indigo-700' : (c.crateOnly === 'festive' ? 'text-rose-700' : (c.crateOnly === 'dino' ? 'text-emerald-700' : 'text-fuchsia-700'));
+          const chanceColor = c.crateOnly === 'space' ? 'text-indigo-700' : (c.crateOnly === 'festive' ? 'text-rose-700' : (c.crateOnly === 'dino' ? 'text-emerald-700' : (c.crateOnly === 'yellow' ? 'text-amber-800' : 'text-fuchsia-700')));
 
           const card = document.createElement('div');
           card.dataset.coatId = c.id;
@@ -12567,6 +12903,8 @@
             actionHtml = '<div class="text-center text-[10px] font-bold text-rose-800 bg-rose-100 rounded-xl py-1 mt-1.5">🎉 Festive Crate (' + crateChance + ')</div>';
           } else if (c.crateOnly === 'dino') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-emerald-800 bg-emerald-100 rounded-xl py-1 mt-1.5">🦖 Dino Crate (' + crateChance + ')</div>';
+          } else if (c.crateOnly === 'yellow') {
+            actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-yellow-200 rounded-xl py-1 mt-1.5">🟨 Yellow Crate (' + crateChance + ')</div>';
           } else if (c.crateOnly === 'longhair') {
             actionHtml = '<div class="text-center text-[10px] font-bold text-amber-900 bg-amber-100 rounded-xl py-1 mt-1.5">✨ Long-Haired Crate (' + LONGHAIR_CRATE_COST + '🌭)</div>';
           } else if (c.crateOnly === 'food') {
@@ -12827,7 +13165,7 @@
 
       if (code === 'ArrowLeft' || code === 'KeyA' || k === 'a') keys.left = down;
       if (code === 'ArrowRight' || code === 'KeyD' || k === 'd') keys.right = down;
-      if (code === 'ArrowDown' || code === 'KeyS' || k === 's') keys.down = down;
+      if (code === 'KeyQ' || k === 'q') keys.down = down;
       if (code === 'ArrowUp' || code === 'KeyW' || k === 'w') {
         if (down && !keys.jump) keys.jumpJustPressed = true;
         keys.jump = down;
@@ -12836,7 +13174,7 @@
       if (code === 'Space' || k === ' ') {
         if (down) keys.dashJustPressed = true;
       }
-      if (code === 'KeyQ' || k === 'q') keys.standHold = down;
+      if (code === 'ArrowDown' || code === 'KeyS' || k === 's') keys.standHold = down;
       if (down && !e.repeat && (code === 'ShiftLeft' || code === 'ShiftRight' || k === 'shift')) {
         const cid = getEquippedCoat().id;
         if (cid === 'sp_alien') activateAlienUfo();
@@ -12844,6 +13182,7 @@
         else if (cid === 'fe_newyear') activateNewYearFirework();
         else if (cid === 'dn_prehistoric') activateDinoGrow();
         else if (cid === 'fd_taco') activateTacoSalsa();
+        else if (cid === 'yl_unknown') activateUnknownCamo();
       }
     }
 
@@ -12877,6 +13216,7 @@
     bindHoldButton('btnFirework', () => { activateNewYearFirework(); });
     bindHoldButton('btnDino', () => { activateDinoGrow(); });
     bindHoldButton('btnSalsa', () => { activateTacoSalsa(); });
+    bindHoldButton('btnCamo', () => { activateUnknownCamo(); });
 
     // ---------- Main Animation Loop ----------
     let lastTime = 0;
