@@ -863,35 +863,34 @@
     };
 
     const COATS = [
-      // Standard Kennel & Mystery Treat Box Coats
+      // Standard Kennel & Mystery Treat Box Coats (Grouped cleanly by Rarity: Common -> Uncommon -> Rare -> Epic -> Legendary)
       { id: 'classic', name: 'Classic Red', rarity: 'common', cost: 0, perkName: 'Balanced Pup', perkDesc: 'Classic all-around dachshund hero!', body: '#b45309', head: '#92400e', belly: '#d97706', ear: '#78350f', swatch: 'linear-gradient(135deg,#b45309,#d97706)' },
       { id: 'blackTan', name: 'Black & Tan', rarity: 'common', cost: 25, perkName: 'Swift Paws', perkDesc: '+18% run speed & faster stamina regen', body: '#1e293b', head: '#0f172a', belly: '#d97706', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 60%,#d97706 60%)' },
+      { id: 'brindle', name: 'Tiger Brindle', rarity: 'common', cost: 30, perkName: 'Stripe Sprint', perkDesc: '+10% run speed & +10% jump height!', body: '#9a3412', head: '#7c2d12', belly: '#fb923c', ear: '#431407', origStyle: 'brindle', swatch: 'repeating-linear-gradient(125deg,#9a3412,#9a3412 6px,#431407 6px,#431407 10px)' },
       { id: 'fawn', name: 'Honey Fawn', rarity: 'common', cost: 35, perkName: 'Springy Paws', perkDesc: '+10% higher jump & double-jump', body: '#eab308', head: '#ca8a04', belly: '#fef08a', ear: '#a16207', swatch: 'linear-gradient(135deg,#eab308,#fef08a)' },
+      { id: 'isabella', name: 'Blue & Tan', rarity: 'common', cost: 40, perkName: 'Blue Breeze', perkDesc: 'Faster stamina regen & cheaper Dashes!', body: '#64748b', head: '#475569', belly: '#f59e0b', ear: '#334155', swatch: 'linear-gradient(135deg,#64748b 60%,#f59e0b 60%)' },
       { id: 'chocTan', name: 'Chocolate & Tan', rarity: 'uncommon', cost: 50, perkName: 'Extra Heart', perkDesc: 'Starts every level with 4 Lives!', body: '#5c3317', head: '#451a03', belly: '#d97706', ear: '#3b1506', swatch: 'linear-gradient(135deg,#5c3317 60%,#d97706 60%)' },
       { id: 'dalmatian', name: 'Spotted Firepup', rarity: 'uncommon', cost: 60, perkName: 'Firehouse Sprint', perkDesc: '+14% run speed & ignores puddles!', body: '#f8fafc', head: '#f1f5f9', belly: '#e2e8f0', ear: '#0f172a', themeStyle: 'dalmatian', swatch: 'radial-gradient(circle at 28% 32%,#0f172a 16%,transparent 18%),radial-gradient(circle at 70% 62%,#0f172a 18%,transparent 20%),#ffffff' },
       { id: 'tuxedo', name: 'Tuxedo Pup', rarity: 'uncommon', cost: 65, perkName: 'Dapper Dash', perkDesc: 'Cheaper, faster & longer Dashes + bowtie', body: '#111827', head: '#030712', belly: '#f8fafc', ear: '#030712', tuxedo: true, swatch: 'linear-gradient(135deg,#111827 55%,#f8fafc 55%)' },
+      { id: 'redMerle', name: 'Red Piebald Pup', rarity: 'uncommon', cost: 70, perkName: 'Patch Bounce', perkDesc: '+12% jump height & ignores puddles!', body: '#fff7ed', head: '#c2410c', belly: '#fed7aa', ear: '#9a3412', piebald: true, origStyle: 'redMerle', swatch: 'radial-gradient(circle at 30% 35%,#c2410c 22%,transparent 24%),#fff7ed' },
       { id: 'cream', name: 'English Cream', rarity: 'uncommon', cost: 80, perkName: 'Fluffy Float', perkDesc: 'Hold Jump in mid-air to glide gently!', body: '#fef3c7', head: '#fde68a', belly: '#fffbeb', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef3c7,#fde68a)' },
+      { id: 'detective', name: 'Detective Wiener', rarity: 'uncommon', cost: 90, perkName: 'Clue Sniffer', perkDesc: 'Snack Magnet & Auto-Digs hidden dirt!', body: '#a16207', head: '#854d0e', belly: '#fef3c7', ear: '#713f12', origStyle: 'detective', swatch: 'repeating-linear-gradient(45deg,#a16207,#a16207 6px,#713f12 6px,#713f12 10px)' },
       { id: 'dapple', name: 'Silver Dapple', rarity: 'rare', cost: 115, perkName: 'Snack Magnet', perkDesc: 'Pulls nearby hot dogs right toward you!', body: '#94a3b8', head: '#64748b', belly: '#e2e8f0', ear: '#334155', dapple: true, swatch: 'radial-gradient(circle at 30% 30%,#334155 18%,transparent 20%),#94a3b8' },
       { id: 'bumblepup', name: 'Bumble-Wiener', rarity: 'rare', cost: 130, perkName: 'Buzz Glide', perkDesc: 'Mid-air Glide + 10% higher jump!', body: '#facc15', head: '#eab308', belly: '#fef08a', ear: '#0f172a', themeStyle: 'bumblepup', swatch: 'repeating-linear-gradient(90deg,#facc15,#facc15 8px,#0f172a 8px,#0f172a 15px)' },
+      { id: 'piratePup', name: 'Captain Pawbeard', rarity: 'rare', cost: 145, perkName: 'Plunder Paws', perkDesc: '+12% speed & +1🌭 bonus on every KO!', body: '#7f1d1d', head: '#450a0a', belly: '#f8fafc', ear: '#0f172a', origStyle: 'piratePup', swatch: 'repeating-linear-gradient(90deg,#dc2626,#dc2626 7px,#f8fafc 7px,#f8fafc 13px)' },
       { id: 'piebald', name: 'Piebald', rarity: 'rare', cost: 150, perkName: 'Super Stretch', perkDesc: '+45% longer Stretch Bridge & half drain!', body: '#f8fafc', head: '#78350f', belly: '#e2e8f0', ear: '#451a03', piebald: true, swatch: 'linear-gradient(135deg,#f8fafc 50%,#78350f 50%)' },
+      { id: 'knightPup', name: 'Sir Sausage', rarity: 'rare', cost: 165, perkName: 'Steel Armor', perkDesc: 'Starts with 4 Hearts & Free Shield!', body: '#cbd5e1', head: '#94a3b8', belly: '#64748b', ear: '#475569', origStyle: 'knightPup', swatch: 'linear-gradient(135deg,#f1f5f9 50%,#64748b 50%,#dc2626 100%)' },
       { id: 'goldenPup', name: 'Golden Wiener', rarity: 'rare', cost: 175, perkName: 'Midas Paws', perkDesc: '+1 bonus 🌭 on every enemy KO & gold trail!', body: '#facc15', head: '#eab308', belly: '#fef08a', ear: '#ca8a04', swatch: 'linear-gradient(135deg,#facc15,#fef08a,#d97706)' },
       { id: 'wirehair', name: 'Wirehair Boar', rarity: 'epic', cost: 200, perkName: 'All-Terrain', perkDesc: 'Auto-digs dirt on contact & ignores puddles!', body: '#78716c', head: '#57534e', belly: '#a8a29e', ear: '#44403c', swatch: 'linear-gradient(135deg,#78716c,#44403c)' },
       { id: 'galaxy', name: 'Cosmic Starlight', rarity: 'epic', cost: 225, perkName: 'Low-Gravity Leap', perkDesc: 'Floatier cosmic jumps & starlight trail!', body: '#4c1d95', head: '#3b0764', belly: '#a855f7', ear: '#1e1b4b', galaxy: true, swatch: 'linear-gradient(135deg,#1e1b4b,#7c3aed,#38bdf8)' },
       { id: 'ninja', name: 'Shadow Ninja Pup', rarity: 'epic', cost: 240, perkName: 'Shadow Step', perkDesc: 'Triple Jump & super-fast cheap Dashes!', body: '#1e293b', head: '#0f172a', belly: '#334155', ear: '#020617', themeStyle: 'ninja', swatch: 'linear-gradient(135deg,#0f172a 65%,#ef4444 65%,#ef4444 78%,#1e293b 78%)' },
       { id: 'cyber', name: 'Cyber Sausage', rarity: 'epic', cost: 250, perkName: 'Plasma Shield', perkDesc: 'Starts with free Shield + 15% speed & visor!', body: '#0f172a', head: '#1e293b', belly: '#22d3ee', ear: '#0284c7', cyber: true, swatch: 'linear-gradient(135deg,#0f172a 50%,#22d3ee 50%)' },
+      { id: 'lavaPup', name: 'Magma Wiener', rarity: 'epic', cost: 250, perkName: 'Molten Dash', perkDesc: 'Flame Dash, Auto-Dig & ignores puddles!', body: '#1c1917', head: '#292524', belly: '#f97316', ear: '#991b1b', inferno: true, origStyle: 'lavaPup', swatch: 'linear-gradient(135deg,#1c1917 45%,#f97316 58%,#fde047 68%,#1c1917 80%)' },
       { id: 'inferno', name: 'Blazing Hot Dog', rarity: 'epic', cost: 265, perkName: 'Flame Dash', perkDesc: 'Fast stamina regen & super fiery Dash!', body: '#dc2626', head: '#991b1b', belly: '#fb923c', ear: '#7f1d1d', inferno: true, swatch: 'linear-gradient(135deg,#991b1b,#f97316,#facc15)' },
       { id: 'hotdogSuit', name: 'Hot Dog Bun Suit', rarity: 'legendary', cost: 300, perkName: '2x Hot Dogs + 3-Jump', perkDesc: 'Every hot dog = +2 🌭 & Triple Jump!', body: '#b91c1c', head: '#991b1b', belly: '#f59e0b', ear: '#7f1d1d', bunSuit: true, swatch: 'linear-gradient(180deg,#f59e0b 28%,#b91c1c 28%,#b91c1c 72%,#f59e0b 72%)' },
       { id: 'rainbow', name: 'Rainbow Mythic', rarity: 'legendary', cost: 360, perkName: 'Prismatic Power', perkDesc: '2x Hot Dogs, Snack Magnet & Triple Jump!', body: '#ec4899', head: '#a855f7', belly: '#38bdf8', ear: '#facc15', rainbow: true, swatch: 'linear-gradient(135deg,#ef4444,#f59e0b,#22c55e,#38bdf8,#a855f7)' },
       { id: 'diamond', name: 'Diamond Dachshund', rarity: 'legendary', cost: 380, perkName: 'Crystal Armor', perkDesc: '4 Lives, Free Shield, Magnet & +2 🌭 KO!', body: '#67e8f9', head: '#22d3ee', belly: '#ecfeff', ear: '#0284c7', themeStyle: 'diamond', swatch: 'linear-gradient(135deg,#ecfeff,#67e8f9,#0ea5e9,#ffffff)' },
       { id: 'royalDragon', name: 'Golden Dragon Pup', rarity: 'legendary', cost: 400, perkName: 'Dragon Royalty', perkDesc: '4 Lives, Free Shield, Glide & +2 🌭 KO!', body: '#f59e0b', head: '#d97706', belly: '#fef08a', ear: '#b45309', dragon: true, swatch: 'linear-gradient(135deg,#f59e0b,#fde047,#dc2626)' },
-      // Extra Original Kennel Dachshund Skins!
-      { id: 'brindle', name: 'Tiger Brindle', rarity: 'common', cost: 30, perkName: 'Stripe Sprint', perkDesc: '+10% run speed & +10% jump height!', body: '#9a3412', head: '#7c2d12', belly: '#fb923c', ear: '#431407', origStyle: 'brindle', swatch: 'repeating-linear-gradient(125deg,#9a3412,#9a3412 6px,#431407 6px,#431407 10px)' },
-      { id: 'isabella', name: 'Blue & Tan', rarity: 'common', cost: 40, perkName: 'Blue Breeze', perkDesc: 'Faster stamina regen & cheaper Dashes!', body: '#64748b', head: '#475569', belly: '#f59e0b', ear: '#334155', swatch: 'linear-gradient(135deg,#64748b 60%,#f59e0b 60%)' },
-      { id: 'redMerle', name: 'Red Piebald Pup', rarity: 'uncommon', cost: 70, perkName: 'Patch Bounce', perkDesc: '+12% jump height & ignores puddles!', body: '#fff7ed', head: '#c2410c', belly: '#fed7aa', ear: '#9a3412', piebald: true, origStyle: 'redMerle', swatch: 'radial-gradient(circle at 30% 35%,#c2410c 22%,transparent 24%),#fff7ed' },
-      { id: 'detective', name: 'Detective Wiener', rarity: 'uncommon', cost: 90, perkName: 'Clue Sniffer', perkDesc: 'Snack Magnet & Auto-Digs hidden dirt!', body: '#a16207', head: '#854d0e', belly: '#fef3c7', ear: '#713f12', origStyle: 'detective', swatch: 'repeating-linear-gradient(45deg,#a16207,#a16207 6px,#713f12 6px,#713f12 10px)' },
-      { id: 'piratePup', name: 'Captain Pawbeard', rarity: 'rare', cost: 145, perkName: 'Plunder Paws', perkDesc: '+12% speed & +1🌭 bonus on every KO!', body: '#7f1d1d', head: '#450a0a', belly: '#f8fafc', ear: '#0f172a', origStyle: 'piratePup', swatch: 'repeating-linear-gradient(90deg,#dc2626,#dc2626 7px,#f8fafc 7px,#f8fafc 13px)' },
-      { id: 'knightPup', name: 'Sir Sausage', rarity: 'rare', cost: 165, perkName: 'Steel Armor', perkDesc: 'Starts with 4 Hearts & Free Shield!', body: '#cbd5e1', head: '#94a3b8', belly: '#64748b', ear: '#475569', origStyle: 'knightPup', swatch: 'linear-gradient(135deg,#f1f5f9 50%,#64748b 50%,#dc2626 100%)' },
-      { id: 'lavaPup', name: 'Magma Wiener', rarity: 'epic', cost: 250, perkName: 'Molten Dash', perkDesc: 'Flame Dash, Auto-Dig & ignores puddles!', body: '#1c1917', head: '#292524', belly: '#f97316', ear: '#991b1b', inferno: true, origStyle: 'lavaPup', swatch: 'linear-gradient(135deg,#1c1917 45%,#f97316 58%,#fde047 68%,#1c1917 80%)' },
       { id: 'celestialPup', name: 'Solar Eclipse Pup', rarity: 'legendary', cost: 420, perkName: 'Eclipse Power', perkDesc: '4 Hearts, Triple Jump, Glide & 2x Hot Dogs!', body: '#0f172a', head: '#020617', belly: '#facc15', ear: '#f59e0b', galaxy: true, origStyle: 'celestialPup', swatch: 'radial-gradient(circle,#020617 34%,#facc15 52%,#f97316 74%,#0f172a 100%)' },
 
       // 14 Map-Themed Reward Skins (each with custom theme artwork!)
@@ -12983,10 +12982,20 @@
         // Render Only the Active Section's Coats!
         const activeSecObj = sections.find(s => s.id === activeCoatSection) || sections[0];
         const visibleCoats = COATS.filter(activeSecObj.filter);
+        let lastRarityHeader = null;
         for (const c of visibleCoats) {
+          const meta = RARITY_META[c.rarity];
+          if (activeCoatSection === 'original' && c.rarity !== lastRarityHeader) {
+            lastRarityHeader = c.rarity;
+            const hdr = document.createElement('div');
+            hdr.className = 'col-span-2 flex items-center gap-2 pt-1.5 pb-0.5';
+            hdr.innerHTML =
+              '<span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ' + meta.pillClass + '">' + meta.label + '</span>' +
+              '<div class="flex-1 h-px bg-slate-300"></div>';
+            grid.appendChild(hdr);
+          }
           const unlocked = saveData.unlockedCoats.includes(c.id);
           const equipped = saveData.equippedCoat === c.id;
-          const meta = RARITY_META[c.rarity];
           const crateChance = getCrateSkinChance(c);
           const chanceColor = c.crateOnly === 'space' ? 'text-indigo-700' : (c.crateOnly === 'festive' ? 'text-rose-700' : (c.crateOnly === 'dino' ? 'text-emerald-700' : (c.crateOnly === 'yellow' ? 'text-amber-800' : 'text-fuchsia-700')));
 
