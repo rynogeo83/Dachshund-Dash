@@ -1354,6 +1354,7 @@
       let courtyardEndX = null;
       let fountainZone = null;
       let ferrisWheel = null;
+      let giantUfo = null;
       let volcanoPeak = null;
       const interiorSections = [];
       const lavaGeysers = [];
@@ -1930,14 +1931,36 @@
         addEnemy('ufo', 3520, 255, 3080, 3870, -1);
         addEnemy('roomba', 3620, 370, 3270, 3890, -1);
 
-        // Hyperdrive Escape Bridge Finale
-        addLedge(4035, 310, 170, 'spaceDeck');
-        addGround(4325, 370, 820, 'spaceDeck');
-        addProp(4340, 370, 48, 38, 'astroCrate');
-        addEnemy('ufo', 4720, 370, 4370, 5020, -1);
-        addEnemy('roomba', 4850, 370, 4400, 5015, 1);
-        goal = { x: 5045, y: 318 };
-        width = 5160;
+        // GIANT UFO DEEP-SPACE CROSSING (Jump onto the Giant UFO to cross from Half 1 to Half 2!)
+        const ufoPlat = { x: 3975, y: 312, w: 196, h: 24, type: 'spaceDeck', isGiantUfo: true };
+        platforms.push(ufoPlat);
+        giantUfo = {
+          plat: ufoPlat,
+          homeX: 3975,
+          homeY: 312,
+          endX: 4505,
+          endY: 312,
+          state: 'waiting',
+          speed: 205,
+          phase: 0
+        };
+        for (let hi = 0; hi < 9; hi++) {
+          const t = hi / 8;
+          hotDogs.push({
+            x: Math.round(4085 + t * 540),
+            y: Math.round(252 - Math.sin(t * Math.PI) * 44),
+            collected: false,
+            bob: hi * 0.55
+          });
+        }
+
+        // Half 2: Hyperdrive Escape Bridge Finale
+        addGround(4745, 370, 820, 'spaceDeck');
+        addProp(4760, 370, 48, 38, 'astroCrate');
+        addEnemy('ufo', 5140, 370, 4790, 5440, -1);
+        addEnemy('roomba', 5270, 370, 4820, 5435, 1);
+        goal = { x: 5465, y: 318 };
+        width = 5580;
 
       } else if (index === 11) {
         // ZONE 12: NEON FUNHOUSE MAZE — Spiral Steps, Checkerboard Mirror Split & Spotlight Tower!
@@ -2570,7 +2593,7 @@
 
       return {
         ...m, width, houseStartX, courtyardStartX, courtyardEndX,
-        fountainZone, ferrisWheel, volcanoPeak, interiorSections, lavaGeysers,
+        fountainZone, ferrisWheel, giantUfo, volcanoPeak, interiorSections, lavaGeysers,
         spawn, goal,
         platforms, dirtBlocks, puddles, enemies, hotDogs, bones, powerUps
       };
@@ -3861,7 +3884,7 @@
         let safeX = zone.spawn.x;
         let safeY = zone.spawn.y;
         for (const p of zone.platforms) {
-          if (p.w >= 110 && p.x <= player.x && p.x + p.w > safeX) {
+          if (p.w >= 110 && !p.isGiantUfo && p.x <= player.x && p.x + p.w > safeX) {
             safeX = Math.max(p.x + 24, Math.min(player.x - 40, p.x + p.w - 70));
             safeY = p.y - 64;
           }
@@ -3870,6 +3893,12 @@
         player.y = safeY;
         player.vx = 0;
         player.vy = 0;
+        if (zone.giantUfo && safeX < zone.giantUfo.endX) {
+          zone.giantUfo.state = 'waiting';
+          zone.giantUfo.plat.x = zone.giantUfo.homeX;
+          zone.giantUfo.plat.y = zone.giantUfo.homeY;
+          zone.giantUfo.phase = 0;
+        }
       } else {
         player.vy = -270;
         player.vx = -player.facing * 180;
@@ -4171,6 +4200,63 @@
             spawnPopup(fw.boardX, 300, '🎡 FERRIS WHEEL RIDE!', '#fde047');
             return;
           }
+        }
+      }
+
+      // Zone 10 Cosmic Space Station: Giant UFO Deep-Space Crossing!
+      if (zone.giantUfo) {
+        const u = zone.giantUfo;
+        const up = u.plat;
+        const prevX = up.x;
+        const prevY = up.y;
+        u.phase += dt * 3.1;
+        const onUfo = player.onGround &&
+          (player.x + player.w > up.x + 4) &&
+          (player.x < up.x + up.w - 4) &&
+          Math.abs((player.y + player.h) - up.y) <= 12;
+
+        if (u.state === 'waiting') {
+          up.x = u.homeX;
+          up.y = u.homeY + Math.sin(u.phase) * 5;
+          if (onUfo) {
+            u.state = 'flying';
+            sfx.playPowerUp();
+            sfx.playPop();
+            spawnParticles(up.x + up.w * 0.5, up.y + 18, '#22d3ee', 18, 160, 4);
+            spawnPopup(up.x + up.w * 0.5, up.y - 26, '🛸 GIANT UFO LAUNCH!', '#a3e635');
+          }
+        } else if (u.state === 'flying') {
+          up.x = Math.min(u.endX, up.x + u.speed * dt);
+          up.y = u.homeY + Math.sin(u.phase * 1.35) * 7;
+          if (Math.random() < 16 * dt) {
+            spawnParticles(up.x - 10, up.y + 14 + (Math.random() - 0.5) * 10, Math.random() < 0.5 ? '#22d3ee' : '#c084fc', 1, 120, 3.5);
+          }
+          if (up.x >= u.endX) {
+            u.state = 'arrived';
+            sfx.playWin();
+            spawnParticles(up.x + up.w * 0.5, up.y, '#a3e635', 18, 155, 4);
+            spawnPopup(up.x + up.w * 0.5, up.y - 28, '🛸 HALF 2 ARRIVAL!', '#38bdf8');
+          }
+        } else if (u.state === 'arrived') {
+          up.x = u.endX;
+          up.y = u.endY + Math.sin(u.phase) * 5;
+          if (!onUfo && player.x + player.w < u.homeX + 120) {
+            u.state = 'returning';
+          }
+        } else if (u.state === 'returning') {
+          up.x = Math.max(u.homeX, up.x - u.speed * 1.35 * dt);
+          up.y = u.homeY + Math.sin(u.phase) * 5;
+          if (onUfo) {
+            u.state = 'flying';
+            sfx.playPop();
+          } else if (up.x <= u.homeX) {
+            u.state = 'waiting';
+          }
+        }
+
+        if (onUfo) {
+          player.x += (up.x - prevX);
+          player.y += (up.y - prevY);
         }
       }
       const wantStand = (keys.standHold || keys.standToggle) && !keys.down && !player.ridingBall && !inUfo && !isDinoGiant && player.standCooldown <= 0;
@@ -8638,6 +8724,10 @@
         ctx.save();
         if (p.propKind) {
           drawSolidProp(p);
+          ctx.restore();
+          continue;
+        }
+        if (p.isGiantUfo) {
           ctx.restore();
           continue;
         }
@@ -13960,6 +14050,138 @@
           ctx.fillStyle = '#fde047'; ctx.font = 'bold 10.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('🎡 HOP IN! →', fw.boardX, 320);
           ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+      }
+
+      // 1B. ZONE 10: GIANT INTERACTIVE DEEP-SPACE UFO SHUTTLE!
+      if (zone.giantUfo) {
+        const u = zone.giantUfo;
+        const up = u.plat;
+        const cx = up.x + up.w * 0.5;
+        const cy = up.y + 12;
+        if (cx + 180 > cameraX && cx - 180 < cameraX + viewWidth) {
+          ctx.save();
+          // Shimmering neon-lime tractor beam cone projecting into deep space below
+          const beamPulse = 0.22 + Math.sin(timeElapsed * 5.5) * 0.08;
+          const beamGrad = ctx.createLinearGradient(0, cy + 16, 0, LOGICAL_HEIGHT);
+          beamGrad.addColorStop(0, `rgba(163, 230, 53, ${beamPulse + 0.16})`);
+          beamGrad.addColorStop(0.55, `rgba(34, 211, 238, ${beamPulse})`);
+          beamGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(cx - 48, cy + 16);
+          ctx.lineTo(cx + 48, cy + 16);
+          ctx.lineTo(cx + 96, LOGICAL_HEIGHT);
+          ctx.lineTo(cx - 96, LOGICAL_HEIGHT);
+          ctx.closePath();
+          ctx.fill();
+
+          // Blazing rear plasma thrusters while cruising across space!
+          if (u.state === 'flying') {
+            const fl = 38 + Math.sin(timeElapsed * 36) * 14;
+            const thrGrad = ctx.createLinearGradient(up.x - 16, cy, up.x - 16 - fl, cy);
+            thrGrad.addColorStop(0, '#ffffff');
+            thrGrad.addColorStop(0.35, '#22d3ee');
+            thrGrad.addColorStop(0.75, '#a855f7');
+            thrGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+            ctx.fillStyle = thrGrad;
+            ctx.beginPath();
+            ctx.moveTo(up.x - 10, cy - 8);
+            ctx.lineTo(up.x - 16 - fl, cy);
+            ctx.lineTo(up.x - 10, cy + 8);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Translucent background cockpit dome (drawn behind player so pup stands on deck!)
+          const domeGrad = ctx.createRadialGradient(cx - 16, up.y - 24, 6, cx, up.y - 6, 56);
+          domeGrad.addColorStop(0, 'rgba(207, 250, 254, 0.72)');
+          domeGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.44)');
+          domeGrad.addColorStop(1, 'rgba(14, 116, 144, 0.52)');
+          ctx.fillStyle = domeGrad;
+          ctx.strokeStyle = '#67e8f9';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, up.y + 2, 54, 34, 0, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Cute waving little alien pilot silhouette inside the crystal dome!
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.ellipse(cx, up.y - 11, 10, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.ellipse(cx - 4, up.y - 12, 2.4, 3.6, -0.2, 0, Math.PI * 2);
+          ctx.ellipse(cx + 4, up.y - 12, 2.4, 3.6, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 4, up.y - 21); ctx.lineTo(cx - 8, up.y - 27);
+          ctx.moveTo(cx + 4, up.y - 21); ctx.lineTo(cx + 8, up.y - 27);
+          ctx.stroke();
+
+          // Underside metallic reactor bowl
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 12, 74, 18, 0, 0, Math.PI);
+          ctx.fill(); ctx.stroke();
+          // Glowing lime underside thruster ring
+          ctx.fillStyle = '#a3e635';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 16, 44, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Giant Saucer Main Metallic Hull (wide landing deck!)
+          const hullGrad = ctx.createLinearGradient(0, up.y - 2, 0, up.y + 26);
+          hullGrad.addColorStop(0, '#e2e8f0');
+          hullGrad.addColorStop(0.42, '#94a3b8');
+          hullGrad.addColorStop(0.72, '#475569');
+          hullGrad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = hullGrad;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 1, 112, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing cyan top grip strip marking the exact safe landing deck
+          ctx.fillStyle = '#38bdf8';
+          drawRoundedRect(up.x + 8, up.y - 1, up.w - 16, 5, 3);
+
+          // 9 Chasing Neon Saucer Rim Lights!
+          const rimCols = ['#a3e635', '#22d3ee', '#f472b6', '#fde047'];
+          const lightStep = Math.floor(timeElapsed * 8);
+          for (let li = 0; li < 9; li++) {
+            const lx = cx - 88 + li * 22;
+            const ly = cy + 2 + Math.cos(((li - 4) / 4) * Math.PI * 0.5) * 3;
+            const col = rimCols[(li + lightStep) % rimCols.length];
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(lx, ly, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(lx - 1, ly - 1, 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Pulsing Holographic Beacon Prompt ("🛸 JUMP ON! →" / "🛸 JUMP OFF! →")
+          if (u.state === 'waiting' || u.state === 'arrived') {
+            const pulse = 0.78 + Math.sin(timeElapsed * 6) * 0.22;
+            const label = u.state === 'waiting' ? '🛸 JUMP ON! →' : '🛸 JUMP OFF! →';
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = u.state === 'waiting' ? '#a3e635' : '#38bdf8';
+            ctx.lineWidth = 2.2;
+            drawRoundedRect(cx - 56, up.y - 68, 112, 23, 7);
+            ctx.stroke();
+            ctx.fillStyle = u.state === 'waiting' ? '#a3e635' : '#38bdf8';
+            ctx.font = 'bold 10.5px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, up.y - 53);
+            ctx.globalAlpha = 1;
+          }
           ctx.restore();
         }
       }
