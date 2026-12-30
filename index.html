@@ -1023,7 +1023,7 @@
       { id: 'fe_hanukkah', name: 'Festival of Lights Pup', rarity: 'epic', crateOnly: 'festive', cost: null, festiveStyle: 'hanukkah', perkName: 'Radiant Glow', perkDesc: 'Free Shield, Triple Jump & Snack Magnet!', body: '#1d4ed8', head: '#1e40af', belly: '#e0f2fe', ear: '#facc15', swatch: 'linear-gradient(135deg,#1d4ed8 45%,#f8fafc 45%,#f8fafc 60%,#facc15 60%)' },
       { id: 'fe_christmas', name: 'Santa Paws Pup', rarity: 'epic', crateOnly: 'festive', cost: null, festiveStyle: 'christmas', perkName: 'Holiday Cheer', perkDesc: '4 Hearts, Free Shield & 2x Hot Dogs!', body: '#dc2626', head: '#b91c1c', belly: '#f8fafc', ear: '#16a34a', swatch: 'linear-gradient(135deg,#dc2626 55%,#f8fafc 55%,#f8fafc 72%,#16a34a 72%)' },
       { id: 'fe_kwanzaa', name: 'Holiday Gala Pup', rarity: 'legendary', crateOnly: 'festive', cost: null, festiveStyle: 'gala', perkName: 'Golden Celebration', perkDesc: '4 Hearts, Free Shield, Triple Jump, Flame Dash & +2🌭 KO!', body: '#111827', head: '#dc2626', belly: '#facc15', ear: '#15803d', inferno: true, swatch: 'linear-gradient(135deg,#dc2626 33%,#111827 33%,#111827 55%,#facc15 55%,#16a34a 78%)' },
-      { id: 'fe_newyear', name: 'New Year Dachshund', rarity: 'festiveMythic', crateOnly: 'festive', cost: null, festiveStyle: 'newyear', perkName: 'MIDNIGHT FIREWORKS!', perkDesc: '1% Festive Mythic! Firework Aura, 4 Hearts, Triple Jump + Glide, 2x 🌭, Super Firework Dash (1/4 map, 2s CD) & 3 Firework Blasts (Shift, 15s CD)!', body: '#0f172a', head: '#1e1b4b', belly: '#fde047', ear: '#f59e0b', swatch: 'radial-gradient(circle at 30% 30%,#fde047 16%,transparent 18%),radial-gradient(circle at 72% 60%,#38bdf8 16%,transparent 18%),linear-gradient(135deg,#0f172a,#312e81,#f59e0b)' },
+      { id: 'fe_newyear', name: 'New Year Dachshund', rarity: 'festiveMythic', crateOnly: 'festive', cost: null, festiveStyle: 'newyear', perkName: 'MIDNIGHT FIREWORKS!', perkDesc: '1% Festive Mythic! Firework Aura, 4 Hearts, Triple Jump + Glide, 2x 🌭, Super Firework Dash (1/8 map, 2s CD) & 3 Firework Blasts (Shift, 15s CD)!', body: '#0f172a', head: '#1e1b4b', belly: '#fde047', ear: '#f59e0b', swatch: 'radial-gradient(circle at 30% 30%,#fde047 16%,transparent 18%),radial-gradient(circle at 72% 60%,#38bdf8 16%,transparent 18%),linear-gradient(135deg,#0f172a,#312e81,#f59e0b)' },
 
       // EXCLUSIVE DINO CRATE SKINS (Dinosaurs + 1% Savage Sausage Rex!)
       { id: 'dn_stego', name: 'Stego-Wiener', rarity: 'common', crateOnly: 'dino', cost: null, dinoStyle: 'stego', perkName: 'Plate Sprint', perkDesc: '+12% run speed & ignores puddles!', body: '#16a34a', head: '#15803d', belly: '#bbf7d0', ear: '#ea580c', swatch: 'linear-gradient(135deg,#16a34a 60%,#ea580c 60%,#facc15 100%)' },
@@ -4383,7 +4383,7 @@
         player.stretchAmount = Math.max(0, player.stretchAmount - 420 * dt);
       }
 
-      // Dash mechanic (New Year Dachshund gets a mega Firework Dash up to 1/4 across the map with a 2s cooldown!)
+      // Dash mechanic (New Year Dachshund gets a Firework Dash up to 1/8 across the map with a 2s cooldown!)
       const cheapDash = ['tuxedo', 'ninja', 'isabella', 'zone_carnival', 'zone_hotel', 'fh_magic', 'sp_comet', 'fe_july4', 'dn_raptor', 'fd_fry', 'yl_tile'].includes(coat.id);
       const flameDash = ['inferno', 'lavaPup', 'zone_volcano', 'zone_firework', 'fh_ringmaster', 'sp_nova', 'lh_blackBrown', 'fe_kwanzaa', 'dn_amber', 'dn_prehistoric', 'fd_fry', 'yl_liminal', 'bn_phoenix', 'bn_supreme'].includes(coat.id);
       const dashCost = cheapDash ? 16 : 26;
@@ -4394,8 +4394,8 @@
             sfx.playHurt();
             spawnPopup(player.x + player.w / 2, player.y - 14, '🎆 DASH IN ' + Math.ceil(player.dashCooldown) + 's', '#94a3b8');
           } else if (player.dashTimer <= 0) {
-            const targetDist = infiniteState.active ? 1250 : Math.max(270, zone.width * 0.25);
-            const fwDur = infiniteState.active ? 0.80 : Math.max(0.28, Math.min(0.84, targetDist / 1550));
+            const targetDist = infiniteState.active ? 625 : Math.max(135, zone.width * 0.125);
+            const fwDur = infiniteState.active ? 0.42 : Math.max(0.18, Math.min(0.55, targetDist / 1550));
             const fwSpeed = targetDist / fwDur;
             player.dashTimer = fwDur;
             player.fireworkDash = true;
