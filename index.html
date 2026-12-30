@@ -5936,10 +5936,10 @@
                 !zone.enemies.some(e => !e.defeated && e.type === 'roomba' && Math.abs((e.y + e.h) - p.y) < 14 && e.x + e.w > p.x && e.x < p.x + p.w)
               );
               if (roll < 0.24 && openRoombaPlats.length > 0 && b.enemySpawnCooldown <= 0 && b.specialCooldown <= 0) {
-                // SIGNATURE: Spawn 1 Robot Vacuum on one platform at a time! (15-second cooldown!)
+                // SIGNATURE: Spawn 1 Robot Vacuum on one platform at a time! (10-second cooldown!)
                 b.state = 'summonRoomba';
                 b.stateTimer = 0.8;
-                b.enemySpawnCooldown = 15.0;
+                b.enemySpawnCooldown = 10.0;
                 b.specialCooldown = 5.0;
                 b.vx = 0;
                 const plat = openRoombaPlats[Math.floor(Math.random() * openRoombaPlats.length)];
