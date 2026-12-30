@@ -2644,12 +2644,12 @@
         addEnemy('crab', 6780, 385, 6590, 7020, 1);
 
         // DOLPHIN RESCUE POD & SUNNY PALM BEACH SHORE FINALE!
-        dolphinFinish = { boardX: 7130, podX: 7175, podY: 192, shoreX: 7740, shoreY: 365 };
+        dolphinFinish = { boardX: 7130, podX: 7175, podY: 308, shoreX: 7740, shoreY: 365 };
         for (let di = 0; di < 7; di++) {
           const t = di / 6;
           hotDogs.push({
-            x: Math.round(7225 + t * 470),
-            y: Math.round(188 - Math.sin(t * Math.PI) * 102),
+            x: Math.round(7265 + t * 430),
+            y: Math.round((152 * (1 - t) + 278 * t) - Math.sin(t * Math.PI) * 92),
             collected: false, bob: di * 0.5
           });
         }
@@ -4516,18 +4516,41 @@
         const df = zone.dolphinFinish;
         if (player.dolphinCooldown > 0) player.dolphinCooldown = Math.max(0, player.dolphinCooldown - dt);
         if (player.dolphinRide) {
-          player.dolphinRide.t += dt / 2.25;
+          player.dolphinRide.t += dt / 2.75;
           const rt = Math.min(1, player.dolphinRide.t);
-          const hopArc = Math.abs(Math.sin(rt * Math.PI * 2)) * 96;
-          player.x = df.podX + (df.shoreX - df.podX) * rt - player.w / 2;
-          player.y = (df.podY * (1 - rt) + (df.shoreY - 40) * rt) - hopArc;
+          const sX = player.dolphinRide.startX != null ? player.dolphinRide.startX : df.podX;
+          const sY = player.dolphinRide.startY != null ? player.dolphinRide.startY : df.podY;
+          const breachX = df.podX + 92;
+          const breachY = 148;
+          if (rt < 0.34) {
+            // Stage 1: Dolphins rise steeply UPWARD out of the deep water above the waves!
+            const u = rt / 0.34;
+            const ease = u * u * (3 - 2 * u);
+            player.x = sX + (breachX - sX) * ease - player.w / 2;
+            player.y = sY + (breachY - sY) * ease;
+            player.dolphinRide.pitch = -0.68 + u * 0.22;
+            if (!player.dolphinRide.breached && player.y < 268) {
+              player.dolphinRide.breached = true;
+              sfx.playJump();
+              spawnParticles(player.x + player.w / 2, 278, '#ffffff', 16, 185, 4.2);
+              spawnParticles(player.x + player.w / 2, 278, '#38bdf8', 14, 165, 3.8);
+              spawnPopup(player.x + player.w / 2, player.y - 22, '🌊 UP ABOVE THE WAVES!', '#e0f2fe');
+            }
+          } else {
+            // Stage 2: Soar high above the sparkling water in a grand graceful arc to land on the Beach Shore!
+            const v = (rt - 0.34) / 0.66;
+            const landY = df.shoreY - player.h - 4;
+            player.x = breachX + (df.shoreX - breachX) * v - player.w / 2;
+            player.y = (breachY * (1 - v) + landY * v) - Math.sin(v * Math.PI) * 92;
+            player.dolphinRide.pitch = -0.44 + v * 0.92;
+          }
           player.vx = 0; player.vy = 0; player.facing = 1; player.onGround = false;
           keys.jumpJustPressed = false; keys.dashJustPressed = false;
 
-          // Collect the joyful jumping-arc hotdogs on the way to the beach shore!
+          // Collect the soaring high sky-arc hotdogs above the waves!
           const dogValD = ['fh_funhose', 'hotdogSuit', 'rainbow', 'celestialPup', 'zone_boss', 'zone_firework', 'fh_ringmaster', 'sp_blackhole', 'sp_alien', 'lh_blonde', 'fe_christmas', 'fe_newyear', 'dn_amber', 'fd_fry', 'yl_liminal', 'bn_celestial', 'bn_emperor', 'bn_supreme'].includes(coat.id) ? 2 : 1;
           for (const h of zone.hotDogs) {
-            if (!h.collected && rectOverlap(player, { x: h.x - 20, y: h.y - 20, w: 40, h: 40 })) {
+            if (!h.collected && rectOverlap(player, { x: h.x - 24, y: h.y - 24, w: 48, h: 48 })) {
               h.collected = true;
               player.hotDogs += dogValD;
               saveData.hotDogBank += dogValD;
@@ -4537,8 +4560,8 @@
               spawnPopup(h.x, h.y - 10, '+' + dogValD + '🌭', '#fde047');
             }
           }
-          if (Math.random() < 16 * dt) {
-            spawnParticles(player.x + player.w / 2, player.y + player.h, Math.random() < 0.5 ? '#bae6fd' : '#ffffff', 1, 80, 3.2);
+          if (Math.random() < 20 * dt) {
+            spawnParticles(player.x + player.w / 2, player.y + player.h, Math.random() < 0.5 ? '#bae6fd' : '#ffffff', 1, 95, 3.4);
           }
 
           if (rt >= 1) {
@@ -4547,11 +4570,11 @@
             player.x = df.shoreX;
             player.y = df.shoreY - player.h - 4;
             player.vx = 115;
-            player.vy = -120;
+            player.vy = -110;
             player.invulnTimer = Math.max(player.invulnTimer, 1.0);
             sfx.playWin();
             spawnParticles(player.x + player.w / 2, player.y + player.h, '#fde047', 18, 160, 4);
-            spawnPopup(player.x + player.w / 2, player.y - 18, '🏖️ MADE IT TO SHORE!', '#38bdf8');
+            spawnPopup(player.x + player.w / 2, player.y - 18, '🏖️ LANDED ON SHORE!', '#38bdf8');
           }
 
           const targetCamXD = Math.max(0, Math.min(zone.width - viewWidth, player.x - viewWidth * 0.40));
@@ -4567,8 +4590,8 @@
           return;
         } else if (player.dolphinCooldown <= 0) {
           const pcxD = player.x + player.w / 2;
-          if (pcxD >= df.boardX - 45 && pcxD <= df.boardX + 140 && player.y <= 355) {
-            player.dolphinRide = { t: 0 };
+          if (pcxD >= df.boardX - 45 && pcxD <= df.boardX + 140 && player.y <= 365) {
+            player.dolphinRide = { t: 0, startX: pcxD, startY: Math.max(250, player.y), breached: false, pitch: -0.65 };
             player.crawling = false; player.standing = false; player.stretching = false;
             player.dashTimer = 0; player.fireworkDash = false;
             setPlayerPose(44, 30);
@@ -13598,8 +13621,25 @@
         ctx.lineTo(-20, bodyY + 11 + capeWave * 0.8);
         ctx.quadraticCurveTo(-4, bodyY + 7, bodyLen - 25, bodyY + 8);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (id === 'zone_prehistoric') {
+        // Prehistoric fern-green Stegosaurus back plates & prehistoric jungle vine leaf!
+        ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.4;
+        for (let px = -14; px < bodyLen - 34; px += 8.5) {
+          ctx.beginPath(); ctx.moveTo(px, bodyY + 1); ctx.lineTo(px + 4, bodyY - 7.5); ctx.lineTo(px + 8, bodyY + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      } else if (id === 'zone_hotel') {
+        // Crimson VIP bellhop cape with gold tassel & shiny brass Hotel Master Key!
+        ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 25, bodyY + 2);
+        ctx.quadraticCurveTo(-9, bodyY - 5 + capeWave * 0.5, -23, bodyY + 4 + capeWave);
+        ctx.lineTo(-19, bodyY + 11 + capeWave * 0.7);
+        ctx.quadraticCurveTo(-4, bodyY + 7, bodyLen - 25, bodyY + 8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(-15, bodyY + 6 + capeWave * 0.6, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else if (id === 'zone_halloween') {
-        // Flowing violet Halloween witch cloak!
+        // Flowing violet Halloween witch cloak + orbiting glowing ghost wisp!
         ctx.fillStyle = '#6b21a8'; ctx.strokeStyle = '#2e1065'; ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(bodyLen - 25, bodyY + 2);
@@ -13607,8 +13647,11 @@
         ctx.lineTo(-21, bodyY + 12 + capeWave * 0.8);
         ctx.quadraticCurveTo(-4, bodyY + 7, bodyLen - 25, bodyY + 8);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+        const wispY = bodyY - 5 + Math.sin(timeElapsed * 7) * 3.5;
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.85)';
+        ctx.beginPath(); ctx.arc(-17, wispY, 3.2, 0, Math.PI * 2); ctx.fill();
       } else if (id === 'zone_firework') {
-        // Flowing midnight-gold starburst festival cape!
+        // Flowing midnight-gold starburst festival cape + twin festive firework rockets!
         ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(bodyLen - 24, bodyY + 2);
@@ -13616,8 +13659,41 @@
         ctx.lineTo(-22, bodyY + 13 + capeWave * 0.8);
         ctx.quadraticCurveTo(-4, bodyY + 8, bodyLen - 24, bodyY + 9);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
+        drawRoundedRect(-14, bodyY - 7, 13, 4.5, 2); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(-1, bodyY - 7.5); ctx.lineTo(4.5, bodyY - 4.8); ctx.lineTo(-1, bodyY - 2); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(-18, bodyY + 7 + capeWave * 0.8, 2.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-11, bodyY + 5 + capeWave * 0.5, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'zone_ocean') {
+        // OMINOUS OCEAN REWARD: Gleaming golden twin scuba tanks, teal dolphin dorsal fin & rising ocean bubbles!
+        ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-14, bodyY + 1); ctx.quadraticCurveTo(-11, bodyY - 11, -3, bodyY - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+        drawRoundedRect(-10, bodyY - 8.5, 19, 6.8, 3.2); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(-7, bodyY - 7.2, 12, 2);
+        ctx.fillStyle = '#334155'; ctx.fillRect(8, bodyY - 6.8, 4.2, 3.2);
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.9)'; ctx.lineWidth = 1.3;
+        const bLift = (timeElapsed * 24) % 14;
+        ctx.beginPath(); ctx.arc(-15, bodyY - 6 - bLift * 0.6, 2.3, 0, Math.PI * 2); ctx.arc(-20, bodyY - 2 - ((bLift + 7) % 14) * 0.5, 1.7, 0, Math.PI * 2); ctx.stroke();
+      } else if (id === 'zone_sky') {
+        // BLUE SUNNY SKY REWARD: Miniature crimson-and-gold Biplane Wings + fluttering snow-white Aviator Scarf!
+        const wFlap = Math.sin(timeElapsed * 15) * 3;
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 27, bodyY + 2);
+        ctx.quadraticCurveTo(-10, bodyY - 6 + capeWave * 0.8, -28, bodyY + 2 - capeWave * 0.6);
+        ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 27, bodyY + 3);
+        ctx.quadraticCurveTo(-10, bodyY - 5 + capeWave * 0.8, -27, bodyY + 3 - capeWave * 0.6);
+        ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(4, bodyY + 2); ctx.lineTo(-14, bodyY - 12 + wFlap); ctx.lineTo(10, bodyY - 9 + wFlap * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(-4, bodyY - 7 + wFlap * 0.6, 2.2, 0, Math.PI * 2); ctx.fill();
       }
     }
 
@@ -13808,6 +13884,24 @@
           ctx.fillStyle = sCols[(fi + Math.floor(timeElapsed * 5)) % sCols.length];
           ctx.beginPath(); ctx.arc(fx, bodyY + 5 + (fi % 2) * 5, 2.4, 0, Math.PI * 2); ctx.fill();
         }
+      } else if (id === 'zone_ocean') {
+        // OMINOUS OCEAN REWARD: Deep-sea wetsuit stripes, scuba harness belt, depth-gauge dial & bioluminescent wave spots!
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-15, bodyY + hBody * 0.52, bodyLen - 10, hBody * 0.48);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-14, bodyY + hBody * 0.48, bodyLen - 12, 2.8);
+        ctx.fillStyle = '#22d3ee';
+        for (let ox = -11; ox < endX - 6; ox += 8) {
+          ctx.beginPath(); ctx.arc(ox, bodyY + 5, 2.1, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(-2, bodyY + hBody * 0.54, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-2, bodyY + hBody * 0.54, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'zone_sky') {
+        // BLUE SUNNY SKY REWARD: Classic Red Baron bomber jacket, fluffy cream collar trim, gold racing stripe & Sky-Ace wing medal!
+        ctx.fillStyle = '#991b1b'; drawRoundedRect(-14, bodyY + 1.5, bodyLen - 14, hBody - 3.5, 3);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-13, bodyY + hBody * 0.5 - 1.4, bodyLen - 15, 2.8);
+        ctx.fillStyle = '#fef3c7'; drawRoundedRect(endX - 5, bodyY + 1, 5.5, hBody - 2, 2);
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-7, bodyY + 6.5); ctx.lineTo(-2, bodyY + 4.5); ctx.lineTo(3, bodyY + 6.5); ctx.lineTo(-2, bodyY + 9); ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (id === 'zone_boss3') {
         // German Shepherd black saddle patch across the back!
         ctx.fillStyle = '#1e293b';
@@ -13958,6 +14052,21 @@
         ctx.lineTo(3, -13); ctx.lineTo(9, -18); ctx.lineTo(7.5, -8.5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, -13, 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-5, -12, 1.6, 0, Math.PI * 2); ctx.arc(5, -12, 1.6, 0, Math.PI * 2); ctx.fill();
+      } else if (id === 'zone_ocean') {
+        // OMINOUS OCEAN REWARD: Vintage brass scuba mask goggles with glowing aqua lenses & bubbling snorkel tube!
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-9, -18); ctx.lineTo(-5, -20); ctx.stroke();
+        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(-5, -20, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.8;
+        drawRoundedRect(-5.5, -12, 12.5, 6.2, 2.6); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(-3, -10.8, 5, 1.8);
+      } else if (id === 'zone_sky') {
+        // BLUE SUNNY SKY REWARD: Vintage leather Aviator Pilot Helmet with gleaming brass sky-blue pilot goggles!
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(-0.5, -7.5, 9.5, Math.PI * 1.02, -0.05); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(-1.5, -10.5, 3.6, 0, Math.PI * 2); ctx.arc(5.5, -10.5, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-2.5, -11.6, 1.1, 0, Math.PI * 2); ctx.arc(4.5, -11.6, 1.1, 0, Math.PI * 2); ctx.fill();
       } else if (id === 'zone_boss3') {
         // Mini pointed German Shepherd guardian ears & golden "T" champion tag!
         ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.3;
@@ -16070,64 +16179,100 @@
         }
       }
 
-      // 3. ZONE 22: FRIENDLY CARTOON DOLPHIN POD RESCUE TO THE SUNNY BEACH SHORE!
+      // 3. ZONE 22: DELUXE PAINTERLY CARTOON DOLPHIN POD RESCUE (Rises Above Waves & Soars to Shore!)
       if (zone.dolphinFinish) {
         const df = zone.dolphinFinish;
         const drawCartoonDolphin = (dx, dy, ang = 0, sc = 1.0) => {
+          const flukeWag = Math.sin(timeElapsed * 11 + dx * 0.02) * 3.8;
           ctx.save();
           ctx.translate(dx, dy);
           ctx.rotate(ang);
           ctx.scale(sc, sc);
-          // Sweeping dolphin tail fluke
-          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+
+          // Shimmering aqua splash droplets trailing behind the leaping dolphin
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.8)';
+          ctx.beginPath(); ctx.arc(-34, -4 + flukeWag * 0.4, 2.5, 0, Math.PI * 2); ctx.arc(-40, 5, 1.8, 0, Math.PI * 2); ctx.fill();
+
+          // Far shaded pectoral flipper
+          ctx.fillStyle = '#0369a1'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.7; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(8, 6); ctx.quadraticCurveTo(5, 15, -2, 16); ctx.quadraticCurveTo(3, 10, 3, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Articulated forked crescent dolphin tail fluke with highlight
+          const flukeG = ctx.createLinearGradient(-38, -10, -20, 10);
+          flukeG.addColorStop(0, '#38bdf8'); flukeG.addColorStop(0.6, '#0284c7'); flukeG.addColorStop(1, '#0369a1');
+          ctx.fillStyle = flukeG; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(-24, 2); ctx.lineTo(-36, -9); ctx.quadraticCurveTo(-30, 2, -35, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Curved dorsal fin
-          ctx.fillStyle = '#0369a1';
-          ctx.beginPath(); ctx.moveTo(-6, -10); ctx.quadraticCurveTo(-1, -24, 7, -11); ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Sleek joyful blue-sky dolphin body & snout
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.moveTo(-24, 2);
-          ctx.quadraticCurveTo(-10, -15, 14, -10);
-          ctx.quadraticCurveTo(24, -8, 32, -2);
-          ctx.quadraticCurveTo(36, 2, 31, 5);
-          ctx.quadraticCurveTo(18, 12, -2, 11);
-          ctx.quadraticCurveTo(-16, 10, -24, 2);
+          ctx.moveTo(-22, 1);
+          ctx.quadraticCurveTo(-30, -5, -38, -11 + flukeWag);
+          ctx.quadraticCurveTo(-32, -1, -31, 2 + flukeWag * 0.4);
+          ctx.quadraticCurveTo(-33, 8, -37, 13 + flukeWag);
+          ctx.quadraticCurveTo(-28, 8, -22, 4);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Soft pale cream dolphin belly
-          ctx.fillStyle = '#e0f2fe';
-          ctx.beginPath(); ctx.ellipse(4, 6, 17, 4.8, 0, 0, Math.PI); ctx.fill();
-          // Flipper
-          ctx.fillStyle = '#0284c7';
-          ctx.beginPath(); ctx.moveTo(4, 6); ctx.lineTo(-4, 17); ctx.lineTo(10, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Happy shiny eye & curved friendly dolphin smile!
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(17, -4.5, 2.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(17.8, -5.3, 0.9, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(23, 1.5, 5.5, 0.2, 1.45); ctx.stroke();
+
+          // Sculpted swept-back curved dorsal fin with ocean-sky rim highlight
+          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-9, -9); ctx.quadraticCurveTo(-6, -24, 3, -24);
+          ctx.quadraticCurveTo(1, -15, 7, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath(); ctx.moveTo(-6, -10); ctx.quadraticCurveTo(-4, -19, 0.5, -21); ctx.lineTo(-1, -10); ctx.closePath(); ctx.fill();
+
+          // Sleek 3-stop radiant cerulean-to-pearl dolphin body with bulbous melon forehead & graceful bottle-nose rostrum!
+          const dGrad = ctx.createLinearGradient(0, -16, 0, 13);
+          dGrad.addColorStop(0, '#7dd3fc');
+          dGrad.addColorStop(0.45, '#38bdf8');
+          dGrad.addColorStop(0.72, '#0284c7');
+          dGrad.addColorStop(1, '#f0f9ff');
+          ctx.fillStyle = dGrad; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(-23, 2);
+          ctx.bezierCurveTo(-18, -13, 6, -17, 19, -11);
+          ctx.quadraticCurveTo(25, -8.5, 27, -4.2);
+          ctx.quadraticCurveTo(35, -3.5, 37, 0.2);
+          ctx.quadraticCurveTo(37, 4.5, 30, 5.2);
+          ctx.bezierCurveTo(18, 12.5, -10, 12.5, -23, 2);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Smooth curving pearl-white dolphin underbelly & glossy wet-skin dorsal highlight!
+          ctx.fillStyle = '#f0f9ff';
+          ctx.beginPath();
+          ctx.moveTo(-18, 4); ctx.quadraticCurveTo(4, 5, 28, 3.8);
+          ctx.bezierCurveTo(17, 11.2, -9, 11.2, -18, 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.beginPath(); ctx.ellipse(2, -9.2, 12.5, 2.4, -0.05, 0, Math.PI * 2); ctx.fill();
+
+          // Swept shaded near pectoral flipper
+          ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.9;
+          ctx.beginPath(); ctx.moveTo(6, 5.5); ctx.quadraticCurveTo(1, 18.5, -8, 18.5); ctx.quadraticCurveTo(-1, 11.5, 0, 5.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Rosy happy cheek, glossy ringed dolphin eye with double sparkle & warm curved smile!
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.42)'; ctx.beginPath(); ctx.ellipse(21.5, 0.5, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(18.5, -4.5, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0369a1'; ctx.beginPath(); ctx.arc(19.4, -4.5, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(19.7, -4.5, 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(20.4, -5.5, 0.9, 0, Math.PI * 2); ctx.arc(18.6, -3.5, 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(23.5, 2.5); ctx.quadraticCurveTo(29.5, 4.2, 34.5, 1.2); ctx.stroke();
           ctx.restore();
         };
 
         if (player.dolphinRide) {
-          // Draw the leaping lead dolphin carrying the dachshund + happy companion dolphin alongside!
-          const rt = Math.min(1, player.dolphinRide.t);
-          const pitch = -Math.cos(rt * Math.PI * 2) * 0.34;
-          drawCartoonDolphin(player.x + player.w * 0.52, player.y + player.h + 9, pitch, 1.12);
-          drawCartoonDolphin(player.x - 42, player.y + player.h + 26 + Math.sin(timeElapsed * 10) * 6, pitch * 0.8, 0.88);
+          const pitch = player.dolphinRide.pitch != null ? player.dolphinRide.pitch : -0.25;
+          drawCartoonDolphin(player.x + player.w * 0.54, player.y + player.h + 9, pitch, 1.16);
+          drawCartoonDolphin(player.x - 44, player.y + player.h + 26 + Math.sin(timeElapsed * 10) * 6, pitch * 0.85, 0.9);
         } else if (df.podX + 120 > cameraX && df.podX - 120 < cameraX + viewWidth) {
-          // Friendly pod of two dolphins bobbing eagerly at the cove!
-          const bob1 = Math.sin(timeElapsed * 4.2) * 10;
-          const bob2 = Math.cos(timeElapsed * 3.8) * 9;
-          drawCartoonDolphin(df.podX, df.podY + bob1, Math.cos(timeElapsed * 4.2) * 0.14, 1.12);
-          drawCartoonDolphin(df.podX + 58, df.podY + 26 + bob2, -Math.sin(timeElapsed * 3.8) * 0.14, 0.92);
+          const bob1 = Math.sin(timeElapsed * 4.2) * 9;
+          const bob2 = Math.cos(timeElapsed * 3.8) * 8;
+          drawCartoonDolphin(df.podX, df.podY + bob1, -0.22 + Math.cos(timeElapsed * 4.2) * 0.12, 1.16);
+          drawCartoonDolphin(df.podX + 58, df.podY + 22 + bob2, -0.18 - Math.sin(timeElapsed * 3.8) * 0.12, 0.92);
           const pulse = 0.82 + Math.sin(timeElapsed * 6) * 0.18;
           ctx.save();
           ctx.globalAlpha = pulse;
           ctx.fillStyle = '#0c4a6e'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.4;
-          drawRoundedRect(df.podX - 64, df.podY - 56, 138, 24, 7); ctx.stroke();
+          drawRoundedRect(df.podX - 64, df.podY - 62, 138, 24, 7); ctx.stroke();
           ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10.5px Fredoka, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('🐬 SWIM TO DOLPHINS! →', df.podX + 5, df.podY - 40);
+          ctx.fillText('🐬 SWIM TO DOLPHINS! →', df.podX + 5, df.podY - 46);
           ctx.restore();
         }
       }
