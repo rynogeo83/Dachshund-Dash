@@ -1291,7 +1291,11 @@
             { x: 350, y: 278, w: 380, h: 20, type: 'wood' },
             { x: 185, y: 186, w: 165, h: 20, type: 'wood' },
             { x: 730, y: 186, w: 165, h: 20, type: 'wood' },
+            { x: 42, y: 158, w: 135, h: 20, type: 'wood' },
+            { x: 903, y: 158, w: 135, h: 20, type: 'wood' },
             { x: 455, y: 132, w: 170, h: 20, type: 'wood' },
+            { x: 225, y: 92, w: 150, h: 20, type: 'wood' },
+            { x: 705, y: 92, w: 150, h: 20, type: 'wood' },
             { x: 10, y: 336, w: 42, h: 34, type: 'prop', propKind: 'treeStump' },
             { x: 1028, y: 336, w: 42, h: 34, type: 'prop', propKind: 'treeStump' }
           ],
@@ -1334,8 +1338,13 @@
             { x: 225, y: 252, w: 150, h: 20, type: 'funhouseFloor' },
             { x: 705, y: 252, w: 150, h: 20, type: 'funhouseFloor' },
             { x: 440, y: 215, w: 200, h: 20, type: 'stage' },
+            { x: 55, y: 185, w: 130, h: 20, type: 'funhouseFloor' },
+            { x: 895, y: 185, w: 130, h: 20, type: 'funhouseFloor' },
             { x: 270, y: 152, w: 145, h: 20, type: 'funhouseFloor' },
             { x: 665, y: 152, w: 145, h: 20, type: 'funhouseFloor' },
+            { x: 165, y: 96, w: 145, h: 20, type: 'stage' },
+            { x: 465, y: 102, w: 150, h: 20, type: 'stage' },
+            { x: 770, y: 96, w: 145, h: 20, type: 'stage' },
             { x: 280, y: 332, w: 58, h: 38, type: 'prop', propKind: 'circusDrum' },
             { x: 742, y: 332, w: 58, h: 38, type: 'prop', propKind: 'circusDrum' }
           ],
@@ -1377,7 +1386,12 @@
             { x: 900, y: 308, w: 135, h: 62, type: 'wood' },
             { x: 235, y: 245, w: 165, h: 20, type: 'wood' },
             { x: 680, y: 245, w: 165, h: 20, type: 'wood' },
+            { x: 455, y: 264, w: 170, h: 20, type: 'wood' },
+            { x: 50, y: 188, w: 140, h: 20, type: 'wood' },
+            { x: 890, y: 188, w: 140, h: 20, type: 'wood' },
             { x: 450, y: 172, w: 180, h: 20, type: 'wood' },
+            { x: 230, y: 110, w: 165, h: 20, type: 'wood' },
+            { x: 685, y: 110, w: 165, h: 20, type: 'wood' },
             { x: 350, y: 326, w: 66, h: 44, type: 'prop', propKind: 'tonyDoghouse' },
             { x: 655, y: 332, w: 78, h: 38, type: 'prop', propKind: 'picnicTable' }
           ],
@@ -5732,24 +5746,67 @@
         if (b.enemySpawnCooldown == null) b.enemySpawnCooldown = 0;
         if (b.enemySpawnCooldown > 0) b.enemySpawnCooldown = Math.max(0, b.enemySpawnCooldown - dt);
         if (b.lastGapIdx == null) b.lastGapIdx = -1;
+        if (b.stillTimer == null) { b.stillTimer = 0; b.lastAnchorX = b.x + b.w / 2; b.lastHitX = -999; }
 
         b.stateTimer -= dt;
         const bcx = b.x + b.w / 2;
         const bBottom = b.y + b.h;
         const playerBottom = player.y + player.h;
-        if (b.state !== 'speedBurst' && b.state !== 'charge') {
+        const arenaMid = zone.width * 0.5;
+        const inCorner = bcx < 195 || bcx > zone.width - 195;
+        if (Math.abs(bcx - b.lastAnchorX) < 64) {
+          b.stillTimer += dt;
+        } else {
+          b.lastAnchorX = bcx;
+          b.stillTimer = 0;
+        }
+        if (b.state !== 'speedBurst' && b.state !== 'charge' && b.state !== 'reposition') {
           b.facing = pcx >= bcx ? 1 : -1;
         }
+
+        const startBossReposition = (vaultOut = false, reasonPopup = '') => {
+          b.state = 'reposition';
+          b.stillTimer = 0;
+          b.lastAnchorX = bcx;
+          // Pick an open destination in the central arena well away from both corners and away from player!
+          const safeMin = 240;
+          const safeMax = zone.width - 240;
+          let destX = arenaMid;
+          if (inCorner) {
+            destX = bcx < arenaMid ? (arenaMid + 60 + Math.random() * 140) : (arenaMid - 60 - Math.random() * 140);
+          } else {
+            destX = pcx < arenaMid ? (arenaMid + 95 + Math.random() * 145) : (arenaMid - 95 - Math.random() * 145);
+          }
+          destX = Math.max(safeMin, Math.min(safeMax, destX));
+          const dir = destX >= bcx ? 1 : -1;
+          b.repositionTargetX = destX;
+          b.facing = dir;
+          b.vx = dir * (phase2 ? 310 : 265);
+          b.stateTimer = 0.85;
+          if (vaultOut && b.onGround) {
+            b.vy = -475;
+            b.onGround = false;
+            b.wantsDrop = false;
+            sfx.playJump();
+            spawnParticles(bcx, bBottom, '#fbbf24', 10, 130, 3.5);
+          }
+          if (reasonPopup) spawnPopup(bcx, b.y - 14, reasonPopup, '#fde047');
+        };
 
         const startBossPlatformJump = (aimAtPlayer = true) => {
           b.state = 'platJump';
           b.wantsDrop = false;
+          b.stillTimer = 0;
           b.platJumpCooldown = 5.0; // 5-second cooldown between platform jumps!
-          const targetY = aimAtPlayer ? playerBottom : 215;
+          const targetY = aimAtPlayer ? playerBottom : 185;
           const heightDiff = Math.max(85, bBottom - targetY + 58);
-          b.vy = Math.max(-760, Math.min(-490, -Math.sqrt(2 * 1120 * heightDiff)));
-          const dx = pcx - bcx;
-          b.vx = Math.max(-300, Math.min(300, dx * 1.45));
+          b.vy = Math.max(-820, Math.min(-490, -Math.sqrt(2 * 1120 * heightDiff)));
+          // Bias horizontal leap away from corners toward the open arena!
+          let aimX = aimAtPlayer ? pcx : arenaMid;
+          if (inCorner) aimX = arenaMid + (bcx < arenaMid ? 90 : -90);
+          aimX = Math.max(190, Math.min(zone.width - 190, aimX));
+          const dx = aimX - bcx;
+          b.vx = Math.max(-310, Math.min(310, dx * 1.45));
           b.stateTimer = 1.45;
           sfx.playJump();
           spawnParticles(bcx, bBottom, '#fbbf24', 10, 130, 3.5);
@@ -5757,19 +5814,33 @@
         };
 
         if (b.state === 'intro' || b.state === 'idle') {
-          b.vx *= 0.85;
+          // Stay active & drift away from corners instead of standing completely still!
+          if (inCorner) {
+            const toCenter = bcx < arenaMid ? 1 : -1;
+            b.vx = toCenter * 155;
+            b.facing = toCenter;
+          } else {
+            b.vx *= 0.86;
+          }
           // If player dropped below boss while boss is up on a ledge, drop down to pursue!
           if (b.onGround && bBottom < 355 && playerBottom > bBottom + 28 && b.stateTimer < 0.35) {
             b.wantsDrop = true;
             b.onGround = false;
             b.vy = 60;
           }
-          if (b.stateTimer <= 0) {
+          // Anti-cornering & anti-camping check: immediately break out if stuck in a corner or lingering in one spot!
+          if (b.state === 'idle' && (inCorner && b.stateTimer < 0.25)) {
+            startBossReposition(Math.abs(pcx - bcx) < 170, '💨 ESCAPE!');
+          } else if (b.state === 'idle' && b.stillTimer >= 1.75) {
+            startBossReposition(false, '');
+          } else if (b.stateTimer <= 0) {
             const playerHigher = playerBottom < bBottom - 36;
             const roll = Math.random();
 
-            // Jump up onto the platform after the player (respecting 5s platform-jump cooldown!)
-            if (playerHigher && roll < 0.52 && b.platJumpCooldown <= 0) {
+            // Escape corner first, or jump up onto platforms after the player (respecting 5s platform-jump cooldown!)
+            if (inCorner) {
+              startBossReposition(Math.abs(pcx - bcx) < 190, '💨 ESCAPE!');
+            } else if (playerHigher && roll < 0.52 && b.platJumpCooldown <= 0) {
               startBossPlatformJump(true);
             } else if (b.kind === 'squirrelKing') {
               const activeMinions = zone.enemies.filter(e => !e.defeated && e.summonedByBoss).length;
@@ -5903,7 +5974,7 @@
                 b.vx = 0;
                 // Pick a safe spotlight destination on the opposite side of the arena (never right on top of the player!)
                 const goRight = pcx < zone.width * 0.5;
-                b.warpTargetX = goRight ? (zone.width - 190 - Math.random() * 140) : (120 + Math.random() * 140);
+                b.warpTargetX = goRight ? (zone.width - 270 - Math.random() * 130) : (220 + Math.random() * 130);
                 sfx.playBossSound('ringmaster', 'hoops');
                 spawnPopup(bcx, b.y - 16, '🎩 MAGIC WARP!', '#e879f9');
                 spawnParticles(bcx, b.y + b.h / 2, '#c084fc', 14, 150, 4);
@@ -6076,8 +6147,20 @@
             b.stateTimer = phase2 ? 0.6 : 0.9;
             b.specialCooldown = 5.0;
           }
+        } else if (b.state === 'reposition') {
+          // Briskly move back toward the open center of the arena & never get trapped in corners!
+          const destX = b.repositionTargetX != null ? b.repositionTargetX : arenaMid;
+          if ((b.vx > 0 && bcx >= destX) || (b.vx < 0 && bcx <= destX) || b.stateTimer <= 0) {
+            b.state = 'idle';
+            b.stateTimer = phase2 ? 0.32 : 0.48;
+            b.repositionTargetX = null;
+            b.stillTimer = 0;
+          }
         } else if (b.state === 'charge') {
-          if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.55 : 0.85; }
+          // Bounce away from corners if a charge pushes the boss into the arena wall!
+          if (b.x <= 64 && b.vx < 0) { b.facing = 1; b.vx = Math.abs(b.vx); }
+          if (b.x + b.w >= zone.width - 64 && b.vx > 0) { b.facing = -1; b.vx = -Math.abs(b.vx); }
+          if (b.stateTimer <= 0) { b.state = 'idle'; b.stateTimer = phase2 ? 0.45 : 0.7; }
         } else if (b.state === 'jumpSlam') {
           if (b.onGround && b.vy >= 0 && b.stateTimer < 1.45) {
             b.vx = 0;
@@ -6206,6 +6289,14 @@
             addShake(11, 0.4);
             spawnParticles(b.x + b.w / 2, b.y + 30, '#facc15', 34, 240, 6);
             spawnPopup(b.x + b.w / 2, b.y - 20, 'BOSS DEFEATED! +' + bonus + '🌭', '#fef08a');
+          } else {
+            // Anti-cornering / anti-stomp-lock reflex: relocate toward open arena after being hit in a corner or twice in the same spot!
+            const nearCorner = bcx < 230 || bcx > zone.width - 230;
+            const campedHere = Math.abs(bcx - b.lastHitX) < 125;
+            b.lastHitX = bcx;
+            if (nearCorner || campedHere) {
+              startBossReposition(nearCorner, nearCorner ? '💨 ESCAPE!' : '');
+            }
           }
         };
 
