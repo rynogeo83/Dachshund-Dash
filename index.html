@@ -1231,7 +1231,9 @@
             { x: 350, y: 295, w: 380, h: 20, type: 'wood' },
             { x: 185, y: 205, w: 165, h: 20, type: 'wood' },
             { x: 730, y: 205, w: 165, h: 20, type: 'wood' },
-            { x: 455, y: 145, w: 170, h: 20, type: 'wood' }
+            { x: 455, y: 145, w: 170, h: 20, type: 'wood' },
+            { x: 255, y: 332, w: 54, h: 38, type: 'prop', propKind: 'treeStump' },
+            { x: 770, y: 332, w: 54, h: 38, type: 'prop', propKind: 'treeStump' }
           ],
           dirtBlocks: [],
           puddles: [],
@@ -1273,7 +1275,9 @@
             { x: 705, y: 252, w: 150, h: 20, type: 'funhouseFloor' },
             { x: 440, y: 215, w: 200, h: 20, type: 'stage' },
             { x: 270, y: 152, w: 145, h: 20, type: 'funhouseFloor' },
-            { x: 665, y: 152, w: 145, h: 20, type: 'funhouseFloor' }
+            { x: 665, y: 152, w: 145, h: 20, type: 'funhouseFloor' },
+            { x: 280, y: 332, w: 58, h: 38, type: 'prop', propKind: 'circusDrum' },
+            { x: 742, y: 332, w: 58, h: 38, type: 'prop', propKind: 'circusDrum' }
           ],
           dirtBlocks: [],
           puddles: [],
@@ -1313,7 +1317,9 @@
             { x: 900, y: 308, w: 135, h: 62, type: 'wood' },
             { x: 235, y: 245, w: 165, h: 20, type: 'wood' },
             { x: 680, y: 245, w: 165, h: 20, type: 'wood' },
-            { x: 450, y: 172, w: 180, h: 20, type: 'wood' }
+            { x: 450, y: 172, w: 180, h: 20, type: 'wood' },
+            { x: 350, y: 326, w: 66, h: 44, type: 'prop', propKind: 'tonyDoghouse' },
+            { x: 655, y: 332, w: 78, h: 38, type: 'prop', propKind: 'picnicTable' }
           ],
           dirtBlocks: [],
           puddles: [],
@@ -1355,6 +1361,9 @@
       };
       const addLedge = (x, y, w, type = m.ledge) => {
         platforms.push({ x, y, w, h: 20, type });
+      };
+      const addProp = (x, groundY, w, h, propKind) => {
+        platforms.push({ x, y: groundY - h, w, h, type: 'prop', propKind });
       };
       const addCrawl = (x, groundY, w, type = m.crawl, h = 72) => {
         platforms.push({ x, y: groundY - 28 - h, w, h, type });
@@ -1403,6 +1412,7 @@
 
         // Garden Creek Stump Stepping Stones
         addGround(585, 375, 240, 'grass');
+        addProp(670, 375, 62, 46, 'doghouse');
         addDogArc(532, 290, 3, 76);
         addGround(930, 330, 250, 'wood');
         addPower('shield', 1055, 295);
@@ -1413,6 +1423,7 @@
 
         // Hedge-Maze Fence Crawl & Upper Pergola Skybridge!
         addGround(1665, 375, 1180, 'grass');
+        addProp(1690, 375, 58, 38, 'gardenCrate');
         addPuddle(1775, 375, 95);
         addCrawl(1940, 375, 190, 'fence');
         addDogs(1985, 357, 3, 38);
@@ -1426,11 +1437,13 @@
         // Rolling Orchard Platforms & Sunlit Picnic Finish
         addGround(2960, 335, 340, 'grass');
         addPower('pepper', 3045, 300);
+        addProp(3145, 335, 84, 40, 'picnicTable');
         addGround(3415, 290, 360, 'grass');
         addDogs(3510, 236, 3, 40, true);
         addEnemy('bee', 3540, 270, 3260, 3820, -1);
 
         addGround(3895, 375, 960, 'grass');
+        addProp(3930, 375, 64, 46, 'doghouse');
         addCrawl(4030, 375, 180, 'fence');
         addLedge(4110, 235, 175, 'wood');
         addLedge(4355, 175, 160, 'wood');
@@ -1445,13 +1458,16 @@
         spawn = { x: 60, y: 245 };
         addGround(0, 300, 520, 'earth');
         addDogs(145, 265, 3);
+        addProp(210, 300, 56, 38, 'mineCart');
         addDig(290, 300);
         addEnemy('mole', 445, 300, 355, 500, -1);
 
         // Descending Lantern Terraces into the Deep Cavern!
         addGround(630, 350, 420, 'earth');
         addCrawl(745, 350, 175, 'earth', 76);
+        addProp(950, 350, 54, 44, 'crystalCluster');
         addGround(1165, 385, 860, 'earth');
+        addProp(1190, 385, 54, 42, 'crystalCluster');
         addPuddle(1275, 385, 110);
         addLedge(1265, 275, 185, 'earth');
         addLedge(1525, 200, 185, 'earth');
@@ -1472,6 +1488,7 @@
         // Triple-Dig Emerald Geode Tunnel & Rising Exit Cavern!
         addGround(3250, 375, 1620, 'earth');
         addPower('pepper', 3330, 340);
+        addProp(3380, 375, 60, 40, 'mineCart');
         addDig(3470, 375);
         addDig(3690, 375);
         addLedge(3540, 245, 240, 'earth');
@@ -1492,9 +1509,11 @@
         // PART 1: SUNNY PARK
         addGround(0, 370, 560, 'grass');
         addDogs(155, 335, 3);
+        addProp(170, 370, 62, 34, 'parkBench');
         addEnemy('goose', 435, 370, 250, 540, -1);
 
         addGround(670, 320, 340, 'grass');
+        addProp(785, 320, 74, 38, 'picnicTable');
         addDogArc(615, 268, 3, 76);
         addLedge(760, 215, 165, 'wood');
         addBone(0, 842, 175);
@@ -1509,6 +1528,7 @@
         addGround(1985, 370, 72, 'wood'); // Front porch & welcome steps connecting smoothly into the front door!
         addGround(2050, 370, 1460, 'carpet');
         addDogs(2135, 335, 3);
+        addProp(2215, 370, 58, 34, 'ottoman');
         addLedge(2220, 275, 200, 'shelf');
         addCrawl(2320, 370, 200, 'couch', 72);
         addLedge(2495, 205, 220, 'shelf');
@@ -1526,6 +1546,7 @@
         addGround(3595, 370, 1505, 'carpet');
         addDogs(3675, 335, 3);
         addEnemy('roomba', 3840, 370, 3625, 4120, 1);
+        addProp(4142, 370, 54, 42, 'tvConsole');
         addCrawl(4210, 370, 195, 'couch', 72);
         addLedge(4245, 235, 195, 'shelf');
         addLedge(4510, 170, 175, 'shelf');
@@ -1540,6 +1561,7 @@
         spawn = { x: 65, y: 320 };
         addGround(0, 375, 680, 'sand');
         addDogs(160, 340, 3);
+        addProp(230, 375, 58, 44, 'sandcastle');
         addDig(320, 375);
         addEnemy('crab', 540, 375, 390, 660, -1);
 
@@ -1548,6 +1570,7 @@
         addDogArc(735, 265, 3, 78);
         addCrawl(885, 315, 165, 'umbrella');
         addGround(1245, 265, 360, 'wood');
+        addProp(1465, 265, 54, 36, 'beachCooler');
         addLedge(1340, 170, 165, 'wood');
         addBone(0, 1422, 130);
         addPower('shield', 1295, 230);
@@ -1555,6 +1578,7 @@
 
         // Crab Tidepool Dig-Trench & Sandcastle Cove
         addGround(1720, 375, 1220, 'sand');
+        addProp(1745, 375, 56, 44, 'sandcastle');
         addPuddle(1830, 375, 115);
         addDig(2030, 375);
         addLedge(2140, 265, 190, 'wood');
@@ -1573,6 +1597,7 @@
         addEnemy('seagull', 3420, 265, 3080, 3820, -1);
 
         addGround(3885, 375, 1080, 'sand');
+        addProp(3920, 375, 54, 36, 'beachCooler');
         addCrawl(4020, 375, 185, 'umbrella');
         addDig(4310, 375);
         addLedge(4380, 245, 180, 'wood');
@@ -1588,6 +1613,7 @@
         spawn = { x: 65, y: 310 };
         addGround(0, 370, 580, 'stage');
         addDogs(150, 335, 3);
+        addProp(185, 370, 56, 42, 'carnivalStand');
         addEnemy('cart', 440, 370, 260, 560, -1);
 
         // Rollercoaster Track Wave Ledges!
@@ -1608,6 +1634,7 @@
 
         // Neon Midway Prize-Booth Plaza
         addGround(2020, 370, 1280, 'stage');
+        addProp(2055, 370, 58, 42, 'carnivalStand');
         addCrawl(2160, 370, 185, 'tent');
         addLedge(2210, 235, 220, 'stage');
         addLedge(2520, 170, 200, 'stage');
@@ -1619,6 +1646,7 @@
 
         // Ferris Wheel High-Wire & Big-Top Finish!
         addGround(3415, 305, 340, 'stage');
+        addProp(3465, 305, 58, 40, 'circusDrum');
         addPower('pepper', 3585, 270);
         addLedge(3865, 230, 175, 'stage');
         addLedge(4145, 175, 175, 'stage');
@@ -1626,6 +1654,7 @@
         addEnemy('seagull', 4020, 240, 3680, 4340, -1);
 
         addGround(4430, 370, 740, 'stage');
+        addProp(4460, 370, 58, 40, 'carnivalStand');
         addCrawl(4560, 370, 175, 'tent');
         addEnemy('cart', 4890, 370, 4755, 5040, -1);
         addEnemy('ball', 4980, 370, 4760, 5060, 1);
@@ -1637,12 +1666,14 @@
         spawn = { x: 65, y: 295 };
         addGround(0, 355, 560, 'wood');
         addDogs(155, 320, 3);
+        addProp(175, 355, 56, 38, 'logPile');
         addEnemy('snowman', 425, 355, 240, 540, -1);
 
         // Steep Gondola Cable-Car Ridge Climb
         addGround(670, 310, 360, 'snow');
         addDogArc(615, 258, 3, 76);
         addDig(825, 310);
+        addProp(910, 310, 62, 40, 'snowFort');
         addGround(1140, 255, 420, 'snow');
         addPower('shield', 1215, 220);
         addLedge(1265, 160, 175, 'snow');
@@ -1651,6 +1682,7 @@
 
         // High-Altitude Glacier Summit & Ice-Cave Crawl
         addGround(1675, 215, 860, 'snow');
+        addProp(1710, 215, 62, 38, 'snowFort');
         addCrawl(1830, 215, 185, 'wood', 64);
         addDogs(1870, 197, 3, 38);
         addDig(2150, 215);
@@ -1671,6 +1703,7 @@
 
         // Warm Mountain Lodge Valley Finale
         addGround(4365, 375, 860, 'snow');
+        addProp(4400, 375, 58, 38, 'logPile');
         addCrawl(4510, 375, 180, 'wood');
         addDig(4775, 375);
         addEnemy('goose', 4940, 375, 4845, 5100, -1);
@@ -1701,26 +1734,31 @@
         });
         addDogs(145, 320, 3);
         addEnemy('roomba', 320, 355, 220, 440, -1);
+        addProp(595, 305, 58, 38, 'acUnit');
         addCrawl(685, 305, 170, 'roof', 64);
         addEnemy('pigeon', 820, 305, 580, 990, 1);
         addPower('shield', 1175, 220);
         addLedge(1250, 160, 165, 'roof');
         addBone(0, 1332, 120);
         addEnemy('cart', 1365, 255, 1130, 1525, -1);
+        addProp(1745, 215, 62, 38, 'acUnit');
         addDogs(1760, 161, 3, 40, true);
         addEnemy('pigeon', 1860, 225, 1680, 2040, -1);
+        addProp(2210, 315, 60, 40, 'acUnit');
         addCrawl(2320, 315, 185, 'roof', 66);
         addEnemy('roomba', 2580, 315, 2525, 2710, -1);
         addPower('pepper', 2920, 230);
         addLedge(2985, 165, 165, 'roof');
         addBone(1, 3068, 125);
         addEnemy('cart', 3100, 265, 2870, 3275, -1);
+        addProp(3445, 335, 60, 38, 'acUnit');
         addCrawl(3565, 335, 185, 'roof', 66);
         addEnemy('roomba', 3820, 335, 3770, 3930, -1);
         addEnemy('pigeon', 3710, 335, 3440, 3930, 1);
         addLedge(4200, 180, 165, 'roof');
         addBone(2, 4282, 140);
         addEnemy('cart', 4320, 280, 4090, 4505, -1);
+        addProp(4665, 345, 58, 38, 'acUnit');
         addCrawl(4765, 345, 175, 'roof', 66);
         addEnemy('roomba', 5025, 345, 4960, 5175, -1);
         addEnemy('pigeon', 5050, 345, 4760, 5185, 1);
@@ -1732,6 +1770,7 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 560, 'cake');
         addDogs(155, 340, 3);
+        addProp(210, 375, 56, 42, 'giantCake');
         addDig(290, 375);
         addEnemy('gingerbread', 440, 375, 355, 540, -1);
 
@@ -1746,6 +1785,7 @@
 
         // Double-Decker Gingerbread Oven Crawl!
         addGround(1770, 375, 1240, 'cake');
+        addProp(1805, 375, 58, 44, 'giantCake');
         addCrawl(1910, 375, 195, 'frosting', 68);
         addLedge(1930, 235, 260, 'frosting');
         addLedge(2270, 175, 210, 'frosting');
@@ -1761,11 +1801,13 @@
 
         // Towering 3-Tier Sprinkled Birthday Cake Finale!
         addGround(3600, 375, 1560, 'cake');
+        addProp(3640, 375, 58, 44, 'giantCake');
         addLedge(3735, 295, 880, 'frosting');
         addLedge(3920, 220, 510, 'frosting');
         addLedge(4085, 150, 180, 'frosting');
         addBone(2, 4175, 110);
         addDig(4140, 375);
+        addProp(4310, 375, 62, 42, 'giantCake');
         addEnemy('gingerbread', 4020, 295, 3755, 4590, 1);
         addEnemy('cart', 4760, 375, 4630, 5020, -1);
         addEnemy('gingerbread', 4910, 375, 4650, 5050, 1);
@@ -1777,6 +1819,7 @@
         spawn = { x: 65, y: 270 };
         addGround(0, 330, 560, 'temple');
         addDogs(150, 295, 3);
+        addProp(175, 330, 50, 44, 'stoneIdol');
         addEnemy('tiki', 420, 330, 240, 540, -1);
 
         // Hanging Jungle Canopy Bridges
@@ -1788,6 +1831,7 @@
 
         // Sunken Croc-River Catacombs & Dig Vault!
         addGround(1540, 375, 1240, 'temple');
+        addProp(1570, 375, 52, 44, 'stoneIdol');
         addPuddle(1655, 375, 110);
         addDig(1845, 375);
         addCrawl(2020, 375, 210, 'temple', 78);
@@ -1811,6 +1855,7 @@
 
         // Emerald Idol Shrine Finale
         addGround(4255, 355, 860, 'temple');
+        addProp(4285, 355, 52, 44, 'stoneIdol');
         addDig(4390, 355);
         addDogs(4500, 301, 3, 40, true);
         addEnemy('tiki', 4740, 355, 4465, 4970, -1);
@@ -1823,6 +1868,7 @@
         spawn = { x: 65, y: 310 };
         addGround(0, 370, 740, 'spaceDeck');
         addDogs(145, 335, 3);
+        addProp(225, 370, 56, 38, 'astroCrate');
         addCrawl(310, 370, 180, 'spaceDeck', 64);
         addEnemy('roomba', 610, 370, 510, 720, -1);
 
@@ -1847,6 +1893,8 @@
 
         // Dual-Deck Ring Habitat Station
         addGround(2535, 370, 1380, 'spaceDeck');
+        addProp(2740, 370, 58, 40, 'astroCrate');
+        addProp(2915, 370, 54, 38, 'astroCrate');
         addLedge(2680, 255, 1060, 'spaceDeck');
         addLedge(3060, 160, 320, 'spaceDeck');
         addBone(2, 3220, 120);
@@ -1859,6 +1907,7 @@
         // Hyperdrive Escape Bridge Finale
         addLedge(4035, 310, 170, 'spaceDeck');
         addGround(4325, 370, 820, 'spaceDeck');
+        addProp(4340, 370, 48, 38, 'astroCrate');
         addEnemy('ufo', 4720, 370, 4370, 5020, -1);
         addEnemy('roomba', 4850, 370, 4400, 5015, 1);
         goal = { x: 5045, y: 318 };
@@ -1869,11 +1918,13 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 620, 'funhouseFloor');
         addDogs(155, 340, 3);
+        addProp(230, 375, 54, 38, 'circusDrum');
         addCrawl(310, 375, 175, 'tent');
         addEnemy('jester', 530, 375, 495, 605, -1);
 
         // Spiral-Step Up-Down Bounce Gauntlet!
         addGround(735, 320, 280, 'funhouseFloor');
+        addProp(845, 320, 58, 40, 'carnivalStand');
         addGround(1125, 260, 300, 'funhouseFloor');
         addLedge(1190, 165, 170, 'funhouseFloor');
         addBone(0, 1275, 125);
@@ -1884,6 +1935,7 @@
 
         // Checkerboard Mirror-Gallery Split (Upper Trapeze vs Lower Tent Crawl!)
         addGround(1955, 375, 1360, 'funhouseFloor');
+        addProp(1985, 375, 56, 38, 'circusDrum');
         addDig(2085, 375);
         addCrawl(2290, 375, 200, 'tent', 70);
         addLedge(2175, 250, 940, 'funhouseFloor');
@@ -1900,6 +1952,7 @@
         addLedge(4000, 175, 175, 'funhouseFloor');
         addBone(2, 4088, 135);
         addGround(4295, 375, 920, 'funhouseFloor');
+        addProp(4330, 375, 58, 40, 'circusDrum');
         addCrawl(4440, 375, 185, 'tent');
         addDig(4720, 375);
         addEnemy('cart', 4910, 375, 4790, 5090, -1);
@@ -1912,6 +1965,7 @@
         spawn = { x: 65, y: 310 };
         addGround(0, 370, 560, 'volcanoRock');
         addDogs(145, 335, 3);
+        addProp(215, 370, 52, 42, 'basaltPillar');
         addDig(295, 370);
         addEnemy('crab', 445, 370, 360, 540, -1);
 
@@ -1928,6 +1982,7 @@
 
         // High Basalt Archway over Bubbling Magma Lake!
         addGround(1895, 375, 1220, 'volcanoRock');
+        addProp(1920, 375, 52, 44, 'basaltPillar');
         addPuddle(2005, 375, 120);
         addCrawl(2210, 375, 200, 'volcanoRock', 74);
         addLedge(2140, 240, 240, 'volcanoRock');
@@ -1940,11 +1995,13 @@
 
         // Erupting Caldera Rim & Obsidian Finish
         addGround(3235, 300, 350, 'volcanoRock');
+        addProp(3275, 300, 54, 42, 'basaltPillar');
         addPower('pepper', 3410, 265);
         addGround(3705, 250, 360, 'volcanoRock');
         addDogs(3800, 196, 3, 40, true);
         addEnemy('crab', 3890, 250, 3730, 4045, -1);
         addGround(4185, 315, 340, 'volcanoRock');
+        addProp(4420, 315, 54, 44, 'basaltPillar');
         addLedge(4270, 210, 165, 'volcanoRock');
         addBone(2, 4352, 170);
         addGround(4645, 370, 720, 'volcanoRock');
@@ -1960,10 +2017,12 @@
         spawn = { x: 65, y: 270 };
         addGround(0, 330, 580, 'wood');
         addDogs(155, 295, 3);
+        addProp(180, 330, 52, 38, 'treeStump');
         addEnemy('skunk', 440, 330, 250, 560, -1);
 
         // Fallen Redwood Log Tunnel & Creek Meadow
         addGround(690, 375, 1060, 'forestMoss');
+        addProp(725, 375, 56, 38, 'logPile');
         addDogArc(635, 285, 3, 76);
         addCrawl(830, 375, 200, 'log', 72);
         addLedge(860, 235, 185, 'wood');
@@ -1982,6 +2041,7 @@
 
         // Grizzly Bear Clearing & Sunlit Pine Ridge
         addGround(3050, 375, 1180, 'forestMoss');
+        addProp(3085, 375, 54, 38, 'treeStump');
         addDig(3185, 375);
         addPower('pepper', 3300, 340);
         addLedge(3460, 255, 195, 'wood');
@@ -1991,6 +2051,7 @@
         addEnemy('skunk', 4020, 375, 3860, 4205, -1);
 
         addGround(4345, 375, 860, 'forestMoss');
+        addProp(4380, 375, 56, 38, 'logPile');
         addCrawl(4485, 375, 190, 'log', 72);
         addDig(4760, 375);
         addEnemy('bear', 4940, 375, 4830, 5090, -1);
@@ -2003,10 +2064,12 @@
         spawn = { x: 65, y: 255 };
         addGround(0, 315, 580, 'sandstone');
         addDogs(155, 280, 3);
+        addProp(175, 315, 52, 40, 'sandstoneRuins');
         addEnemy('tumbleweed', 435, 315, 240, 560, -1);
 
         // Twin Saguaro Archway Valley
         addGround(690, 375, 1140, 'desertSand');
+        addProp(725, 375, 54, 42, 'sandstoneRuins');
         addCrawl(830, 375, 185, 'cactusArch', 74);
         addLedge(860, 235, 185, 'sandstone');
         addBone(0, 952, 195);
@@ -2024,6 +2087,7 @@
 
         // Sunken Sand-Mole Oasis Ruins
         addGround(2925, 375, 1180, 'desertSand');
+        addProp(2960, 375, 52, 40, 'sandstoneRuins');
         addDig(3050, 375);
         addPower('pepper', 3180, 340);
         addLedge(3340, 260, 190, 'sandstone');
@@ -2036,6 +2100,7 @@
 
         // Sunset Mesa Canyon Finale
         addGround(4225, 375, 960, 'desertSand');
+        addProp(4260, 375, 54, 42, 'sandstoneRuins');
         addCrawl(4360, 375, 190, 'cactusArch', 74);
         addEnemy('tumbleweed', 4740, 375, 4580, 5040, -1);
         addEnemy('sandMole', 4910, 375, 4610, 5060, 1);
@@ -2047,11 +2112,13 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 780, 'yellowCarpet');
         addDogs(160, 340, 3);
+        addProp(235, 375, 62, 38, 'officeDesk');
         addCrawl(325, 375, 195, 'yellowWall', 82);
         addEnemy('evilDachshund', 640, 375, 540, 760, -1);
 
         // Multi-Level Cubicle Partition Labyrinth
         addGround(895, 375, 1380, 'yellowCarpet');
+        addProp(945, 375, 44, 46, 'fileCabinet');
         addLedge(1020, 260, 980, 'yellowWall');
         addLedge(1380, 165, 290, 'yellowWall');
         addBone(0, 1525, 125);
@@ -2071,7 +2138,9 @@
 
         // Twin-Tier Endless Hallway Showdown
         addGround(3305, 375, 1920, 'yellowCarpet');
-        addPower('pepper', 3380, 340);
+        addProp(3325, 375, 42, 44, 'fileCabinet');
+        addPower('pepper', 3395, 340);
+        addProp(3445, 375, 64, 38, 'officeDesk');
         addCrawl(3550, 375, 200, 'yellowWall', 80);
         addLedge(3520, 240, 340, 'yellowWall');
         addLedge(3990, 185, 260, 'yellowWall');
@@ -2088,11 +2157,13 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 760, 'dinoPlains');
         addDogs(160, 340, 3);
+        addProp(235, 375, 58, 38, 'dinoNest');
         addCrawl(320, 375, 195, 'dinoRibs', 76);
         addEnemy('babyRex', 625, 375, 535, 740, -1);
 
         // Tar-Pit Stepping Stones & Swooping Pterosaurs
         addGround(875, 325, 310, 'dinoStone');
+        addProp(910, 325, 58, 38, 'dinoNest');
         addDogArc(818, 272, 3, 78);
         addPower('shield', 1030, 290);
         addGround(1300, 270, 360, 'dinoStone');
@@ -2102,6 +2173,7 @@
 
         // Giant Fossil Dig Valley & Dino Ridge
         addGround(1780, 375, 1240, 'dinoPlains');
+        addProp(1815, 375, 58, 38, 'dinoNest');
         addDig(1910, 375);
         addDogs(2020, 340, 4);
         addLedge(2140, 260, 185, 'dinoStone');
@@ -2122,6 +2194,7 @@
 
         // Volcano Plain Stampede Finale
         addGround(4000, 375, 1140, 'dinoPlains');
+        addProp(4035, 375, 58, 38, 'dinoNest');
         addCrawl(4130, 375, 195, 'dinoRibs', 76);
         addDig(4450, 375);
         addEnemy('triceratops', 4680, 375, 4520, 4980, -1);
@@ -2135,6 +2208,7 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 820, 'hotelCarpet');
         addDogs(155, 340, 3);
+        addProp(235, 375, 58, 42, 'luggageStack');
         addCrawl(325, 375, 185, 'luggageCart', 74);
         addEnemy('bellhopCart', 655, 375, 530, 800, -1);
 
@@ -2152,7 +2226,8 @@
         courtyardStartX = 2060;
         courtyardEndX = 3420;
         addGround(2060, 375, 1360, 'courtyardFloor');
-        addPower('pepper', 2145, 340);
+        addProp(2075, 375, 52, 36, 'gardenCrate');
+        addPower('pepper', 2155, 340);
         addDogs(2205, 340, 3);
         addLedge(2255, 275, 190, 'courtyardLedge');
         addLedge(2545, 205, 180, 'courtyardLedge');
@@ -2168,6 +2243,7 @@
         addLedge(3535, 305, 175, 'hotelBalcony');
         addLedge(3820, 245, 185, 'hotelBalcony');
         addGround(4120, 375, 1140, 'hotelCarpet');
+        addProp(4160, 375, 58, 42, 'luggageStack');
         addCrawl(4265, 375, 190, 'luggageCart', 74);
         addLedge(4380, 245, 210, 'hotelBalcony');
         addLedge(4665, 180, 195, 'hotelBalcony');
@@ -2183,6 +2259,7 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 760, 'spookyTurf');
         addDogs(155, 340, 3);
+        addProp(235, 375, 52, 40, 'cauldron');
         addCrawl(320, 375, 180, 'ironGate', 76);
         addEnemy('pumpkinHead', 610, 375, 520, 740, -1);
 
@@ -2190,6 +2267,7 @@
         addGround(875, 315, 340, 'hauntedWood');
         addDogArc(818, 264, 3, 78);
         addPower('shield', 950, 280);
+        addProp(1065, 315, 48, 44, 'tombstone');
         addGround(1330, 255, 380, 'hauntedWood');
         addLedge(1435, 160, 175, 'hauntedWood');
         addBone(0, 1522, 120);
@@ -2198,6 +2276,7 @@
 
         // Underground Crypt Dig-Passage & Spectral Bridge
         addGround(1830, 375, 1220, 'spookyTurf');
+        addProp(1865, 375, 52, 42, 'tombstone');
         addDig(1960, 375);
         addLedge(2125, 255, 195, 'hauntedWood');
         addDogs(2170, 220, 3);
@@ -2217,6 +2296,7 @@
         addEnemy('ghost', 3500, 320, 3200, 3880, 1);
 
         addGround(4030, 375, 1140, 'spookyTurf');
+        addProp(4065, 375, 54, 40, 'cauldron');
         addCrawl(4160, 375, 195, 'ironGate', 76);
         addDig(4475, 375);
         addEnemy('pumpkinHead', 4680, 375, 4545, 4980, -1);
@@ -2230,6 +2310,7 @@
         spawn = { x: 65, y: 315 };
         addGround(0, 375, 760, 'festivalDeck');
         addDogs(155, 340, 3);
+        addProp(235, 375, 56, 38, 'fireworkCrate');
         addCrawl(325, 375, 185, 'fireworkArch', 74);
         addEnemy('firecracker', 630, 375, 530, 740, -1);
 
@@ -2244,6 +2325,8 @@
 
         // Grand Pyrotechnic Triple-Stage Plaza!
         addGround(2015, 375, 1340, 'festivalDeck');
+        addProp(2065, 375, 58, 40, 'fireworkCrate');
+        addProp(2360, 375, 56, 38, 'fireworkCrate');
         addLedge(2170, 265, 980, 'neonStage');
         addLedge(2500, 170, 320, 'neonStage');
         addBone(1, 2660, 130);
@@ -2263,6 +2346,7 @@
 
         // Midnight Countdown Finale Pier
         addGround(4275, 375, 980, 'festivalDeck');
+        addProp(4310, 375, 58, 40, 'fireworkCrate');
         addCrawl(4410, 375, 190, 'fireworkArch', 74);
         addLedge(4680, 245, 195, 'neonStage');
         addEnemy('partyCannon', 4850, 375, 4630, 5090, -1);
@@ -2931,10 +3015,20 @@
       let x = infiniteState.nextChunkX;
       let gy = infiniteState.lastGroundY;
 
+      const THEME_PROP_MAP = {
+        backyard: 'doghouse', burrow: 'mineCart', beach: 'sandcastle', carnival: 'carnivalStand',
+        snow: 'snowFort', city: 'acUnit', bakery: 'giantCake', jungle: 'stoneIdol',
+        space: 'astroCrate', funhouse: 'circusDrum', volcano: 'basaltPillar', forest: 'treeStump',
+        desert: 'sandstoneRuins', yellowRooms: 'officeDesk', prehistoricPlains: 'dinoNest',
+        hotelHavoc: 'luggageStack', halloweenHaunts: 'cauldron', fireworkFrenzy: 'fireworkCrate'
+      };
+      const biomeProp = THEME_PROP_MAP[biome.theme] || 'gardenCrate';
+
       // Safe opening stretch on chunk 0
       if (ci === 0) {
         const startW = 680;
         zone.platforms.push({ x: 0, y: 370, w: startW, h: 120, type: biome.ground });
+        zone.platforms.push({ x: 245, y: 370 - 40, w: 58, h: 40, type: 'prop', propKind: biomeProp });
         zone.platforms.push({ x: 250, y: 278, w: 130, h: 20, type: biome.ledge });
         spawnChunkEnemy(pickEnemyType(false), 490, 370, 360, 645, -1);
         infiniteState.nextChunkX = startW;
@@ -2959,9 +3053,10 @@
       gy = Math.max(325, Math.min(375, gy + deltaY));
 
       if (pattern === 0) {
-        // Pattern 0: Wide Patrol + Overhead Crawl Tunnel + Enemy Guard
+        // Pattern 0: Wide Patrol + Overhead Crawl Tunnel + Collidable Biome Prop + Enemy Guard
         const segW = 580 + Math.floor(Math.random() * 140);
         zone.platforms.push({ x, y: gy, w: segW, h: Math.max(80, 490 - gy), type: biome.ground });
+        zone.platforms.push({ x: x + 32, y: gy - 40, w: 56, h: 40, type: 'prop', propKind: biomeProp });
         zone.platforms.push({ x: x + 115, y: gy - 28 - 70, w: 145, h: 70, type: biome.crawl });
         zone.platforms.push({ x: x + 135, y: gy - 140, w: 120, h: 20, type: biome.ledge });
         spawnChunkEnemy(pickEnemyType(false), x + 360, gy, x + 285, x + segW - 30, -1);
@@ -6124,38 +6219,98 @@
         const bx = tileIdx * MID_LOOP - pScroll;
         const bx2 = bx + 280;
         if (theme === 'backyard') {
-          // Layered rolling sunny backyard hills + cozy neighborhood houses + blooming garden across full 560px!
+          // Layered rolling sunny backyard hills + cozy garden + redesigned storybook trees across full 560px!
           ctx.fillStyle = '#86efac';
           ctx.beginPath(); ctx.arc(bx + 110, 415, 190, Math.PI, 0); ctx.arc(bx2 + 160, 410, 185, Math.PI, 0); ctx.fill();
           ctx.fillStyle = '#4ade80';
           ctx.beginPath(); ctx.arc(bx + 260, 408, 175, Math.PI, 0); ctx.arc(bx2 + 270, 412, 155, Math.PI, 0); ctx.fill();
           // Continuous white backyard garden fence spanning 562px
-          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.fillStyle = 'rgba(255,255,255,0.68)';
           ctx.fillRect(bx, 344, 562, 5); ctx.fillRect(bx, 360, 562, 5);
           for (let px = bx + 6; px < bx + 560; px += 18) ctx.fillRect(px, 336, 7, 36);
-          // Half 1: Lush shaded apple tree + Red Barn Doghouse
-          ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 40, 282, 20, 92);
-          ctx.fillStyle = '#5c3317'; ctx.fillRect(bx + 52, 282, 8, 92);
-          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(bx + 50, 266, 38, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(bx + 40, 256, 25, 0, Math.PI * 2); ctx.arc(bx + 65, 264, 22, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.arc(bx + 36, 248, 12, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx + 34, 272, 4, 0, Math.PI * 2); ctx.arc(bx + 64, 264, 4, 0, Math.PI * 2); ctx.arc(bx + 50, 248, 3.8, 0, Math.PI * 2); ctx.fill();
+
+          // Redesigned Storybook Cartoon Backyard Tree Helper (tapered trunk, roots, Y-branches, layered scalloped foliage & glossy apples!)
+          const drawBackyardTree = (tx, gy, sc, hasApples) => {
+            ctx.save();
+            ctx.translate(tx, gy);
+            ctx.scale(sc, sc);
+            // Soft ground shadow under tree
+            ctx.fillStyle = 'rgba(20, 83, 45, 0.24)';
+            ctx.beginPath(); ctx.ellipse(0, 2, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+            // Tapered curved wood trunk with flared roots & sturdy Y-branches
+            ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-18, 2);
+            ctx.quadraticCurveTo(-10, -14, -9, -46);
+            ctx.quadraticCurveTo(-10, -68, -22, -88);
+            ctx.lineTo(-14, -92);
+            ctx.quadraticCurveTo(-4, -76, 0, -66);
+            ctx.quadraticCurveTo(6, -78, 18, -92);
+            ctx.lineTo(24, -86);
+            ctx.quadraticCurveTo(12, -68, 10, -46);
+            ctx.quadraticCurveTo(11, -14, 19, 2);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Shaded bark side & warm wood grain highlights
+            ctx.fillStyle = '#5c2410';
+            ctx.beginPath();
+            ctx.moveTo(2, 1); ctx.quadraticCurveTo(5, -24, 4, -62); ctx.lineTo(10, -46); ctx.quadraticCurveTo(11, -14, 18, 1); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-4, -14); ctx.quadraticCurveTo(-5, -30, -3, -46);
+            ctx.moveTo(1, -24); ctx.quadraticCurveTo(0, -40, 2, -52);
+            ctx.stroke();
+            // Multi-layered lush scalloped foliage crown (deep shadow -> rich emerald -> sunlit lime highlights)
+            const backPuffs = [[-36, -98, 24], [36, -96, 24], [-22, -120, 26], [22, -118, 25], [0, -130, 28], [0, -96, 30]];
+            ctx.fillStyle = '#14532d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2;
+            for (const [cx2, cy2, r2] of backPuffs) { ctx.beginPath(); ctx.arc(cx2, cy2 + 4, r2 + 1.5, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#16a34a';
+            for (const [cx2, cy2, r2] of backPuffs) { ctx.beginPath(); ctx.arc(cx2, cy2, r2, 0, Math.PI * 2); ctx.fill(); }
+            const midPuffs = [[-28, -104, 19], [28, -102, 18], [-12, -124, 21], [14, -120, 19], [0, -106, 22]];
+            ctx.fillStyle = '#22c55e';
+            for (const [cx2, cy2, r2] of midPuffs) { ctx.beginPath(); ctx.arc(cx2, cy2, r2, 0, Math.PI * 2); ctx.fill(); }
+            const topPuffs = [[-16, -131, 13], [6, -135, 14], [24, -118, 11], [-30, -112, 11]];
+            ctx.fillStyle = '#4ade80';
+            for (const [cx2, cy2, r2] of topPuffs) { ctx.beginPath(); ctx.arc(cx2, cy2, r2, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#86efac';
+            ctx.beginPath(); ctx.arc(-14, -135, 7, 0, Math.PI * 2); ctx.arc(9, -139, 7.5, 0, Math.PI * 2); ctx.fill();
+            // Cute Glossy Red Apples with stems, tiny leaves & white shine dots (plus fallen apples on the grass!)
+            if (hasApples) {
+              const apples = [[-32, -96], [-12, -114], [14, -124], [30, -96], [2, -92], [-22, -126], [20, -104]];
+              for (const [ax, ay] of apples) {
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.arc(ax, ay, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ax - 1.6, ay - 1.8, 1.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.3;
+                ctx.beginPath(); ctx.moveTo(ax, ay - 5); ctx.lineTo(ax + 1, ay - 8.5); ctx.stroke();
+                ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(ax + 3.5, ay - 7.5, 3, 1.5, -0.4, 0, Math.PI * 2); ctx.fill();
+              }
+              // Two cute fallen apples nestled by the roots
+              for (const [fax, fay] of [[-24, 0], [22, 1]]) {
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.arc(fax, fay, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fax - 1.4, fay - 1.4, 1.2, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            ctx.restore();
+          };
+
+          // Half 1: Grand Storybook Apple Tree + Red Barn Doghouse
+          drawBackyardTree(bx + 58, 368, 0.96, true);
           ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
           ctx.fillRect(bx + 150, 318, 60, 52); ctx.strokeRect(bx + 150, 318, 60, 52);
           ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(bx + 140, 322); ctx.lineTo(bx + 180, 288); ctx.lineTo(bx + 220, 322); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(bx + 180, 350, 14, Math.PI, 0); ctx.lineTo(bx + 194, 370); ctx.lineTo(bx + 166, 370); ctx.fill();
           ctx.fillStyle = '#fde047'; drawRoundedRect(bx + 168, 322, 24, 9, 4);
-          // Half 2: Stone Birdbath, Shady Oak Tree & Wooden Garden Shed!
+          // Half 2: Stone Birdbath, Wooden Garden Shed & Lush Backyard Shade Tree!
           ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx2 + 38, 336, 8, 34); ctx.fillRect(bx2 + 26, 332, 32, 6);
           ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx2 + 30, 330, 24, 3);
           ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
           ctx.fillRect(bx2 + 92, 304, 72, 66); ctx.strokeRect(bx2 + 92, 304, 72, 66);
           ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.moveTo(bx2 + 82, 306); ctx.lineTo(bx2 + 128, 274); ctx.lineTo(bx2 + 174, 306); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx2 + 116, 332, 24, 38); ctx.fillStyle = '#7dd3fc'; ctx.fillRect(bx2 + 120, 314, 16, 12);
-          ctx.fillStyle = '#78350f'; ctx.fillRect(bx2 + 216, 290, 16, 82);
-          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(bx2 + 224, 274, 32, 0, Math.PI * 2); ctx.arc(bx2 + 206, 282, 22, 0, Math.PI * 2); ctx.fill();
+          drawBackyardTree(bx2 + 226, 368, 0.84, false);
           // Blooming backyard wildflowers across both halves
-          for (const [fx, fc] of [[bx + 98, '#f472b6'], [bx + 114, '#fde047'], [bx + 230, '#38bdf8'], [bx2 + 68, '#f472b6'], [bx2 + 190, '#fde047'], [bx2 + 258, '#a855f7']]) {
+          for (const [fx, fc] of [[bx + 108, '#f472b6'], [bx + 124, '#fde047'], [bx + 230, '#38bdf8'], [bx2 + 68, '#f472b6'], [bx2 + 186, '#fde047'], [bx2 + 264, '#a855f7']]) {
             ctx.fillStyle = fc; ctx.beginPath(); ctx.arc(fx, 362, 4, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx, 362, 1.6, 0, Math.PI * 2); ctx.fill();
           }
@@ -6769,6 +6924,89 @@
         }
       }
 
+      // GROUNDED BACKGROUND FLOOR LAYER (Anchors every level's background scenery cleanly onto solid horizon ground!)
+      {
+        ctx.save();
+        const bgFloorY = 364;
+        const bgFloorH = LOGICAL_HEIGHT - bgFloorY + 6;
+        const gScroll = cameraX * 0.42;
+        const fg = ctx.createLinearGradient(0, bgFloorY, 0, LOGICAL_HEIGHT);
+        let topStrip = '#22c55e', accentCol = 'rgba(255,255,255,0.12)';
+        if (theme === 'backyard' || theme === 'bossTony' || theme === 'parkRoom' || theme === 'boss') {
+          fg.addColorStop(0, '#16a34a'); fg.addColorStop(0.32, '#15803d'); fg.addColorStop(1, '#0f3d24');
+          topStrip = '#4ade80'; accentCol = 'rgba(134, 239, 172, 0.22)';
+        } else if (theme === 'burrow') {
+          fg.addColorStop(0, '#5c3317'); fg.addColorStop(0.4, '#3b1f0e'); fg.addColorStop(1, '#1c0f07');
+          topStrip = '#78350f'; accentCol = 'rgba(56, 189, 248, 0.16)';
+        } else if (theme === 'beach') {
+          fg.addColorStop(0, '#facc15'); fg.addColorStop(0.4, '#ca8a04'); fg.addColorStop(1, '#854d0e');
+          topStrip = '#fef08a'; accentCol = 'rgba(254, 249, 195, 0.28)';
+        } else if (theme === 'carnival') {
+          fg.addColorStop(0, '#4c1d95'); fg.addColorStop(0.4, '#2e1065'); fg.addColorStop(1, '#0f172a');
+          topStrip = '#ec4899'; accentCol = 'rgba(250, 204, 21, 0.2)';
+        } else if (theme === 'funhouse' || theme === 'bossFunhouse') {
+          fg.addColorStop(0, '#92400e'); fg.addColorStop(0.35, '#78350f'); fg.addColorStop(1, '#3b1506');
+          topStrip = '#facc15'; accentCol = 'rgba(254, 240, 138, 0.18)';
+        } else if (theme === 'snow') {
+          fg.addColorStop(0, '#e0f2fe'); fg.addColorStop(0.4, '#93c5fd'); fg.addColorStop(1, '#475569');
+          topStrip = '#ffffff'; accentCol = 'rgba(255, 255, 255, 0.45)';
+        } else if (theme === 'city') {
+          fg.addColorStop(0, '#312e81'); fg.addColorStop(0.4, '#1e1b4b'); fg.addColorStop(1, '#09090b');
+          topStrip = '#fb923c'; accentCol = 'rgba(253, 224, 71, 0.16)';
+        } else if (theme === 'bakery') {
+          fg.addColorStop(0, '#f9a8d4'); fg.addColorStop(0.4, '#ec4899'); fg.addColorStop(1, '#9d174d');
+          topStrip = '#fef3c7'; accentCol = 'rgba(255, 255, 255, 0.32)';
+        } else if (theme === 'jungle' || theme === 'forest' || theme === 'prehistoricPlains') {
+          fg.addColorStop(0, '#166534'); fg.addColorStop(0.4, '#14532d'); fg.addColorStop(1, '#052e16');
+          topStrip = '#22c55e'; accentCol = 'rgba(74, 222, 128, 0.2)';
+        } else if (theme === 'space') {
+          fg.addColorStop(0, '#334155'); fg.addColorStop(0.4, '#1e293b'); fg.addColorStop(1, '#020617');
+          topStrip = '#38bdf8'; accentCol = 'rgba(34, 211, 238, 0.22)';
+        } else if (theme === 'volcano') {
+          fg.addColorStop(0, '#451a03'); fg.addColorStop(0.4, '#290c0c'); fg.addColorStop(1, '#0c0a09');
+          topStrip = '#f97316'; accentCol = 'rgba(251, 146, 60, 0.26)';
+        } else if (theme === 'desert') {
+          fg.addColorStop(0, '#f59e0b'); fg.addColorStop(0.4, '#b45309'); fg.addColorStop(1, '#78350f');
+          topStrip = '#fde047'; accentCol = 'rgba(254, 240, 138, 0.22)';
+        } else if (theme === 'yellowRooms') {
+          fg.addColorStop(0, '#a16207'); fg.addColorStop(0.4, '#854d0e'); fg.addColorStop(1, '#422006');
+          topStrip = '#ca8a04'; accentCol = 'rgba(254, 240, 138, 0.14)';
+        } else if (theme === 'hotelHavoc') {
+          fg.addColorStop(0, '#7f1d1d'); fg.addColorStop(0.4, '#450a0a'); fg.addColorStop(1, '#290c0c');
+          topStrip = '#f59e0b'; accentCol = 'rgba(251, 191, 36, 0.2)';
+        } else if (theme === 'halloweenHaunts') {
+          fg.addColorStop(0, '#3b0764'); fg.addColorStop(0.4, '#1e1b4b'); fg.addColorStop(1, '#090418');
+          topStrip = '#7e22ce'; accentCol = 'rgba(192, 132, 252, 0.18)';
+        } else {
+          fg.addColorStop(0, '#1e1b4b'); fg.addColorStop(0.45, '#0f172a'); fg.addColorStop(1, '#020617');
+          topStrip = '#fbbf24'; accentCol = 'rgba(56, 189, 248, 0.2)';
+        }
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, bgFloorY, viewWidth, bgFloorH);
+        // Subtle crisp horizon ground edge strip
+        ctx.fillStyle = topStrip;
+        ctx.globalAlpha = 0.65;
+        ctx.fillRect(0, bgFloorY, viewWidth, 4);
+        ctx.globalAlpha = 1;
+        // Soft scrolling ground perspective texture ticks
+        ctx.fillStyle = accentCol;
+        const gStep = 64;
+        const gBase = Math.floor(gScroll / gStep);
+        for (let i = -1; i < Math.ceil(viewWidth / gStep) + 2; i++) {
+          const gx = (gBase + i) * gStep - gScroll;
+          ctx.fillRect(gx, bgFloorY + 12, 26, 3);
+          ctx.fillRect(gx + 22, bgFloorY + 30, 34, 3);
+          ctx.fillRect(gx + 8, bgFloorY + 52, 40, 3.5);
+        }
+        // Gentle atmospheric shadow fade toward bottom so pits & foreground platforms stay super clear!
+        const pitFade = ctx.createLinearGradient(0, bgFloorY + 14, 0, LOGICAL_HEIGHT);
+        pitFade.addColorStop(0, 'rgba(2, 6, 23, 0.08)');
+        pitFade.addColorStop(1, 'rgba(2, 6, 23, 0.52)');
+        ctx.fillStyle = pitFade;
+        ctx.fillRect(0, bgFloorY + 14, viewWidth, bgFloorH);
+        ctx.restore();
+      }
+
       // Cozy Living Room House Interior Section for Zone 3 (Busy Park & Living Room) — Redesigned 960px Panorama & Porch!
       if (theme === 'parkRoom' && zone.houseStartX != null) {
         const houseScreenX = zone.houseStartX - cameraX;
@@ -6806,6 +7044,17 @@
           ctx.fillRect(clipX, 272, viewWidth - clipX + 20, 6);
           ctx.fillStyle = '#78350f';
           ctx.fillRect(clipX, 358, viewWidth - clipX + 20, 14);
+          // Warm oak living-room floorboards extending smoothly below the baseboard!
+          const oakFloor = ctx.createLinearGradient(0, 370, 0, LOGICAL_HEIGHT);
+          oakFloor.addColorStop(0, '#92400e');
+          oakFloor.addColorStop(0.55, '#78350f');
+          oakFloor.addColorStop(1, '#451a03');
+          ctx.fillStyle = oakFloor;
+          ctx.fillRect(clipX, 370, viewWidth - clipX + 20, LOGICAL_HEIGHT - 365);
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.14)'; ctx.lineWidth = 1.5;
+          for (let fy = 384; fy < LOGICAL_HEIGHT; fy += 16) {
+            ctx.beginPath(); ctx.moveTo(clipX, fy); ctx.lineTo(viewWidth + 20, fy); ctx.stroke();
+          }
 
           // Long 960px Living Room Panorama (Bay Window → Brick Fireplace → Tall Bookshelf & Grandfather Clock!)
           const roomLoop = 960;
@@ -7346,11 +7595,284 @@
       }
     }
 
+    // ---------- Rendering: Solid Collidable Themed Level Objects (Props) ----------
+    function drawSolidProp(p) {
+      const { x, y, w, h, propKind } = p;
+      const cx = x + w * 0.5;
+      // Subtle grounded drop shadow beneath the solid object
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(x + 3, y + h - 3, w - 6, 5);
+
+      if (propKind === 'doghouse' || propKind === 'tonyDoghouse') {
+        const isTony = propKind === 'tonyDoghouse';
+        const roofH = Math.min(20, h * 0.42);
+        // Walls
+        ctx.fillStyle = isTony ? '#64748b' : '#dc2626';
+        ctx.strokeStyle = isTony ? '#1e293b' : '#7f1d1d'; ctx.lineWidth = 2;
+        ctx.fillRect(x + 4, y + roofH, w - 8, h - roofH);
+        ctx.strokeRect(x + 4, y + roofH, w - 8, h - roofH);
+        // Dark arched doghouse doorway
+        ctx.fillStyle = '#0f172a';
+        const dw = Math.min(22, w * 0.36);
+        ctx.beginPath(); ctx.arc(cx, y + h - 10, dw * 0.5, Math.PI, 0); ctx.lineTo(cx + dw * 0.5, y + h); ctx.lineTo(cx - dw * 0.5, y + h); ctx.closePath(); ctx.fill();
+        // Flat-topped gabled roof (matches solid top collision cleanly!)
+        ctx.fillStyle = isTony ? '#334155' : '#78350f';
+        ctx.strokeStyle = isTony ? '#0f172a' : '#451a03'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, roofH + 3, 5); ctx.stroke();
+        ctx.fillStyle = isTony ? '#94a3b8' : '#b45309'; ctx.fillRect(x + 3, y + 2, w - 6, 5);
+        // Golden bone nameplate
+        ctx.fillStyle = '#fde047'; drawRoundedRect(cx - 12, y + roofH + 3, 24, 7, 3);
+      } else if (propKind === 'picnicTable') {
+        // Sturdy angled wooden A-frame legs
+        ctx.strokeStyle = '#5c2410'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + 14, y + h - 2); ctx.lineTo(x + 24, y + 10);
+        ctx.moveTo(x + w - 14, y + h - 2); ctx.lineTo(x + w - 24, y + 10);
+        ctx.stroke();
+        // Side benches
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.8;
+        drawRoundedRect(x + 2, y + h - 16, 16, 7, 2); ctx.stroke();
+        drawRoundedRect(x + w - 18, y + h - 16, 16, 7, 2); ctx.stroke();
+        // Tabletop planks + red-and-white checkered cloth runner!
+        ctx.fillStyle = '#b45309'; drawRoundedRect(x, y, w, 12, 3); ctx.stroke();
+        for (let rx = x + 12; rx < x + w - 14; rx += 10) {
+          ctx.fillStyle = ((rx - x) / 10 | 0) % 2 === 0 ? '#ef4444' : '#ffffff';
+          ctx.fillRect(rx, y + 1, 10, 6);
+        }
+      } else if (propKind === 'gardenCrate') {
+        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + 8, w, h - 8, 4); ctx.stroke();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(x + 2, y + 20); ctx.lineTo(x + w - 2, y + 20); ctx.moveTo(x + 2, y + 32); ctx.lineTo(x + w - 2, y + 32); ctx.stroke();
+        // Lush green top bushes & colorful garden flowers along top edge
+        ctx.fillStyle = '#16a34a'; drawRoundedRect(x + 2, y, w - 4, 12, 5);
+        for (let fx = x + 10, fi = 0; fx < x + w - 8; fx += 14, fi++) {
+          ctx.fillStyle = ['#f472b6', '#fde047', '#38bdf8', '#fb923c'][fi % 4];
+          ctx.beginPath(); ctx.arc(fx, y + 5, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (propKind === 'mineCart') {
+        // Glittering gold & cyan ore mound along top
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cx - 10, y + 10, 10, Math.PI, 0); ctx.arc(cx + 8, y + 10, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(cx, y + 8, 8, Math.PI, 0); ctx.fill();
+        // Iron cart body & bolts
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        drawRoundedRect(x + 2, y + 8, w - 4, h - 18, 4); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 2, y + 8, w - 4, 5);
+        // Steel mine-cart wheels
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x + 14, y + h - 7, 7, 0, Math.PI * 2); ctx.arc(x + w - 14, y + h - 7, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (propKind === 'crystalCluster') {
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + h * 0.45, w, h * 0.55, 6); ctx.stroke();
+        ctx.fillStyle = '#22d3ee'; ctx.strokeStyle = '#0e7490'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(x + 6, y + h - 4); ctx.lineTo(x + 16, y + 2); ctx.lineTo(x + 28, y + 2); ctx.lineTo(x + 34, y + h - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#6b21a8';
+        ctx.beginPath(); ctx.moveTo(x + w - 34, y + h - 4); ctx.lineTo(x + w - 24, y + 4); ctx.lineTo(x + w - 12, y + 4); ctx.lineTo(x + w - 6, y + h - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(x + 16, y + 5, 4, h * 0.45);
+      } else if (propKind === 'parkBench') {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + 8, y + 10, 6, h - 10); ctx.fillRect(x + w - 14, y + 10, 6, h - 10);
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.8;
+        drawRoundedRect(x, y, w, 10, 3); ctx.stroke();
+        drawRoundedRect(x, y + 14, w, 10, 3); ctx.stroke();
+        ctx.fillStyle = '#b45309'; ctx.fillRect(x + 3, y + 2, w - 6, 3);
+      } else if (propKind === 'ottoman') {
+        // Plush tufted living-room ottoman with oak legs
+        ctx.fillStyle = '#78350f'; ctx.fillRect(x + 8, y + h - 8, 7, 8); ctx.fillRect(x + w - 15, y + h - 8, 7, 8);
+        ctx.fillStyle = '#0f766e'; ctx.strokeStyle = '#134e4a'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h - 7, 8); ctx.stroke();
+        ctx.fillStyle = '#14b8a6'; drawRoundedRect(x + 4, y + 3, w - 8, 9, 4);
+        ctx.fillStyle = '#fde047';
+        for (let bx = x + 14; bx < x + w - 10; bx += 18) { ctx.beginPath(); ctx.arc(bx, y + 17, 2.4, 0, Math.PI * 2); ctx.fill(); }
+      } else if (propKind === 'tvConsole') {
+        // Wooden retro TV stand & glowing screen
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 5); ctx.stroke();
+        ctx.fillStyle = '#1e293b'; drawRoundedRect(x + 6, y + 6, w - 24, h - 14, 4);
+        ctx.fillStyle = '#38bdf8'; drawRoundedRect(x + 9, y + 9, w - 30, h - 20, 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x + 12, y + 12, 10, 4);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(x + w - 10, y + 14, 3.2, 0, Math.PI * 2); ctx.arc(x + w - 10, y + 25, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else if (propKind === 'sandcastle') {
+        ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2;
+        drawRoundedRect(x + 2, y + 10, w - 4, h - 10, 4); ctx.stroke();
+        // Crenellated battlements along top
+        ctx.fillStyle = '#facc15';
+        for (let bx = x + 2; bx < x + w - 8; bx += 14) { ctx.fillRect(bx, y, 9, 12); ctx.strokeRect(bx, y, 9, 12); }
+        ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(cx, y + h - 8, 9, Math.PI, 0); ctx.lineTo(cx + 9, y + h); ctx.lineTo(cx - 9, y + h); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y - 14); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(cx, y - 14); ctx.lineTo(cx + 12, y - 10); ctx.lineTo(cx, y - 6); ctx.closePath(); ctx.fill();
+      } else if (propKind === 'beachCooler') {
+        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + 9, w, h - 9, 5); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8';
+        drawRoundedRect(x - 1, y, w + 2, 12, 4); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4, y + 20, w - 8, 6);
+        ctx.fillStyle = '#334155'; ctx.fillRect(cx - 10, y + 10, 20, 4);
+      } else if (propKind === 'carnivalStand') {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 5); ctx.stroke();
+        for (let sx = x + 2, si = 0; sx < x + w - 2; sx += 11, si++) {
+          ctx.fillStyle = si % 2 === 0 ? '#ef4444' : '#fde047';
+          ctx.fillRect(sx, y + 2, Math.min(11, x + w - 2 - sx), h - 4);
+        }
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, y + h * 0.5, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(cx, y + h * 0.5, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else if (propKind === 'snowFort') {
+        ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 6); ctx.stroke();
+        ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x + 2, y + h * 0.5); ctx.lineTo(x + w - 2, y + h * 0.5); ctx.moveTo(cx, y + 2); ctx.lineTo(cx, y + h * 0.5); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; drawRoundedRect(x - 1, y, w + 2, 11, 5);
+      } else if (propKind === 'logPile') {
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        const r = 9;
+        for (let lx = x + r; lx <= x + w - r; lx += r * 2 - 2) {
+          ctx.beginPath(); ctx.arc(lx, y + h - r, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(lx, y + h - r, r * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#78350f';
+        }
+        for (let lx = x + r + 7; lx <= x + w - r - 7; lx += r * 2 - 2) {
+          ctx.beginPath(); ctx.arc(lx, y + r + 2, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(lx, y + r + 2, r * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#78350f';
+        }
+      } else if (propKind === 'acUnit') {
+        ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 4); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + 2, y + 2, w - 4, 7);
+        // Spinning rooftop HVAC fan grille
+        const fy = y + h * 0.58;
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(x + 22, fy, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(x + 22, fy); ctx.rotate(timeElapsed * 7);
+        ctx.fillStyle = '#64748b'; ctx.fillRect(-10, -2.5, 20, 5); ctx.fillRect(-2.5, -10, 5, 20);
+        ctx.restore();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+        for (let ly = y + 14; ly < y + h - 6; ly += 6) { ctx.beginPath(); ctx.moveTo(x + 38, ly); ctx.lineTo(x + w - 6, ly); ctx.stroke(); }
+      } else if (propKind === 'giantCake') {
+        ctx.fillStyle = '#fcd34d'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + 6, w, h - 6, 6); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(x + 2, y + h * 0.56, w - 4, 7);
+        ctx.fillStyle = '#f472b6'; drawRoundedRect(x - 1, y, w + 2, 13, 5);
+        for (let sx = x + 8, si = 0; sx < x + w - 6; sx += 12, si++) {
+          ctx.fillStyle = ['#fde047', '#38bdf8', '#4ade80', '#ffffff'][si % 4];
+          ctx.fillRect(sx, y + 4, 5, 2.5);
+        }
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cx, y - 3, 5.5, 0, Math.PI * 2); ctx.fill();
+      } else if (propKind === 'stoneIdol') {
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 5); ctx.stroke();
+        ctx.fillStyle = '#10b981'; ctx.fillRect(x + 2, y + 2, w - 4, 7);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(x + 10, y + 15, 9, 7); ctx.fillRect(x + w - 19, y + 15, 9, 7);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 12, y + 28, w - 24, 6);
+      } else if (propKind === 'astroCrate') {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 5); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 6, y + 8, w - 12, h - 16);
+        ctx.fillStyle = '#22d3ee'; ctx.fillRect(x + 10, y + h * 0.45, w - 20, 5);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(x + 4, y + 3, 10, 4); ctx.fillRect(x + w - 14, y + 3, 10, 4);
+      } else if (propKind === 'circusDrum') {
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 6); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(x + 4, y + 8); ctx.lineTo(cx, y + h - 8); ctx.lineTo(x + w - 4, y + 8); ctx.lineTo(x + w - 12, y + 8); ctx.lineTo(cx, y + h - 16); ctx.lineTo(x + 12, y + 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(x + 1, y + 1, w - 2, 7); ctx.fillRect(x + 1, y + h - 7, w - 2, 6);
+      } else if (propKind === 'basaltPillar') {
+        ctx.fillStyle = '#1c1917'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 4); ctx.stroke();
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(x + 10, y + 4); ctx.lineTo(cx, y + h * 0.48); ctx.lineTo(x + w - 10, y + h - 6); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.fillRect(x + 4, y + 2, w - 8, 4);
+      } else if (propKind === 'treeStump') {
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        drawRoundedRect(x + 2, y + 4, w - 4, h - 4, 6); ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(cx, y + 6, w * 0.46, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x + 14, y + 14); ctx.lineTo(x + 14, y + h - 4); ctx.moveTo(x + w - 14, y + 14); ctx.lineTo(x + w - 14, y + h - 4); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(x + w - 9, y + h - 8, 6, Math.PI, 0); ctx.fill();
+      } else if (propKind === 'sandstoneRuins') {
+        ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 4); ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + 2, y + 2, w - 4, 8);
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.8;
+        ctx.strokeRect(x + 8, y + 14, w - 16, h - 20);
+      } else if (propKind === 'officeDesk') {
+        // Liminal Yellow Rooms office desk with mini vintage CRT monitor!
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        ctx.fillRect(x + 2, y + 12, 14, h - 12); ctx.strokeRect(x + 2, y + 12, 14, h - 12);
+        ctx.fillRect(x + w - 16, y + 12, 14, h - 12); ctx.strokeRect(x + w - 16, y + 12, 14, h - 12);
+        ctx.fillStyle = '#b45309'; drawRoundedRect(x, y + 6, w, 10, 2); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+        drawRoundedRect(x + 12, y - 10, 22, 17, 2); ctx.stroke();
+        ctx.fillStyle = '#14532d'; ctx.fillRect(x + 15, y - 7, 16, 10);
+      } else if (propKind === 'fileCabinet') {
+        ctx.fillStyle = '#d4d4a8'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 3); ctx.stroke();
+        ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 4, y + 5, w - 8, h * 0.4 - 4);
+        ctx.strokeRect(x + 4, y + h * 0.5, w - 8, h * 0.42);
+        ctx.fillStyle = '#a16207'; ctx.fillRect(cx - 7, y + 12, 14, 3); ctx.fillRect(cx - 7, y + h * 0.65, 14, 3);
+      } else if (propKind === 'dinoNest') {
+        ctx.fillStyle = '#57534e'; ctx.strokeStyle = '#292524'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + 10, w, h - 10, 10); ctx.stroke();
+        ctx.fillStyle = '#16a34a'; drawRoundedRect(x + 4, y + 10, w - 8, 8, 4);
+        // Spotted ivory dinosaur eggs tucked in top of nest
+        for (const ex of [cx - 12, cx, cx + 12]) {
+          ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(ex, y + 8, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(ex - 2, y + 6, 2, 0, Math.PI * 2); ctx.arc(ex + 2, y + 10, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (propKind === 'luggageStack') {
+        // Bottom brown suitcase + top crimson suitcase + brass handle
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + h * 0.46, w, h * 0.54, 5); ctx.stroke();
+        ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#450a0a';
+        drawRoundedRect(x + 5, y + 4, w - 10, h * 0.44, 5); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(x + 12, y + 4, 4, h * 0.44); ctx.fillRect(x + w - 16, y + 4, 4, h * 0.44);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(cx, y + 4, 7, Math.PI, 0); ctx.stroke();
+      } else if (propKind === 'cauldron') {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
+        drawRoundedRect(x + 3, y + 8, w - 6, h - 8, 12); ctx.stroke();
+        ctx.fillStyle = '#334155'; drawRoundedRect(x, y + 4, w, 9, 4); ctx.stroke();
+        // Bubbling neon green witch brew!
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.ellipse(cx, y + 5, w * 0.4, 5, 0, 0, Math.PI * 2); ctx.fill();
+        const bub = Math.sin(timeElapsed * 7) * 3;
+        ctx.fillStyle = '#bef264'; ctx.beginPath(); ctx.arc(cx - 8, y - 2 + bub, 4, 0, Math.PI * 2); ctx.arc(cx + 8, y - 4 - bub, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else if (propKind === 'tombstone') {
+        ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, y + 14, w * 0.46, Math.PI, 0); ctx.lineTo(x + w - 2, y + h); ctx.lineTo(x + 2, y + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.fillRect(cx - 10, y + 18, 20, 3); ctx.fillRect(cx - 7, y + 25, 14, 3);
+      } else if (propKind === 'fireworkCrate') {
+        // Wooden firework launch crate with colorful festival rockets sticking up!
+        for (let rx = x + 12, ri = 0; rx < x + w - 8; rx += 14, ri++) {
+          const rCol = ['#ef4444', '#38bdf8', '#facc15', '#ec4899'][ri % 4];
+          ctx.fillStyle = rCol; ctx.fillRect(rx - 3, y - 6, 6, 12);
+          ctx.beginPath(); ctx.moveTo(rx - 5, y - 6); ctx.lineTo(rx, y - 14); ctx.lineTo(rx + 5, y - 6); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y + 4, w, h - 4, 4); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.fillRect(x + 3, y + 14, w - 6, 7);
+      } else {
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        drawRoundedRect(x, y, w, h, 5); ctx.stroke();
+      }
+    }
+
     // ---------- Rendering: Reworked Platforms, Props & Collectibles ----------
     function drawPlatforms() {
       for (const p of zone.platforms) {
         if (p.x + p.w < cameraX - 60 || p.x > cameraX + viewWidth + 60) continue;
         ctx.save();
+        if (p.propKind) {
+          drawSolidProp(p);
+          ctx.restore();
+          continue;
+        }
         if (p.type === 'grass') {
           ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
           drawRoundedRect(p.x, p.y, p.w, p.h, 5); ctx.stroke();
