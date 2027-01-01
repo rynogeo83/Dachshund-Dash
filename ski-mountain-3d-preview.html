@@ -2663,7 +2663,8 @@
         for (const o of objects3D) {
           if (o.deco || o.defeated || o.collected) continue;
           const relZ = o.z - player.z;
-          if (relZ > 2100 || relZ < -120) continue;
+          const minUpdateZ = o.type === 'jumpRamp' ? -(o.lenZ + 120) : -120;
+          if (relZ > 2100 || relZ < minUpdateZ) continue;
 
           // Move dynamic 3D entities
           if (o.type === 'slowSkier') {
@@ -2717,22 +2718,22 @@
                 player.elevVy = 0;
                 player.onGround = false;
               }
-              if (rampProg >= 0.82 && !o.launched) {
+              if (rampProg >= 0.72 && !o.launched) {
                 o.launched = true;
                 player.elevY = Math.max(player.elevY, o.rampH);
-                player.elevVy = 760; // Soars straight through the +50 Hot Dog Bonus Coin in mid-air!
+                player.elevVy = 820; // Huge soaring Olympic ski jump straight through the +50 Hot Dog Bonus Coin!
                 player.onGround = false;
                 player.jumpsLeft = 0;
                 const pt = project3D(player.laneX, 0, player.elevY);
-                addShake(4.5, 0.22);
-                spawnParticles(pt.sx, pt.sy, '#fde047', 20, 175, 4.5, true);
-                spawnParticles(pt.sx, pt.sy, '#ffffff', 14, 150, 4, true);
-                spawnPopup(W / 2, H * 0.26, '🚀 BIG AIR SKI JUMP!!', '#fde047', true);
+                addShake(5.0, 0.24);
+                spawnParticles(pt.sx, pt.sy, '#fde047', 22, 185, 4.6, true);
+                spawnParticles(pt.sx, pt.sy, '#ffffff', 16, 155, 4.2, true);
+                spawnPopup(W / 2, H * 0.24, '🚀 BIG AIR SKI JUMP!!', '#fde047', true);
               }
             }
             continue;
           }
-          if (o.type === 'bonusCoin50' && Math.abs(relZ) < 115 && latDist < 72 && Math.abs(player.elevY - o.elevY) < 98) {
+          if (o.type === 'bonusCoin50' && Math.abs(relZ) < 135 && latDist < 78 && Math.abs(player.elevY - o.elevY) < 110) {
             o.collected = true;
             hotDogsCollected += 50;
             const pt = project3D(o.laneX, 0, o.elevY);
