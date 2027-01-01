@@ -396,24 +396,23 @@
     function buildLevelEntities() {
       obstacles = [];
       const plan = [
-        { x: 2940, type: 'chipmunk' },
-        { x: 3340, type: 'snowman' },
-        { x: 3840, type: 'slowSkier', boarder: false },
-        { x: 4260, type: 'bear' },
-        { x: 4580, type: 'snowman' },
-        { x: 4860, type: 'moose' },
-        { x: 5220, type: 'chipmunk' },
-        { x: 5560, type: 'snowman' },
-        { x: 6010, type: 'slowSkier', boarder: true },
-        { x: 6430, type: 'bear' },
-        { x: 6820, type: 'moose' }
+        { x: 2960, type: 'chipmunk' },
+        { x: 3390, type: 'snowman' },
+        { x: 3860, type: 'slowSkier', boarder: false },
+        { x: 4320, type: 'bear' },
+        { x: 4800, type: 'moose' },
+        { x: 5260, type: 'chipmunk' },
+        { x: 5640, type: 'snowman' },
+        { x: 6080, type: 'slowSkier', boarder: true },
+        { x: 6490, type: 'bear' },
+        { x: 6840, type: 'moose' }
       ];
       const dims = {
         snowman:   { w: 34, h: 44, vx: 0 },
-        bear:      { w: 56, h: 40, vx: -68 },
-        moose:     { w: 60, h: 48, vx: -58 },
-        chipmunk:  { w: 30, h: 20, vx: -118 },
-        slowSkier: { w: 36, h: 44, vx: 74 }
+        bear:      { w: 56, h: 40, vx: -52 },
+        moose:     { w: 60, h: 48, vx: -45 },
+        chipmunk:  { w: 30, h: 20, vx: -90 },
+        slowSkier: { w: 36, h: 44, vx: 72 }
       };
       const jackets = ['#ec4899', '#8b5cf6', '#10b981', '#f97316', '#0ea5e9'];
       plan.forEach((item, idx) => {
@@ -1845,8 +1844,16 @@
         const leadDist = W < 560 ? 195 : 265;
         const trailDist = W < 560 ? 185 : 255;
 
+        // Pause ALL chairlift snowball throws while the Stacked Double Snow Owls are approaching or passing overhead!
+        const stackedOwlsActive = owls.some(o => o.stacked && !o.defeated && o.x > player.x - 60);
+        if (stackedOwlsActive) {
+          leadSkierWindup = 0;
+          trailSkierWindup = 0;
+          liftThrowTimer = Math.max(liftThrowTimer, 1.35);
+        }
+
         const ARC_GRAVITY = 340;
-        if (leadSkierWindup > 0) {
+        if (!stackedOwlsActive && leadSkierWindup > 0) {
           leadSkierWindup -= dt;
           if (leadSkierWindup <= 0) {
             const leadX = player.x + leadDist;
@@ -1862,7 +1869,7 @@
             snowballs.push({ x: startX, y: startY, vx, vy, gravity: ARC_GRAVITY, r: 7.5, trail: [] });
           }
         }
-        if (trailSkierWindup > 0) {
+        if (!stackedOwlsActive && trailSkierWindup > 0) {
           trailSkierWindup -= dt;
           if (trailSkierWindup <= 0) {
             const trailX = player.x - trailDist;
@@ -1879,8 +1886,8 @@
           }
         }
 
-        liftThrowTimer -= dt;
-        if (liftThrowTimer <= 0 && player.x < LIFT_END_X - 240) {
+        if (!stackedOwlsActive) liftThrowTimer -= dt;
+        if (!stackedOwlsActive && liftThrowTimer <= 0 && player.x < LIFT_END_X - 240) {
           liftThrowTimer = 2.25 + Math.random() * 0.72; // ~20% more snowballs thrown on the ski lift!
           if (liftThrowFrom === 'lead') {
             leadSkierWindup = 0.58;
@@ -1893,10 +1900,13 @@
           }
         }
 
-        // Guaranteed Stacked Two-Snow-Owl Formation halfway up the ski lift (MUST DUCK — jumping gets hit!)
+        // Guaranteed Stacked Two-Snow-Owl Formation halfway up the ski lift (MUST DUCK — snowballs pause until owls pass!)
         if (!stackedOwlsSpawned && player.x > 1060 && player.x < LIFT_END_X - 380) {
           stackedOwlsSpawned = true;
-          owlSpawnTimer = 3.6;
+          leadSkierWindup = 0;
+          trailSkierWindup = 0;
+          liftThrowTimer = Math.max(liftThrowTimer, 1.5);
+          owlSpawnTimer = 3.8;
           const spawnX = player.x + Math.max(390, W * 0.68);
           const targetSeatY = getLiftCableY(player.x + 210) + 56;
           owls.push({ x: spawnX, y: targetSeatY - 33, vx: -138, phase: 0, hit: false, defeated: false, stacked: true });
@@ -1906,10 +1916,13 @@
 
         owlSpawnTimer -= dt;
         if (owlSpawnTimer <= 0 && player.x < LIFT_END_X - 290) {
-          owlSpawnTimer = 3.2 + Math.random() * 1.0;
+          owlSpawnTimer = 3.4 + Math.random() * 1.0;
           const spawnX = player.x + Math.max(360, W * 0.65);
           const targetSeatY = getLiftCableY(player.x + 190) + 56;
-          if (stackedOwlsSpawned && Math.random() < 0.42) {
+          if (stackedOwlsSpawned && snowballs.length === 0 && Math.random() < 0.38) {
+            leadSkierWindup = 0;
+            trailSkierWindup = 0;
+            liftThrowTimer = Math.max(liftThrowTimer, 1.5);
             owls.push({ x: spawnX, y: targetSeatY - 33, vx: -138, phase: 0, hit: false, defeated: false, stacked: true });
             owls.push({ x: spawnX + 6, y: targetSeatY - 72, vx: -138, phase: 0.45, hit: false, defeated: false, stacked: true });
             spawnPopup(player.x + 40, player.y - 44, '🦉🦉 DUCK! STACKED OWLS!', '#fde047');
@@ -2057,8 +2070,8 @@
           if (yeti.bannerTimer > 0) yeti.bannerTimer = Math.max(0, yeti.bannerTimer - dt);
           if (yeti.hitCooldown > 0) yeti.hitCooldown = Math.max(0, yeti.hitCooldown - dt);
           const slopeYeti = getSlopeInfo(yeti.x);
-          const yetiTargetSpd = 212 + Math.max(0, slopeYeti.grade) * 245;
-          yeti.vx += (yetiTargetSpd - yeti.vx) * Math.min(1, 5.5 * dt);
+          const yetiTargetSpd = 198 + Math.max(0, slopeYeti.grade) * 228;
+          yeti.vx += (yetiTargetSpd - yeti.vx) * Math.min(1, 5.2 * dt);
           yeti.x += yeti.vx * dt;
           if (player.x - yeti.x > 330) yeti.x = player.x - 330;
           yeti.y = getGroundY(yeti.x);
@@ -2103,23 +2116,24 @@
               if (o.x > WORLD_END_X - 180) o.vx = 0;
             }
           } else if (o.patrolSpan > 0) {
+            // Balanced erratic wildlife (~25% calmer & more readable while still lively!)
             o.erraticTimer -= dt;
             if (o.erraticTimer <= 0) {
               if (o.type === 'chipmunk') {
-                o.erraticTimer = 0.32 + Math.random() * 0.48;
-                o.burstMult = 0.55 + Math.random() * 1.25;
-                if (Math.random() < 0.42) o.vx = -o.vx;
-                if (Math.random() < 0.45 && o.hopOffset <= 0.5) o.hopVy = 155;
+                o.erraticTimer = 0.50 + Math.random() * 0.58;
+                o.burstMult = 0.65 + Math.random() * 0.78;
+                if (Math.random() < 0.34) o.vx = -o.vx;
+                if (Math.random() < 0.30 && o.hopOffset <= 0.5) o.hopVy = 135;
               } else if (o.type === 'bear') {
-                o.erraticTimer = 0.55 + Math.random() * 0.7;
-                const nearPlayer = Math.abs(o.x - player.x) < 340;
-                o.burstMult = nearPlayer ? (1.35 + Math.random() * 0.65) : (0.7 + Math.random() * 0.9);
-                if (nearPlayer && Math.random() < 0.55) o.vx = (player.x < o.x ? -1 : 1) * o.baseSpeed;
-                else if (Math.random() < 0.35) o.vx = -o.vx;
+                o.erraticTimer = 0.75 + Math.random() * 0.80;
+                const nearPlayer = Math.abs(o.x - player.x) < 310;
+                o.burstMult = nearPlayer ? (1.12 + Math.random() * 0.42) : (0.75 + Math.random() * 0.55);
+                if (nearPlayer && Math.random() < 0.40) o.vx = (player.x < o.x ? -1 : 1) * o.baseSpeed;
+                else if (Math.random() < 0.28) o.vx = -o.vx;
               } else if (o.type === 'moose') {
-                o.erraticTimer = 0.5 + Math.random() * 0.65;
-                o.burstMult = 0.65 + Math.random() * 1.2;
-                if (Math.random() < 0.4) o.vx = -o.vx;
+                o.erraticTimer = 0.70 + Math.random() * 0.75;
+                o.burstMult = 0.72 + Math.random() * 0.72;
+                if (Math.random() < 0.30) o.vx = -o.vx;
               }
             }
             if (o.hopOffset > 0 || o.hopVy > 0) {
@@ -2135,7 +2149,7 @@
           }
           o.y = getGroundY(o.x + o.w / 2) - o.h;
 
-          if (o.type === 'snowman' && o.x > player.x + 55 && o.x < player.x + 680) {
+          if (o.type === 'snowman' && o.x > player.x + 70 && o.x < player.x + 590) {
             if (o.windup > 0) {
               o.windup -= dt;
               if (o.windup <= 0) {
@@ -2143,16 +2157,16 @@
                 const highArc = o.throwCount % 2 === 1;
                 snowballs.push({
                   x: o.x - 6, y: o.y + 8,
-                  vx: highArc ? -160 : -235,
-                  vy: highArc ? -205 : -95,
+                  vx: highArc ? -155 : -215,
+                  vy: highArc ? -195 : -98,
                   gravity: 340, r: 7, trail: []
                 });
               }
             } else {
               o.throwCooldown -= dt;
               if (o.throwCooldown <= 0) {
-                o.throwCooldown = 1.25;
-                o.windup = 0.36;
+                o.throwCooldown = 1.75; // ~25% calmer snowball pacing while still lively!
+                o.windup = 0.42;
               }
             }
           }
