@@ -72,6 +72,9 @@
         <button id="btnJumpSki" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[11px] border-b-2 border-sky-950" title="Jump to Downhill Ski Run (33%)">
           ⛷️<span class="hidden sm:inline"> Ski Run</span>
         </button>
+        <button id="btnJumpRamp" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] border-b-2 border-amber-800" title="Jump to Big Air Ski Ramp (+50 Hot Dog Coin)">
+          🚀<span class="hidden sm:inline"> Ramp</span>
+        </button>
         <button id="btnJumpYeti" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] border-b-2 border-rose-950" title="Jump to Abominable Snowman Encounter (74%)">
           👣<span class="hidden sm:inline"> Yeti</span>
         </button>
@@ -368,83 +371,120 @@
         }
       }
 
-      // Curated High-Speed Full-Mountain Descent — More Mid-Slope Trees, Carving Skiers & Freestyle Snowboarders!
+      // Curated High-Speed Full-Mountain Descent — Full-Width Hazards (Including Extreme Left & Right Edges!) + Big Air Ski Jump Ramp!
       const course = [
         // Section 1: Summit Drop-Off (0 .. 3200)
         { z: 950,   laneX: -150, type: 'tree' },
-        { z: 1050,  laneX:  165, type: 'tree' },
+        { z: 1020,  laneX:  285, type: 'tree' }, // extreme right edge!
+        { z: 1080,  laneX: -285, type: 'tree' }, // extreme left edge!
         { z: 1480,  laneX: -20,  type: 'slowSkier', vz: 270, boarder: true,  coat: '#f59e0b' },
-        { z: 1750,  laneX:  120, type: 'fence', w: 150 },
-        { z: 2150,  laneX: -175, type: 'tree' },
-        { z: 2240,  laneX:  75,  type: 'tree' },
-        { z: 2520,  laneX: -55,  type: 'chipmunk', vx: 120 },
-        { z: 2950,  laneX:  35,  type: 'slowSkier', vz: 280, boarder: false, coat: '#ec4899' },
+        { z: 1660,  laneX:  255, type: 'fence', w: 165 }, // blocks extreme right edge!
+        { z: 1780,  laneX: -105, type: 'fence', w: 150 },
+        { z: 2140,  laneX: -280, type: 'tree' }, // extreme left edge!
+        { z: 2200,  laneX:  90,  type: 'tree' },
+        { z: 2260,  laneX:  290, type: 'tree' }, // extreme right edge!
+        { z: 2520,  laneX: -55,  type: 'chipmunk', vx: 125 },
+        { z: 2880,  laneX: -255, type: 'slowSkier', vz: 275, boarder: false, coat: '#38bdf8' }, // extreme left skier!
+        { z: 2980,  laneX:  45,  type: 'slowSkier', vz: 280, boarder: false, coat: '#ec4899' },
 
-        // Section 2: Steep Powder Pitch (3200 .. 7200) — Green Shield Bubble right around ~25% (z = 6000)!
-        { z: 3450,  laneX: -185, type: 'tree' },
-        { z: 3520,  laneX:  180, type: 'tree' },
-        { z: 3780,  laneX: -10,  type: 'tree' },
-        { z: 4120,  laneX:  115, type: 'slowSkier', vz: 290, boarder: true,  coat: '#06b6d4' },
-        { z: 4480,  laneX: -155, type: 'snowman' },
+        // Section 2: Steep Powder Pitch (3200 .. 7200) — Green Shield Bubble right around ~25% (z = 6050)!
+        { z: 3420,  laneX: -285, type: 'tree' }, // extreme left!
+        { z: 3480,  laneX:  180, type: 'tree' },
+        { z: 3560,  laneX:  290, type: 'tree' }, // extreme right!
+        { z: 3780,  laneX: -15,  type: 'tree' },
+        { z: 4050,  laneX: -255, type: 'fence', w: 165 }, // blocks extreme left edge!
+        { z: 4140,  laneX:  115, type: 'slowSkier', vz: 290, boarder: true,  coat: '#06b6d4' },
+        { z: 4460,  laneX: -155, type: 'snowman' },
+        { z: 4540,  laneX:  275, type: 'snowman' }, // extreme right snowball thrower!
         { z: 4860,  laneX:  165, type: 'tree' },
+        { z: 4920,  laneX: -285, type: 'tree' }, // extreme left!
         { z: 5150,  laneX:  0,   type: 'lowArch', w: 205 },
-        { z: 5580,  laneX: -135, type: 'slowSkier', vz: 285, boarder: false, coat: '#ef4444' },
-        { z: 5820,  laneX:  110, type: 'bear', vx: -90 },
+        { z: 5220,  laneX:  265, type: 'tree' }, // extreme right outside arch!
+        { z: 5560,  laneX: -135, type: 'slowSkier', vz: 285, boarder: false, coat: '#ef4444' },
+        { z: 5640,  laneX:  255, type: 'slowSkier', vz: 285, boarder: true,  coat: '#a855f7' }, // extreme right boarder!
+        { z: 5840,  laneX:  110, type: 'bear', vx: -95 },
         { z: 6050,  laneX: -75,  type: 'shield' },
-        { z: 6420,  laneX:  155, type: 'tree' },
-        { z: 6500,  laneX: -170, type: 'tree' },
-        { z: 6850,  laneX: -110, type: 'fence', w: 155 },
+        { z: 6400,  laneX:  285, type: 'tree' }, // extreme right!
+        { z: 6460,  laneX:  130, type: 'tree' },
+        { z: 6520,  laneX: -285, type: 'tree' }, // extreme left!
+        { z: 6840,  laneX: -110, type: 'fence', w: 155 },
+        { z: 6900,  laneX:  255, type: 'fence', w: 165 }, // blocks extreme right!
 
-        // Section 3: Pine Glade Bowl (7200 .. 11200) — Dense Evergreen Slalom + Skiers & Boarders!
-        { z: 7350,  laneX:  40,  type: 'tree' },
-        { z: 7520,  laneX: -165, type: 'tree' },
+        // Section 3: Pine Glade Bowl (7200 .. 11200) — Dense Glade + BIG AIR SKI JUMP RAMP!
+        { z: 7340,  laneX:  40,  type: 'tree' },
+        { z: 7420,  laneX: -285, type: 'tree' }, // extreme left!
+        { z: 7520,  laneX: -155, type: 'tree' },
+        { z: 7580,  laneX:  285, type: 'tree' }, // extreme right!
         { z: 7750,  laneX: -45,  type: 'slowSkier', vz: 300, boarder: true,  coat: '#8b5cf6' },
-        { z: 8120,  laneX:  175, type: 'tree' },
-        { z: 8220,  laneX: -15,  type: 'tree' },
-        { z: 8580,  laneX: -135, type: 'moose', vx: 78 },
-        { z: 8960,  laneX:  125, type: 'slowSkier', vz: 295, boarder: false, coat: '#eab308' },
+        { z: 8100,  laneX:  275, type: 'tree' }, // extreme right!
+        { z: 8160,  laneX:  145, type: 'tree' },
+        { z: 8240,  laneX: -275, type: 'snowman' }, // extreme left snowman!
+        { z: 8580,  laneX: -135, type: 'moose', vx: 82 },
+        { z: 8940,  laneX:  125, type: 'slowSkier', vz: 295, boarder: false, coat: '#eab308' },
+        { z: 9020,  laneX: -255, type: 'slowSkier', vz: 295, boarder: true,  coat: '#14b8a6' }, // extreme left boarder!
         { z: 9380,  laneX:  155, type: 'snowman' },
-        { z: 9740,  laneX: -160, type: 'tree' },
-        { z: 9840,  laneX:  90,  type: 'tree' },
-        { z: 10180, laneX:  0,   type: 'fence', w: 165 },
-        { z: 10540, laneX: -120, type: 'slowSkier', vz: 305, boarder: true,  coat: '#f43f5e' },
-        { z: 10920, laneX:  145, type: 'chipmunk', vx: -130 },
+        { z: 9440,  laneX: -285, type: 'tree' }, // extreme left!
+        { z: 9740,  laneX: -165, type: 'tree' },
+        { z: 9820,  laneX:  285, type: 'tree' }, // extreme right!
+        { z: 10140, laneX:  255, type: 'fence', w: 165 }, // extreme right!
+        { z: 10180, laneX: -255, type: 'fence', w: 165 }, // extreme left — funnels nicely toward the BIG AIR RAMP!
 
-        // Section 4: Black Diamond Chute (11200 .. 16000) — Blazing Fast Slalom Through Trees & Skiers!
-        { z: 11420, laneX: -185, type: 'tree' },
-        { z: 11500, laneX:  185, type: 'tree' },
-        { z: 11750, laneX:  10,  type: 'tree' },
+        // 🚀 BIG AIR SKI JUMP RAMP + FLOATING 50 HOT DOG BONUS COIN IN MID-AIR!
+        { z: 10700, laneX:  0,   type: 'jumpRamp', w: 155, lenZ: 240, rampH: 58 },
+        { z: 11520, laneX:  0,   type: 'bonusCoin50', elevY: 265 },
+
+        // Section 4: Black Diamond Chute (11200 .. 16000) — Extreme Side Hazards Framing Landing & High-Speed Slalom!
+        { z: 11420, laneX: -280, type: 'tree' }, // extreme left flanking jump!
+        { z: 11480, laneX:  280, type: 'tree' }, // extreme right flanking jump!
         { z: 12120, laneX: -95,  type: 'slowSkier', vz: 310, boarder: false, coat: '#0ea5e9' },
+        { z: 12180, laneX:  255, type: 'slowSkier', vz: 305, boarder: true,  coat: '#f43f5e' }, // extreme right boarder!
         { z: 12480, laneX:  15,  type: 'lowArch', w: 200 },
+        { z: 12520, laneX: -280, type: 'tree' }, // extreme left outside arch!
         { z: 12880, laneX:  165, type: 'tree' },
-        { z: 12960, laneX: -165, type: 'tree' },
+        { z: 12940, laneX:  290, type: 'tree' }, // extreme right!
+        { z: 12980, laneX: -165, type: 'tree' },
         { z: 13260, laneX:  110, type: 'slowSkier', vz: 315, boarder: true,  coat: '#6366f1' },
+        { z: 13440, laneX: -255, type: 'fence', w: 165 }, // extreme left!
         { z: 13680, laneX: -115, type: 'slowSkier', vz: 300, boarder: false, coat: '#10b981' },
-        { z: 14120, laneX:  120, type: 'bear', vx: -98 },
-        { z: 14560, laneX: -175, type: 'tree' },
-        { z: 14650, laneX:  60,  type: 'tree' },
+        { z: 14120, laneX:  120, type: 'bear', vx: -102 },
+        { z: 14540, laneX: -285, type: 'tree' }, // extreme left!
+        { z: 14600, laneX:  65,  type: 'tree' },
+        { z: 14660, laneX:  285, type: 'tree' }, // extreme right!
         { z: 15020, laneX: -155, type: 'snowman' },
+        { z: 15080, laneX:  275, type: 'snowman' }, // extreme right!
         { z: 15460, laneX:  90,  type: 'fence', w: 155 },
+        { z: 15520, laneX: -255, type: 'fence', w: 165 }, // extreme left!
         { z: 15780, laneX: -130, type: 'tree' },
+        { z: 15840, laneX:  285, type: 'tree' }, // extreme right!
 
-        // Section 5: Final ~30% Steep Yeti Couloir (16000 .. 21500) — Oncoming Abominable Snowmen + Glade Traffic!
+        // Section 5: Final ~30% Steep Yeti Couloir (16000 .. 21500) — Oncoming Yetis + Full-Width Glade Traffic!
         { z: 16250, laneX:  135, type: 'slowSkier', vz: 310, boarder: true,  coat: '#f97316' },
+        { z: 16320, laneX: -255, type: 'slowSkier', vz: 305, boarder: false, coat: '#eab308' }, // extreme left skier!
         { z: 16850, laneX: -85,  type: 'yeti', vz: -230, vx: 46, warned: false },
-        { z: 17480, laneX:  165, type: 'tree' },
-        { z: 17560, laneX: -165, type: 'tree' },
-        { z: 17950, laneX: -130, type: 'moose', vx: 82 },
+        { z: 17460, laneX:  285, type: 'tree' }, // extreme right!
+        { z: 17500, laneX:  145, type: 'tree' },
+        { z: 17560, laneX: -155, type: 'tree' },
+        { z: 17620, laneX: -285, type: 'tree' }, // extreme left!
+        { z: 17950, laneX: -130, type: 'moose', vx: 85 },
         { z: 18420, laneX:  55,  type: 'slowSkier', vz: 305, boarder: false, coat: '#ec4899' },
+        { z: 18480, laneX:  255, type: 'fence', w: 165 }, // extreme right!
         { z: 18850, laneX:  110, type: 'lowArch', w: 190 },
+        { z: 18920, laneX: -280, type: 'tree' }, // extreme left!
         { z: 19220, laneX: -150, type: 'tree' },
+        { z: 19280, laneX:  285, type: 'tree' }, // extreme right!
         { z: 19720, laneX:  80,  type: 'yeti', vz: -245, vx: -50, warned: false },
         { z: 20320, laneX: -120, type: 'slowSkier', vz: 300, boarder: true,  coat: '#10b981' },
-        { z: 20750, laneX:  160, type: 'tree' },
-        { z: 20850, laneX: -40,  type: 'tree' },
+        { z: 20380, laneX:  260, type: 'slowSkier', vz: 295, boarder: true,  coat: '#f59e0b' }, // extreme right boarder!
+        { z: 20740, laneX:  285, type: 'tree' }, // extreme right!
+        { z: 20780, laneX: -285, type: 'tree' }, // extreme left!
+        { z: 20860, laneX: -40,  type: 'tree' },
         { z: 21220, laneX: -115, type: 'slowSkier', vz: 295, boarder: false, coat: '#38bdf8' },
 
         // Section 6: Valley Chalet Runout (21500 .. 24000)
         { z: 21750, laneX:  0,   type: 'fence', w: 160 },
-        { z: 22120, laneX:  155, type: 'tree' },
+        { z: 21800, laneX: -255, type: 'fence', w: 165 }, // extreme left!
+        { z: 22100, laneX:  285, type: 'tree' }, // extreme right!
+        { z: 22160, laneX:  135, type: 'tree' },
         { z: 22580, laneX: -55,  type: 'yeti', vz: -255, vx: 46, warned: false }
       ];
 
@@ -455,6 +495,9 @@
           laneX: c.laneX,
           baseLaneX: c.laneX,
           w: c.w || (c.type === 'yeti' ? 84 : (c.type === 'moose' ? 76 : (c.type === 'bear' ? 70 : (c.type === 'tree' ? 54 : 50)))),
+          lenZ: c.lenZ || 0,
+          rampH: c.rampH || 0,
+          elevY: c.elevY || 0,
           vx: c.vx || 0,
           vz: c.vz || 0,
           boarder: Boolean(c.boarder),
@@ -463,6 +506,7 @@
           throwCooldown: 1.05,
           windup: 0,
           warned: false,
+          launched: false,
           hit: false,
           defeated: false,
           collected: false
@@ -566,6 +610,19 @@
         player.vz = 320;
         player.onGround = true;
         player.jumpsLeft = 1;
+      } else if (mode === 'ramp') {
+        player.phase = 'ski3d';
+        camYaw = 0;
+        smoothSteep = 0.65;
+        smoothCurve = 0;
+        camRoll = 0;
+        player.z = 9750;
+        player.vz = 920;
+        player.laneX = 0;
+        player.onGround = true;
+        player.jumpsLeft = 1;
+        avalanche.triggeredAuto = true;
+        spawnPopup(W / 2, H * 0.25, '🚀 LINE UP FOR THE BIG AIR SKI JUMP — +50 🌭!', '#fde047', true);
       } else if (mode === 'yeti') {
         player.phase = 'ski3d';
         camYaw = 0;
@@ -1336,10 +1393,13 @@
       for (const o of objects3D) {
         if (o.defeated || o.collected) continue;
         const relZ = o.z - player.z;
-        if (relZ < (c.sideBlend > 0.05 ? -380 : -140) || relZ > 2350) continue;
-        const pt = project3D(o.laneX, relZ, o.elevY || 0);
+        const minRelZ = o.type === 'jumpRamp' ? -(o.lenZ + 180) : (c.sideBlend > 0.05 ? -380 : -140);
+        if (relZ < minRelZ || relZ > 2350) continue;
+        const pt = project3D(o.laneX, Math.max(relZ, o.type === 'jumpRamp' ? -120 : relZ), o.elevY || 0);
         if (!pt.visible || pt.scale < 0.07) continue;
-        renderList.push({ kind: 'obj', relZ, cz: pt.cz, obj: o, pt });
+        // Keep the ski jump ramp deck cleanly beneath the skiing pup as you ride up and launch off it!
+        const sortCz = o.type === 'jumpRamp' ? pt.cz + 500 : pt.cz;
+        renderList.push({ kind: 'obj', relZ, cz: sortCz, obj: o, pt });
       }
       for (const sb of snowballs3D) {
         const relZ = sb.z - player.z;
@@ -1432,6 +1492,116 @@
           ctx.beginPath(); ctx.ellipse(groundPt.sx, groundPt.sy + 2, 13 * sc, 3.8 * sc, 0, 0, Math.PI * 2); ctx.fill();
         }
         drawHotDog(pt.sx, pt.sy - 20 * sc, o.phase, sc * 1.22);
+        return;
+      }
+
+      if (o.type === 'jumpRamp') {
+        // PRO OLYMPIC BIG-AIR SKI JUMP RAMP — Snow-Packed Kicker Deck, Timber Truss Sides & Glowing Launch Chevrons!
+        const halfW = o.w * 0.5;
+        const pBL = project3D(o.laneX - halfW, relZ, 0);
+        const pBR = project3D(o.laneX + halfW, relZ, 0);
+        const pTL = project3D(o.laneX - halfW, relZ + o.lenZ, o.rampH);
+        const pTR = project3D(o.laneX + halfW, relZ + o.lenZ, o.rampH);
+        const pFL = project3D(o.laneX - halfW, relZ + o.lenZ, 0);
+        const pFR = project3D(o.laneX + halfW, relZ + o.lenZ, 0);
+        if (!pBL.visible || !pBR.visible || !pTL.visible || !pTR.visible) return;
+
+        // Shaded Dark-Timber Truss Side Walls supporting the high takeoff lip
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#3b1506'; ctx.lineWidth = Math.max(1, 1.8 * sc);
+        if (pFL.visible) {
+          ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTL.sx, pTL.sy); ctx.lineTo(pFL.sx, pFL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        if (pFR.visible) {
+          ctx.beginPath(); ctx.moveTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        // Packed-Snow Groomed Sloping Takeoff Deck!
+        const deckGrad = ctx.createLinearGradient(0, pTL.sy, 0, pBL.sy);
+        deckGrad.addColorStop(0, '#ffffff'); deckGrad.addColorStop(0.6, '#e0f2fe'); deckGrad.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = deckGrad; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(1, 2 * sc);
+        ctx.beginPath();
+        ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy);
+        ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pTL.sx, pTL.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Bold Crimson & Gold Olympic Side Rails along the Ramp Deck
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(2, 5.5 * sc);
+        ctx.beginPath();
+        ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTL.sx, pTL.sy);
+        ctx.moveTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy);
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(1.5, 4 * sc);
+        ctx.beginPath(); ctx.moveTo(pTL.sx, pTL.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.stroke();
+
+        // Animated Golden Upward Launch Chevrons (▲ ▲ ▲) inviting the pup to fly!
+        const pulseIdx = Math.floor(timeElapsed * 5) % 3;
+        for (let k = 0; k < 3; k++) {
+          const f0 = 0.16 + k * 0.27;
+          const f1 = f0 + 0.17;
+          const cL = project3D(o.laneX - halfW * 0.56, relZ + o.lenZ * f0, o.rampH * f0);
+          const cR = project3D(o.laneX + halfW * 0.56, relZ + o.lenZ * f0, o.rampH * f0);
+          const cTip = project3D(o.laneX, relZ + o.lenZ * f1, o.rampH * f1);
+          if (cL.visible && cR.visible && cTip.visible) {
+            ctx.strokeStyle = k === pulseIdx ? '#facc15' : '#f97316';
+            ctx.lineWidth = Math.max(2, 5.5 * cTip.scale);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(cL.sx, cL.sy); ctx.lineTo(cTip.sx, cTip.sy); ctx.lineTo(cR.sx, cR.sy); ctx.stroke();
+          }
+        }
+        return;
+      }
+
+      if (o.type === 'bonusCoin50') {
+        // GIANT SPINNING GOLDEN +50 HOT DOG BONUS COIN HIGH IN THE AIR OVER THE SKI JUMP!
+        const groundPt = project3D(o.laneX, relZ, 0);
+        if (groundPt.visible) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+          ctx.beginPath(); ctx.ellipse(groundPt.sx, groundPt.sy + 2, 24 * sc, 6 * sc, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        const bob = Math.sin(timeElapsed * 4.8) * 7 * sc;
+        const spinX = Math.max(0.28, Math.abs(Math.cos(timeElapsed * 3.2)));
+        ctx.save();
+        ctx.translate(pt.sx, pt.sy + bob);
+        ctx.scale(sc * 1.55, sc * 1.55);
+
+        // Radiant Golden Sunbeam Halo
+        const halo = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);
+        halo.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+        halo.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
+        halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+
+        // Rotating 3D Golden Medallion
+        ctx.save();
+        ctx.scale(spinX, 1);
+        // Thick 3D coin rim edge
+        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(3, 0, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Metallic gold coin face gradient
+        const cg = ctx.createRadialGradient(-6, -7, 3, 0, 0, 23);
+        cg.addColorStop(0, '#fef9c3'); cg.addColorStop(0.45, '#facc15'); cg.addColorStop(0.85, '#d97706'); cg.addColorStop(1, '#92400e');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Inner embossed coin ring
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, 17.5, 0, Math.PI * 2); ctx.stroke();
+        // Embossed "50" & crisp mini hotdog right on the coin face!
+        ctx.fillStyle = '#78350f'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('50', 0, -4);
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1;
+        drawRoundedRect(-9, 5, 18, 5, 2.5); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-6, 7.5); ctx.quadraticCurveTo(0, 5.5, 6, 7.5); ctx.stroke();
+        ctx.restore();
+
+        // Crisp floating "+50 🌭" badge above coin
+        if (sc > 0.16) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          drawRoundedRect(-28, -38, 56, 14, 7);
+          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+          ctx.fillText('+50 🌭 BONUS', 0, -28);
+        }
+        ctx.restore();
         return;
       }
 
@@ -2501,8 +2671,8 @@
             o.laneX = o.baseLaneX + Math.sin(timeElapsed * 2.4 + o.animPhase) * 48;
           } else if (o.type === 'chipmunk' || o.type === 'bear' || o.type === 'moose') {
             o.laneX += o.vx * dt;
-            if (o.laneX < -TRAIL_HALF_W + 42) { o.laneX = -TRAIL_HALF_W + 42; o.vx = Math.abs(o.vx); }
-            if (o.laneX >  TRAIL_HALF_W - 42) { o.laneX =  TRAIL_HALF_W - 42; o.vx = -Math.abs(o.vx); }
+            if (o.laneX < -TRAIL_HALF_W + 24) { o.laneX = -TRAIL_HALF_W + 24; o.vx = Math.abs(o.vx); }
+            if (o.laneX >  TRAIL_HALF_W - 24) { o.laneX =  TRAIL_HALF_W - 24; o.vx = -Math.abs(o.vx); }
           } else if (o.type === 'yeti') {
             // ONCOMING ABOMINABLE SNOWMAN CHARGING STRAIGHT AT YOU UP THE TRAIL!
             if (relZ < 1450 && !o.warned) {
@@ -2535,8 +2705,43 @@
             }
           }
 
-          // Collectibles (depth band scaled cleanly for high-speed skiing so nothing tunnels!)
+          // Collectibles & Big Air Ski Jump Ramp!
           const latDist = Math.abs(player.laneX - o.laneX);
+          if (o.type === 'jumpRamp') {
+            // Smoothly ride UP the snow-packed Olympic ski jump kicker -> MEGA BIG-AIR LAUNCH!
+            if (latDist < o.w * 0.56 && player.z >= o.z - 20 && player.z <= o.z + o.lenZ + 35) {
+              const rampProg = Math.max(0, Math.min(1, (player.z - o.z) / o.lenZ));
+              const deckH = rampProg * o.rampH;
+              if (!o.launched && player.elevY < deckH + 16) {
+                player.elevY = Math.max(player.elevY, deckH);
+                player.elevVy = 0;
+                player.onGround = false;
+              }
+              if (rampProg >= 0.82 && !o.launched) {
+                o.launched = true;
+                player.elevY = Math.max(player.elevY, o.rampH);
+                player.elevVy = 760; // Soars straight through the +50 Hot Dog Bonus Coin in mid-air!
+                player.onGround = false;
+                player.jumpsLeft = 0;
+                const pt = project3D(player.laneX, 0, player.elevY);
+                addShake(4.5, 0.22);
+                spawnParticles(pt.sx, pt.sy, '#fde047', 20, 175, 4.5, true);
+                spawnParticles(pt.sx, pt.sy, '#ffffff', 14, 150, 4, true);
+                spawnPopup(W / 2, H * 0.26, '🚀 BIG AIR SKI JUMP!!', '#fde047', true);
+              }
+            }
+            continue;
+          }
+          if (o.type === 'bonusCoin50' && Math.abs(relZ) < 115 && latDist < 72 && Math.abs(player.elevY - o.elevY) < 98) {
+            o.collected = true;
+            hotDogsCollected += 50;
+            const pt = project3D(o.laneX, 0, o.elevY);
+            addShake(5.5, 0.28);
+            spawnParticles(pt.sx, pt.sy, '#fde047', 30, 210, 5, true);
+            spawnParticles(pt.sx, pt.sy, '#f97316', 14, 165, 4, true);
+            spawnPopup(W / 2, H * 0.24, '🪙 +50 HOT DOG BONUS!! 🌭', '#fef08a', true);
+            continue;
+          }
           if (o.type === 'hotdog' && Math.abs(relZ) < 62 && latDist < 44 && Math.abs(player.elevY - (o.elevY || 0)) < 46) {
             o.collected = true; hotDogsCollected++;
             const pt = project3D(o.laneX, 0, o.elevY || 0);
@@ -2748,6 +2953,7 @@
     document.getElementById('skinSelect').addEventListener('change', (e) => { activeSkinKey = e.target.value; canvas.focus(); });
     document.getElementById('btnJumpLift').addEventListener('click', () => { resetRun('lift'); canvas.focus(); });
     document.getElementById('btnJumpSki').addEventListener('click', () => { resetRun('ski3d'); canvas.focus(); });
+    document.getElementById('btnJumpRamp').addEventListener('click', () => { resetRun('ramp'); canvas.focus(); });
     document.getElementById('btnJumpYeti').addEventListener('click', () => { resetRun('yeti'); canvas.focus(); });
     document.getElementById('btnTriggerAvy').addEventListener('click', () => { triggerAvalanche(); canvas.focus(); });
     document.getElementById('btnReplayAll').addEventListener('click', () => { resetRun('lift'); canvas.focus(); });
