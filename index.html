@@ -1329,6 +1329,9 @@
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
     }
     function getEquippedCoat() {
+      if (typeof skiBonus !== 'undefined' && skiBonus.forcingFrosty) {
+        return COATS.find(c => c.id === 'zone_snow') || COATS[0];
+      }
       return COATS.find(c => c.id === saveData.equippedCoat) || COATS[0];
     }
 
@@ -3926,7 +3929,7 @@
         caughtByTony: false,
         tony: {
           x: -380, y: 296, w: 74, h: 74,
-          vx: 152, vy: 0, facing: 1,
+          vx: 136, vy: 0, facing: 1,
           jumping: false, jumpCooldown: 0,
           barkTimer: 2.0, dustTimer: 0, barkAnim: 0.55
         }
@@ -5014,7 +5017,8 @@
       }
       if (inPuddle) speedMult *= 0.55;
 
-      const baseSpeed = inUfo ? 310 : (isSkyPlane ? 278 : (isOceanSwim ? 218 : (player.crawling ? (coat.id === 'zone_burrow' ? 200 : 155) : (player.standing ? 145 : 235))));
+      // Overall walking speed reduced ~15% so zones require thoughtful dodging instead of breezing past enemies!
+      const baseSpeed = inUfo ? 264 : (isSkyPlane ? 236 : (isOceanSwim ? 185 : (player.crawling ? (coat.id === 'zone_burrow' ? 170 : 132) : (player.standing ? 123 : 200))));
       const targetSpeed = baseSpeed * speedMult;
 
       if (player.dashTimer <= 0) {
@@ -17567,9 +17571,9 @@
       // ===== PHASE 0: OUTSIDE SNOWY MOUNTAIN LODGE -> WALK/RUN RIGHT TO BOARD SKI LIFT! =====
       if (skiBonus.phase === 'approach') {
         const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-        const spd = keys.dashHold ? 270 : 185;
+        const spd = keys.dashHold ? 230 : 158;
         skiBonus.vx += (dir * spd - skiBonus.vx) * Math.min(1, 12 * dt);
-        if (Math.abs(dir) > 0) { skiBonus.facing = dir; skiBonus.runAnim += dt * (keys.dashHold ? 16 : 11); }
+        if (Math.abs(dir) > 0) { skiBonus.facing = dir; skiBonus.runAnim += dt * (keys.dashHold ? 14 : 10); }
         skiBonus.x = Math.max(60, Math.min(SKI_LIFT_START_X + 10, skiBonus.x + skiBonus.vx * dt));
         skiBonus.ducking = (keys.duck || keys.down) && skiBonus.jumpOffset >= -1;
         player.stamina = Math.min(100, player.stamina + 25 * dt);
@@ -18188,91 +18192,54 @@
     }
 
     function skiB_drawSideDachshund() {
-      // Zone 6 Bonus ALWAYS defaults to the exact Frosty Lodge Pup appearance (icy sky-blue coat/feet, red puffy quilted winter coat, white knitted scarf & red/white pom-pom hat)!
-      const bodyCol = '#38bdf8';
-      const headCol = '#0284c7';
-      const earCol = '#0369a1';
-      const INK = skiB_darkenHex(bodyCol, 0.44);
+      // Render the EXACT same real main-game drawPlayer() vector Frosty Lodge Pup!
+      // Exact same body silhouette, face, eye sparkle, smile, nose, eyebrow, tail, red puffy coat, white scarf, hat,
+      // and seamless stubby feet (feet stay completely STILL when standing or sitting on the ski lift)!
+      const prev = {
+        x: player.x, y: player.y, w: player.w, h: player.h,
+        vx: player.vx, vy: player.vy, facing: player.facing,
+        onGround: player.onGround, crawling: player.crawling, standing: player.standing,
+        stretching: player.stretching, stretchAmount: player.stretchAmount,
+        dashTimer: player.dashTimer, ridingBall: player.ridingBall,
+        ufoTimer: player.ufoTimer, dinoGrowTimer: player.dinoGrowTimer, camoTimer: player.camoTimer,
+        runAnim: player.runAnim, earAngle: player.earAngle,
+        equippedHat: saveData.equippedHat
+      };
 
-      ctx.save();
-      if (player.invulnTimer > 0 && Math.floor(timeElapsed * 16) % 2 === 0) ctx.globalAlpha = 0.48;
-      ctx.translate(skiBonus.x, skiBonus.y + 30);
-      ctx.scale(skiBonus.facing, skiBonus.ducking ? 0.72 : 1.0);
-      const bodyY = skiBonus.ducking ? -14.5 : -21.2, hBody = skiBonus.ducking ? 12.5 : 16.5, rearX = -22, headX = 22, headY = bodyY - 2;
-      const legCol = bodyCol;
-      const farLegCol = skiB_darkenHex(legCol, 0.78);
-      const stride = skiBonus.phase === 'approach' && Math.abs(skiBonus.vx) > 15
-        ? Math.sin(skiBonus.runAnim) * 0.48
-        : (skiBonus.onGround ? Math.sin(timeElapsed * 5.5) * 0.14 : (skiBonus.jumpVy < 0 ? -0.35 : 0.25));
+      const isWalkingOnDeck = skiBonus.phase === 'approach' && Math.abs(skiBonus.vx) > 12;
+      player.w = 44;
+      player.h = skiBonus.ducking ? 18 : 30;
+      player.x = skiBonus.x - 22;
+      player.y = skiBonus.y + 30 - player.h;
+      player.vx = isWalkingOnDeck ? skiBonus.vx : 0;
+      player.vy = skiBonus.jumpVy;
+      player.facing = skiBonus.facing;
+      player.onGround = skiBonus.onGround;
+      player.crawling = skiBonus.ducking;
+      player.standing = false;
+      player.stretching = false;
+      player.stretchAmount = 0;
+      player.dashTimer = 0;
+      player.ridingBall = false;
+      player.ufoTimer = 0;
+      player.dinoGrowTimer = 0;
+      player.camoTimer = 0;
+      player.runAnim = isWalkingOnDeck ? skiBonus.runAnim : 0;
+      player.earAngle = skiBonus.earAngle;
+      saveData.equippedHat = 'none';
+      skiBonus.forcingFrosty = true;
 
-      // Shield bubble if active
-      if (player.hasShield) {
-        ctx.strokeStyle = 'rgba(163, 230, 53, 0.9)'; ctx.fillStyle = 'rgba(163, 230, 53, 0.16)'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(2, -16, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
+      drawPlayer();
 
-      // 1. Happy Wagging Frosty Lodge Pup Tail
-      ctx.save();
-      ctx.translate(rearX + 2, bodyY + 4);
-      ctx.rotate(-0.45 + Math.sin(timeElapsed * 14) * 0.22);
-      ctx.fillStyle = bodyCol;
-      ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(0, -2.2); ctx.quadraticCurveTo(-8, -7, -12, -13); ctx.quadraticCurveTo(-10, -4, -1, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
-
-      // 2. Far-Side Stubby Frosty Lodge Pup Legs & Feet
-      ctx.fillStyle = farLegCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-      for (const [lx, ph] of [[rearX + 10, 1], [headX - 11, -1]]) {
-        ctx.save(); ctx.translate(lx, bodyY + hBody - 3); ctx.rotate(stride * ph);
-        drawRoundedRect(-3.8, -1, 7.6, 10.5, 3.6); ctx.stroke();
-        ctx.restore();
-      }
-
-      // 3. Frosty Lodge Pup Body & Head Silhouette
-      ctx.fillStyle = bodyCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.65;
-      ctx.beginPath(); ctx.moveTo(rearX + 7, bodyY); ctx.lineTo(headX - 10, bodyY); ctx.bezierCurveTo(headX - 10, headY - 13.5, headX + 7, headY - 14, headX + 8.5, headY - 2.5); ctx.lineTo(headX + 17.5, headY - 2.5); ctx.quadraticCurveTo(headX + 21.2, headY - 2.2, headX + 20.5, headY + 2.5); ctx.quadraticCurveTo(headX + 19.5, headY + 6.8, headX + 14.5, headY + 6.8); ctx.lineTo(headX + 5.2, headY + 6.8); ctx.quadraticCurveTo(headX + 1.5, headY + 13, headX - 2, bodyY + hBody); ctx.lineTo(rearX + 7, bodyY + hBody); ctx.bezierCurveTo(rearX - 2.5, bodyY + hBody, rearX - 2.5, bodyY, rearX + 7, bodyY); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      // Exact Frosty Lodge Pup Quilted Red Puffy Winter Coat + White Fur Trim + Cozy White Knitted Scarf!
-      const pGrad = ctx.createLinearGradient(rearX + 4, bodyY - 2, rearX + 32, bodyY + hBody + 2);
-      pGrad.addColorStop(0, '#ef4444'); pGrad.addColorStop(0.55, '#dc2626'); pGrad.addColorStop(1, '#991b1b');
-      const pw = 27 / 4;
-      for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = pGrad; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.35;
-        drawRoundedRect(rearX + 4 + i * pw, bodyY - 2.2, pw + 1.2, hBody + 3.4, 4); ctx.stroke();
-        ctx.fillStyle = 'rgba(254, 202, 202, 0.34)';
-        drawRoundedRect(rearX + 5.2 + i * pw, bodyY - 0.5, pw - 1.5, 3, 1.5);
-      }
-      // Fluffy white faux-fur hem along bottom & back of red puffy coat
-      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.1;
-      drawRoundedRect(rearX + 3.5, bodyY + hBody - 1.2, 28, 3.2, 1.6); ctx.stroke();
-      // Cozy wrapped WHITE knitted winter scarf + fluttering scarf tail!
-      const sw = Math.sin(timeElapsed * 12) * 2.5;
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(headX - 11, bodyY - 0.5); ctx.quadraticCurveTo(headX - 4, bodyY + 8, headX + 4.5, bodyY + 9); ctx.lineTo(headX + 2.5, bodyY + 15.5); ctx.quadraticCurveTo(headX - 7.5, bodyY + 14.5, headX - 14.5, bodyY + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(headX - 11, bodyY + 6); ctx.quadraticCurveTo(headX - 18, bodyY + 10 + sw, headX - 23, bodyY + 12 + sw); ctx.lineTo(headX - 20, bodyY + 16 + sw); ctx.quadraticCurveTo(headX - 15, bodyY + 13 + sw, headX - 9, bodyY + 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      // 4. Near-Side Stubby Frosty Lodge Pup Legs + Paws!
-      ctx.fillStyle = legCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-      for (const [lx, ph] of [[rearX + 6, -1], [headX - 7, 1]]) {
-        ctx.save(); ctx.translate(lx, bodyY + hBody - 2.5); ctx.rotate(stride * ph);
-        drawRoundedRect(-4, -1, 8, 11.2, 3.8); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(1.2, 9.5, 4.4, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headX + 19.5, headY - 0.8, 3, 2.3, 0.14, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(headX + 3.8, headY - 3.6, 3.2, 3.9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headX + 5.1, headY - 3.6, 2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(headX - 5.2, headY - 5.5); ctx.rotate(skiBonus.earAngle);
-      ctx.fillStyle = earCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(0.5, -2.5); ctx.bezierCurveTo(-5.8, -0.5, -7.8, 9, -6.2, 13); ctx.bezierCurveTo(-4.8, 17, 2.2, 17, 3.4, 12); ctx.bezierCurveTo(4.2, 7.5, 3.2, 2, 2.4, -1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
-      // Exact Frosty Lodge Pup Red & White Pom-Pom Winter Hat!
-      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(headX - 1, headY - 8.2, 8.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f8fafc'; drawRoundedRect(headX - 10.5, headY - 9.7, 19, 3.6, 1.8); ctx.stroke();
-      ctx.beginPath(); ctx.arc(headX - 1, headY - 17.7, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
+      skiBonus.forcingFrosty = false;
+      saveData.equippedHat = prev.equippedHat;
+      player.x = prev.x; player.y = prev.y; player.w = prev.w; player.h = prev.h;
+      player.vx = prev.vx; player.vy = prev.vy; player.facing = prev.facing;
+      player.onGround = prev.onGround; player.crawling = prev.crawling; player.standing = prev.standing;
+      player.stretching = prev.stretching; player.stretchAmount = prev.stretchAmount;
+      player.dashTimer = prev.dashTimer; player.ridingBall = prev.ridingBall;
+      player.ufoTimer = prev.ufoTimer; player.dinoGrowTimer = prev.dinoGrowTimer; player.camoTimer = prev.camoTimer;
+      player.runAnim = prev.runAnim; player.earAngle = prev.earAngle;
     }
 
     function skiB_drawSnowOwl(owl) {
@@ -19099,17 +19066,49 @@
         }
       }
 
+      if (sB > 0.55) {
+        // Side-angle of the smooth 90° camera orbit: draw the EXACT real drawPlayer() Frosty Lodge Pup standing firmly on the skis!
+        const prev = {
+          x: player.x, y: player.y, w: player.w, h: player.h,
+          vx: player.vx, vy: player.vy, facing: player.facing,
+          onGround: player.onGround, crawling: player.crawling, standing: player.standing,
+          stretching: player.stretching, stretchAmount: player.stretchAmount,
+          dashTimer: player.dashTimer, ridingBall: player.ridingBall,
+          ufoTimer: player.ufoTimer, dinoGrowTimer: player.dinoGrowTimer, camoTimer: player.camoTimer,
+          runAnim: player.runAnim, earAngle: player.earAngle, hasShield: player.hasShield,
+          equippedHat: saveData.equippedHat
+        };
+        player.w = 44; player.h = 30;
+        player.x = -22; player.y = -32;
+        player.vx = 0; player.vy = 0; player.facing = 1;
+        player.onGround = false; player.crawling = false; player.standing = false;
+        player.stretching = false; player.stretchAmount = 0; player.dashTimer = 0;
+        player.ridingBall = false; player.ufoTimer = 0; player.dinoGrowTimer = 0; player.camoTimer = 0;
+        player.runAnim = 0; player.earAngle = skiBonus.earAngle; player.hasShield = false;
+        saveData.equippedHat = 'none';
+        skiBonus.forcingFrosty = true;
+        drawPlayer();
+        skiBonus.forcingFrosty = false;
+        saveData.equippedHat = prev.equippedHat;
+        Object.assign(player, {
+          x: prev.x, y: prev.y, w: prev.w, h: prev.h, vx: prev.vx, vy: prev.vy, facing: prev.facing,
+          onGround: prev.onGround, crawling: prev.crawling, standing: prev.standing,
+          stretching: prev.stretching, stretchAmount: prev.stretchAmount, dashTimer: prev.dashTimer,
+          ridingBall: prev.ridingBall, ufoTimer: prev.ufoTimer, dinoGrowTimer: prev.dinoGrowTimer,
+          camoTimer: prev.camoTimer, runAnim: prev.runAnim, earAngle: prev.earAngle, hasShield: prev.hasShield
+        });
+        ctx.restore();
+        return;
+      }
+
       ctx.scale(1, duckY);
 
       const headOffX = 24 * sB, rearOffX = -22 * sB;
       const bodyW = 35 * bB + 46 * sB, bodyH = 26 * bB + 17 * sB, bodyTopY = -38 * bB - 24 * sB;
       const legCol = bodyCol;
       ctx.fillStyle = legCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-      if (sB > 0.4) {
-        drawRoundedRect(rearOffX + 4, -14, 9, 14, 4); ctx.stroke(); drawRoundedRect(headOffX - 11, -14, 9, 14, 4); ctx.stroke();
-      } else {
-        drawRoundedRect(-16.5, -15, 9.5, 15, 4.2); ctx.stroke(); drawRoundedRect(7.0, -15, 9.5, 15, 4.2); ctx.stroke();
-      }
+      drawRoundedRect(-16.5, -14, 9.5, 13.5, 4.5); ctx.stroke();
+      drawRoundedRect(  7.0, -14, 9.5, 13.5, 4.5); ctx.stroke();
 
       const headY = -46 * bB - 26 * sB;
       ctx.fillStyle = headCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
