@@ -74,6 +74,9 @@
         <button id="btnJumpSki" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[11px] border-b-2 border-sky-900" title="Jump to Summit / Skiing (33%)">
           ⛷️<span class="hidden sm:inline"> Ski</span>
         </button>
+        <button id="btnJumpYeti" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] border-b-2 border-rose-950" title="Jump to Abominable Snowman Chase (Final 33% of Ski Run)">
+          👣<span class="hidden sm:inline"> Yeti</span>
+        </button>
         <button id="btnTriggerAvy" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[11px] border-b-2 border-indigo-900" title="Trigger North Peak Avalanche">
           🏔️<span class="hidden sm:inline"> Avy</span>
         </button>
@@ -311,13 +314,15 @@
       skiAngle: 0
     };
 
-    let liftThrowTimer = 2.0;
+    let liftThrowTimer = 1.6;
     let liftThrowFrom = 'lead';
     let leadSkierWindup = 0;
     let leadThrowerSlot = 0;
     let trailSkierWindup = 0;
     let trailThrowerSlot = 1;
-    let owlSpawnTimer = 3.1;
+    let owlSpawnTimer = 2.7;
+    let stackedOwlsSpawned = false;
+    let yetiCaughtCount = 0;
 
     let snowballs = [];
     let owls = [];
@@ -328,6 +333,19 @@
     let popups = [];
     let snowflakes = [];
     let skiTracks = [];
+
+    // Tall Abominable Snowman (Yeti) Chaser — triggers with ~33% of the ski run remaining (x >= 5650)!
+    const YETI_TRIGGER_X = 5650;
+    const yeti = {
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      stride: 0,
+      roarTimer: 0,
+      bannerTimer: 0,
+      hitCooldown: 0
+    };
 
     const avalanche = {
       active: false,
@@ -379,22 +397,23 @@
       obstacles = [];
       const plan = [
         { x: 2940, type: 'chipmunk' },
-        { x: 3360, type: 'snowman' },
+        { x: 3340, type: 'snowman' },
         { x: 3840, type: 'slowSkier', boarder: false },
-        { x: 4280, type: 'bear' },
-        { x: 4720, type: 'moose' },
-        { x: 5160, type: 'chipmunk' },
-        { x: 5590, type: 'snowman' },
+        { x: 4260, type: 'bear' },
+        { x: 4580, type: 'snowman' },
+        { x: 4860, type: 'moose' },
+        { x: 5220, type: 'chipmunk' },
+        { x: 5560, type: 'snowman' },
         { x: 6010, type: 'slowSkier', boarder: true },
         { x: 6430, type: 'bear' },
         { x: 6820, type: 'moose' }
       ];
       const dims = {
         snowman:   { w: 34, h: 44, vx: 0 },
-        bear:      { w: 56, h: 40, vx: -34 },
-        moose:     { w: 60, h: 48, vx: -24 },
-        chipmunk:  { w: 30, h: 20, vx: -70 },
-        slowSkier: { w: 36, h: 44, vx: 68 }
+        bear:      { w: 56, h: 40, vx: -68 },
+        moose:     { w: 60, h: 48, vx: -58 },
+        chipmunk:  { w: 30, h: 20, vx: -118 },
+        slowSkier: { w: 36, h: 44, vx: 74 }
       };
       const jackets = ['#ec4899', '#8b5cf6', '#10b981', '#f97316', '#0ea5e9'];
       plan.forEach((item, idx) => {
@@ -407,9 +426,15 @@
           y: getGroundY(item.x) - d.h,
           w: d.w, h: d.h,
           vx: d.vx,
-          patrolSpan: item.type === 'chipmunk' ? 140 : (item.type === 'bear' ? 105 : (item.type === 'moose' ? 80 : 0)),
+          baseSpeed: Math.abs(d.vx),
+          patrolSpan: item.type === 'chipmunk' ? 195 : (item.type === 'bear' ? 155 : (item.type === 'moose' ? 135 : 0)),
           animPhase: idx * 1.7,
-          throwCooldown: 1.7 + (idx % 2) * 0.6,
+          erraticTimer: 0.45 + (idx % 3) * 0.35,
+          burstMult: 1.0,
+          hopOffset: 0,
+          hopVy: 0,
+          throwCooldown: 0.7 + (idx % 2) * 0.35,
+          throwCount: 0,
           windup: 0,
           hit: false,
           defeated: false,
@@ -493,12 +518,13 @@
       }
     }
 
-    function resetRun(startAtSki = false) {
+    function resetRun(mode = 'lift') {
       finished = false;
       document.getElementById('finishOverlay').classList.add('hidden');
       hitsTaken = 0;
       enemiesDefeated = 0;
       hotDogsCollected = 0;
+      yetiCaughtCount = 0;
       snowballs = [];
       owls = [];
       particles = [];
@@ -508,14 +534,19 @@
       avalanche.triggeredAuto = false;
       avalanche.progress = 0;
       avalanche.bannerTimer = 0;
+      yeti.active = false;
+      yeti.roarTimer = 0;
+      yeti.bannerTimer = 0;
+      yeti.hitCooldown = 0;
       leadSkierWindup = 0;
       trailSkierWindup = 0;
-      liftThrowTimer = 2.0;
-      owlSpawnTimer = 3.1;
+      liftThrowTimer = 1.65;
+      owlSpawnTimer = 2.6;
+      stackedOwlsSpawned = false;
 
       buildLevelEntities();
 
-      if (startAtSki) {
+      if (mode === 'ski' || mode === true) {
         player.phase = 'ski';
         player.x = 2470;
         player.y = getGroundY(player.x) - 30;
@@ -524,6 +555,16 @@
         player.onGround = true;
         player.jumpsLeft = 1;
         spawnPopup(player.x + 20, player.y - 28, '⛷️ SKIS EQUIPPED! STOMP ENEMIES!', '#38bdf8');
+      } else if (mode === 'yeti') {
+        player.phase = 'ski';
+        player.x = YETI_TRIGGER_X - 90;
+        player.y = getGroundY(player.x) - 30;
+        player.vx = 230;
+        player.vy = 0;
+        player.onGround = true;
+        player.jumpsLeft = 1;
+        avalanche.triggeredAuto = true;
+        spawnPopup(player.x + 20, player.y - 34, '❄️ SOMETHING HUGE IS BEHIND YOU...', '#bae6fd');
       } else {
         player.phase = 'lift';
         player.x = 120;
@@ -1520,9 +1561,9 @@
       } else if (o.type === 'chipmunk') {
         const dir = o.vx >= 0 ? 1 : -1;
         ctx.scale(dir, 1);
-        const t = timeElapsed * 13 + o.animPhase;
-        const hop = Math.abs(Math.sin(t)) * 6.5;
-        const stretch = Math.cos(t) * 0.12;
+        const t = timeElapsed * (15 * Math.max(0.7, o.burstMult || 1)) + o.animPhase;
+        const hop = Math.abs(Math.sin(t)) * 7.5 + (o.hopOffset || 0);
+        const stretch = Math.cos(t) * 0.14;
         ctx.translate(0, -hop);
         ctx.rotate(-stretch);
 
@@ -1612,6 +1653,114 @@
         }
         ctx.restore();
       }
+      ctx.restore();
+    }
+
+    // ---------- Towering Abominable Snowman (Yeti) Chaser Renderer (~98px Tall!) ----------
+    function drawAbominableSnowman() {
+      if (!yeti.active) return;
+      const gy = getGroundY(yeti.x);
+      const slopeAng = getSlopeInfo(yeti.x).angle;
+      const s = yeti.stride;
+      const bounce = Math.abs(Math.sin(s)) * 7;
+      const legL = Math.sin(s) * 0.55;
+      const legR = -Math.sin(s) * 0.55;
+      const armReach = Math.sin(s + 0.4) * 0.42;
+
+      ctx.save();
+      ctx.translate(yeti.x, gy);
+      ctx.rotate(slopeAng * 0.55);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+      ctx.beginPath(); ctx.ellipse(0, 2, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      const drawYetiLeg = (lx, ang, furCol) => {
+        ctx.save();
+        ctx.translate(lx, -34 - bounce * 0.6);
+        ctx.rotate(ang);
+        ctx.fillStyle = furCol; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
+        drawRoundedRect(-11, -2, 22, 30, 9); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.8;
+        drawRoundedRect(-9, 24, 26, 11, 5); ctx.stroke();
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.arc(14, 29, 2.5, 0, Math.PI * 2); ctx.arc(10, 27.5, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      };
+      drawYetiLeg(8, legR, '#cbd5e1');
+
+      ctx.save();
+      ctx.translate(16, -72 - bounce);
+      ctx.rotate(-0.45 - armReach);
+      ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
+      drawRoundedRect(-8, -6, 42, 16, 8); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(36, 2, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(0, -bounce);
+      const bodyGrad = ctx.createLinearGradient(-28, -96, 28, -26);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.55, '#e0f2fe');
+      bodyGrad.addColorStop(1, '#93c5fd');
+      ctx.fillStyle = bodyGrad; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-26, -30);
+      ctx.lineTo(-32, -46); ctx.lineTo(-27, -56);
+      ctx.lineTo(-34, -70); ctx.lineTo(-24, -84);
+      ctx.quadraticCurveTo(0, -104, 24, -86);
+      ctx.lineTo(32, -70); ctx.lineTo(26, -54);
+      ctx.lineTo(30, -38); ctx.lineTo(20, -28);
+      ctx.quadraticCurveTo(0, -24, -26, -30);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath(); ctx.ellipse(4, -52, 17, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -74); ctx.lineTo(-8, -68);
+      ctx.moveTo(12, -74); ctx.lineTo(18, -68);
+      ctx.moveTo(-10, -40); ctx.lineTo(-4, -34);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2;
+      drawRoundedRect(-5, -92, 27, 25, 9); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-14, -90); ctx.lineTo(-4, -108); ctx.lineTo(4, -98); ctx.lineTo(13, -106); ctx.lineTo(20, -91);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawRoundedRect(-7, -92, 30, 7, 3.5); ctx.stroke();
+
+      ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(4, -82, 3.6, 0, Math.PI * 2); ctx.arc(15, -82, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(5, -82, 1.7, 0, Math.PI * 2); ctx.arc(16, -82, 1.7, 0, Math.PI * 2); ctx.fill();
+
+      const mouthOpen = 6.5 + Math.abs(Math.sin(timeElapsed * 10)) * 3.5;
+      ctx.fillStyle = '#450a0a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      drawRoundedRect(1, -76, 17, mouthOpen, 3.5); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(3, -76); ctx.lineTo(5.5, -71.5); ctx.lineTo(8, -76);
+      ctx.moveTo(11, -76); ctx.lineTo(13.5, -71.5); ctx.lineTo(16, -76);
+      ctx.fill();
+      ctx.restore();
+
+      drawYetiLeg(-10, legL, '#f8fafc');
+      ctx.save();
+      ctx.translate(-12, -70 - bounce);
+      ctx.rotate(-0.2 + armReach);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
+      drawRoundedRect(-8, -6, 44, 17, 8.5); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(38, 2, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(45, -3); ctx.lineTo(51, -1); ctx.lineTo(45, 2);
+      ctx.moveTo(45, 3); ctx.lineTo(51, 5); ctx.lineTo(44, 7);
+      ctx.fill();
+      ctx.restore();
+
       ctx.restore();
     }
 
@@ -1731,29 +1880,46 @@
         }
 
         liftThrowTimer -= dt;
-        if (liftThrowTimer <= 0 && player.x < LIFT_END_X - 270) {
-          liftThrowTimer = 2.9 + Math.random() * 0.9;
+        if (liftThrowTimer <= 0 && player.x < LIFT_END_X - 240) {
+          liftThrowTimer = 2.25 + Math.random() * 0.72; // ~20% more snowballs thrown on the ski lift!
           if (liftThrowFrom === 'lead') {
-            leadSkierWindup = 0.65;
+            leadSkierWindup = 0.58;
             leadThrowerSlot = Math.random() < 0.5 ? 0 : 1;
             liftThrowFrom = 'trail';
           } else {
-            trailSkierWindup = 0.65;
+            trailSkierWindup = 0.58;
             trailThrowerSlot = Math.random() < 0.5 ? 0 : 1;
             liftThrowFrom = 'lead';
           }
         }
 
+        // Guaranteed Stacked Two-Snow-Owl Formation halfway up the ski lift (MUST DUCK — jumping gets hit!)
+        if (!stackedOwlsSpawned && player.x > 1060 && player.x < LIFT_END_X - 380) {
+          stackedOwlsSpawned = true;
+          owlSpawnTimer = 3.6;
+          const spawnX = player.x + Math.max(390, W * 0.68);
+          const targetSeatY = getLiftCableY(player.x + 210) + 56;
+          owls.push({ x: spawnX, y: targetSeatY - 33, vx: -138, phase: 0, hit: false, defeated: false, stacked: true });
+          owls.push({ x: spawnX + 6, y: targetSeatY - 72, vx: -138, phase: 0.45, hit: false, defeated: false, stacked: true });
+          spawnPopup(player.x + 40, player.y - 44, '🦉🦉 DUCK! STACKED SNOW OWLS!', '#fde047');
+        }
+
         owlSpawnTimer -= dt;
         if (owlSpawnTimer <= 0 && player.x < LIFT_END_X - 290) {
-          owlSpawnTimer = 3.4 + Math.random() * 1.1;
-          const highOwl = Math.random() < 0.5;
+          owlSpawnTimer = 3.2 + Math.random() * 1.0;
           const spawnX = player.x + Math.max(360, W * 0.65);
           const targetSeatY = getLiftCableY(player.x + 190) + 56;
-          owls.push({
-            x: spawnX, y: targetSeatY - (highOwl ? 36 : 13),
-            vx: -135, phase: Math.random() * Math.PI * 2, hit: false, defeated: false
-          });
+          if (stackedOwlsSpawned && Math.random() < 0.42) {
+            owls.push({ x: spawnX, y: targetSeatY - 33, vx: -138, phase: 0, hit: false, defeated: false, stacked: true });
+            owls.push({ x: spawnX + 6, y: targetSeatY - 72, vx: -138, phase: 0.45, hit: false, defeated: false, stacked: true });
+            spawnPopup(player.x + 40, player.y - 44, '🦉🦉 DUCK! STACKED OWLS!', '#fde047');
+          } else {
+            const highOwl = Math.random() < 0.5;
+            owls.push({
+              x: spawnX, y: targetSeatY - (highOwl ? 35 : 13),
+              vx: -135, phase: Math.random() * Math.PI * 2, hit: false, defeated: false, stacked: false
+            });
+          }
         }
 
         if (player.x >= LIFT_END_X) {
@@ -1871,39 +2037,122 @@
           }
         }
 
-        // Downhill Obstacles: Stomp From Above to KO, or Shield/Bump on Side Hit!
+        // Trigger Tall ABOMINABLE SNOWMAN (YETI) Chase with ~33% of the ski run left (x >= 5650)!
+        if (!yeti.active && player.x >= YETI_TRIGGER_X && player.x < WORLD_END_X - 240) {
+          yeti.active = true;
+          yeti.x = player.x - 195;
+          yeti.y = getGroundY(yeti.x);
+          yeti.vx = 220;
+          yeti.stride = 0;
+          yeti.bannerTimer = 4.5;
+          yeti.hitCooldown = 0;
+          addShake(8, 0.48);
+          spawnParticles(yeti.x, yeti.y - 40, '#ffffff', 24, 180, 5.5);
+          spawnParticles(yeti.x, yeti.y - 40, '#38bdf8', 16, 160, 4.5);
+          spawnPopup(player.x + 25, player.y - 46, '❄️ ROAR! ABOMINABLE SNOWMAN!', '#38bdf8');
+        }
+
+        // Update Abominable Snowman (Yeti) Chaser!
+        if (yeti.active) {
+          if (yeti.bannerTimer > 0) yeti.bannerTimer = Math.max(0, yeti.bannerTimer - dt);
+          if (yeti.hitCooldown > 0) yeti.hitCooldown = Math.max(0, yeti.hitCooldown - dt);
+          const slopeYeti = getSlopeInfo(yeti.x);
+          const yetiTargetSpd = 212 + Math.max(0, slopeYeti.grade) * 245;
+          yeti.vx += (yetiTargetSpd - yeti.vx) * Math.min(1, 5.5 * dt);
+          yeti.x += yeti.vx * dt;
+          if (player.x - yeti.x > 330) yeti.x = player.x - 330;
+          yeti.y = getGroundY(yeti.x);
+          yeti.stride += yeti.vx * dt * 0.055;
+          if (Math.random() < 16 * dt) {
+            spawnParticles(yeti.x - 10, yeti.y - 4, '#ffffff', 1, 80, 4.2);
+          }
+
+          if (yeti.hitCooldown <= 0 && Math.abs(player.x - yeti.x) < 34 && player.y + 30 > yeti.y - 84) {
+            yeti.hitCooldown = 1.6;
+            if (player.hasShield) {
+              player.hasShield = false;
+              player.invuln = 1.2;
+              yeti.x -= 175;
+              addShake(7, 0.3);
+              spawnParticles(player.x, player.y + 10, '#a3e635', 22, 180, 5);
+              spawnPopup(player.x, player.y - 28, '🎾 SHIELD BLASTED THE YETI BACK!', '#a3e635');
+            } else {
+              yetiCaughtCount++;
+              hitsTaken++;
+              player.invuln = 1.25;
+              player.vy = -260;
+              player.vx = Math.max(255, player.vx * 1.15);
+              yeti.x -= 135;
+              addShake(9, 0.35);
+              spawnParticles(player.x, player.y + 10, '#38bdf8', 18, 175, 4.8);
+              spawnPopup(player.x, player.y - 28, '❄️ SWATTED BY ABOMINABLE SNOWMAN!', '#ef4444');
+            }
+          }
+        }
+
+        // Downhill Obstacles: Faster, Erratic Wildlife + Rapid-Firing Snowmen + Stomp KOs!
         for (const o of obstacles) {
           if (o.defeated) continue;
           if (o.type === 'slowSkier') {
             if (Math.abs(o.x - player.x) < 760) {
-              o.x += o.vx * dt;
+              const carveSpd = o.vx * (0.85 + Math.sin(timeElapsed * 3.5 + o.animPhase) * 0.25);
+              o.x += carveSpd * dt;
               if (Math.random() < 7 * dt && Math.abs(o.x - player.x) < 540) {
                 spawnParticles(o.x - 4, o.y + o.h - 2, '#ffffff', 1, 35, 2.2);
               }
               if (o.x > WORLD_END_X - 180) o.vx = 0;
             }
           } else if (o.patrolSpan > 0) {
-            o.x += o.vx * dt;
+            o.erraticTimer -= dt;
+            if (o.erraticTimer <= 0) {
+              if (o.type === 'chipmunk') {
+                o.erraticTimer = 0.32 + Math.random() * 0.48;
+                o.burstMult = 0.55 + Math.random() * 1.25;
+                if (Math.random() < 0.42) o.vx = -o.vx;
+                if (Math.random() < 0.45 && o.hopOffset <= 0.5) o.hopVy = 155;
+              } else if (o.type === 'bear') {
+                o.erraticTimer = 0.55 + Math.random() * 0.7;
+                const nearPlayer = Math.abs(o.x - player.x) < 340;
+                o.burstMult = nearPlayer ? (1.35 + Math.random() * 0.65) : (0.7 + Math.random() * 0.9);
+                if (nearPlayer && Math.random() < 0.55) o.vx = (player.x < o.x ? -1 : 1) * o.baseSpeed;
+                else if (Math.random() < 0.35) o.vx = -o.vx;
+              } else if (o.type === 'moose') {
+                o.erraticTimer = 0.5 + Math.random() * 0.65;
+                o.burstMult = 0.65 + Math.random() * 1.2;
+                if (Math.random() < 0.4) o.vx = -o.vx;
+              }
+            }
+            if (o.hopOffset > 0 || o.hopVy > 0) {
+              o.hopVy -= 520 * dt;
+              o.hopOffset += o.hopVy * dt;
+              if (o.hopOffset <= 0) { o.hopOffset = 0; o.hopVy = 0; }
+            }
+            const curVx = Math.sign(o.vx || -1) * o.baseSpeed * (o.burstMult || 1);
+            o.vx = curVx;
+            o.x += curVx * dt;
             if (o.x < o.baseX - o.patrolSpan) { o.x = o.baseX - o.patrolSpan; o.vx = Math.abs(o.vx); }
             if (o.x > o.baseX + o.patrolSpan) { o.x = o.baseX + o.patrolSpan; o.vx = -Math.abs(o.vx); }
           }
           o.y = getGroundY(o.x + o.w / 2) - o.h;
 
-          if (o.type === 'snowman' && o.x > player.x + 100 && o.x < player.x + 540) {
+          if (o.type === 'snowman' && o.x > player.x + 55 && o.x < player.x + 680) {
             if (o.windup > 0) {
               o.windup -= dt;
               if (o.windup <= 0) {
+                o.throwCount = (o.throwCount || 0) + 1;
+                const highArc = o.throwCount % 2 === 1;
                 snowballs.push({
                   x: o.x - 6, y: o.y + 8,
-                  vx: -165, vy: -155,
+                  vx: highArc ? -160 : -235,
+                  vy: highArc ? -205 : -95,
                   gravity: 340, r: 7, trail: []
                 });
               }
             } else {
               o.throwCooldown -= dt;
               if (o.throwCooldown <= 0) {
-                o.throwCooldown = 2.65;
-                o.windup = 0.48;
+                o.throwCooldown = 1.25;
+                o.windup = 0.36;
               }
             }
           }
@@ -1939,9 +2188,10 @@
 
         if (player.x >= WORLD_END_X) {
           finished = true;
+          yeti.active = false;
           spawnParticles(player.x, player.y, '#fde047', 26, 200, 5);
           document.getElementById('finishStats').textContent =
-            '🌭 Hot Dogs: ' + hotDogsCollected + '/' + hotDogs.length + ' · 💥 Enemies KO\'d: ' + enemiesDefeated + ' · Bumps: ' + hitsTaken;
+            '🌭 Hot Dogs: ' + hotDogsCollected + '/' + hotDogs.length + ' · 💥 KOs: ' + enemiesDefeated + ' · 👣 Yeti Swats: ' + yetiCaughtCount + ' · Total Bumps: ' + hitsTaken;
           document.getElementById('finishOverlay').classList.remove('hidden');
         }
       }
@@ -1986,9 +2236,9 @@
         const owl = owls[i];
         if (owl.defeated) { owls.splice(i, 1); continue; }
         owl.x += owl.vx * dt;
-        owl.y += Math.sin(timeElapsed * 5 + owl.phase) * 18 * dt;
+        owl.y += Math.sin(timeElapsed * 5 + owl.phase) * (owl.stacked ? 6 : 18) * dt;
         if (owl.x + 14 > pLeft && owl.x - 16 < pRight && owl.y + 10 > pTop && owl.y - 10 < pBot) {
-          if (!player.onGround && player.jumpVy > 0 && pBot <= owl.y + 4) {
+          if (!owl.stacked && !player.onGround && player.jumpVy > 0 && pBot <= owl.y + 4) {
             owl.defeated = true;
             enemiesDefeated++;
             player.jumpVy = -300;
@@ -1998,7 +2248,7 @@
             continue;
           } else if (!owl.hit && player.invuln <= 0) {
             owl.hit = true;
-            absorbOrTakeHit('🦉 SNOW OWL!', '#fde047');
+            absorbOrTakeHit(owl.stacked ? '🦉🦉 DUCK UNDER STACKED OWLS!' : '🦉 SNOW OWL!', '#fde047');
           }
         }
         if (owl.x < cameraX - 180) owls.splice(i, 1);
@@ -2095,6 +2345,7 @@
         drawObstacle(o);
       }
 
+      drawAbominableSnowman();
       drawDachshund();
 
       for (const owl of owls) drawSnowOwl(owl);
@@ -2144,6 +2395,26 @@
         ctx.fillText('🏔️ AVALANCHE ON NORTH PEAK! ❄️', W / 2, 30);
       }
 
+      if (yeti.active) {
+        if (yeti.bannerTimer > 0) {
+          const bw = Math.min(W - 24, 340);
+          ctx.fillStyle = 'rgba(127, 29, 29, 0.88)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          drawRoundedRect(W / 2 - bw / 2, 12, bw, 28, 12); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('❄️ ABOMINABLE SNOWMAN CHASING YOU! DASH! ⚡', W / 2, 30);
+        }
+        const distPx = Math.max(0, Math.round(player.x - yeti.x));
+        if (yeti.x < cameraX + 24) {
+          const pulse = 0.78 + Math.sin(timeElapsed * 12) * 0.22;
+          ctx.save(); ctx.globalAlpha = pulse;
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+          drawRoundedRect(10, H * 0.44, 86, 28, 10); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('👣 YETI ' + Math.round(distPx / 4) + 'ft', 53, H * 0.44 + 18);
+          ctx.restore();
+        }
+      }
+
       ctx.restore();
     }
 
@@ -2186,14 +2457,15 @@
     bindHold('btnJump', () => { keys.jump = true; triggerJumpInput(); }, () => { keys.jump = false; });
 
     document.getElementById('skinSelect').addEventListener('change', (e) => { activeSkinKey = e.target.value; canvas.focus(); });
-    document.getElementById('btnJumpLift').addEventListener('click', () => { resetRun(false); canvas.focus(); });
-    document.getElementById('btnJumpSki').addEventListener('click', () => { resetRun(true); canvas.focus(); });
+    document.getElementById('btnJumpLift').addEventListener('click', () => { resetRun('lift'); canvas.focus(); });
+    document.getElementById('btnJumpSki').addEventListener('click', () => { resetRun('ski'); canvas.focus(); });
+    document.getElementById('btnJumpYeti').addEventListener('click', () => { resetRun('yeti'); canvas.focus(); });
     document.getElementById('btnTriggerAvy').addEventListener('click', () => { triggerAvalanche(); canvas.focus(); });
-    document.getElementById('btnReplayAll').addEventListener('click', () => { resetRun(false); canvas.focus(); });
-    document.getElementById('btnReplaySki').addEventListener('click', () => { resetRun(true); canvas.focus(); });
+    document.getElementById('btnReplayAll').addEventListener('click', () => { resetRun('lift'); canvas.focus(); });
+    document.getElementById('btnReplaySki').addEventListener('click', () => { resetRun('ski'); canvas.focus(); });
 
     resizeCanvas();
-    resetRun(false);
+    resetRun('lift');
 
     let lastTs = 0;
     function loop(ts) {
