@@ -92,6 +92,25 @@
       outline: none;
       background: #38bdf8;
     }
+    #gameViewport.desktop-framed {
+      border-left: 2px solid rgba(71, 85, 105, 0.8);
+      border-right: 2px solid rgba(71, 85, 105, 0.8);
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.82);
+    }
+    .kbd-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-bottom-width: 2px;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
     .ctrl-btn {
       transition: transform 0.08s ease, filter 0.08s ease;
       touch-action: none;
@@ -132,7 +151,7 @@
   <!-- TOP HUD BAR (Hidden on Main Menu; solid high-contrast & razor-sharp below iPhone notch/Dynamic Island!) -->
   <header id="gameHeader" class="hidden game-header shrink-0 bg-[#0b1120] border-b-2 border-slate-700 flex flex-col gap-1.5 z-20 shadow-lg">
     <!-- Row 1: High-Contrast Maps Button, Crisp Zone Level, Desktop/Landscape Stats & Kennel Button -->
-    <div class="flex items-center justify-between gap-2 min-w-0">
+    <div class="flex items-center justify-between gap-2 min-w-0 w-full max-w-[1620px] mx-auto">
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <button id="btnMenu" class="bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl border-b-2 border-sky-800 ring-1 ring-sky-200/80 shadow-md shrink-0 whitespace-nowrap">
           ☰ Maps
@@ -195,48 +214,50 @@
   </header>
 
   <!-- GAME STAGE -->
-  <main class="relative flex-1 w-full overflow-hidden bg-slate-950">
-    <canvas id="gameCanvas" tabindex="0"></canvas>
+  <main id="gameMain" class="relative flex-1 w-full overflow-hidden bg-[#060b16] flex items-center justify-center">
+    <div id="gameViewport" class="relative w-full h-full overflow-hidden bg-slate-950">
+      <canvas id="gameCanvas" tabindex="0"></canvas>
 
-    <!-- Boss Health Bar Overlay -->
-    <div id="bossHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
-      <div class="flex justify-between items-center text-xs font-bold mb-1">
-        <span id="bossNameLabel" class="text-amber-300">👑 Squirrel King</span>
-        <span id="bossHpLabel" class="text-rose-300">100 / 100 HP</span>
+      <!-- Boss Health Bar Overlay -->
+      <div id="bossHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/90 border-2 border-amber-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+        <div class="flex justify-between items-center text-xs font-bold mb-1">
+          <span id="bossNameLabel" class="text-amber-300">👑 Squirrel King</span>
+          <span id="bossHpLabel" class="text-rose-300">100 / 100 HP</span>
+        </div>
+        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+          <div id="bossHpFill" class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-150" style="width: 100%"></div>
+        </div>
       </div>
-      <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-        <div id="bossHpFill" class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-150" style="width: 100%"></div>
-      </div>
-    </div>
 
-    <!-- Infinite Survival HUD Overlay -->
-    <div id="infiniteHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
-      <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1 gap-2">
-        <span class="text-cyan-300">♾️ <span id="infTimeLabel">00:00</span></span>
-        <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">20s</span></span>
-        <span class="text-emerald-300">🏆 <span id="infBestLabel">00:00</span></span>
+      <!-- Infinite Survival HUD Overlay -->
+      <div id="infiniteHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-cyan-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+        <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1 gap-2">
+          <span class="text-cyan-300">♾️ <span id="infTimeLabel">00:00</span></span>
+          <span class="text-amber-300">Next +10🌭 in <span id="infNextLabel">20s</span></span>
+          <span class="text-emerald-300">🏆 <span id="infBestLabel">00:00</span></span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+          <div id="infMinuteFill" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div id="infBonusBanner" class="hidden mt-1 text-center text-xs font-extrabold text-yellow-200 bg-emerald-600/90 border border-yellow-300 rounded-xl py-0.5 px-2 shadow">
+          🎉 00:20 SURVIVED! +10 🌭
+        </div>
       </div>
-      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-        <div id="infMinuteFill" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 transition-all duration-150" style="width: 0%"></div>
-      </div>
-      <div id="infBonusBanner" class="hidden mt-1 text-center text-xs font-extrabold text-yellow-200 bg-emerald-600/90 border border-yellow-300 rounded-xl py-0.5 px-2 shadow">
-        🎉 00:20 SURVIVED! +10 🌭
-      </div>
-    </div>
 
-    <!-- Zone 6 Bonus: Ski Mountain HUD Overlay -->
-    <div id="skiHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-sky-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
-      <div class="flex justify-between items-center text-[10px] sm:text-xs font-bold mb-1 gap-2">
-        <span id="skiHudPhase" class="text-sky-300 truncate">🏔️ Board Ski Lift!</span>
-        <span id="skiHudSlope" class="text-amber-300 truncate">Snowy Lodge</span>
-        <span id="skiHudPct" class="font-mono text-emerald-300 shrink-0">0%</span>
-      </div>
-      <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-        <div class="absolute top-0 bottom-0 left-[33%] w-0.5 bg-amber-400 z-10"></div>
-        <div id="skiHudFill" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
-      </div>
-      <div id="skiAvyBanner" class="hidden mt-1 text-center text-[11px] font-extrabold text-sky-100 bg-indigo-700/90 border border-sky-300 rounded-xl py-0.5 px-2 shadow">
-        🏔️ AVALANCHE ON NORTH PEAK! ❄️
+      <!-- Zone 6 Bonus: Ski Mountain HUD Overlay -->
+      <div id="skiHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-sky-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+        <div class="flex justify-between items-center text-[10px] sm:text-xs font-bold mb-1 gap-2">
+          <span id="skiHudPhase" class="text-sky-300 truncate">🏔️ Board Ski Lift!</span>
+          <span id="skiHudSlope" class="text-amber-300 truncate">Snowy Lodge</span>
+          <span id="skiHudPct" class="font-mono text-emerald-300 shrink-0">0%</span>
+        </div>
+        <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+          <div class="absolute top-0 bottom-0 left-[33%] w-0.5 bg-amber-400 z-10"></div>
+          <div id="skiHudFill" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
+        </div>
+        <div id="skiAvyBanner" class="hidden mt-1 text-center text-[11px] font-extrabold text-sky-100 bg-indigo-700/90 border border-sky-300 rounded-xl py-0.5 px-2 shadow">
+          🏔️ AVALANCHE ON NORTH PEAK! ❄️
+        </div>
       </div>
     </div>
 
@@ -521,50 +542,72 @@
     </div>
   </main>
 
-  <!-- BOTTOM TOUCH CONTROLS BAR (Hidden on Main Menu; adapts cleanly to Phones, Tablets & Desktop during gameplay!) -->
+  <!-- BOTTOM CONTROLS BAR (Sleek Desktop Keyboard Strip on Computers, Full Tactile Buttons on Phones/iPads!) -->
   <footer id="gameFooter" class="hidden game-footer shrink-0 bg-slate-900/95 border-t border-slate-700/80 px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-3 z-20">
-    <div class="flex items-center gap-3 sm:gap-5 md:gap-6 shrink-0">
-      <button id="btnLeft" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">◀</button>
-      <button id="btnRight" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">▶</button>
+    <!-- Compact Desktop Keyboard Legend Bar (automatically shown on non-touch desktop screens) -->
+    <div id="desktopControlsBar" class="hidden w-full max-w-[1620px] mx-auto flex items-center justify-between gap-3 text-xs text-slate-200 font-semibold">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">A / D</span> or <span class="kbd-pill">← / →</span> Move</span>
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">W / ↑</span> Jump</span>
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">Space</span> Dash</span>
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">S / ↓</span> Crawl/Dig</span>
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">Q</span> Stand/Block</span>
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">E</span> Stretch</span>
+        <span class="inline-flex items-center gap-1"><span class="kbd-pill">Shift</span> Special</span>
+      </div>
+      <button id="btnToggleTouchControls" type="button" class="shrink-0 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold px-2.5 py-1 rounded-xl border border-slate-600 shadow">
+        🎮 Show Buttons
+      </button>
     </div>
 
-    <div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1 sm:gap-2 min-w-0">
-      <button id="btnBall" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300">
-        🎪 BALL
-      </button>
-      <button id="btnUfo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300">
-        🛸 UFO
-      </button>
-      <button id="btnFirework" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-yellow-400 to-fuchsia-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-cyan-300">
-        🎆 BLAST (3)
-      </button>
-      <button id="btnDino" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-orange-500 to-red-700 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-950 shadow ring-2 ring-amber-300">
-        🦖 GROW
-      </button>
-      <button id="btnSalsa" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-900 shadow ring-2 ring-lime-300">
-        🌮 SALSA (3)
-      </button>
-      <button id="btnCamo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 text-amber-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-yellow-200">
-        🟨 CAMO
-      </button>
-      <button id="btnDuck" class="hidden ctrl-btn px-2.5 sm:px-3 h-10 sm:h-12 rounded-2xl bg-sky-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
-        ⬇ DUCK
-      </button>
-      <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
-        🛡️ STAND
-      </button>
-      <button id="btnCrawl" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-amber-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight">
-        CRAWL<br>DIG
-      </button>
-      <button id="btnStretch" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-fuchsia-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-fuchsia-900 shadow">
-        STRETCH
-      </button>
-      <button id="btnDash" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-orange-500 text-white font-bold text-[10px] sm:text-xs border-b-4 border-orange-800 shadow">
-        DASH
-      </button>
-      <button id="btnJump" class="ctrl-btn w-12 sm:w-16 md:w-20 h-11 sm:h-12 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-emerald-900 shadow">
-        JUMP
-      </button>
+    <!-- Full Tactile Touch Buttons Bar (Phones, iPads, Touchscreens, or when toggled on Desktop) -->
+    <div id="touchControlsBar" class="w-full max-w-[1620px] mx-auto flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-3 sm:gap-5 md:gap-6 shrink-0">
+        <button id="btnLeft" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">◀</button>
+        <button id="btnRight" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">▶</button>
+      </div>
+
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1 sm:gap-2 min-w-0">
+        <button id="btnHideTouchControls" type="button" class="hidden shrink-0 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold px-2 h-9 rounded-xl border border-slate-600 shadow" title="Switch back to compact Desktop Keyboard Bar">
+          ⌨️ Compact
+        </button>
+        <button id="btnBall" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-pink-500 to-rose-600 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-rose-900 shadow ring-2 ring-yellow-300">
+          🎪 BALL
+        </button>
+        <button id="btnUfo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-lime-400 to-emerald-600 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-emerald-950 shadow ring-2 ring-cyan-300">
+          🛸 UFO
+        </button>
+        <button id="btnFirework" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-yellow-400 to-fuchsia-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-cyan-300">
+          🎆 BLAST (3)
+        </button>
+        <button id="btnDino" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-orange-500 to-red-700 text-yellow-200 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-950 shadow ring-2 ring-amber-300">
+          🦖 GROW
+        </button>
+        <button id="btnSalsa" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-red-900 shadow ring-2 ring-lime-300">
+          🌮 SALSA (3)
+        </button>
+        <button id="btnCamo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 text-amber-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-yellow-200">
+          🟨 CAMO
+        </button>
+        <button id="btnDuck" class="hidden ctrl-btn px-2.5 sm:px-3 h-10 sm:h-12 rounded-2xl bg-sky-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
+          ⬇ DUCK
+        </button>
+        <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
+          🛡️ STAND
+        </button>
+        <button id="btnCrawl" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-amber-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight">
+          CRAWL<br>DIG
+        </button>
+        <button id="btnStretch" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-fuchsia-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-fuchsia-900 shadow">
+          STRETCH
+        </button>
+        <button id="btnDash" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-orange-500 text-white font-bold text-[10px] sm:text-xs border-b-4 border-orange-800 shadow">
+          DASH
+        </button>
+        <button id="btnJump" class="ctrl-btn w-12 sm:w-16 md:w-20 h-11 sm:h-12 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-emerald-900 shadow">
+          JUMP
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -574,58 +617,132 @@
     // =========================================================================
 
     const canvas = document.getElementById('gameCanvas');
+    const gameMainEl = document.getElementById('gameMain');
+    const gameViewportEl = document.getElementById('gameViewport');
     const ctx = canvas.getContext('2d');
     const LOGICAL_HEIGHT = 440;
-    let viewWidth = 800;
-    let viewHeight = LOGICAL_HEIGHT;
+    let viewWidth = 700;
+    let viewHeight = 372;
     let worldOffsetY = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let forceTouchControls = false;
+
+    function isDesktopPointerDevice() {
+      const fineHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+      return window.innerWidth >= 1024 && fineHover && !coarse;
+    }
+
+    function updateFooterControlsMode() {
+      const desktopBar = document.getElementById('desktopControlsBar');
+      const touchBar = document.getElementById('touchControlsBar');
+      const hideBtn = document.getElementById('btnHideTouchControls');
+      if (!desktopBar || !touchBar) return;
+      const desktopMode = isDesktopPointerDevice();
+      const showDesktopStrip = desktopMode && !forceTouchControls;
+      desktopBar.classList.toggle('hidden', !showDesktopStrip);
+      touchBar.classList.toggle('hidden', showDesktopStrip);
+      if (hideBtn) hideBtn.classList.toggle('hidden', !(desktopMode && forceTouchControls));
+    }
+
+    function getTargetCameraY(pY, pH) {
+      const maxCamY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
+      if (maxCamY <= 0) return 0;
+      const pyCenter = pY + pH * 0.5;
+      // On ground/low platforms keep ~16-18% ground below the paws and generous sky above;
+      // smoothly shift toward vertical centering when jumping high, swimming, or flying!
+      const isFreeVertical = typeof zone !== 'undefined' && zone && (zone.isOceanSwim || zone.isSkyPlane);
+      let anchorY;
+      if (isFreeVertical) {
+        anchorY = 0.54;
+      } else {
+        const groundAnchor = viewHeight < 330 ? 0.78 : 0.76;
+        const highBlend = Math.max(0, Math.min(1, (320 - pY) / 145));
+        anchorY = groundAnchor * (1 - highBlend) + 0.54 * highBlend;
+      }
+      return Math.max(0, Math.min(maxCamY, pyCenter - viewHeight * anchorY));
+    }
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const rw = Math.max(1, rect.width);
-      const rh = Math.max(1, rect.height);
+      updateFooterControlsMode();
+      const mainRect = gameMainEl ? gameMainEl.getBoundingClientRect() : canvas.parentElement.getBoundingClientRect();
+      const mw = Math.max(1, mainRect.width);
+      const mh = Math.max(1, mainRect.height);
+      lastMainW = Math.round(mw);
+      lastMainH = Math.round(mh);
+
+      // Desktop & Ultrawide widescreen framing: cap game viewport to clean 1.88:1 cinematic aspect
+      // so the game looks like a standard marketable PC/console platformer (~6 dog lengths ahead, ~4 behind)
+      const MAX_DESKTOP_ASPECT = 1.88;
+      let rw = mw;
+      let rh = mh;
+      const shouldFrameDesktop = mh >= 420 && (mw / mh) > MAX_DESKTOP_ASPECT;
+      if (gameViewportEl) {
+        if (shouldFrameDesktop) {
+          rw = Math.round(mh * MAX_DESKTOP_ASPECT);
+          gameViewportEl.style.width = rw + 'px';
+          gameViewportEl.style.height = rh + 'px';
+          gameViewportEl.classList.add('desktop-framed');
+        } else {
+          gameViewportEl.style.width = '100%';
+          gameViewportEl.style.height = '100%';
+          gameViewportEl.classList.remove('desktop-framed');
+        }
+      }
+
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rw * dpr));
       canvas.height = Math.max(1, Math.round(rh * dpr));
       const realAspect = canvas.width / canvas.height;
 
       if (realAspect < 1.0) {
-        // Portrait phones & vertical tablets: zoom in cleanly (~1.45x on phones!) so dachshund, enemies & items are big & crystal clear with zero stretch!
+        // Portrait phones & vertical iPads: generous horizontal sightline (~3.2-3.6 dog lengths ahead on phones, ~4.8 on iPads)
+        // while keeping the ground at ~18% from the bottom so sky & earth feel balanced!
         if (rw < 600) {
-          viewWidth = Math.max(250, Math.min(300, Math.round(rw * 0.68)));
+          viewWidth = Math.max(335, Math.min(380, Math.round(rw * 0.90)));
         } else {
-          viewWidth = Math.max(380, Math.min(460, Math.round(rw * 0.58)));
+          viewWidth = Math.max(495, Math.min(560, Math.round(rw * 0.65)));
         }
         viewHeight = viewWidth / realAspect;
-        worldOffsetY = Math.max(0, Math.floor((viewHeight - LOGICAL_HEIGHT) * 0.50));
+        worldOffsetY = Math.max(0, Math.floor((viewHeight - LOGICAL_HEIGHT) * 0.72));
       } else if (rh < 420) {
-        // Landscape phones: zoom in cleanly instead of stretching out horizontally across 1,300px!
-        let targetVH = Math.max(245, Math.min(325, Math.round(rh * 0.90)));
-        let targetVW = targetVH * realAspect;
-        if (targetVW > 700) {
-          targetVW = 700;
-          targetVH = Math.max(230, targetVW / realAspect);
+        // Landscape phones: ~4 dog lengths behind, ~6 ahead (~700-750 wide) with crisp vertical framing!
+        let targetVW = 700;
+        let targetVH = targetVW / realAspect;
+        if (targetVH < 268) {
+          targetVH = 268;
+          targetVW = Math.min(755, targetVH * realAspect);
+          targetVH = targetVW / realAspect;
+        } else if (targetVH > 360) {
+          targetVH = 360;
           targetVW = targetVH * realAspect;
         }
-        viewHeight = targetVH;
         viewWidth = targetVW;
+        viewHeight = targetVH;
         worldOffsetY = 0;
       } else {
-        // Landscape tablets & desktop: full-height crisp widescreen framing (capped gently on ultrawides)
-        viewHeight = LOGICAL_HEIGHT;
-        viewWidth = realAspect * LOGICAL_HEIGHT;
-        if (viewWidth > 1060) {
-          viewWidth = 1060;
-          viewHeight = viewWidth / realAspect;
+        // Desktop, Laptops & Landscape iPads: unified golden framing (~6 dog lengths ahead, ~4 behind, crisp zoomed-in sky & ground!)
+        let vw = 700;
+        let vh = vw / realAspect;
+        if (vh > 412) {
+          // 4:3 / 3:2 iPads stay zoomed in cleanly (never showing overly distant full-height sky!)
+          vh = 412;
+          vw = vh * realAspect;
+        } else if (vh < 355) {
+          vh = 355;
+          vw = vh * realAspect;
         }
+        viewWidth = vw;
+        viewHeight = vh;
         worldOffsetY = 0;
       }
+
       if (typeof cameraY !== 'undefined') {
         const maxCamY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
         cameraY = Math.max(0, Math.min(maxCamY, cameraY));
       }
     }
+    let lastMainW = 0, lastMainH = 0;
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('orientationchange', () => {
       resizeCanvas();
@@ -636,7 +753,7 @@
       window.visualViewport.addEventListener('resize', resizeCanvas);
     }
     if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+      new ResizeObserver(resizeCanvas).observe(gameMainEl || canvas.parentElement);
     }
 
     // Rounded rectangle helper with iOS Safari fallback
@@ -3788,11 +3905,12 @@
       fireHoops = [];
       barkWaves = [];
       cameraX = 0;
-      cameraY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
+      cameraY = getTargetCameraY(player.y, player.h);
       gameState = 'playing';
 
       hideAllOverlays();
       setGameChromeVisible(true);
+      cameraY = getTargetCameraY(player.y, player.h);
       updateHUD();
       updateStandButtonVisual();
       updateBallButtonVisual();
@@ -4082,11 +4200,12 @@
       fireHoops = [];
       barkWaves = [];
       cameraX = 0;
-      cameraY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
+      cameraY = getTargetCameraY(player.y, player.h);
       gameState = 'playing';
 
       hideAllOverlays();
       setGameChromeVisible(true);
+      cameraY = getTargetCameraY(player.y, player.h);
       updateHUD();
       updateStandButtonVisual();
       updateBallButtonVisual();
@@ -7317,15 +7436,18 @@
         return;
       }
 
-      // Camera follow (Horizontal + Smooth Vertical Follow when zoomed on Landscape Phones!)
+      // Camera follow (Golden ~4 dog lengths behind / ~6 ahead + smooth ground-anchored vertical tracking!)
       const minCam = zone.minX || 0;
-      const leadRatio = viewWidth < 400 ? 0.34 : 0.38;
+      let leadRatio = viewWidth < 400 ? 0.35 : (viewWidth < 580 ? 0.37 : 0.40);
+      if (zone.boss && player.facing < 0) {
+        leadRatio = 1 - leadRatio;
+      }
       const targetCam = Math.max(minCam, Math.min(Math.max(minCam, zone.width - viewWidth), pcx - viewWidth * leadRatio));
-      cameraX += (targetCam - cameraX) * Math.min(1, 8 * dt);
+      cameraX += (targetCam - cameraX) * Math.min(1, (zone.boss ? 5.5 : 8) * dt);
       const maxCamY = Math.max(0, LOGICAL_HEIGHT - viewHeight);
       if (maxCamY > 0) {
-        const targetCamY = Math.max(0, Math.min(maxCamY, (player.y + player.h * 0.5) - viewHeight * 0.58));
-        cameraY += (targetCamY - cameraY) * Math.min(1, 8.5 * dt);
+        const targetCamY = getTargetCameraY(player.y, player.h);
+        cameraY += (targetCamY - cameraY) * Math.min(1, 7.5 * dt);
       } else {
         cameraY = 0;
       }
@@ -19675,9 +19797,11 @@
     }
 
     function render() {
-      // Auto-sync canvas pixel dimensions if mobile address bar or rotation resized the stage (prevents ANY stretching!)
-      const stageRect = canvas.parentElement.getBoundingClientRect();
-      if (Math.abs(Math.round(stageRect.width * dpr) - canvas.width) > 2 || Math.abs(Math.round(stageRect.height * dpr) - canvas.height) > 2) {
+      // Auto-sync canvas pixel dimensions if mobile address bar, desktop resize, or rotation changed the stage (prevents ANY stretching!)
+      const mainRectNow = gameMainEl ? gameMainEl.getBoundingClientRect() : canvas.parentElement.getBoundingClientRect();
+      const stageRect = gameViewportEl ? gameViewportEl.getBoundingClientRect() : mainRectNow;
+      if (Math.abs(Math.round(mainRectNow.width) - lastMainW) > 2 || Math.abs(Math.round(mainRectNow.height) - lastMainH) > 2 ||
+          Math.abs(Math.round(stageRect.width * dpr) - canvas.width) > 2 || Math.abs(Math.round(stageRect.height * dpr) - canvas.height) > 2) {
         resizeCanvas();
       }
 
@@ -20835,6 +20959,23 @@
     bindHoldButton('btnDino', () => { activateDinoGrow(); });
     bindHoldButton('btnSalsa', () => { activateTacoSalsa(); });
     bindHoldButton('btnCamo', () => { activateUnknownCamo(); });
+
+    const btnToggleTouch = document.getElementById('btnToggleTouchControls');
+    const btnHideTouch = document.getElementById('btnHideTouchControls');
+    if (btnToggleTouch) {
+      btnToggleTouch.addEventListener('click', () => {
+        forceTouchControls = true;
+        resizeCanvas();
+        canvas.focus();
+      });
+    }
+    if (btnHideTouch) {
+      btnHideTouch.addEventListener('click', () => {
+        forceTouchControls = false;
+        resizeCanvas();
+        canvas.focus();
+      });
+    }
 
     // ---------- Main Animation Loop ----------
     let lastTime = 0;
