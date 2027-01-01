@@ -191,19 +191,19 @@
 
     // ---------- World Constants ----------
     const LIFT_END_X = 2400;        // 0..33% = Side-View Chairlift
-    const SKI3D_LENGTH = 19200;     // 33..100% = 2x Longer Steep Alpine Downhill Distance!
+    const SKI3D_LENGTH = 24000;     // 33..100% = High-Speed Full-Length Steep Alpine Descent!
     const BASE_LIFT_Y = 680;
     const SUMMIT_Y = 120;
     const TRAIL_HALF_W = 345;       // Wide sweeping alpine ski piste: laneX in [-345, +345]
 
-    // Varying steep downhill slope sections across the full ~2x longer mountain descent!
+    // Varying steep downhill slope sections across the full mountain descent!
     const SKI3D_GRADES = [
-      { z0: 0,     z1: 2600,  steep: 0.56, curve:  0.00, label: '🔵 Summit Drop-Off' },
-      { z0: 2600,  z1: 5800,  steep: 0.90, curve:  0.34, label: '⚫ Steep Powder Pitch!' },
-      { z0: 5800,  z1: 9000,  steep: 0.58, curve: -0.28, label: '🔵 Wide Alpine Bowl' },
-      { z0: 9000,  z1: 12800, steep: 0.94, curve:  0.32, label: '⚫⚫ Black Diamond Chute!' },
-      { z0: 12800, z1: 17200, steep: 0.98, curve: -0.34, label: '⚫⚫ Steep Yeti Couloir!' },
-      { z0: 17200, z1: 19600, steep: 0.52, curve:  0.00, label: '🏡 Chalet Valley Runout' }
+      { z0: 0,     z1: 3200,  steep: 0.58, curve:  0.00, label: '🔵 Summit Drop-Off' },
+      { z0: 3200,  z1: 7200,  steep: 0.92, curve:  0.34, label: '⚫ Steep Powder Pitch!' },
+      { z0: 7200,  z1: 11200, steep: 0.62, curve: -0.28, label: '🔵 Pine Glade Bowl' },
+      { z0: 11200, z1: 16000, steep: 0.95, curve:  0.32, label: '⚫⚫ Black Diamond Chute!' },
+      { z0: 16000, z1: 21500, steep: 1.00, curve: -0.34, label: '⚫⚫ Steep Yeti Couloir!' },
+      { z0: 21500, z1: 24500, steep: 0.56, curve:  0.00, label: '🏡 Chalet Valley Runout' }
     ];
 
     function get3DSlopeAt(z) {
@@ -368,52 +368,84 @@
         }
       }
 
-      // Curated Full-Mountain Descent (~2x Longer, well-spaced for fast downhill skiing + smooth carving!)
+      // Curated High-Speed Full-Mountain Descent — More Mid-Slope Trees, Carving Skiers & Freestyle Snowboarders!
       const course = [
-        // Section 1: Summit Drop-Off (0 .. 2600)
-        { z: 820,   laneX: -145, type: 'tree' },
-        { z: 900,   laneX:  165, type: 'tree' },
-        { z: 1320,  laneX:  105, type: 'fence', w: 150 },
-        { z: 1840,  laneX: -50,  type: 'chipmunk', vx: 110 },
-        { z: 2320,  laneX:  30,  type: 'slowSkier', vz: 230, boarder: false, coat: '#ec4899' },
+        // Section 1: Summit Drop-Off (0 .. 3200)
+        { z: 950,   laneX: -150, type: 'tree' },
+        { z: 1050,  laneX:  165, type: 'tree' },
+        { z: 1480,  laneX: -20,  type: 'slowSkier', vz: 270, boarder: true,  coat: '#f59e0b' },
+        { z: 1750,  laneX:  120, type: 'fence', w: 150 },
+        { z: 2150,  laneX: -175, type: 'tree' },
+        { z: 2240,  laneX:  75,  type: 'tree' },
+        { z: 2520,  laneX: -55,  type: 'chipmunk', vx: 120 },
+        { z: 2950,  laneX:  35,  type: 'slowSkier', vz: 280, boarder: false, coat: '#ec4899' },
 
-        // Section 2: Steep Powder Pitch (2600 .. 5800) — Green Shield Bubble right around ~25% (z = 4800)!
-        { z: 2920,  laneX:  175, type: 'tree' },
-        { z: 2980,  laneX: -175, type: 'tree' },
-        { z: 3480,  laneX: -155, type: 'snowman' },
-        { z: 4050,  laneX:  0,   type: 'lowArch', w: 205 },
-        { z: 4580,  laneX:  105, type: 'bear', vx: -85 },
-        { z: 4820,  laneX: -75,  type: 'shield' },
-        { z: 5360,  laneX: -120, type: 'fence', w: 155 },
+        // Section 2: Steep Powder Pitch (3200 .. 7200) — Green Shield Bubble right around ~25% (z = 6000)!
+        { z: 3450,  laneX: -185, type: 'tree' },
+        { z: 3520,  laneX:  180, type: 'tree' },
+        { z: 3780,  laneX: -10,  type: 'tree' },
+        { z: 4120,  laneX:  115, type: 'slowSkier', vz: 290, boarder: true,  coat: '#06b6d4' },
+        { z: 4480,  laneX: -155, type: 'snowman' },
+        { z: 4860,  laneX:  165, type: 'tree' },
+        { z: 5150,  laneX:  0,   type: 'lowArch', w: 205 },
+        { z: 5580,  laneX: -135, type: 'slowSkier', vz: 285, boarder: false, coat: '#ef4444' },
+        { z: 5820,  laneX:  110, type: 'bear', vx: -90 },
+        { z: 6050,  laneX: -75,  type: 'shield' },
+        { z: 6420,  laneX:  155, type: 'tree' },
+        { z: 6500,  laneX: -170, type: 'tree' },
+        { z: 6850,  laneX: -110, type: 'fence', w: 155 },
 
-        // Section 3: Wide Alpine Bowl (5800 .. 9000)
-        { z: 6050,  laneX:  165, type: 'tree' },
-        { z: 6180,  laneX: -45,  type: 'slowSkier', vz: 245, boarder: true, coat: '#8b5cf6' },
-        { z: 6820,  laneX: -135, type: 'moose', vx: 72 },
-        { z: 7480,  laneX:  150, type: 'snowman' },
-        { z: 8080,  laneX:  0,   type: 'fence', w: 165 },
-        { z: 8680,  laneX:  145, type: 'chipmunk', vx: -120 },
+        // Section 3: Pine Glade Bowl (7200 .. 11200) — Dense Evergreen Slalom + Skiers & Boarders!
+        { z: 7350,  laneX:  40,  type: 'tree' },
+        { z: 7520,  laneX: -165, type: 'tree' },
+        { z: 7750,  laneX: -45,  type: 'slowSkier', vz: 300, boarder: true,  coat: '#8b5cf6' },
+        { z: 8120,  laneX:  175, type: 'tree' },
+        { z: 8220,  laneX: -15,  type: 'tree' },
+        { z: 8580,  laneX: -135, type: 'moose', vx: 78 },
+        { z: 8960,  laneX:  125, type: 'slowSkier', vz: 295, boarder: false, coat: '#eab308' },
+        { z: 9380,  laneX:  155, type: 'snowman' },
+        { z: 9740,  laneX: -160, type: 'tree' },
+        { z: 9840,  laneX:  90,  type: 'tree' },
+        { z: 10180, laneX:  0,   type: 'fence', w: 165 },
+        { z: 10540, laneX: -120, type: 'slowSkier', vz: 305, boarder: true,  coat: '#f43f5e' },
+        { z: 10920, laneX:  145, type: 'chipmunk', vx: -130 },
 
-        // Section 4: Black Diamond Chute (9000 .. 12800)
-        { z: 9320,  laneX: -180, type: 'tree' },
-        { z: 9400,  laneX:  180, type: 'tree' },
-        { z: 9980,  laneX:  15,  type: 'lowArch', w: 200 },
-        { z: 10580, laneX: -115, type: 'slowSkier', vz: 240, boarder: false, coat: '#0ea5e9' },
-        { z: 11180, laneX:  120, type: 'bear', vx: -92 },
-        { z: 11780, laneX: -155, type: 'snowman' },
-        { z: 12360, laneX:  90,  type: 'fence', w: 155 },
+        // Section 4: Black Diamond Chute (11200 .. 16000) — Blazing Fast Slalom Through Trees & Skiers!
+        { z: 11420, laneX: -185, type: 'tree' },
+        { z: 11500, laneX:  185, type: 'tree' },
+        { z: 11750, laneX:  10,  type: 'tree' },
+        { z: 12120, laneX: -95,  type: 'slowSkier', vz: 310, boarder: false, coat: '#0ea5e9' },
+        { z: 12480, laneX:  15,  type: 'lowArch', w: 200 },
+        { z: 12880, laneX:  165, type: 'tree' },
+        { z: 12960, laneX: -165, type: 'tree' },
+        { z: 13260, laneX:  110, type: 'slowSkier', vz: 315, boarder: true,  coat: '#6366f1' },
+        { z: 13680, laneX: -115, type: 'slowSkier', vz: 300, boarder: false, coat: '#10b981' },
+        { z: 14120, laneX:  120, type: 'bear', vx: -98 },
+        { z: 14560, laneX: -175, type: 'tree' },
+        { z: 14650, laneX:  60,  type: 'tree' },
+        { z: 15020, laneX: -155, type: 'snowman' },
+        { z: 15460, laneX:  90,  type: 'fence', w: 155 },
+        { z: 15780, laneX: -130, type: 'tree' },
 
-        // Section 5: Final ~30% Steep Yeti Couloir (12800 .. 17200) — Oncoming Abominable Snowmen!
-        { z: 13450, laneX: -85,  type: 'yeti', vz: -210, vx: 44, warned: false },
-        { z: 14180, laneX:  140, type: 'tree' },
-        { z: 14350, laneX: -130, type: 'moose', vx: 78 },
-        { z: 15020, laneX:  110, type: 'lowArch', w: 190 },
-        { z: 15750, laneX:  80,  type: 'yeti', vz: -225, vx: -48, warned: false },
-        { z: 16520, laneX: -120, type: 'slowSkier', vz: 235, boarder: true, coat: '#10b981' },
+        // Section 5: Final ~30% Steep Yeti Couloir (16000 .. 21500) — Oncoming Abominable Snowmen + Glade Traffic!
+        { z: 16250, laneX:  135, type: 'slowSkier', vz: 310, boarder: true,  coat: '#f97316' },
+        { z: 16850, laneX: -85,  type: 'yeti', vz: -230, vx: 46, warned: false },
+        { z: 17480, laneX:  165, type: 'tree' },
+        { z: 17560, laneX: -165, type: 'tree' },
+        { z: 17950, laneX: -130, type: 'moose', vx: 82 },
+        { z: 18420, laneX:  55,  type: 'slowSkier', vz: 305, boarder: false, coat: '#ec4899' },
+        { z: 18850, laneX:  110, type: 'lowArch', w: 190 },
+        { z: 19220, laneX: -150, type: 'tree' },
+        { z: 19720, laneX:  80,  type: 'yeti', vz: -245, vx: -50, warned: false },
+        { z: 20320, laneX: -120, type: 'slowSkier', vz: 300, boarder: true,  coat: '#10b981' },
+        { z: 20750, laneX:  160, type: 'tree' },
+        { z: 20850, laneX: -40,  type: 'tree' },
+        { z: 21220, laneX: -115, type: 'slowSkier', vz: 295, boarder: false, coat: '#38bdf8' },
 
-        // Section 6: Valley Chalet Runout (17200 .. 19200)
-        { z: 17320, laneX:  0,   type: 'fence', w: 160 },
-        { z: 18050, laneX: -55,  type: 'yeti', vz: -235, vx: 45, warned: false }
+        // Section 6: Valley Chalet Runout (21500 .. 24000)
+        { z: 21750, laneX:  0,   type: 'fence', w: 160 },
+        { z: 22120, laneX:  155, type: 'tree' },
+        { z: 22580, laneX: -55,  type: 'yeti', vz: -255, vx: 46, warned: false }
       ];
 
       course.forEach((c, idx) => {
@@ -439,20 +471,20 @@
 
       // Sweeping Slalom Hot Dog Arcs Guiding Exciting High-Speed Carves Down the Full Mountain!
       const dogLines = [
-        { z0: 620,   count: 4, dz: 130, lx0:  90,  lx1: -25 },
-        { z0: 1550,  count: 4, dz: 130, lx0: -135, lx1:  55 },
-        { z0: 2520,  count: 4, dz: 125, lx0: -60,  lx1:  10 },
-        { z0: 3680,  count: 4, dz: 130, lx0:  125, lx1:  40 },
-        { z0: 4920,  count: 4, dz: 130, lx0: -85,  lx1:  85 },
-        { z0: 6350,  count: 4, dz: 130, lx0:  110, lx1: -95 },
-        { z0: 7880,  count: 4, dz: 125, lx0:  0,   lx1:  0  }, // right over the fence!
-        { z0: 9550,  count: 4, dz: 130, lx0: -95,  lx1:  95 },
-        { z0: 10850, count: 4, dz: 130, lx0:  110, lx1: -40 },
-        { z0: 12180, count: 4, dz: 125, lx0:  90,  lx1:  90 }, // right over the fence!
-        { z0: 13780, count: 4, dz: 130, lx0:  120, lx1:  30 },
-        { z0: 15280, count: 4, dz: 130, lx0: -110, lx1: -25 },
-        { z0: 16800, count: 4, dz: 130, lx0:  95,  lx1:  0  },
-        { z0: 18480, count: 5, dz: 110, lx0: -50,  lx1:  0  }
+        { z0: 680,   count: 4, dz: 145, lx0:  90,  lx1: -25 },
+        { z0: 1880,  count: 4, dz: 145, lx0: -135, lx1:  55 },
+        { z0: 3100,  count: 4, dz: 140, lx0: -60,  lx1:  10 },
+        { z0: 4580,  count: 4, dz: 145, lx0:  125, lx1:  40 },
+        { z0: 6180,  count: 4, dz: 145, lx0: -85,  lx1:  85 },
+        { z0: 7900,  count: 4, dz: 145, lx0:  110, lx1: -95 },
+        { z0: 9960,  count: 4, dz: 140, lx0:  0,   lx1:  0  }, // right over the fence!
+        { z0: 11880, count: 4, dz: 145, lx0: -95,  lx1:  95 },
+        { z0: 13450, count: 4, dz: 145, lx0:  110, lx1: -40 },
+        { z0: 15240, count: 4, dz: 140, lx0:  90,  lx1:  90 }, // right over the fence!
+        { z0: 17120, count: 4, dz: 145, lx0:  120, lx1:  30 },
+        { z0: 19020, count: 4, dz: 145, lx0: -110, lx1: -25 },
+        { z0: 21020, count: 4, dz: 145, lx0:  95,  lx1:  0  },
+        { z0: 23050, count: 5, dz: 130, lx0: -50,  lx1:  0  }
       ];
       for (const dl of dogLines) {
         for (let i = 0; i < dl.count; i++) {
@@ -461,7 +493,7 @@
             type: 'hotdog',
             z: dl.z0 + i * dl.dz,
             laneX: dl.lx0 + (dl.lx1 - dl.lx0) * t,
-            elevY: ((dl.z0 === 7880 || dl.z0 === 12180) && (i === 1 || i === 2)) ? 38 : 0,
+            elevY: ((dl.z0 === 9960 || dl.z0 === 15240) && (i === 1 || i === 2)) ? 38 : 0,
             collected: false,
             phase: i * 0.8 + dl.z0 * 0.01
           });
@@ -537,11 +569,11 @@
       } else if (mode === 'yeti') {
         player.phase = 'ski3d';
         camYaw = 0;
-        smoothSteep = 0.96;
+        smoothSteep = 0.98;
         smoothCurve = -0.25;
         camRoll = 0;
-        player.z = 12350;
-        player.vz = 680;
+        player.z = 15600;
+        player.vz = 980;
         player.onGround = true;
         player.jumpsLeft = 1;
         avalanche.triggeredAuto = true;
@@ -2342,20 +2374,20 @@
         smoothSteep += (sl.steep - smoothSteep) * Math.min(1, 5 * dt);
         smoothCurve += (sl.curve - smoothCurve) * Math.min(1, 5 * dt);
 
-        // Pup glides smoothly forward down the summit drop-off while camera swings behind!
-        const targetVz = 310 + eased * 310;
-        player.vz += (targetVz - player.vz) * Math.min(1, 5 * dt);
+        // Pup accelerates fast down the summit drop-off while camera swings smoothly behind!
+        const targetVz = 380 + eased * 540;
+        player.vz += (targetVz - player.vz) * Math.min(1, 5.5 * dt);
         player.z += player.vz * dt;
 
         // Smooth weighty carving available as soon as camera aligns behind pup
         if (rawT > 0.60) {
           let steerDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-          player.laneVx += (steerDir * 270 - player.laneVx) * Math.min(1, 7.2 * dt);
+          player.laneVx += (steerDir * 305 - player.laneVx) * Math.min(1, 7.2 * dt);
           player.laneX = Math.max(-TRAIL_HALF_W + 30, Math.min(TRAIL_HALF_W - 30, player.laneX + player.laneVx * dt));
           player.lean += (steerDir - player.lean) * Math.min(1, 8 * dt);
         }
 
-        if (!skiTracks3D.length || player.z - skiTracks3D[skiTracks3D.length - 1].z > 18) {
+        if (!skiTracks3D.length || player.z - skiTracks3D[skiTracks3D.length - 1].z > 20) {
           skiTracks3D.push({ z: player.z, laneX: player.laneX, gap: false });
           if (skiTracks3D.length > 65) skiTracks3D.shift();
         }
@@ -2372,22 +2404,22 @@
         smoothSteep += (sl.steep - smoothSteep) * Math.min(1, 3.2 * dt);
         smoothCurve += (sl.curve - smoothCurve) * Math.min(1, 2.8 * dt);
 
-        // Auto-trigger dramatic Avalanche on surrounding North Peak around z = 4200!
-        if (!avalanche.triggeredAuto && player.z > 4200) {
+        // Auto-trigger dramatic Avalanche on surrounding North Peak around z = 5200!
+        if (!avalanche.triggeredAuto && player.z > 5200) {
           avalanche.triggeredAuto = true;
           triggerAvalanche();
         }
 
-        // Smooth, Weighty Realistic Carving Left / Right (not too twitchy/fast!)
+        // Smooth, Weighty Realistic Carving Left / Right (responsive without feeling twitchy!)
         let steerDir = 0;
         if (keys.left) steerDir -= 1;
         if (keys.right) steerDir += 1;
-        const steerSpeed = player.pizzaBraking ? 225 : (player.dashing ? 335 : 285);
-        player.laneVx += (steerDir * steerSpeed - player.laneVx) * Math.min(1, 7.2 * dt);
+        const steerSpeed = player.pizzaBraking ? 250 : (player.dashing ? 375 : 320);
+        player.laneVx += (steerDir * steerSpeed - player.laneVx) * Math.min(1, 7.5 * dt);
         player.laneX = Math.max(-TRAIL_HALF_W + 30, Math.min(TRAIL_HALF_W - 30, player.laneX + player.laneVx * dt));
         player.lean += (steerDir - player.lean) * Math.min(1, 8.5 * dt);
         // Subtle dynamic camera banking into carves for pro downhill ski feel!
-        camRoll += ((-player.lean * 0.030) - camRoll) * Math.min(1, 6.5 * dt);
+        camRoll += ((-player.lean * 0.032) - camRoll) * Math.min(1, 6.5 * dt);
 
         // Duck / Pizza Slow & Dash Speed Tuck!
         player.ducking = keys.down && player.onGround;
@@ -2397,16 +2429,16 @@
         if (player.dashing) player.stamina = Math.max(0, player.stamina - 35 * dt);
         else player.stamina = Math.min(100, player.stamina + 25 * dt);
 
-        // Fast Exhilarating Downhill Cruising Speed (faster default ski speed + big boost on steep drops!)
-        let targetVz = 475 + smoothSteep * 285; // Cruises ~625-755 units/s!
+        // Blazing High-Speed Downhill Skiing so dangers rush up fast!
+        let targetVz = 690 + smoothSteep * 370; // Cruises ~905-1060 units/s!
         if (player.pizzaBraking) {
-          targetVz = Math.max(230, targetVz * 0.42);
-          if (Math.random() < 24 * dt) {
+          targetVz = Math.max(320, targetVz * 0.38);
+          if (Math.random() < 26 * dt) {
             const pt = project3D(player.laneX, 0, 0);
-            spawnParticles(pt.sx + (Math.random() - 0.5) * 38, pt.sy, '#ffffff', 2, 85, 3.4, true);
+            spawnParticles(pt.sx + (Math.random() - 0.5) * 38, pt.sy, '#ffffff', 2, 95, 3.4, true);
           }
         } else if (player.dashing) {
-          targetVz = Math.min(980, targetVz * 1.38);
+          targetVz = Math.min(1380, targetVz * 1.34);
         }
         // Crisp carving edge snow-spray when turning hard at speed!
         if (player.onGround && Math.abs(player.lean) > 0.35 && Math.random() < 20 * dt) {
@@ -2503,16 +2535,16 @@
             }
           }
 
-          // Collectibles
+          // Collectibles (depth band scaled cleanly for high-speed skiing so nothing tunnels!)
           const latDist = Math.abs(player.laneX - o.laneX);
-          if (o.type === 'hotdog' && Math.abs(relZ) < 48 && latDist < 42 && Math.abs(player.elevY - (o.elevY || 0)) < 44) {
+          if (o.type === 'hotdog' && Math.abs(relZ) < 62 && latDist < 44 && Math.abs(player.elevY - (o.elevY || 0)) < 46) {
             o.collected = true; hotDogsCollected++;
             const pt = project3D(o.laneX, 0, o.elevY || 0);
             spawnParticles(pt.sx, pt.sy - 18, '#fde047', 8, 100, 3.2, true);
             spawnPopup(pt.sx, pt.sy - 34, '+1 🌭', '#fef08a', true);
             continue;
           }
-          if (o.type === 'shield' && Math.abs(relZ) < 52 && latDist < 46) {
+          if (o.type === 'shield' && Math.abs(relZ) < 66 && latDist < 48) {
             o.collected = true; player.hasShield = true;
             const pt = project3D(o.laneX, 0, 20);
             spawnParticles(pt.sx, pt.sy - 20, '#a3e635', 18, 150, 4.2, true);
@@ -2522,7 +2554,7 @@
 
           // Obstacle & Enemy Collisions in 3D Depth Band (scaled cleanly for high speed!)
           const hitHalfW = (o.w || 46) * 0.46 + 16;
-          if (relZ > -32 && relZ < 42 && latDist < hitHalfW) {
+          if (relZ > -42 && relZ < 58 && latDist < hitHalfW) {
             if (o.type === 'fence') {
               if (player.elevY < 26 && !o.hit && player.invuln <= 0) {
                 o.hit = true; player.vz = Math.max(210, player.vz * 0.62);
