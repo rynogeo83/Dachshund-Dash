@@ -242,11 +242,11 @@
 
     <!-- TITLE / MAP SELECT OVERLAY -->
     <div id="menuOverlay" class="absolute inset-0 bg-gradient-to-br from-red-700/95 via-orange-600/95 to-amber-500/95 backdrop-blur-sm flex items-center justify-center p-3 z-30">
-      <div class="modal-pop w-full max-w-md max-h-[94%] bg-gradient-to-b from-red-600 via-orange-500 to-amber-500 border-4 border-yellow-300 rounded-3xl p-4 shadow-2xl flex flex-col">
+      <div class="modal-pop w-full max-w-md max-h-[92%] bg-gradient-to-b from-red-600 via-orange-500 to-amber-500 border-4 border-yellow-300 rounded-3xl p-4 shadow-2xl flex flex-col">
         <div class="text-center mb-2.5">
           <!-- Custom Vibrant New Vector-Cartoon Dachshund Mascot Illustration -->
           <div class="landscape-hide flex items-center justify-center gap-2 my-1">
-            <svg viewBox="0 0 232 88" class="w-52 sm:w-56 h-auto drop-shadow-lg" aria-label="Dachshund mascot">
+            <svg viewBox="0 0 256 90" class="w-56 sm:w-64 h-auto drop-shadow-lg" aria-label="Dachshund mascot">
               <defs>
                 <clipPath id="menuDogBodyClip">
                   <path d="M 51.8 34.4 L 109.8 34.4 C 109.8 1.1, 146.4 0.0, 149.6 24.7 L 168.9 24.7 Q 176.9 25.4 175.4 35.5 Q 173.2 44.7 162.5 44.7 L 142.5 44.7 Q 134.5 58.1 127.0 69.9 L 51.8 69.9 C 31.3 69.9, 31.3 34.4, 51.8 34.4 Z" />
@@ -286,11 +286,21 @@
               <ellipse cx="138.6" cy="11.4" rx="4.1" ry="1.9" transform="rotate(-14 138.6 11.4)" fill="#f08222" />
               <!-- Smooth teardrop floppy ear -->
               <path d="M 121.2 12.9 C 107.7 17.2, 103.4 37.6, 106.8 46.6 C 109.8 54.8, 124.8 54.8, 127.4 44.3 C 129.1 34.3, 127.0 22.6, 125.3 15.1 Z" fill="#8e3508" stroke="#542104" stroke-width="3.1" stroke-linejoin="round" />
-              <!-- Floating iconic hotdog treat positioned well out in front of the dachshund nose -->
-              <g transform="translate(212, 27) rotate(-12)">
-                <rect x="-11" y="-4.5" width="22" height="9" rx="4.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.5" />
-                <rect x="-14" y="-2.8" width="28" height="5.6" rx="2.8" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" />
-                <path d="M -9 0 Q -4.5 -2.8 0 0 Q 4.5 2.8 9 0" stroke="#fde047" stroke-width="1.9" fill="none" stroke-linecap="round" />
+              <!-- Bigger floating hotdog treat with plump golden-baked bun positioned out in front of the dachshund nose -->
+              <g transform="translate(221, 32) rotate(-11)">
+                <!-- Soft warm glow behind hotdog -->
+                <ellipse cx="0" cy="0" rx="26" ry="16" fill="rgba(254, 240, 138, 0.28)" />
+                <!-- Plump upper toasted hotdog bun half -->
+                <path d="M -21 -2 C -21 -14, 21 -14, 21 -2 L 19 4 L -19 4 Z" fill="#f3b856" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M -15 -7 Q 0 -11 15 -7" stroke="#fef3c7" stroke-width="2.4" fill="none" stroke-linecap="round" />
+                <!-- Juicy grilled frankfurter nestled inside bun -->
+                <rect x="-25" y="-5.2" width="50" height="10.4" rx="5.2" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" />
+                <path d="M -19 -2.4 L 18 -2.4" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
+                <!-- Bold wavy yellow mustard drizzle -->
+                <path d="M -17 0.2 Q -12 -3.6 -7 0.2 Q -2 4.0 3 0.2 Q 8 -3.6 13 0.2 Q 16 2.2 18 -0.2" stroke="#fde047" stroke-width="2.6" fill="none" stroke-linecap="round" />
+                <!-- Plump lower toasted hotdog bun half wrapping cleanly around bottom -->
+                <path d="M -22 1.5 Q 0 5.5 22 1.5 C 22 13.5, -22 13.5, -22 1.5 Z" fill="#f6c56e" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M -14 7.5 Q 0 10.2 14 7.5" stroke="#fef3c7" stroke-width="1.8" fill="none" stroke-linecap="round" />
               </g>
             </svg>
           </div>
@@ -326,7 +336,7 @@
           <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-yellow-300 text-teal-950 shrink-0 shadow">PLAY ▶</span>
         </button>
 
-        <div id="zoneList" class="flex-1 overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
+        <div id="zoneList" class="flex-1 min-h-0 max-h-[316px] overflow-y-auto space-y-2 pr-1 bg-red-950/35 rounded-2xl p-2 border border-yellow-300/40"></div>
 
         <div class="landscape-hide mt-2 pt-2 border-t border-yellow-200/35 text-[11px] text-yellow-50 text-center font-medium">
           Desktop: <b>WASD/Arrows</b> Move · <b>W/↑</b> Jump · <b>S/↓</b> Crawl/Dig · <b>Q</b> Stand/Block (5s CD) · <b>E</b> Stretch · <b>Space</b> Dash · <b>Shift</b> Special (Ball/UFO/Firework/Grow/Salsa/Camo)
