@@ -1,14 +1,14 @@
 {
-  "name": "Dachshund Dash",
-  "short_name": "Dachshund Dash",
-  "description": "Dash, stretch, dig, and bounce through 22 creative worlds and infinite survival mode as your favorite dachshund!",
+  "name": "HotDog Hound",
+  "short_name": "HotDog Hound",
+  "description": "Dash, stretch, dig, ski, and bounce through 24 creative worlds, Ski Mountain Bonus, and infinite survival mode as your favorite dachshund!",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#14124a",
   "theme_color": "#14124a",
   "icons": [
     {
-      "src": "icon.png?v=2",
+      "src": "icon.png?v=3",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"
