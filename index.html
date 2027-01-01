@@ -130,12 +130,22 @@
         </button>
         <div class="min-w-0 flex-1">
           <div id="hudZoneName" class="text-xs sm:text-sm font-bold text-amber-300 truncate">Zone 1: Sunny Backyard</div>
+          <div class="flex sm:hidden landscape-hide items-center gap-1 text-[10px] font-bold text-purple-200 truncate leading-tight">
+            <span id="hudSkinSwatchMobile" class="w-2.5 h-2.5 rounded-full border border-white/80 shrink-0" style="background:linear-gradient(135deg,#b45309,#c26012)"></span>
+            <span id="hudSkinNameMobile" class="truncate">Classic Red</span>
+          </div>
           <div class="hidden sm:flex landscape-inline-stats items-center gap-2 text-[11px] sm:text-xs text-slate-300">
             <span id="hudHotDogs">🌭 0</span>
             <span id="hudBank" class="text-amber-200 font-semibold">Bank: 0🌭</span>
             <span id="hudBones">🦴 0/3</span>
           </div>
         </div>
+      </div>
+
+      <!-- Selected Dachshund Skin Indicator (Between Zone Name and Stamina Gauge!) -->
+      <div id="hudSkinBadge" class="hidden sm:flex landscape-inline-stats items-center gap-1.5 bg-slate-800/90 border border-purple-400/50 rounded-xl px-2.5 py-1 max-w-[165px] md:max-w-[215px] shrink-0 shadow-inner" title="Currently Selected Dachshund Skin">
+        <span id="hudSkinSwatch" class="w-3.5 h-3.5 rounded-full border border-white/80 shrink-0" style="background:linear-gradient(135deg,#b45309,#c26012)"></span>
+        <span id="hudSkinName" class="text-[11px] sm:text-xs font-bold text-purple-200 truncate">Classic Red</span>
       </div>
 
       <!-- Desktop & Landscape-Phone Inline Stamina, Hearts & Kennel -->
@@ -994,7 +1004,7 @@
 
     const COATS = [
       // Standard Kennel & Mystery Treat Box Coats (Grouped cleanly by Rarity: Common -> Uncommon -> Rare -> Epic -> Legendary)
-      { id: 'classic', name: 'Classic Red', rarity: 'common', cost: 0, perkName: 'Balanced Pup', perkDesc: 'Classic all-around dachshund hero!', body: '#b45309', head: '#92400e', belly: '#d97706', ear: '#78350f', twoTone: true, snoutColor: '#e5902a', swatch: 'linear-gradient(135deg,#b45309,#d97706)' },
+      { id: 'classic', name: 'Classic Red', rarity: 'common', cost: 0, perkName: 'Balanced Pup', perkDesc: 'Classic all-around dachshund hero!', body: '#b45309', head: '#a84b08', belly: '#c26012', ear: '#964207', twoTone: true, snoutColor: '#c26012', swatch: 'linear-gradient(135deg,#b45309,#c26012)' },
       { id: 'blackTan', name: 'Black & Tan', rarity: 'common', cost: 25, perkName: 'Swift Paws', perkDesc: '+18% run speed & faster stamina regen', body: '#1e293b', head: '#0f172a', belly: '#d97706', ear: '#020617', twoTone: true, swatch: 'linear-gradient(135deg,#0f172a 60%,#d97706 60%)' },
       { id: 'brindle', name: 'Tiger Brindle', rarity: 'common', cost: 30, perkName: 'Stripe Sprint', perkDesc: '+10% run speed & +10% jump height!', body: '#9a3412', head: '#7c2d12', belly: '#fb923c', ear: '#431407', origStyle: 'brindle', twoTone: true, snoutColor: '#ea8c45', swatch: 'repeating-linear-gradient(125deg,#9a3412,#9a3412 6px,#431407 6px,#431407 10px)' },
       { id: 'fawn', name: 'Honey Fawn', rarity: 'common', cost: 35, perkName: 'Springy Paws', perkDesc: '+10% higher jump & double-jump', body: '#eab308', head: '#ca8a04', belly: '#fef08a', ear: '#a16207', twoTone: true, snoutColor: '#fef3c7', swatch: 'linear-gradient(135deg,#eab308,#fef08a)' },
@@ -4173,7 +4183,21 @@
       }
     }
 
+    function updateSkinHudBadge() {
+      const coat = getEquippedCoat();
+      if (!coat) return;
+      const nameEl = document.getElementById('hudSkinName');
+      const swEl = document.getElementById('hudSkinSwatch');
+      const mobNameEl = document.getElementById('hudSkinNameMobile');
+      const mobSwEl = document.getElementById('hudSkinSwatchMobile');
+      if (nameEl) nameEl.textContent = coat.name;
+      if (swEl) swEl.style.background = coat.swatch;
+      if (mobNameEl) mobNameEl.textContent = coat.name;
+      if (mobSwEl) mobSwEl.style.background = coat.swatch;
+    }
+
     function updateHUD() {
+      updateSkinHudBadge();
       if (!zone) return;
       document.getElementById('hudZoneName').textContent = zone.name;
       const hdText = '🌭 ' + player.hotDogs;
@@ -16741,6 +16765,7 @@
     }
 
     function renderZoneMenu() {
+      updateSkinHudBadge();
       document.getElementById('menuBankCount').textContent = devMode ? '∞' : saveData.hotDogBank;
       document.getElementById('menuInfBest').textContent = formatSurvivalTime(saveData.bestInfiniteTime || 0);
       document.getElementById('btnQuickResume').classList.toggle('hidden', !zone || gameState === 'result');
@@ -16858,6 +16883,7 @@
         if (rewardSkin && !saveData.unlockedCoats.includes(rewardSkin.id)) {
           saveData.unlockedCoats.push(rewardSkin.id);
           saveData.equippedCoat = rewardSkin.id;
+          updateSkinHudBadge();
           document.getElementById('resSkinSwatch').style.background = rewardSkin.swatch;
           document.getElementById('resSkinName').textContent = rewardSkin.name;
           document.getElementById('resSkinPerk').textContent = rewardSkin.perkName + ': ' + rewardSkin.perkDesc;
@@ -17357,6 +17383,7 @@
                 persistSave();
                 sfx.playPop();
                 openWardrobe();
+                updateSkinHudBadge();
                 updateBallButtonVisual();
       updateStandButtonVisual();
               } else if (c.cost !== null && saveData.hotDogBank >= c.cost) {
@@ -17501,6 +17528,7 @@
       document.getElementById('devModalOverlay').classList.add('hidden');
       sfx.playPop();
       renderZoneMenu();
+      updateSkinHudBadge();
       updateBallButtonVisual();
       updateStandButtonVisual();
     }
@@ -17717,6 +17745,7 @@
     window.onload = function () {
       resizeCanvas();
       renderZoneMenu();
+      updateSkinHudBadge();
       updateBallButtonVisual();
       updateStandButtonVisual();
       requestAnimationFrame(gameLoop);
