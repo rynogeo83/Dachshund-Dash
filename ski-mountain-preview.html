@@ -44,20 +44,25 @@
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden bg-slate-950 text-white">
 
-  <!-- TOP HUD BAR (Adapts cleanly to Portrait Phones, Landscape Phones, Tablets & Desktop!) -->
+  <!-- TOP HUD BAR -->
   <header class="game-header shrink-0 bg-slate-900/95 border-b border-slate-700/80 flex flex-col gap-1 z-20">
-    <!-- Row 1: Title, Quick Jump Controls & Pup Picker -->
+    <!-- Row 1: Title, Live Hot Dogs / Shield & Quick Jump Controls -->
     <div class="flex items-center justify-between gap-1.5 min-w-0">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="px-1.5 py-0.5 rounded-md bg-cyan-400 text-slate-950 font-extrabold text-[10px] shrink-0">PREVIEW</span>
         <div class="min-w-0">
           <div class="text-xs sm:text-sm font-extrabold text-amber-300 truncate leading-tight">Zone 6 (Pt 2): Ski Mountain</div>
-          <div id="slopeBadge" class="text-[10px] text-slate-300 font-semibold truncate leading-tight">🚡 Steep Chairlift Climb</div>
+          <div class="flex items-center gap-2 text-[10px] text-slate-300 font-semibold leading-tight">
+            <span id="slopeBadge" class="truncate">🚡 Steep Chairlift</span>
+            <span id="hudHotDogs" class="text-amber-300 font-extrabold shrink-0">🌭 0</span>
+            <span id="hudKOs" class="text-rose-300 font-extrabold shrink-0 hidden sm:inline">💥 0</span>
+            <span id="hudShieldBadge" class="hidden px-1.5 py-0.2 rounded-full bg-lime-400 text-slate-950 font-extrabold text-[9px] shrink-0">🎾 SHIELD</span>
+          </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <select id="skinSelect" aria-label="Choose Dachshund Skin" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-1.5 py-1 text-[11px] font-bold max-w-[104px] sm:max-w-none">
+        <select id="skinSelect" aria-label="Choose Dachshund Skin" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-1.5 py-1 text-[11px] font-bold max-w-[98px] sm:max-w-none">
           <option value="frosty" selected>Frosty Pup</option>
           <option value="classic">Classic Red</option>
           <option value="blackTan">Black &amp; Tan</option>
@@ -120,22 +125,22 @@
     </div>
   </main>
 
-  <!-- THUMB-FRIENDLY BOTTOM CONTROLS BAR (Works on Phones, Tablets & Desktop!) -->
+  <!-- THUMB-FRIENDLY BOTTOM CONTROLS BAR -->
   <footer class="game-footer shrink-0 bg-slate-900/95 border-t border-slate-700/80 flex items-center justify-between gap-2 z-20">
     <div class="flex items-center gap-2 flex-1 sm:flex-initial">
-      <button id="btnDuck" class="ctrl-btn flex-1 sm:flex-initial h-12 sm:h-12 px-3 sm:px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-amber-800 shadow-lg flex items-center justify-center gap-1">
-        <span id="duckBtnLabel">🍕 DUCK / PIZZA</span>
+      <button id="btnDuck" class="ctrl-btn flex-1 sm:flex-initial h-12 px-3 sm:px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-amber-800 shadow-lg flex items-center justify-center gap-1">
+        <span id="duckBtnLabel">⬇ DUCK</span>
       </button>
-      <button id="btnDash" class="ctrl-btn flex-1 sm:flex-initial h-12 sm:h-12 px-3 sm:px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-sky-800 shadow-lg flex items-center justify-center gap-1">
+      <button id="btnDash" class="ctrl-btn flex-1 sm:flex-initial h-12 px-3 sm:px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm border-b-4 border-sky-800 shadow-lg flex items-center justify-center gap-1">
         <span>⚡ DASH / FAST</span>
       </button>
     </div>
 
     <div class="hidden md:block text-[11px] text-slate-300 text-center px-2">
-      <b>W / ↑</b> Jump (Double on Lift · Short Single Hop on Skis) · <b>S / ↓</b> Duck / Pizza Slow · <b>Space</b> Dash
+      <b>W / ↑</b> Jump &amp; Stomp Enemies · <b>S / ↓</b> Duck / Pizza Slow · <b>Space</b> Dash
     </div>
 
-    <button id="btnJump" class="ctrl-btn w-28 sm:w-32 h-12 sm:h-12 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm border-b-4 border-emerald-800 shadow-lg flex items-center justify-center gap-1 shrink-0">
+    <button id="btnJump" class="ctrl-btn w-28 sm:w-32 h-12 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm border-b-4 border-emerald-800 shadow-lg flex items-center justify-center gap-1 shrink-0">
       ⬆ JUMP
     </button>
   </footer>
@@ -144,7 +149,6 @@
     const canvas = document.getElementById('skiCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Dynamic responsive logical viewport (zero stretch on Portrait Phones, Landscape Phones, Tablets & Desktop!)
     let W = 960;
     let H = 460;
 
@@ -155,15 +159,12 @@
       const aspect = cw / ch;
 
       if (aspect < 0.85) {
-        // Portrait phones: comfortable zoomed framing so pup, kids & wildlife are crisp and large!
         W = 470;
         H = Math.round(W / aspect);
       } else if (aspect < 1.35) {
-        // Tablets / square windows
         H = 480;
         W = Math.round(H * aspect);
       } else {
-        // Landscape phones & desktop
         H = 450;
         W = Math.min(1100, Math.round(H * aspect));
       }
@@ -184,54 +185,85 @@
     };
     let activeSkinKey = 'frosty';
 
-    // ---------- Level World Constants (Steep Chairlift Climb!) ----------
+    // ---------- Level World Constants (Silky-Smooth Groomed Terrain!) ----------
     const LIFT_END_X = 2400;      // 33.3% of total 7200px level
     const WORLD_END_X = 7200;     // 100% Finish Chalet
-    const BASE_LIFT_Y = 680;      // Deep alpine valley base
-    const SUMMIT_Y = 120;         // High summit peak (560px climb = steep ~13.2 deg lift!)
+    const BASE_LIFT_Y = 680;      // Valley base
+    const SUMMIT_Y = 120;         // High summit peak (~13° steep lift climb!)
 
+    // Smoothly-blended downhill ski slope table (pre-integrated C1-smooth curve — ZERO bumpiness or sharp kinks!)
     const SLOPE_SEGMENTS = [
       { x0: 2580, x1: 3080, grade: 0.14, label: '🟢 Gentle Summit Run' },
-      { x0: 3080, x1: 3680, grade: 0.44, label: '⚫ Steep Alpine Drop!' },
+      { x0: 3080, x1: 3680, grade: 0.40, label: '⚫ Steep Alpine Drop!' },
       { x0: 3680, x1: 4280, grade: 0.13, label: '🟢 Snow Bench Cruiser' },
-      { x0: 4280, x1: 4960, grade: 0.34, label: '🔵 Fast Blue Diamond' },
-      { x0: 4960, x1: 5560, grade: 0.49, label: '⚫ Steep Black Pitch!' },
-      { x0: 5560, x1: 6220, grade: 0.15, label: '🟢 Pine Meadow Glide' },
-      { x0: 6220, x1: 6840, grade: 0.36, label: '🔵 Final Chute' },
-      { x0: 6840, x1: 7600, grade: 0.04, label: '🏡 Base Chalet Runout' }
+      { x0: 4280, x1: 4960, grade: 0.32, label: '🔵 Fast Blue Diamond' },
+      { x0: 4960, x1: 5560, grade: 0.45, label: '⚫ Steep Black Pitch!' },
+      { x0: 5560, x1: 6220, grade: 0.14, label: '🟢 Pine Meadow Glide' },
+      { x0: 6220, x1: 6840, grade: 0.34, label: '🔵 Final Chute' },
+      { x0: 6840, x1: 7800, grade: 0.04, label: '🏡 Base Chalet Runout' }
     ];
 
-    const SEG_START_Y = [SUMMIT_Y];
-    for (let i = 0; i < SLOPE_SEGMENTS.length; i++) {
-      const s = SLOPE_SEGMENTS[i];
-      SEG_START_Y.push(SEG_START_Y[i] + (s.x1 - s.x0) * s.grade);
+    // Precompute silky-smooth C1 continuous terrain height every 4px across the entire mountain!
+    const TERRAIN_STEP = 4;
+    const TERRAIN_LEN = Math.ceil((WORLD_END_X + 700) / TERRAIN_STEP) + 2;
+    const TERRAIN_Y = new Float32Array(TERRAIN_LEN);
+
+    function rawGradeAt(x) {
+      if (x < 2520) return 0;
+      for (let i = 0; i < SLOPE_SEGMENTS.length; i++) {
+        const s = SLOPE_SEGMENTS[i];
+        if (x < s.x1) {
+          // Smooth cosine transition over 140px across every segment boundary!
+          const blend = 140;
+          if (i > 0 && x - s.x0 < blend) {
+            const t = (x - s.x0) / blend;
+            const mu = (1 - Math.cos(t * Math.PI)) * 0.5;
+            return SLOPE_SEGMENTS[i - 1].grade * (1 - mu) + s.grade * mu;
+          }
+          if (i === 0 && x - 2520 < 120) {
+            const t = Math.max(0, (x - 2520) / 120);
+            const mu = (1 - Math.cos(t * Math.PI)) * 0.5;
+            return s.grade * mu;
+          }
+          return s.grade;
+        }
+      }
+      return 0.04;
     }
+
+    (function buildSmoothTerrain() {
+      let curY = SUMMIT_Y;
+      for (let i = 0; i < TERRAIN_LEN; i++) {
+        const x = i * TERRAIN_STEP;
+        if (x <= LIFT_END_X) {
+          const t = x / LIFT_END_X;
+          TERRAIN_Y[i] = BASE_LIFT_Y + (SUMMIT_Y - BASE_LIFT_Y) * t + Math.sin(t * Math.PI * 3) * 10;
+        } else if (x <= 2520) {
+          TERRAIN_Y[i] = SUMMIT_Y;
+          curY = SUMMIT_Y;
+        } else {
+          curY += rawGradeAt(x) * TERRAIN_STEP;
+          TERRAIN_Y[i] = curY;
+        }
+      }
+    })();
 
     function getGroundY(x) {
       if (x <= 0) return BASE_LIFT_Y;
-      if (x < LIFT_END_X) {
-        const t = x / LIFT_END_X;
-        return BASE_LIFT_Y + (SUMMIT_Y - BASE_LIFT_Y) * t + Math.sin(t * Math.PI * 5) * 14;
-      }
-      if (x <= 2580) return SUMMIT_Y;
-      for (let i = 0; i < SLOPE_SEGMENTS.length; i++) {
-        const s = SLOPE_SEGMENTS[i];
-        if (x <= s.x1 || i === SLOPE_SEGMENTS.length - 1) {
-          const local = x - s.x0;
-          const mogul = (s.grade > 0.1 && x < 6820) ? Math.sin(x * 0.021) * 4 : 0;
-          return SEG_START_Y[i] + local * s.grade + mogul;
-        }
-      }
-      return SEG_START_Y[SEG_START_Y.length - 1];
+      const fx = x / TERRAIN_STEP;
+      const idx = Math.floor(fx);
+      if (idx >= TERRAIN_LEN - 1) return TERRAIN_Y[TERRAIN_LEN - 1];
+      const frac = fx - idx;
+      return TERRAIN_Y[idx] * (1 - frac) + TERRAIN_Y[idx + 1] * frac;
     }
 
     function getSlopeInfo(x) {
-      const dy = getGroundY(x + 8) - getGroundY(x - 8);
-      const angle = Math.atan2(dy, 16);
-      if (x < LIFT_END_X) return { angle, grade: dy / 16, label: '🚡 Steep Chairlift (~13°)' };
-      if (x <= 2580) return { angle: 0, grade: 0, label: '🏔️ Summit (Skis On!)' };
+      const dy = getGroundY(x + 10) - getGroundY(x - 10);
+      const angle = Math.atan2(dy, 20);
+      if (x < LIFT_END_X) return { angle, grade: dy / 20, label: '🚡 Steep Chairlift (~13°)' };
+      if (x <= 2560) return { angle: 0, grade: 0, label: '🏔️ Summit (Skis On!)' };
       for (const s of SLOPE_SEGMENTS) {
-        if (x <= s.x1) return { angle, grade: s.grade, label: s.label };
+        if (x <= s.x1) return { angle, grade: dy / 20, label: s.label };
       }
       return { angle: 0, grade: 0, label: '🏡 Base Chalet' };
     }
@@ -247,7 +279,7 @@
     }
 
     // ---------- Input State ----------
-    const keys = { left: false, right: false, down: false, jump: false, jumpJustPressed: false, dash: false };
+    const keys = { left: false, right: false, down: false, jump: false, dash: false };
 
     // ---------- Game State ----------
     let timeElapsed = 0;
@@ -256,7 +288,8 @@
     let shakeTime = 0;
     let shakeMag = 0;
     let hitsTaken = 0;
-    let obstaclesCleared = 0;
+    let enemiesDefeated = 0;
+    let hotDogsCollected = 0;
     let finished = false;
 
     const player = {
@@ -266,6 +299,9 @@
       jumpOffset: 0,
       jumpVy: 0,
       jumpsLeft: 2,
+      jumpBuffer: 0,     // 0.16s input buffer so tapping right before landing ALWAYS jumps instantaneously!
+      coyoteTimer: 0,    // 0.10s forgiveness on steep lips!
+      hasShield: false,  // Green Tennis Ball Shield bubble!
       ducking: false,
       pizzaBraking: false,
       dashing: false,
@@ -286,6 +322,8 @@
     let snowballs = [];
     let owls = [];
     let obstacles = [];
+    let hotDogs = [];
+    let shieldPickup = null;
     let particles = [];
     let popups = [];
     let snowflakes = [];
@@ -312,7 +350,7 @@
           speedMul: 0.85 + Math.random() * 0.35
         });
       }
-      addShake(5.5, 0.55);
+      addShake(5.0, 0.5);
       spawnPopup(player.x + 50, player.y - 68, '⚠️ AVALANCHE ON NORTH PEAK!', '#e0f2fe');
     }
 
@@ -336,27 +374,27 @@
       popups.push({ x, y, text, color, life: 1.35, maxLife: 1.35 });
     }
 
-    // Reduced, well-spaced downhill obstacles (10 curated encounters)
-    function buildSkiObstacles() {
+    // Build curated obstacles, sprinkled Hot Dogs throughout BOTH phases, and Green Shield Bubble at 25% into the Ski Run!
+    function buildLevelEntities() {
       obstacles = [];
       const plan = [
-        { x: 2920, type: 'chipmunk' },
-        { x: 3340, type: 'snowman' },
-        { x: 3780, type: 'slowSkier', boarder: false },
-        { x: 4230, type: 'bear' },
-        { x: 4680, type: 'moose' },
-        { x: 5130, type: 'chipmunk' },
-        { x: 5560, type: 'snowman' },
-        { x: 5980, type: 'slowSkier', boarder: true },
-        { x: 6410, type: 'bear' },
-        { x: 6810, type: 'moose' }
+        { x: 2940, type: 'chipmunk' },
+        { x: 3360, type: 'snowman' },
+        { x: 3840, type: 'slowSkier', boarder: false },
+        { x: 4280, type: 'bear' },
+        { x: 4720, type: 'moose' },
+        { x: 5160, type: 'chipmunk' },
+        { x: 5590, type: 'snowman' },
+        { x: 6010, type: 'slowSkier', boarder: true },
+        { x: 6430, type: 'bear' },
+        { x: 6820, type: 'moose' }
       ];
       const dims = {
         snowman:   { w: 34, h: 44, vx: 0 },
         bear:      { w: 56, h: 40, vx: -34 },
         moose:     { w: 60, h: 48, vx: -24 },
-        chipmunk:  { w: 30, h: 20, vx: -72 },
-        slowSkier: { w: 36, h: 44, vx: 72 }
+        chipmunk:  { w: 30, h: 20, vx: -70 },
+        slowSkier: { w: 36, h: 44, vx: 68 }
       };
       const jackets = ['#ec4899', '#8b5cf6', '#10b981', '#f97316', '#0ea5e9'];
       plan.forEach((item, idx) => {
@@ -369,18 +407,76 @@
           y: getGroundY(item.x) - d.h,
           w: d.w, h: d.h,
           vx: d.vx,
-          patrolSpan: item.type === 'chipmunk' ? 145 : (item.type === 'bear' ? 110 : (item.type === 'moose' ? 85 : 0)),
+          patrolSpan: item.type === 'chipmunk' ? 140 : (item.type === 'bear' ? 105 : (item.type === 'moose' ? 80 : 0)),
           animPhase: idx * 1.7,
           throwCooldown: 1.7 + (idx % 2) * 0.6,
           windup: 0,
           hit: false,
-          cleared: false,
+          defeated: false,
           coatColor: jackets[idx % jackets.length],
           pantsColor: idx % 2 === 0 ? '#1e293b' : '#312e81',
           helmetColor: idx % 2 === 0 ? '#0f172a' : '#f8fafc',
           goggleColor: ['#f97316', '#22d3ee', '#facc15', '#ec4899'][idx % 4]
         });
       });
+
+      // Green Shield Bubble (Heart Protector) placed at ~25% into the Ski Run (x ≈ 3735)!
+      const shieldX = 3725;
+      shieldPickup = {
+        x: shieldX,
+        y: getGroundY(shieldX) - 34,
+        collected: false
+      };
+
+      // Sprinkled Collectible Hot Dogs throughout BOTH the Ski Lift (0-33%) & Downhill Ski Run (33-100%)!
+      hotDogs = [];
+      // 1. Ski Lift hot dogs (mix of seat-height & fun jump-height bonus clusters!)
+      const liftClusters = [
+        { x: 360, count: 3, sp: 46, liftOffset: -20 },
+        { x: 760, count: 3, sp: 46, liftOffset: -64 }, // jump-arc treats!
+        { x: 1180, count: 3, sp: 46, liftOffset: -20 },
+        { x: 1620, count: 3, sp: 46, liftOffset: -66 }, // jump-arc treats!
+        { x: 2040, count: 3, sp: 46, liftOffset: -22 }
+      ];
+      for (const lc of liftClusters) {
+        for (let i = 0; i < lc.count; i++) {
+          const hx = lc.x + i * lc.sp;
+          const arcBoost = lc.liftOffset < -40 ? Math.sin((i / (lc.count - 1)) * Math.PI) * -14 : 0;
+          hotDogs.push({
+            x: hx,
+            y: getLiftCableY(hx) + 56 + lc.liftOffset + arcBoost,
+            collected: false,
+            phase: hx * 0.02
+          });
+        }
+      }
+
+      // 2. Downhill Ski Run hot dogs (graceful lines following the groomed slope + jump arcs!)
+      const skiClusters = [
+        { x: 2660, count: 4, sp: 46, hOff: 22, arc: false },
+        { x: 3120, count: 3, sp: 48, hOff: 22, arc: false },
+        { x: 3530, count: 3, sp: 46, hOff: 48, arc: true },
+        { x: 4030, count: 4, sp: 46, hOff: 22, arc: false },
+        { x: 4480, count: 3, sp: 46, hOff: 52, arc: true },
+        { x: 4930, count: 4, sp: 46, hOff: 22, arc: false },
+        { x: 5360, count: 3, sp: 46, hOff: 48, arc: true },
+        { x: 5790, count: 4, sp: 46, hOff: 22, arc: false },
+        { x: 6220, count: 3, sp: 46, hOff: 50, arc: true },
+        { x: 6620, count: 3, sp: 46, hOff: 22, arc: false },
+        { x: 6960, count: 4, sp: 42, hOff: 22, arc: false }
+      ];
+      for (const sc of skiClusters) {
+        for (let i = 0; i < sc.count; i++) {
+          const hx = sc.x + i * sc.sp;
+          const arcLift = sc.arc ? Math.sin((i / (sc.count - 1)) * Math.PI) * 26 : 0;
+          hotDogs.push({
+            x: hx,
+            y: getGroundY(hx) - sc.hOff - arcLift,
+            collected: false,
+            phase: hx * 0.02
+          });
+        }
+      }
     }
 
     function initSnowflakes() {
@@ -401,7 +497,8 @@
       finished = false;
       document.getElementById('finishOverlay').classList.add('hidden');
       hitsTaken = 0;
-      obstaclesCleared = 0;
+      enemiesDefeated = 0;
+      hotDogsCollected = 0;
       snowballs = [];
       owls = [];
       particles = [];
@@ -416,7 +513,7 @@
       liftThrowTimer = 2.0;
       owlSpawnTimer = 3.1;
 
-      buildSkiObstacles();
+      buildLevelEntities();
 
       if (startAtSki) {
         player.phase = 'ski';
@@ -426,7 +523,7 @@
         player.vy = 0;
         player.onGround = true;
         player.jumpsLeft = 1;
-        spawnPopup(player.x + 20, player.y - 28, '⛷️ SKIS EQUIPPED! (SINGLE HOP)', '#38bdf8');
+        spawnPopup(player.x + 20, player.y - 28, '⛷️ SKIS EQUIPPED! STOMP ENEMIES!', '#38bdf8');
       } else {
         player.phase = 'lift';
         player.x = 120;
@@ -437,8 +534,11 @@
         player.jumpVy = 0;
         player.onGround = true;
         player.jumpsLeft = 2;
-        spawnPopup(player.x + 25, player.y - 38, '🚡 JUMP OR DUCK SNOWBALLS!', '#fde047');
+        spawnPopup(player.x + 25, player.y - 38, '🚡 JUMP OR DUCK & GRAB HOT DOGS!', '#fde047');
       }
+      player.jumpBuffer = 0;
+      player.coyoteTimer = 0;
+      player.hasShield = false;
       player.ducking = false;
       player.pizzaBraking = false;
       player.dashing = false;
@@ -475,6 +575,66 @@
       return `rgb(${Math.max(8, Math.round(parseInt(h.slice(0,2),16)*f))},${Math.max(8, Math.round(parseInt(h.slice(2,4),16)*f))},${Math.max(8, Math.round(parseInt(h.slice(4,6),16)*f))})`;
     }
 
+    // Collectible Hot Dog (Dachshund Dash Signature Treat!)
+    function drawHotDog(x, y, phase) {
+      const bob = Math.sin(timeElapsed * 5.2 + phase) * 3.5;
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.rotate(-0.18 + Math.sin(timeElapsed * 3.2 + phase) * 0.08);
+      // Warm golden aura
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
+      g.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+      g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+      // Toasted bun
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+      drawRoundedRect(-11, -5.2, 22, 10.4, 5.2); ctx.stroke();
+      // Glossy red hot dog sausage
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
+      drawRoundedRect(-13.5, -3.1, 27, 6.2, 3.1); ctx.stroke();
+      // Squiggly yellow mustard ribbon
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-4.5, -3, 0, 0); ctx.quadraticCurveTo(4.5, 3, 9, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Collectible Green Shield Bubble Power-Up (Tennis Ball Shield!)
+    function drawShieldPickup(sp) {
+      if (!sp || sp.collected) return;
+      const bob = Math.sin(timeElapsed * 4.5) * 4.5;
+      const pulse = 1 + Math.sin(timeElapsed * 7) * 0.08;
+      ctx.save();
+      ctx.translate(sp.x, sp.y + bob);
+      // Glowing green protective bubble aura
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 26 * pulse);
+      glow.addColorStop(0, 'rgba(163, 230, 53, 0.52)');
+      glow.addColorStop(1, 'rgba(163, 230, 53, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(0, 0, 26 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      // Translucent green shield bubble rim
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.24)';
+      ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, 17 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Crisp Tennis Ball inside the bubble
+      ctx.fillStyle = '#bef264'; ctx.strokeStyle = '#365314'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-6.5, 0, 6.2, -0.75, 0.75); ctx.stroke();
+      ctx.beginPath(); ctx.arc(6.5, 0, 6.2, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
+
+      // Floating label
+      ctx.fillStyle = '#0f172a';
+      drawRoundedRect(-26, -32, 52, 13, 6);
+      ctx.fillStyle = '#bef264'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('SHIELD!', 0, -22.5);
+      ctx.restore();
+    }
+
     // ---------- Complex Alpine Mountain Background + Evergreen Trees + Avalanche ----------
     function drawAlpineBackground() {
       const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -485,9 +645,8 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, H);
 
-      const bgY = H - 460; // anchors alpine mountain skyline nicely on tall portrait screens too!
+      const bgY = H - 460;
 
-      // Winter sun with soft crystalline halo
       const sunX = W - Math.min(135, W * 0.18), sunY = Math.max(58, 72 + bgY * 0.2);
       const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 120);
       sunGlow.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
@@ -498,7 +657,6 @@
       ctx.fillStyle = '#fef9c3';
       ctx.beginPath(); ctx.arc(sunX, sunY, 24, 0, Math.PI * 2); ctx.fill();
 
-      // Soft alpine clouds
       ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
       const clScroll = cameraX * 0.055;
       for (let i = -1; i < 6; i++) {
@@ -511,7 +669,6 @@
         ctx.fill();
       }
 
-      // LAYER 1: Far Towering Surrounding Alpine Range
       const farLoop = 640, farScroll = cameraX * 0.12, farBase = Math.floor(farScroll / farLoop);
       for (let i = -1; i <= 2; i++) {
         const fx = (farBase + i) * farLoop - farScroll;
@@ -539,7 +696,6 @@
         }
       }
 
-      // LAYER 2: Mid-Distance Surrounding Peaks + NORTH PEAK AVALANCHE!
       const midLoop = 740, midScroll = cameraX * 0.24, midBase = Math.floor(midScroll / midLoop);
       for (let i = -1; i <= 2; i++) {
         const mx = (midBase + i) * midLoop - midScroll;
@@ -547,7 +703,6 @@
         drawSurroundingMountain(mx + 505, 104 + bgY * 0.55, 365, 420, true);
       }
 
-      // LAYER 3: Dense Multi-Tiered Evergreen Forests across surrounding alpine ridges
       const treeLoop = 520, treeScroll = cameraX * 0.42, treeBase = Math.floor(treeScroll / treeLoop);
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
@@ -656,7 +811,7 @@
 
       ctx.beginPath();
       ctx.moveTo(startX, getGroundY(startX));
-      for (let x = startX + 16; x <= endX; x += 16) ctx.lineTo(x, getGroundY(x));
+      for (let x = startX + 12; x <= endX; x += 12) ctx.lineTo(x, getGroundY(x));
       ctx.lineTo(endX, cameraY + H + 360);
       ctx.lineTo(startX, cameraY + H + 360);
       ctx.closePath();
@@ -671,13 +826,13 @@
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(startX, getGroundY(startX) + 2.5);
-      for (let x = startX + 16; x <= endX; x += 16) ctx.lineTo(x, getGroundY(x) + 2.5);
+      for (let x = startX + 12; x <= endX; x += 12) ctx.lineTo(x, getGroundY(x) + 2.5);
       ctx.stroke();
 
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(startX, getGroundY(startX));
-      for (let x = startX + 16; x <= endX; x += 16) ctx.lineTo(x, getGroundY(x));
+      for (let x = startX + 12; x <= endX; x += 12) ctx.lineTo(x, getGroundY(x));
       ctx.stroke();
 
       if (skiTracks.length > 1) {
@@ -712,7 +867,6 @@
         ctx.fillText(sg.text, sg.x, sy - 43);
       }
 
-      // Steep Chairlift Towers & Cable
       if (startX < LIFT_END_X + 260) {
         for (let tx = 480, tNum = 1; tx <= LIFT_END_X; tx += 480, tNum++) {
           const gy = getGroundY(tx);
@@ -927,7 +1081,7 @@
       }
     }
 
-    // ---------- Vector Dachshund Renderer ----------
+    // ---------- Vector Dachshund Renderer (With Green Shield Bubble!) ----------
     function drawDachshund() {
       const skin = SKINS[activeSkinKey] || SKINS.frosty;
       const INK = darkenHex(skin.body, 0.44);
@@ -937,11 +1091,26 @@
       ctx.save();
       if (player.invuln > 0 && Math.floor(timeElapsed * 16) % 2 === 0) ctx.globalAlpha = 0.48;
 
+      // Green Protective Shield Bubble around the Dachshund (matches Dachshund Dash Tennis Ball Shield!)
+      if (player.hasShield) {
+        const pulse = 1 + Math.sin(timeElapsed * 7) * 0.04;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.92)';
+        ctx.fillStyle = 'rgba(163, 230, 53, 0.18)';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(player.x + 2, player.y + 12, 34 * pulse, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(player.x - 4, player.y + 6, 26 * pulse, Math.PI * 1.1, Math.PI * 1.55); ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.translate(player.x, player.y + 30);
       if (isSkiing) {
         const pitch = player.onGround
           ? (player.pizzaBraking ? player.skiAngle - 0.14 : (player.dashing ? player.skiAngle + 0.12 : player.skiAngle))
-          : Math.max(-0.22, Math.min(0.26, player.vy * 0.00075));
+          : Math.max(-0.22, Math.min(0.26, player.vy * 0.00072));
         ctx.rotate(pitch);
       }
 
@@ -1181,6 +1350,7 @@
     }
 
     function drawObstacle(o) {
+      if (o.defeated) return;
       const gx = o.x + o.w / 2;
       const gy = getGroundY(gx);
       const slopeAng = getSlopeInfo(gx).angle;
@@ -1396,7 +1566,7 @@
         ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(18.6, -12.6, 1.6, 0, Math.PI * 2); ctx.fill();
 
       } else if (o.type === 'slowSkier') {
-        const carveBob = Math.sin(timeElapsed * 7.5 + o.animPhase) * 2.2;
+        const carveBob = Math.sin(timeElapsed * 7.5 + o.animPhase) * 2.0;
         const lean = Math.sin(timeElapsed * 3.8 + o.animPhase) * 0.08;
         ctx.translate(0, carveBob * 0.5);
         ctx.rotate(lean);
@@ -1445,11 +1615,29 @@
       ctx.restore();
     }
 
+    function absorbOrTakeHit(msg, col) {
+      if (player.hasShield) {
+        player.hasShield = false;
+        player.invuln = 1.15;
+        addShake(4.5, 0.2);
+        spawnParticles(player.x, player.y + 14, '#a3e635', 16, 155, 4.5);
+        spawnPopup(player.x, player.y - 22, '🎾 SHIELD SAVED!', '#a3e635');
+        return;
+      }
+      hitsTaken++;
+      player.invuln = 1.05;
+      addShake(5.5, 0.22);
+      spawnParticles(player.x, player.y + 15, col, 12, 140, 4);
+      spawnPopup(player.x, player.y - 20, msg, col);
+    }
+
     // ---------- Update Loop ----------
     function update(dt) {
       timeElapsed += dt;
       if (shakeTime > 0) { shakeTime = Math.max(0, shakeTime - dt); if (shakeTime <= 0) shakeMag = 0; }
       if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+      if (player.jumpBuffer > 0) player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+      if (player.coyoteTimer > 0) player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
 
       for (const sf of snowflakes) {
         sf.x += (sf.vx + Math.sin(timeElapsed * 2 + sf.phase) * 10) * dt;
@@ -1480,13 +1668,12 @@
         player.dashing = false;
         player.stamina = Math.min(100, player.stamina + 25 * dt);
 
-        if (keys.jumpJustPressed && player.jumpsLeft > 0) {
-          keys.jumpJustPressed = false;
-          player.jumpVy = -415;
+        if (player.jumpBuffer > 0 && player.jumpsLeft > 0) {
+          player.jumpBuffer = 0;
+          player.jumpVy = -425;
           player.jumpsLeft--;
           spawnParticles(player.x, player.y + 28, '#e0f2fe', 7, 90, 3);
         }
-        keys.jumpJustPressed = false;
 
         if (player.jumpOffset < 0 || player.jumpVy < 0) {
           player.jumpVy += 1120 * dt;
@@ -1506,7 +1693,6 @@
           : (0.14 + Math.sin(timeElapsed * 8) * 0.06);
         player.earAngle += (targetEar - player.earAngle) * Math.min(1, 13 * dt);
 
-        // Chair spacing adapts slightly on narrow portrait phones so both neighbor chairs stay visible!
         const leadDist = W < 560 ? 195 : 265;
         const trailDist = W < 560 ? 185 : 255;
 
@@ -1566,7 +1752,7 @@
           const targetSeatY = getLiftCableY(player.x + 190) + 56;
           owls.push({
             x: spawnX, y: targetSeatY - (highOwl ? 36 : 13),
-            vx: -135, phase: Math.random() * Math.PI * 2, hit: false
+            vx: -135, phase: Math.random() * Math.PI * 2, hit: false, defeated: false
           });
         }
 
@@ -1575,19 +1761,23 @@
           player.x = LIFT_END_X + 20;
           player.y = getGroundY(player.x) - 30;
           player.vx = 190;
-          player.vy = -140;
-          player.onGround = false;
-          player.jumpsLeft = 0;
+          player.vy = 0;
+          player.onGround = true;
+          player.jumpsLeft = 1;
+          player.jumpBuffer = 0;
           snowballs = [];
           owls = [];
           spawnParticles(player.x, player.y + 20, '#fde047', 18, 175, 4.5);
           spawnParticles(player.x, player.y + 20, '#38bdf8', 14, 150, 4);
-          spawnPopup(player.x + 20, player.y - 36, '⛷️ SKIS EQUIPPED! (SINGLE HOP)', '#fde047');
+          spawnPopup(player.x + 20, player.y - 36, '⛷️ SKIS EQUIPPED! STOMP ENEMIES!', '#fde047');
         }
       } else {
-        // ==================== PHASE 2: DOWNHILL SKIING (33% -> 100%) ====================
+        // ==================== PHASE 2: SILKY-SMOOTH DOWNHILL SKIING (33% -> 100%) ====================
+        const wasOnGround = player.onGround;
+        if (wasOnGround) player.coyoteTimer = 0.10;
+
         const slope = getSlopeInfo(player.x);
-        player.skiAngle += (slope.angle - player.skiAngle) * Math.min(1, 14 * dt);
+        player.skiAngle += (slope.angle - player.skiAngle) * Math.min(1, 10 * dt);
 
         player.pizzaBraking = keys.down && player.onGround;
         player.ducking = false;
@@ -1596,7 +1786,7 @@
         if (player.dashing) player.stamina = Math.max(0, player.stamina - 36 * dt);
         else player.stamina = Math.min(100, player.stamina + 24 * dt);
 
-        const steepBoost = Math.max(0, slope.grade) * 285;
+        const steepBoost = Math.max(0, slope.grade) * 265;
         let targetVx = 172 + steepBoost;
         if (keys.left) targetVx -= 38;
         if (keys.right) targetVx += 38;
@@ -1604,39 +1794,62 @@
           targetVx = Math.max(90, targetVx * 0.45);
           if (Math.random() < 22 * dt) spawnParticles(player.x + 18, player.y + 29, '#ffffff', 1, 75, 3.4);
         } else if (player.dashing) {
-          targetVx = Math.min(440, targetVx * 1.48);
+          targetVx = Math.min(435, targetVx * 1.46);
           if (Math.random() < 20 * dt) spawnParticles(player.x - 20, player.y + 28, '#e0f2fe', 1, 95, 3.2);
         }
 
         player.vx += (targetVx - player.vx) * Math.min(1, (player.pizzaBraking ? 8.5 : 5.2) * dt);
         player.x += player.vx * dt;
 
-        // SHORTER SINGLE SKI JUMP ONLY — NO DOUBLE JUMP ON SKIS!
-        if (keys.jumpJustPressed && player.onGround && player.jumpsLeft > 0) {
-          keys.jumpJustPressed = false;
-          player.vy = -370;
+        // Instant, Reliable Single Ski Jump (+15% Higher: vy = -402! No Double Jump on Skis!)
+        let jumpedThisFrame = false;
+        if (player.jumpBuffer > 0 && (player.onGround || player.coyoteTimer > 0) && player.jumpsLeft > 0) {
+          player.jumpBuffer = 0;
+          player.coyoteTimer = 0;
+          player.vy = -402; // ~15%+ higher crisp ski hop (single jump only!)
           player.onGround = false;
           player.jumpsLeft = 0;
-          spawnParticles(player.x, player.y + 30, '#ffffff', 9, 110, 3.4);
+          jumpedThisFrame = true;
+          spawnParticles(player.x, player.y + 30, '#ffffff', 9, 115, 3.4);
         }
-        keys.jumpJustPressed = false;
-
-        player.vy += 1240 * dt;
-        player.y += player.vy * dt;
 
         const gy = getGroundY(player.x);
-        if (player.y + 30 >= gy) {
+        if (wasOnGround && !jumpedThisFrame) {
+          // SILKY-SMOOTH SLOPE HUGGING: keeps skis glued smoothly to steep & gentle slopes with ZERO bumpy chatter!
           player.y = gy - 30;
           player.vy = 0;
           player.onGround = true;
           player.jumpsLeft = 1;
+        } else {
+          player.vy += 1200 * dt;
+          player.y += player.vy * dt;
+          if (player.y + 30 >= gy && player.vy >= 0) {
+            // Landed cleanly on skis -> IMMEDIATELY ready to jump again!
+            player.y = gy - 30;
+            player.vy = 0;
+            player.onGround = true;
+            player.jumpsLeft = 1;
+            spawnParticles(player.x, gy, '#ffffff', 6, 85, 2.8);
+            // If user tapped Jump right as skis landed, jump immediately on landing!
+            if (player.jumpBuffer > 0) {
+              player.jumpBuffer = 0;
+              player.vy = -402;
+              player.onGround = false;
+              player.jumpsLeft = 0;
+              spawnParticles(player.x, gy, '#ffffff', 8, 110, 3.2);
+            }
+          } else {
+            player.onGround = false;
+          }
+        }
+
+        if (player.onGround) {
           if (!skiTracks.length || player.x - skiTracks[skiTracks.length - 1].x > 10) {
             skiTracks.push({ x: player.x - 10, y: gy + 1.5, gap: false });
             if (skiTracks.length > 90) skiTracks.shift();
           }
-        } else {
-          player.onGround = false;
-          if (skiTracks.length && !skiTracks[skiTracks.length - 1].gap) skiTracks.push({ gap: true });
+        } else if (skiTracks.length && !skiTracks[skiTracks.length - 1].gap) {
+          skiTracks.push({ gap: true });
         }
 
         let targetEar = 0.22 + Math.min(0.45, player.vx / 700);
@@ -1646,7 +1859,21 @@
         }
         player.earAngle += (targetEar - player.earAngle) * Math.min(1, 13 * dt);
 
+        // Collect Green Shield Bubble at ~25% into the Ski Run!
+        if (shieldPickup && !shieldPickup.collected) {
+          const dx = player.x - shieldPickup.x;
+          const dy = (player.y + 15) - shieldPickup.y;
+          if (dx * dx + dy * dy < 36 * 36) {
+            shieldPickup.collected = true;
+            player.hasShield = true;
+            spawnParticles(shieldPickup.x, shieldPickup.y, '#a3e635', 18, 150, 4.2);
+            spawnPopup(player.x, player.y - 26, '🎾 GREEN SHIELD BUBBLE!', '#a3e635');
+          }
+        }
+
+        // Downhill Obstacles: Stomp From Above to KO, or Shield/Bump on Side Hit!
         for (const o of obstacles) {
+          if (o.defeated) continue;
           if (o.type === 'slowSkier') {
             if (Math.abs(o.x - player.x) < 760) {
               o.x += o.vx * dt;
@@ -1681,23 +1908,31 @@
             }
           }
 
-          if (!o.cleared && o.x + o.w < player.x - 24) {
-            o.cleared = true;
-            obstaclesCleared++;
-          }
-
-          if (!o.hit && player.invuln <= 0) {
-            const px = player.x - 16, py = player.y + 6, pw = 32, ph = 23;
-            if (px < o.x + o.w - 7 && px + pw > o.x + 7 && py < o.y + o.h - 4 && py + ph > o.y + 9) {
+          // Check Overlap with Player
+          const px = player.x - 17, py = player.y + 4, pw = 34, ph = 26;
+          const overlaps = px < o.x + o.w - 4 && px + pw > o.x + 4 && py < o.y + o.h - 2 && py + ph > o.y + 2;
+          if (overlaps) {
+            const playerFeetY = player.y + 30;
+            const enemyTopZone = o.y + Math.max(20, o.h * 0.56);
+            const isStomp = (!player.onGround && player.vy > -35 && playerFeetY <= enemyTopZone + 10);
+            if (isStomp) {
+              // LANDED ON ENEMY -> KO / DEFEAT IT + BOUNCE!
+              o.defeated = true;
+              enemiesDefeated++;
+              player.vy = -335;
+              player.onGround = false;
+              player.jumpsLeft = 0;
+              addShake(4.5, 0.16);
+              spawnParticles(o.x + o.w / 2, o.y + o.h * 0.4, '#fde047', 14, 165, 4.5);
+              spawnParticles(o.x + o.w / 2, o.y + o.h * 0.4, '#ffffff', 10, 140, 3.8);
+              const names = { snowman: 'SNOWMAN', bear: 'BEAR', moose: 'MOOSE', chipmunk: 'CHIPMUNK', slowSkier: o.boarder ? 'BOARDER' : 'SKIER' };
+              spawnPopup(o.x + o.w / 2, o.y - 12, '💥 BONK! ' + names[o.type] + ' KO!', '#fde047');
+            } else if (!o.hit && player.invuln <= 0) {
               o.hit = true;
-              hitsTaken++;
-              player.invuln = 1.1;
-              player.vy = -210;
-              player.vx = Math.max(115, player.vx * 0.65);
-              addShake(6, 0.25);
-              spawnParticles(player.x, player.y + 15, '#fb923c', 12, 140, 4);
-              const names = { snowman: 'SNOWMAN', bear: 'BEAR', moose: 'MOOSE', chipmunk: 'CHIPMUNK', slowSkier: o.boarder ? 'SNOWBOARDER' : 'SLOW SKIER' };
-              spawnPopup(player.x, player.y - 18, 'BUMPED ' + names[o.type] + '! (∞ ❤️)', '#fb923c');
+              player.vy = -205;
+              player.vx = Math.max(120, player.vx * 0.7);
+              const names = { snowman: 'SNOWMAN', bear: 'BEAR', moose: 'MOOSE', chipmunk: 'CHIPMUNK', slowSkier: o.boarder ? 'BOARDER' : 'SKIER' };
+              absorbOrTakeHit('BUMPED ' + names[o.type] + '!', '#fb923c');
             }
           }
         }
@@ -1706,11 +1941,25 @@
           finished = true;
           spawnParticles(player.x, player.y, '#fde047', 26, 200, 5);
           document.getElementById('finishStats').textContent =
-            'Obstacles Cleared: ' + obstaclesCleared + '/10 · Bumps Taken: ' + hitsTaken + ' · Avalanche Witnessed: ' + (avalanche.triggeredAuto ? 'Yes! 🏔️' : 'Tap 🏔️ anytime!');
+            '🌭 Hot Dogs: ' + hotDogsCollected + '/' + hotDogs.length + ' · 💥 Enemies KO\'d: ' + enemiesDefeated + ' · Bumps: ' + hitsTaken;
           document.getElementById('finishOverlay').classList.remove('hidden');
         }
       }
 
+      // Collect Sprinkled Hot Dogs (Active in BOTH Ski Lift & Downhill Ski Run!)
+      for (const hd of hotDogs) {
+        if (hd.collected) continue;
+        const dx = player.x - hd.x;
+        const dy = (player.y + 15) - hd.y;
+        if (dx * dx + dy * dy < 32 * 32) {
+          hd.collected = true;
+          hotDogsCollected++;
+          spawnParticles(hd.x, hd.y, '#fde047', 8, 105, 3.2);
+          spawnPopup(hd.x, hd.y - 12, '+1 🌭', '#fef08a');
+        }
+      }
+
+      // Update Snowballs & Snow Owls (Owls can also be stomped if you jump on top of them!)
       const pTop = player.y + (player.ducking ? 12 : 3);
       const pBot = player.y + 28;
       const pLeft = player.x - 17, pRight = player.x + 17;
@@ -1723,11 +1972,7 @@
         sb.x += sb.vx * dt;
         sb.y += sb.vy * dt;
         if (player.invuln <= 0 && sb.x + sb.r > pLeft && sb.x - sb.r < pRight && sb.y + sb.r > pTop && sb.y - sb.r < pBot) {
-          hitsTaken++;
-          player.invuln = 0.95;
-          addShake(4.5, 0.2);
-          spawnParticles(sb.x, sb.y, '#ffffff', 12, 130, 4);
-          spawnPopup(player.x, player.y - 20, '❄️ SNOWBALL HIT!', '#38bdf8');
+          absorbOrTakeHit('❄️ SNOWBALL HIT!', '#38bdf8');
           snowballs.splice(i, 1);
           continue;
         }
@@ -1739,15 +1984,22 @@
 
       for (let i = owls.length - 1; i >= 0; i--) {
         const owl = owls[i];
+        if (owl.defeated) { owls.splice(i, 1); continue; }
         owl.x += owl.vx * dt;
         owl.y += Math.sin(timeElapsed * 5 + owl.phase) * 18 * dt;
-        if (!owl.hit && player.invuln <= 0 && owl.x + 14 > pLeft && owl.x - 16 < pRight && owl.y + 10 > pTop && owl.y - 10 < pBot) {
-          owl.hit = true;
-          hitsTaken++;
-          player.invuln = 0.95;
-          addShake(4.5, 0.2);
-          spawnParticles(owl.x, owl.y, '#f8fafc', 10, 120, 3.8);
-          spawnPopup(player.x, player.y - 20, '🦉 SNOW OWL!', '#fde047');
+        if (owl.x + 14 > pLeft && owl.x - 16 < pRight && owl.y + 10 > pTop && owl.y - 10 < pBot) {
+          if (!player.onGround && player.jumpVy > 0 && pBot <= owl.y + 4) {
+            owl.defeated = true;
+            enemiesDefeated++;
+            player.jumpVy = -300;
+            spawnParticles(owl.x, owl.y, '#fde047', 12, 145, 4);
+            spawnPopup(owl.x, owl.y - 14, '💥 OWL BONK!', '#fde047');
+            owls.splice(i, 1);
+            continue;
+          } else if (!owl.hit && player.invuln <= 0) {
+            owl.hit = true;
+            absorbOrTakeHit('🦉 SNOW OWL!', '#fde047');
+          }
         }
         if (owl.x < cameraX - 180) owls.splice(i, 1);
       }
@@ -1766,8 +2018,8 @@
       const leadOffset = W < 600 ? (player.phase === 'lift' ? W * 0.44 : W * 0.26) : (player.phase === 'lift' ? 320 : 245);
       const targetCamX = Math.max(0, Math.min(WORLD_END_X - W + 240, player.x - leadOffset));
       const targetCamY = player.y - (player.phase === 'lift' ? H * 0.52 : H * 0.46);
-      cameraX += (targetCamX - cameraX) * Math.min(1, 7.5 * dt);
-      cameraY += (targetCamY - cameraY) * Math.min(1, 6.5 * dt);
+      cameraX += (targetCamX - cameraX) * Math.min(1, 8.5 * dt);
+      cameraY += (targetCamY - cameraY) * Math.min(1, 7.5 * dt);
 
       updateUI();
     }
@@ -1777,6 +2029,9 @@
       document.getElementById('progressFill').style.width = pct + '%';
       document.getElementById('progressPct').textContent = pct + '%';
       document.getElementById('staminaFill').style.width = Math.round(player.stamina) + '%';
+      document.getElementById('hudHotDogs').textContent = '🌭 ' + hotDogsCollected;
+      document.getElementById('hudKOs').textContent = '💥 ' + enemiesDefeated;
+      document.getElementById('hudShieldBadge').classList.toggle('hidden', !player.hasShield);
 
       const phaseBadge = document.getElementById('phaseBadge');
       const duckLabel = document.getElementById('duckBtnLabel');
@@ -1797,7 +2052,7 @@
       }
 
       const slope = getSlopeInfo(player.x);
-      document.getElementById('slopeBadge').textContent = slope.label + ' · ' + Math.round((player.vx / 220) * 100) + '% spd';
+      document.getElementById('slopeBadge').textContent = slope.label;
     }
 
     // ---------- Main Render ----------
@@ -1824,8 +2079,19 @@
         if (leadX < LIFT_END_X) drawChairliftBench(leadX, getLiftCableY(leadX), 'leadSkier', leadSkierWindup, leadThrowerSlot);
       }
 
+      // Collectible Hot Dogs
+      for (const hd of hotDogs) {
+        if (hd.collected || hd.x < cameraX - 50 || hd.x > cameraX + W + 50) continue;
+        drawHotDog(hd.x, hd.y, hd.phase);
+      }
+
+      // Green Shield Bubble Power-Up (~25% into Ski Run!)
+      if (shieldPickup && !shieldPickup.collected && shieldPickup.x > cameraX - 60 && shieldPickup.x < cameraX + W + 60) {
+        drawShieldPickup(shieldPickup);
+      }
+
       for (const o of obstacles) {
-        if (o.x + o.w < cameraX - 90 || o.x > cameraX + W + 90) continue;
+        if (o.defeated || o.x + o.w < cameraX - 90 || o.x > cameraX + W + 90) continue;
         drawObstacle(o);
       }
 
@@ -1881,12 +2147,16 @@
       ctx.restore();
     }
 
-    // ---------- Controls & Events ----------
+    // ---------- Controls & Events (With Reliable Jump Buffering!) ----------
+    function triggerJumpInput() {
+      player.jumpBuffer = 0.16; // 160ms jump buffer ensures pressing right as skis touch down ALWAYS jumps!
+    }
+
     function handleKey(e, down) {
       const c = e.code;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(c)) e.preventDefault();
       if (c === 'ArrowUp' || c === 'KeyW') {
-        if (down && !keys.jump) keys.jumpJustPressed = true;
+        if (down && !keys.jump) triggerJumpInput();
         keys.jump = down;
       }
       if (c === 'ArrowDown' || c === 'KeyS') keys.down = down;
@@ -1913,7 +2183,7 @@
     }
     bindHold('btnDuck', () => { keys.down = true; }, () => { keys.down = false; });
     bindHold('btnDash', () => { keys.dash = true; }, () => { keys.dash = false; });
-    bindHold('btnJump', () => { keys.jump = true; keys.jumpJustPressed = true; }, () => { keys.jump = false; });
+    bindHold('btnJump', () => { keys.jump = true; triggerJumpInput(); }, () => { keys.jump = false; });
 
     document.getElementById('skinSelect').addEventListener('change', (e) => { activeSkinKey = e.target.value; canvas.focus(); });
     document.getElementById('btnJumpLift').addEventListener('click', () => { resetRun(false); canvas.focus(); });
