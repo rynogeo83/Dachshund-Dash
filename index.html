@@ -737,10 +737,84 @@
       playStand() { this.tone(310, 520, 0.11, 'triangle', 0.11); }
       playBark() { this.tone(440, 220, 0.09, 'square', 0.11); this.tone(520, 280, 0.09, 'square', 0.1, 0.07); }
       playCuteBark() {
-        this.tone(720, 980, 0.055, 'triangle', 0.11);
-        this.tone(940, 620, 0.06, 'sine', 0.09, 0.035);
-        this.tone(780, 1060, 0.055, 'triangle', 0.10, 0.12);
-        this.tone(1000, 680, 0.065, 'sine', 0.085, 0.155);
+        if (!this.ctx) return;
+        try {
+          const basePitch = 0.94 + Math.random() * 0.12;
+          const triggerYip = (delaySec, pitchMul, vol) => {
+            const t0 = this.ctx.currentTime + delaySec;
+            // 1. Vocal-cord glottal source (warm sawtooth routed through real vocal-tract formants, NOT 8-bit beeps!)
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sawtooth';
+            const fStart = 460 * pitchMul;
+            const fPeak  = 740 * pitchMul;
+            const fEnd   = 320 * pitchMul;
+            osc.frequency.setValueAtTime(fStart, t0);
+            osc.frequency.exponentialRampToValueAtTime(fPeak, t0 + 0.026);
+            osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + 0.115);
+
+            // Slight sub-harmonic warmth for natural tiny-dog throat chestiness
+            const sub = this.ctx.createOscillator();
+            sub.type = 'triangle';
+            sub.frequency.setValueAtTime(fStart * 0.5, t0);
+            sub.frequency.exponentialRampToValueAtTime(fPeak * 0.5, t0 + 0.026);
+            sub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, t0 + 0.115);
+
+            // Dual vocal-tract bandpass formants (F1 warm throat "ar-", F2 bright small-dog snout "-rf!")
+            const f1 = this.ctx.createBiquadFilter();
+            f1.type = 'bandpass'; f1.Q.value = 2.8;
+            f1.frequency.setValueAtTime(920 * pitchMul, t0);
+            f1.frequency.exponentialRampToValueAtTime(610 * pitchMul, t0 + 0.11);
+
+            const f2 = this.ctx.createBiquadFilter();
+            f2.type = 'bandpass'; f2.Q.value = 3.6;
+            f2.frequency.setValueAtTime(2050 * pitchMul, t0);
+            f2.frequency.exponentialRampToValueAtTime(1320 * pitchMul, t0 + 0.11);
+
+            // Soft low-pass air absorption filter so zero harsh chiptune edge remains
+            const warmLP = this.ctx.createBiquadFilter();
+            warmLP.type = 'lowpass'; warmLP.frequency.value = 2900;
+
+            const vGain = this.ctx.createGain();
+            vGain.gain.setValueAtTime(0.001, t0);
+            vGain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+            vGain.gain.exponentialRampToValueAtTime(vol * 0.55, t0 + 0.055);
+            vGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.125);
+
+            const subGain = this.ctx.createGain();
+            subGain.gain.value = 0.28;
+
+            osc.connect(f1); osc.connect(f2);
+            sub.connect(subGain); subGain.connect(f1);
+            f1.connect(warmLP); f2.connect(warmLP);
+            warmLP.connect(vGain);
+            vGain.connect(this.ctx.destination);
+
+            osc.start(t0); osc.stop(t0 + 0.135);
+            sub.start(t0); sub.stop(t0 + 0.135);
+
+            // 2. Organic breathy air-puff transient ("huff/rf!") from snout
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.095);
+            const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buf;
+            const nFilt = this.ctx.createBiquadFilter();
+            nFilt.type = 'bandpass'; nFilt.Q.value = 1.4;
+            nFilt.frequency.setValueAtTime(2400 * pitchMul, t0);
+            nFilt.frequency.exponentialRampToValueAtTime(1050 * pitchMul, t0 + 0.09);
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.001, t0);
+            nGain.gain.linearRampToValueAtTime(vol * 0.34, t0 + 0.009);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.092);
+            noise.connect(nFilt); nFilt.connect(nGain); nGain.connect(this.ctx.destination);
+            noise.start(t0); noise.stop(t0 + 0.095);
+          };
+
+          // Playful double cute dachshund bark ("arf! yip!")
+          triggerYip(0, basePitch, 0.24);
+          triggerYip(0.16, basePitch * 1.07, 0.21);
+        } catch (e) {}
       }
       playHurt() { this.tone(240, 90, 0.24, 'sawtooth', 0.14); }
       playPop() { this.tone(460, 680, 0.08, 'triangle', 0.1); }
@@ -5490,9 +5564,8 @@
           if (player.enemyBarkCounter >= player.nextBarkTarget) {
             player.enemyBarkCounter = 0;
             player.nextBarkTarget = 3 + Math.floor(Math.random() * 3);
-            player.barkAnimTimer = 0.52;
+            player.barkAnimTimer = 0.44;
             sfx.playCuteBark();
-            spawnPopup(player.x + player.w / 2 + player.facing * 26, player.y - 16, 'ARF! 🐾', '#fef08a');
           }
         }
         if (e.defeated) continue;
@@ -16798,22 +16871,55 @@
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.ellipse(headX + 18.6, headY - 1.8, 1.05, 0.68, -0.25, 0, Math.PI * 2); ctx.fill();
         }
+        // Compute smooth 2-beat realistic bark pulse synced to the double cute yip ("arf! yip!")
+        let barkPulse = 0;
         if (player.barkAnimTimer > 0) {
-          // Cute open happy barking mouth ("arf!") + playful curved sonic bark lines!
-          const barkOpen = Math.abs(Math.sin(timeElapsed * 24)) * 3.8 + 2.2;
-          ctx.fillStyle = '#991b1b'; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+          const bElapsed = 0.44 - player.barkAnimTimer;
+          if (bElapsed >= 0 && bElapsed <= 0.14) barkPulse = Math.sin((bElapsed / 0.14) * Math.PI);
+          else if (bElapsed >= 0.16 && bElapsed <= 0.32) barkPulse = Math.sin(((bElapsed - 0.16) / 0.16) * Math.PI);
+        }
+        if (barkPulse > 0.08) {
+          // Realistic articulated opening lower jaw along the snout + curved puppy tongue + gentle breath puff!
+          const jawDrop = barkPulse * 5.6;
+          const jawCol = coat.twoTone ? (coat.snoutColor || coat.belly) : bodyColor;
+          // Dark shadowed open mouth cavity tucked naturally underneath the upper lip
+          ctx.fillStyle = '#5c1218';
           ctx.beginPath();
-          ctx.ellipse(headX + 14.5, headY + 4.8, 4.2, barkOpen, 0.1, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
+          ctx.moveTo(headX + 8.0, headY + 4.4);
+          ctx.quadraticCurveTo(headX + 14.5, headY + 4.0, headX + 19.2, headY + 4.6);
+          ctx.quadraticCurveTo(headX + 17.5, headY + 5.8 + jawDrop, headX + 11.5, headY + 6.0 + jawDrop * 0.85);
+          ctx.quadraticCurveTo(headX + 8.6, headY + 5.8 + jawDrop * 0.45, headX + 8.0, headY + 4.4);
+          ctx.closePath();
+          ctx.fill();
+          // Tiny cute curved pink tongue resting inside lower jaw
           ctx.fillStyle = '#fb7185';
-          ctx.beginPath(); ctx.ellipse(headX + 15.2, headY + 4.8 + barkOpen * 0.45, 2.2, 1.3, 0.1, 0, Math.PI * 2); ctx.fill();
-          // Cute little curved bark sound arcs popping out in front of nose!
-          const pulseB = (0.52 - player.barkAnimTimer) * 18;
-          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
-          for (let b = 0; b < 2; b++) {
-            const rB = 5.5 + b * 4.5 + (pulseB % 5);
-            ctx.beginPath(); ctx.arc(headX + 20, headY + 1, rB, -0.58, 0.58); ctx.stroke();
-          }
+          ctx.beginPath();
+          ctx.ellipse(headX + 14.4, headY + 5.4 + jawDrop * 0.65, 3.1, 1.5, 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny cute upper white tooth peeking under upper lip
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(headX + 16.0, headY + 4.5); ctx.lineTo(headX + 17.2, headY + 4.6); ctx.lineTo(headX + 16.5, headY + 6.2);
+          ctx.closePath(); ctx.fill();
+          // Articulated coat-colored lower jaw & chin hinging smoothly downward!
+          ctx.fillStyle = jawCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.45; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(headX + 7.2, headY + 5.6);
+          ctx.quadraticCurveTo(headX + 13.5, headY + 5.6 + jawDrop * 0.82, headX + 18.4, headY + 5.2 + jawDrop * 0.92);
+          ctx.quadraticCurveTo(headX + 17.8, headY + 8.2 + jawDrop, headX + 12.6, headY + 8.4 + jawDrop * 0.85);
+          ctx.quadraticCurveTo(headX + 7.8, headY + 8.2 + jawDrop * 0.4, headX + 6.2, headY + 6.6);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // Subtle soft translucent breath puff drifting gently out of open muzzle
+          ctx.save();
+          ctx.globalAlpha = 0.55 * barkPulse;
+          ctx.fillStyle = '#ffffff';
+          const puffShift = (1 - barkPulse) * 4;
+          ctx.beginPath();
+          ctx.arc(headX + 23.5 + puffShift, headY + 4.5 + jawDrop * 0.35, 2.3 * barkPulse, 0, Math.PI * 2);
+          ctx.arc(headX + 27.5 + puffShift * 1.4, headY + 3.2, 1.6 * barkPulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         } else {
           ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.arc(headX + 11.5, headY + 2.2, 4.7, 0.55, 2.05); ctx.stroke();
@@ -16845,10 +16951,10 @@
           ctx.beginPath(); ctx.ellipse(headX + 3.4, headY - 8.7, 1.9, 0.88, -0.24, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 8. Smooth Teardrop Floppy Ear (or Silky Clustered Long-Haired Ear!) — lifts halfway up when falling back down after a jump!
+        // 8. Smooth Teardrop Floppy Ear (or Silky Clustered Long-Haired Ear!) — lifts halfway up when falling back down & perks playfully on barks!
         ctx.save();
         ctx.translate(headX - 5.2, headY - 5.5);
-        ctx.rotate(earFlap);
+        ctx.rotate(earFlap + barkPulse * 0.36);
         if (coat.longHair) {
           drawLongHairEar(21.0, coat, INK, lightenCoat, darkenCoat);
         } else {
