@@ -1039,7 +1039,7 @@
       { id: 'zone_parkRoom', name: 'Cozy Carpet Pup', rarity: 'reward', rewardZone: 2, cost: null, perkName: 'Couch Hopper', perkDesc: '+10% jump height & bouncy paws', body: '#2563eb', head: '#1d4ed8', belly: '#93c5fd', ear: '#1e3a8a', swatch: 'repeating-linear-gradient(45deg,#2563eb,#2563eb 7px,#fde047 7px,#fde047 10px,#1d4ed8 10px,#1d4ed8 17px)' },
       { id: 'zone_beach', name: 'Beach Surfer Pup', rarity: 'reward', rewardZone: 3, cost: null, perkName: 'Wave Glider', perkDesc: 'Mid-air Glide & ignores puddles!', body: '#0284c7', head: '#0369a1', belly: '#fde047', ear: '#075985', swatch: 'linear-gradient(180deg,#38bdf8 45%,#ffffff 45%,#ffffff 55%,#fde047 55%)' },
       { id: 'zone_carnival', name: 'Neon Carnival Pup', rarity: 'reward', rewardZone: 4, cost: null, perkName: 'Prize Magnet', perkDesc: 'Snack Magnet + cheaper Dashes!', body: '#db2777', head: '#be185d', belly: '#fde047', ear: '#831843', swatch: 'repeating-linear-gradient(90deg,#db2777,#db2777 6px,#fde047 6px,#fde047 12px,#38bdf8 12px,#38bdf8 16px)' },
-      { id: 'zone_snow', name: 'Frosty Lodge Pup', rarity: 'reward', rewardZone: 5, cost: null, perkName: 'Snow Cozy', perkDesc: '4 Lives & +10% run speed!', body: '#38bdf8', head: '#0284c7', belly: '#f8fafc', ear: '#0369a1', swatch: 'linear-gradient(135deg,#dc2626 35%,#f8fafc 35%,#f8fafc 50%,#38bdf8 50%)' },
+      { id: 'zone_snow', name: 'Frosty Lodge Pup', rarity: 'reward', rewardZone: 5, cost: null, perkName: 'Snow Cozy', perkDesc: '4 Lives & +10% run speed!', body: '#38bdf8', head: '#0284c7', belly: '#f8fafc', ear: '#0369a1', swatch: 'linear-gradient(135deg,#dc2626 50%,#ffffff 50%,#ffffff 68%,#38bdf8 68%)' },
       { id: 'zone_city', name: 'Sunset Skyline Pup', rarity: 'reward', rewardZone: 6, cost: null, perkName: 'Rooftop Runner', perkDesc: '+12% jump height & boosted Dash!', body: '#f97316', head: '#ea580c', belly: '#fde047', ear: '#7c2d12', swatch: 'linear-gradient(180deg,#7c2d12,#f97316 55%,#1e1b4b 55%,#1e1b4b 100%)' },
       { id: 'zone_bakery', name: 'Frosted Cupcake Pup', rarity: 'reward', rewardZone: 7, cost: null, perkName: 'Sugar Rush', perkDesc: '+18% run speed & super stamina regen!', body: '#f472b6', head: '#ec4899', belly: '#fef3c7', ear: '#be185d', swatch: 'linear-gradient(180deg,#f472b6 50%,#fef3c7 50%)' },
       { id: 'zone_jungle', name: 'Jungle Relic Pup', rarity: 'reward', rewardZone: 8, cost: null, perkName: 'Temple Guard', perkDesc: 'Free Shield + Auto-Dig through stone!', body: '#059669', head: '#047857', belly: '#facc15', ear: '#064e3b', swatch: 'linear-gradient(135deg,#059669 40%,#facc15 40%,#facc15 60%,#047857 60%)' },
@@ -13843,14 +13843,27 @@
         ctx.fillStyle = '#ec4899'; ctx.fillRect(-10, -1.3, 20, 2.6);
         ctx.restore();
       } else if (id === 'zone_snow') {
-        // Fluttering knitted red-and-white winter scarf tail
-        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.3;
+        // Fluttering cozy WHITE knitted winter scarf tail streaming behind the neck!
+        const sw = capeWave;
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.35; ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(bodyLen - 27, bodyY + 2);
-        ctx.quadraticCurveTo(bodyLen - 39, bodyY - 5 + capeWave * 0.5, bodyLen - 45, bodyY + 1 + capeWave);
-        ctx.lineTo(bodyLen - 43, bodyY + 6 + capeWave);
-        ctx.quadraticCurveTo(bodyLen - 36, bodyY + 1 + capeWave * 0.5, bodyLen - 26, bodyY + 6);
+        ctx.moveTo(bodyLen - 28, bodyY + 1);
+        ctx.quadraticCurveTo(bodyLen - 40, bodyY - 7 + sw * 0.5, bodyLen - 48, bodyY - 1 + sw);
+        ctx.lineTo(bodyLen - 45.5, bodyY + 5 + sw);
+        ctx.quadraticCurveTo(bodyLen - 37, bodyY + 0.5 + sw * 0.5, bodyLen - 27, bodyY + 6.5);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Knit rib creases & cute little fringe tassels on the white scarf tail
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 35, bodyY - 1 + sw * 0.3); ctx.lineTo(bodyLen - 34, bodyY + 4 + sw * 0.3);
+        ctx.moveTo(bodyLen - 41, bodyY - 2 + sw * 0.65); ctx.lineTo(bodyLen - 40, bodyY + 3.5 + sw * 0.65);
+        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bodyLen - 47.5, bodyY + 0.2 + sw); ctx.lineTo(bodyLen - 51.5, bodyY + 0.8 + sw);
+        ctx.moveTo(bodyLen - 46.8, bodyY + 2.6 + sw); ctx.lineTo(bodyLen - 51.0, bodyY + 3.4 + sw);
+        ctx.moveTo(bodyLen - 45.8, bodyY + 4.8 + sw); ctx.lineTo(bodyLen - 49.5, bodyY + 5.8 + sw);
+        ctx.stroke();
       } else if (id === 'zone_space') {
         // Silver rocket jetpack with flickering thruster flame
         ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
@@ -14023,20 +14036,32 @@
           ctx.beginPath(); ctx.arc(lx, bodyY + hBody - 3.5, 2, 0, Math.PI * 2); ctx.fill();
         }
       } else if (id === 'zone_snow') {
-        // Red-and-white Nordic winter sweater with crisp snowflakes
-        ctx.fillStyle = '#dc2626';
-        drawRoundedRect(-14, bodyY + 1.5, bodyLen - 16, hBody - 3, 4);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-14, bodyY + 2, bodyLen - 16, 2.5);
-        ctx.fillRect(-14, bodyY + hBody - 4.5, bodyLen - 16, 2.5);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3;
-        for (let sx = -8; sx < endX - 8; sx += 11) {
-          const sy = bodyY + hBody * 0.5;
-          ctx.beginPath();
-          ctx.moveTo(sx - 3, sy); ctx.lineTo(sx + 3, sy);
-          ctx.moveTo(sx, sy - 3); ctx.lineTo(sx, sy + 3);
-          ctx.stroke();
+        // Matching RED PUFFY WINTER COAT with quilted puffer baffles & fluffy white fur hem trim!
+        const coatX = -15.5, coatW = Math.max(20, bodyLen - 14.5);
+        const puffGrad = ctx.createLinearGradient(0, bodyY, 0, bodyY + hBody);
+        puffGrad.addColorStop(0, '#ef4444');
+        puffGrad.addColorStop(0.55, '#dc2626');
+        puffGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = puffGrad;
+        drawRoundedRect(coatX, bodyY - 0.5, coatW, hBody + 1, 5);
+        // Quilted puffer baffle ribs + glossy highlights
+        const baffles = Math.max(3, Math.round(coatW / 8.5));
+        const bw = coatW / baffles;
+        for (let bi = 0; bi < baffles; bi++) {
+          const bx = coatX + bi * bw;
+          ctx.fillStyle = 'rgba(254, 202, 202, 0.34)';
+          drawRoundedRect(bx + 1.4, bodyY + 1.5, Math.max(2, bw - 2.8), hBody * 0.34, 2.5);
+          if (bi > 0) {
+            ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.35;
+            ctx.beginPath(); ctx.moveTo(bx, bodyY); ctx.lineTo(bx, bodyY + hBody); ctx.stroke();
+          }
         }
+        // Subtle horizontal mid-stitch line & cozy white faux-fur cuff trim along back hem & belly hem
+        ctx.strokeStyle = 'rgba(127, 29, 29, 0.55)'; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.moveTo(coatX + 1, bodyY + hBody * 0.54); ctx.lineTo(coatX + coatW - 1, bodyY + hBody * 0.54); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(coatX, bodyY, 3.2, hBody);
+        ctx.fillRect(coatX, bodyY + hBody - 2.8, coatW, 3);
       } else if (id === 'zone_city') {
         // Glowing dark-indigo city skyline silhouette with lit yellow windows across the coat!
         ctx.fillStyle = '#1e1b4b';
@@ -15162,15 +15187,27 @@
         buildPlaneHeadPath();
         ctx.stroke();
 
-        // Curved red collar peeking neatly at the cockpit edge
-        ctx.fillStyle = coat.funHose ? '#facc15' : '#e11d48';
-        ctx.strokeStyle = INK; ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.moveTo(hx - 9.5, hy + 6.5);
-        ctx.quadraticCurveTo(hx - 3, hy + 10.5, hx + 4.5, hy + 9.2);
-        ctx.lineTo(hx + 3.8, hy + 12.6);
-        ctx.quadraticCurveTo(hx - 3.5, hy + 13.8, hx - 10, hy + 10);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Curved red collar (or cozy wrapped WHITE winter scarf for Frosty Lodge Pup!) peeking at cockpit edge
+        if (coat.id === 'zone_snow') {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(hx - 10.5, hy + 5.2);
+          ctx.quadraticCurveTo(hx - 2.5, hy + 10.2, hx + 5.5, hy + 8.6);
+          ctx.lineTo(hx + 4.8, hy + 13.5);
+          ctx.quadraticCurveTo(hx - 3.5, hy + 15.0, hx - 11.0, hy + 10.6);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(hx - 7.5, hy + 8.2); ctx.quadraticCurveTo(hx - 2, hy + 11.8, hx + 3.5, hy + 10.8); ctx.stroke();
+        } else {
+          ctx.fillStyle = coat.funHose ? '#facc15' : '#e11d48';
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.moveTo(hx - 9.5, hy + 6.5);
+          ctx.quadraticCurveTo(hx - 3, hy + 10.5, hx + 4.5, hy + 9.2);
+          ctx.lineTo(hx + 3.8, hy + 12.6);
+          ctx.quadraticCurveTo(hx - 3.5, hy + 13.8, hx - 10, hy + 10);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
 
         // Plump glossy nose (or TWO noses for Three-Legged Mimic!) + curved cartoon smile!
         if (coat.yellowStyle === 'mimic') {
@@ -15598,6 +15635,22 @@
         } else if (coat.spaceStyle === 'blackhole') {
           ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.ellipse(0, -22, 15, 7, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (coat.id === 'zone_snow') {
+          // Plump quilted RED PUFFY WINTER COAT shell bulging snugly over Stand-Up torso!
+          const pGrad = ctx.createLinearGradient(-12, -35, 12, -11);
+          pGrad.addColorStop(0, '#ef4444'); pGrad.addColorStop(0.55, '#dc2626'); pGrad.addColorStop(1, '#991b1b');
+          ctx.fillStyle = pGrad; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
+          for (let py = -34; py <= -16; py += 6.5) {
+            drawRoundedRect(-11.8, py, 23.6, 7.2, 3.6); ctx.stroke();
+            ctx.fillStyle = 'rgba(254, 202, 202, 0.32)';
+            drawRoundedRect(-9.2, py + 1.2, 8.5, 2.2, 1.1);
+            ctx.fillStyle = pGrad;
+          }
+          // Fluffy white fur hem trim & silver front zipper
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.1;
+          drawRoundedRect(-11.6, -12.5, 23.2, 3.4, 1.7); ctx.stroke();
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(4.5, -34); ctx.lineTo(4.5, -12); ctx.stroke();
         }
 
         // Seamless foreground paw (Three-Legged Mimic shows an extra third hind paw!)
@@ -15621,14 +15674,30 @@
         // Cute begging paw
         drawRoundedRect(6, -30, 9, 5.2, 2.6); ctx.stroke();
 
-        // Curved red collar + gleaming round gold tag
-        ctx.fillStyle = '#e11d48'; ctx.strokeStyle = INK; ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(-10.5, -38.5); ctx.quadraticCurveTo(0, -34, 10.2, -37.5);
-        ctx.lineTo(10, -33); ctx.quadraticCurveTo(0, -29.5, -10.5, -34); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.arc(9.5, -30, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Curved red collar + gold tag (or cozy wrapped WHITE winter scarf for Frosty Lodge Pup!)
+        if (coat.id === 'zone_snow') {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.45; ctx.lineJoin = 'round';
+          // Dangling front white scarf tail with fringe
+          drawRoundedRect(3.5, -34.5, 6.2, 12.5, 2.6); ctx.stroke();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(4.5, -26.5); ctx.lineTo(8.8, -26.5); ctx.moveTo(4.5, -23.5); ctx.lineTo(8.8, -23.5); ctx.stroke();
+          // Cozy wrapped white scarf around neck
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.45;
+          ctx.beginPath();
+          ctx.moveTo(-11.5, -39.5); ctx.quadraticCurveTo(0, -34.2, 11.4, -38.5);
+          ctx.lineTo(11.0, -32.2); ctx.quadraticCurveTo(0, -28.0, -11.5, -33.2); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(-9, -36.2); ctx.quadraticCurveTo(0, -31.8, 9.2, -35.2); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#e11d48'; ctx.strokeStyle = INK; ctx.lineWidth = 1.45;
+          ctx.beginPath();
+          ctx.moveTo(-10.5, -38.5); ctx.quadraticCurveTo(0, -34, 10.2, -37.5);
+          ctx.lineTo(10, -33); ctx.quadraticCurveTo(0, -29.5, -10.5, -34); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(9.5, -30, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
 
         // Plump glossy nose (or TWO noses for Three-Legged Mimic!), curved smile, big white oval eye & petite color-matched eyebrow!
         if (coat.yellowStyle === 'mimic') {
@@ -16232,13 +16301,37 @@
           ctx.stroke();
         }
 
-        // Orbiting Saturn/Black Hole rings outside the silhouette
+        // Orbiting Saturn/Black Hole rings outside the silhouette + Red Puffy Winter Coat shell for Frosty Lodge Pup!
         if (coat.spaceStyle === 'saturn') {
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.ellipse(-2, bodyY + hBody / 2, 24, 5.5, -0.22, 0, Math.PI * 2); ctx.stroke();
         } else if (coat.spaceStyle === 'blackhole') {
           ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.ellipse(-2, bodyY + hBody / 2, 22, 9.5, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (coat.id === 'zone_snow') {
+          // Matching RED PUFFY WINTER COAT with plump rounded puffer baffles & white fur cuff trim!
+          const coatLeft = rearX + 4.5;
+          const coatRight = headX - 9.0;
+          const coatW = Math.max(18, coatRight - coatLeft);
+          const puffCount = Math.max(4, Math.round(coatW / 8.5));
+          const pw = coatW / puffCount;
+          const puffGrad = ctx.createLinearGradient(0, bodyY - 2.5, 0, bodyY + hBody + 2.0);
+          puffGrad.addColorStop(0, '#ef4444'); puffGrad.addColorStop(0.55, '#dc2626'); puffGrad.addColorStop(1, '#991b1b');
+          for (let pi = 0; pi < puffCount; pi++) {
+            const px = coatLeft + pi * pw;
+            ctx.fillStyle = puffGrad; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.45;
+            drawRoundedRect(px - 0.5, bodyY - 2.2, pw + 1.0, hBody + 3.6, 4.4); ctx.stroke();
+            // Puffy top pillow highlight on each quilted baffle
+            ctx.fillStyle = 'rgba(254, 202, 202, 0.38)';
+            drawRoundedRect(px + 1.4, bodyY - 0.6, Math.max(2, pw - 2.8), 3.6, 1.8);
+          }
+          // Subtle horizontal quilted center stitch across the puffer coat
+          ctx.strokeStyle = 'rgba(127, 29, 29, 0.48)'; ctx.lineWidth = 1.05;
+          ctx.beginPath(); ctx.moveTo(coatLeft + 1, bodyY + hBody * 0.5); ctx.lineTo(coatRight - 1, bodyY + hBody * 0.5); ctx.stroke();
+          // Fluffy white faux-fur cuff trim along rear edge & bottom coat hem!
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.15;
+          drawRoundedRect(coatLeft - 2.2, bodyY - 1.6, 4.2, hBody + 2.6, 2.1); ctx.stroke();
+          drawRoundedRect(coatLeft - 1.0, bodyY + hBody - 1.0, coatW + 1.5, 3.2, 1.6); ctx.stroke();
         }
 
         // 4. Seamless Foreground Stubby Legs (Three-Legged Mimic has TWO foreground back legs + 1 background = 3 back legs, just like the Yellow Rooms dachshund!)
@@ -16251,20 +16344,51 @@
         }
         drawPivotedLeg(headX - 11.2, frontNearAng, frontNearLen, frontLegCol, true);
 
-        // 5. Diagonal Curved Red Collar + Hanging Round Gold Medallion Tag!
-        ctx.fillStyle = coat.funHose ? '#facc15' : '#e11d48';
-        ctx.strokeStyle = INK; ctx.lineWidth = 1.45; ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(headX - 10.5, bodyY + 1);
-        ctx.quadraticCurveTo(headX - 5, bodyY + 8.5, headX + 2.5, bodyY + 10.5);
-        ctx.lineTo(headX + 0.8, bodyY + 14.5);
-        ctx.quadraticCurveTo(headX - 7.5, bodyY + 12.8, headX - 13, bodyY + 4.5);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 1.45;
-        ctx.beginPath(); ctx.arc(headX + 0.5, bodyY + 17.8, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(headX - 0.6, bodyY + 16.6, 1.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 1.25;
-        drawRoundedRect(headX - 1, bodyY + 11.6, 3, 3.8, 1.4); ctx.stroke();
+        // 5. Diagonal Curved Red Collar + Gold Tag (or Cozy Wrapped WHITE Knitted Winter Scarf for Frosty Lodge Pup!)
+        if (coat.id === 'zone_snow') {
+          // Dangling white knitted scarf end with fringe tucked over front chest
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.35; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(headX - 3.5, bodyY + 11.5);
+          ctx.lineTo(headX + 2.8, bodyY + 12.2);
+          ctx.lineTo(headX + 1.2, bodyY + 21.8);
+          ctx.lineTo(headX - 4.4, bodyY + 21.0);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.moveTo(headX - 3.0, bodyY + 16.5); ctx.lineTo(headX + 1.4, bodyY + 17.0); ctx.stroke();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.05; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(headX - 3.5, bodyY + 21.3); ctx.lineTo(headX - 4.0, bodyY + 23.6);
+          ctx.moveTo(headX - 1.5, bodyY + 21.5); ctx.lineTo(headX - 1.9, bodyY + 23.9);
+          ctx.moveTo(headX + 0.5, bodyY + 21.7); ctx.lineTo(headX + 0.2, bodyY + 24.0);
+          ctx.stroke();
+          // Thick cozy wrapped WHITE winter scarf around the neck
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(headX - 11.5, bodyY - 0.5);
+          ctx.quadraticCurveTo(headX - 4.5, bodyY + 7.5, headX + 4.2, bodyY + 9.2);
+          ctx.quadraticCurveTo(headX + 5.2, bodyY + 12.5, headX + 2.4, bodyY + 15.2);
+          ctx.quadraticCurveTo(headX - 7.5, bodyY + 14.0, headX - 14.2, bodyY + 4.8);
+          ctx.quadraticCurveTo(headX - 14.6, bodyY + 1.2, headX - 11.5, bodyY - 0.5);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Subtle knitted scarf wrap fold line
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.15;
+          ctx.beginPath(); ctx.moveTo(headX - 11.6, bodyY + 3.2); ctx.quadraticCurveTo(headX - 5.2, bodyY + 10.6, headX + 2.2, bodyY + 12.4); ctx.stroke();
+        } else {
+          ctx.fillStyle = coat.funHose ? '#facc15' : '#e11d48';
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.45; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(headX - 10.5, bodyY + 1);
+          ctx.quadraticCurveTo(headX - 5, bodyY + 8.5, headX + 2.5, bodyY + 10.5);
+          ctx.lineTo(headX + 0.8, bodyY + 14.5);
+          ctx.quadraticCurveTo(headX - 7.5, bodyY + 12.8, headX - 13, bodyY + 4.5);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 1.45;
+          ctx.beginPath(); ctx.arc(headX + 0.5, bodyY + 17.8, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(headX - 0.6, bodyY + 16.6, 1.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 1.25;
+          drawRoundedRect(headX - 1, bodyY + 11.6, 3, 3.8, 1.4); ctx.stroke();
+        }
 
         // 6. Plump Glossy Nose (or TWO plump glossy noses for Three-Legged Mimic!) + Curved Cartoon Smile!
         if (coat.yellowStyle === 'mimic') {
