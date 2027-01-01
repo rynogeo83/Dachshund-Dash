@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Ski Mountain 3D Perspective Preview — Dachshund Dash</title>
+  <title>Ski Mountain Preview — Dachshund Dash</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -47,9 +47,9 @@
   <header class="game-header shrink-0 bg-slate-900/95 border-b border-slate-700/80 flex flex-col gap-1 z-20">
     <div class="flex items-center justify-between gap-1.5 min-w-0">
       <div class="flex items-center gap-1.5 min-w-0">
-        <span class="px-1.5 py-0.5 rounded-md bg-fuchsia-400 text-slate-950 font-extrabold text-[10px] shrink-0">3D TEST</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-extrabold text-[10px] shrink-0">PREVIEW</span>
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-extrabold text-amber-300 truncate leading-tight">Ski Mountain — 90° Behind-Pup View</div>
+          <div class="text-xs sm:text-sm font-extrabold text-amber-300 truncate leading-tight">Zone 6 (Part 2): Ski Mountain</div>
           <div class="flex items-center gap-2 text-[10px] text-slate-300 font-semibold leading-tight">
             <span id="slopeBadge" class="truncate">🚡 Steep Chairlift</span>
             <span id="hudHotDogs" class="text-amber-300 font-extrabold shrink-0">🌭 0</span>
@@ -69,8 +69,8 @@
         <button id="btnJumpLift" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-[11px] border-b-2 border-slate-950" title="Start at Ski Lift (0%)">
           🚡<span class="hidden sm:inline"> Lift</span>
         </button>
-        <button id="btnJumpSki" class="px-2 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold text-[11px] border-b-2 border-fuchsia-950" title="Jump to 90° 3D Downhill Skiing (33%)">
-          ⛷️<span class="hidden sm:inline"> 3D Ski</span>
+        <button id="btnJumpSki" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[11px] border-b-2 border-sky-950" title="Jump to Downhill Ski Run (33%)">
+          ⛷️<span class="hidden sm:inline"> Ski Run</span>
         </button>
         <button id="btnJumpYeti" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] border-b-2 border-rose-950" title="Jump to Abominable Snowman Encounter (74%)">
           👣<span class="hidden sm:inline"> Yeti</span>
@@ -87,7 +87,7 @@
       </span>
       <div class="flex items-center gap-1.5 flex-1 max-w-xs min-w-[85px]">
         <div class="relative flex-1 h-2.5 rounded-full bg-slate-800 border border-slate-600 overflow-hidden">
-          <div class="absolute top-0 bottom-0 left-[33%] w-0.5 bg-amber-400 z-10" title="33% Summit — 90° Camera Swing!"></div>
+          <div class="absolute top-0 bottom-0 left-[33%] w-0.5 bg-amber-400 z-10" title="33% Summit — Ski Run Begins"></div>
           <div id="progressFill" class="h-full bg-gradient-to-r from-sky-400 via-fuchsia-400 to-emerald-400" style="width: 0%"></div>
         </div>
         <span id="progressPct" class="font-mono font-bold text-slate-200 w-7 text-right">0%</span>
@@ -109,14 +109,14 @@
     <div id="finishOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-30">
       <div class="bg-slate-900 text-white border-2 border-amber-400 rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl">
         <div class="text-4xl mb-1">🏆⛷️</div>
-        <h2 class="text-xl font-extrabold text-amber-300">3D Ski Run Complete!</h2>
+        <h2 class="text-xl font-extrabold text-amber-300">Ski Mountain Complete!</h2>
         <p id="finishStats" class="text-xs text-slate-300 mt-1.5 mb-4"></p>
         <div class="flex gap-2 justify-center">
           <button id="btnReplayAll" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-amber-700 text-xs">
             ↻ Full Run
           </button>
-          <button id="btnReplaySki" class="flex-1 bg-fuchsia-400 hover:bg-fuchsia-300 text-slate-950 font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-fuchsia-700 text-xs">
-            ⛷️ 3D Ski Only
+          <button id="btnReplaySki" class="flex-1 bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-sky-700 text-xs">
+            ⛷️ Ski Run Only
           </button>
         </div>
       </div>
@@ -191,19 +191,19 @@
 
     // ---------- World Constants ----------
     const LIFT_END_X = 2400;        // 0..33% = Side-View Chairlift
-    const SKI3D_LENGTH = 8400;      // 33..100% = Fast Steep Behind-the-Pup 3D Downhill Distance
+    const SKI3D_LENGTH = 19200;     // 33..100% = 2x Longer Steep Alpine Downhill Distance!
     const BASE_LIFT_Y = 680;
     const SUMMIT_Y = 120;
-    const TRAIL_HALF_W = 335;       // Wide sweeping alpine ski piste: laneX in [-335, +335]
+    const TRAIL_HALF_W = 345;       // Wide sweeping alpine ski piste: laneX in [-345, +345]
 
-    // Varying steep downhill slope sections for the 3D ski run (drives downward pitch, valley drop & downhill speed!)
+    // Varying steep downhill slope sections across the full ~2x longer mountain descent!
     const SKI3D_GRADES = [
-      { z0: 0,    z1: 1100, steep: 0.44, curve:  0.00, label: '🔵 Summit Drop-Off' },
-      { z0: 1100, z1: 2550, steep: 0.84, curve:  0.34, label: '⚫ Steep Powder Pitch!' },
-      { z0: 2550, z1: 3800, steep: 0.48, curve: -0.26, label: '🔵 Wide Alpine Bowl' },
-      { z0: 3800, z1: 5250, steep: 0.78, curve:  0.30, label: '⚫ Black Diamond Slalom!' },
-      { z0: 5250, z1: 7100, steep: 0.94, curve: -0.32, label: '⚫⚫ Steep Yeti Couloir!' },
-      { z0: 7100, z1: 8600, steep: 0.42, curve:  0.00, label: '🏡 Chalet Finish Runout' }
+      { z0: 0,     z1: 2600,  steep: 0.56, curve:  0.00, label: '🔵 Summit Drop-Off' },
+      { z0: 2600,  z1: 5800,  steep: 0.90, curve:  0.34, label: '⚫ Steep Powder Pitch!' },
+      { z0: 5800,  z1: 9000,  steep: 0.58, curve: -0.28, label: '🔵 Wide Alpine Bowl' },
+      { z0: 9000,  z1: 12800, steep: 0.94, curve:  0.32, label: '⚫⚫ Black Diamond Chute!' },
+      { z0: 12800, z1: 17200, steep: 0.98, curve: -0.34, label: '⚫⚫ Steep Yeti Couloir!' },
+      { z0: 17200, z1: 19600, steep: 0.52, curve:  0.00, label: '🏡 Chalet Valley Runout' }
     ];
 
     function get3DSlopeAt(z) {
@@ -345,58 +345,75 @@
         }
       }
 
-      // Phase 2: Wide, Fast, Steep 3D Behind-the-Pup Downhill Course (z = 0 .. 8400)
+      // Phase 2: 2x Longer, Wide, Fast, Steep Alpine Downhill Course (z = 0 .. 19200)
       objects3D = [];
       snowballs3D = [];
 
       // Dense Multi-Row Alpine Pine Forest Flanking BOTH Sides of the Wide Ski Piste!
-      for (let z = -220; z <= SKI3D_LENGTH + 600; z += 135) {
-        const jL = ((Math.abs(z) * 17) % 58);
-        const jR = ((Math.abs(z) * 23) % 58);
+      for (let z = -240; z <= SKI3D_LENGTH + 700; z += 165) {
+        const jL = ((Math.abs(z) * 17) % 62);
+        const jR = ((Math.abs(z) * 23) % 62);
         objects3D.push({ type: 'borderTree', z, laneX: -(TRAIL_HALF_W + 48 + jL), scaleMul: 1.0 + ((Math.abs(z) % 3) * 0.16), deco: true });
-        objects3D.push({ type: 'borderTree', z: z + 55, laneX: (TRAIL_HALF_W + 48 + jR), scaleMul: 1.0 + (((Math.abs(z) + 1) % 3) * 0.16), deco: true });
-        // Second deeper forest treeline further outside for rich alpine canyon depth!
-        if (Math.abs(z) % 270 < 135) {
-          objects3D.push({ type: 'borderTree', z: z + 20, laneX: -(TRAIL_HALF_W + 145 + jR), scaleMul: 1.25, deco: true });
-          objects3D.push({ type: 'borderTree', z: z + 80, laneX: (TRAIL_HALF_W + 145 + jL), scaleMul: 1.25, deco: true });
+        objects3D.push({ type: 'borderTree', z: z + 72, laneX: (TRAIL_HALF_W + 48 + jR), scaleMul: 1.0 + (((Math.abs(z) + 1) % 3) * 0.16), deco: true });
+        // Second deeper forest treeline higher up the steep canyon walls!
+        if (Math.abs(z) % 330 < 165) {
+          objects3D.push({ type: 'borderTree', z: z + 28, laneX: -(TRAIL_HALF_W + 175 + jR), elevY: 36, scaleMul: 1.28, deco: true });
+          objects3D.push({ type: 'borderTree', z: z + 95, laneX: (TRAIL_HALF_W + 175 + jL), elevY: 36, scaleMul: 1.28, deco: true });
         }
-        // Racing slalom boundary poles + safety banners along both trail edges
-        if (z >= 0 && z % 270 < 135) {
-          const poleCol = (Math.floor(z / 270) % 2 === 0) ? '#ef4444' : '#2563eb';
+        // Racing slalom boundary poles + flags along both trail edges
+        if (z >= 0 && z % 330 < 165) {
+          const poleCol = (Math.floor(z / 330) % 2 === 0) ? '#ef4444' : '#2563eb';
           objects3D.push({ type: 'pole', z, laneX: -TRAIL_HALF_W + 6, col: poleCol, deco: true });
           objects3D.push({ type: 'pole', z, laneX:  TRAIL_HALF_W - 6, col: poleCol, deco: true });
         }
       }
 
-      // Curated High-Speed Wide-Slope Obstacles: Trees, B-Net Safety Fences (Jump!), Overhead Timber Gates (Duck!),
-      // Carving Skiers/Boarders, Snowmen, Wildlife & Oncoming Boss-Tier Abominable Snowmen!
+      // Curated Full-Mountain Descent (~2x Longer, well-spaced for fast downhill skiing + smooth carving!)
       const course = [
-        { z: 680,  laneX: -135, type: 'tree' },
-        { z: 740,  laneX:  155, type: 'tree' },
-        { z: 1020, laneX:  95,  type: 'fence', w: 145 },
-        { z: 1380, laneX: -45,  type: 'chipmunk', vx: 115 },
-        { z: 1700, laneX:  165, type: 'tree' },
-        { z: 1760, laneX: -165, type: 'tree' },
-        { z: 2040, laneX:  20,  type: 'slowSkier', vz: 190, boarder: false, coat: '#ec4899' },
-        // ~25% into the 3D Ski Run: Green Shield Bubble!
-        { z: 2260, laneX: -65,  type: 'shield' },
-        { z: 2560, laneX:  0,   type: 'lowArch', w: 205 }, // DUCK under or carve wide around!
-        { z: 2940, laneX: -155, type: 'snowman' },
-        { z: 3320, laneX:  95,  type: 'bear', vx: -86 },
-        { z: 3720, laneX: -110, type: 'fence', w: 155 },
-        { z: 4060, laneX:  160, type: 'tree' },
-        { z: 4160, laneX: -35,  type: 'slowSkier', vz: 210, boarder: true, coat: '#8b5cf6' },
-        { z: 4560, laneX: -125, type: 'moose', vx: 72 },
-        { z: 4980, laneX:  145, type: 'snowman' },
-        { z: 5360, laneX:  0,   type: 'fence', w: 160 },
-        { z: 5720, laneX: -175, type: 'tree' },
-        { z: 5780, laneX:  170, type: 'tree' },
-        { z: 5980, laneX:  30,  type: 'chipmunk', vx: -125 },
-        // FINAL ~30%: ONCOMING BOSS-TIER ABOMINABLE SNOWMEN CHARGING STRAIGHT AT YOU!
-        { z: 6520, laneX: -80,  type: 'yeti', vz: -185, vx: 45, warned: false },
-        { z: 7020, laneX:  115, type: 'lowArch', w: 185 },
-        { z: 7340, laneX: -130, type: 'slowSkier', vz: 200, boarder: false, coat: '#10b981' },
-        { z: 7820, laneX:  75,  type: 'yeti', vz: -210, vx: -50, warned: false }
+        // Section 1: Summit Drop-Off (0 .. 2600)
+        { z: 820,   laneX: -145, type: 'tree' },
+        { z: 900,   laneX:  165, type: 'tree' },
+        { z: 1320,  laneX:  105, type: 'fence', w: 150 },
+        { z: 1840,  laneX: -50,  type: 'chipmunk', vx: 110 },
+        { z: 2320,  laneX:  30,  type: 'slowSkier', vz: 230, boarder: false, coat: '#ec4899' },
+
+        // Section 2: Steep Powder Pitch (2600 .. 5800) — Green Shield Bubble right around ~25% (z = 4800)!
+        { z: 2920,  laneX:  175, type: 'tree' },
+        { z: 2980,  laneX: -175, type: 'tree' },
+        { z: 3480,  laneX: -155, type: 'snowman' },
+        { z: 4050,  laneX:  0,   type: 'lowArch', w: 205 },
+        { z: 4580,  laneX:  105, type: 'bear', vx: -85 },
+        { z: 4820,  laneX: -75,  type: 'shield' },
+        { z: 5360,  laneX: -120, type: 'fence', w: 155 },
+
+        // Section 3: Wide Alpine Bowl (5800 .. 9000)
+        { z: 6050,  laneX:  165, type: 'tree' },
+        { z: 6180,  laneX: -45,  type: 'slowSkier', vz: 245, boarder: true, coat: '#8b5cf6' },
+        { z: 6820,  laneX: -135, type: 'moose', vx: 72 },
+        { z: 7480,  laneX:  150, type: 'snowman' },
+        { z: 8080,  laneX:  0,   type: 'fence', w: 165 },
+        { z: 8680,  laneX:  145, type: 'chipmunk', vx: -120 },
+
+        // Section 4: Black Diamond Chute (9000 .. 12800)
+        { z: 9320,  laneX: -180, type: 'tree' },
+        { z: 9400,  laneX:  180, type: 'tree' },
+        { z: 9980,  laneX:  15,  type: 'lowArch', w: 200 },
+        { z: 10580, laneX: -115, type: 'slowSkier', vz: 240, boarder: false, coat: '#0ea5e9' },
+        { z: 11180, laneX:  120, type: 'bear', vx: -92 },
+        { z: 11780, laneX: -155, type: 'snowman' },
+        { z: 12360, laneX:  90,  type: 'fence', w: 155 },
+
+        // Section 5: Final ~30% Steep Yeti Couloir (12800 .. 17200) — Oncoming Abominable Snowmen!
+        { z: 13450, laneX: -85,  type: 'yeti', vz: -210, vx: 44, warned: false },
+        { z: 14180, laneX:  140, type: 'tree' },
+        { z: 14350, laneX: -130, type: 'moose', vx: 78 },
+        { z: 15020, laneX:  110, type: 'lowArch', w: 190 },
+        { z: 15750, laneX:  80,  type: 'yeti', vz: -225, vx: -48, warned: false },
+        { z: 16520, laneX: -120, type: 'slowSkier', vz: 235, boarder: true, coat: '#10b981' },
+
+        // Section 6: Valley Chalet Runout (17200 .. 19200)
+        { z: 17320, laneX:  0,   type: 'fence', w: 160 },
+        { z: 18050, laneX: -55,  type: 'yeti', vz: -235, vx: 45, warned: false }
       ];
 
       course.forEach((c, idx) => {
@@ -420,18 +437,22 @@
         });
       });
 
-      // Sweeping Slalom Hot Dog Arcs Guiding Exciting High-Speed Carves Down the Mountain!
+      // Sweeping Slalom Hot Dog Arcs Guiding Exciting High-Speed Carves Down the Full Mountain!
       const dogLines = [
-        { z0: 520,  count: 4, dz: 105, lx0:  80,  lx1: -25 },
-        { z0: 1180, count: 4, dz: 105, lx0: -130, lx1:  45 },
-        { z0: 1900, count: 4, dz: 100, lx0: -60,  lx1: -65 },
-        { z0: 2700, count: 4, dz: 105, lx0:  120, lx1:  40 },
-        { z0: 3480, count: 4, dz: 105, lx0:  110, lx1: -95 },
-        { z0: 4320, count: 4, dz: 105, lx0: -90,  lx1:  95 },
-        { z0: 5220, count: 4, dz: 100, lx0:  0,   lx1:  0  }, // right over the fence!
-        { z0: 6120, count: 4, dz: 105, lx0:  110, lx1:  130 },
-        { z0: 7160, count: 4, dz: 105, lx0:  95,  lx1: -45 },
-        { z0: 7980, count: 4, dz: 85,  lx0: -55,  lx1:  0  }
+        { z0: 620,   count: 4, dz: 130, lx0:  90,  lx1: -25 },
+        { z0: 1550,  count: 4, dz: 130, lx0: -135, lx1:  55 },
+        { z0: 2520,  count: 4, dz: 125, lx0: -60,  lx1:  10 },
+        { z0: 3680,  count: 4, dz: 130, lx0:  125, lx1:  40 },
+        { z0: 4920,  count: 4, dz: 130, lx0: -85,  lx1:  85 },
+        { z0: 6350,  count: 4, dz: 130, lx0:  110, lx1: -95 },
+        { z0: 7880,  count: 4, dz: 125, lx0:  0,   lx1:  0  }, // right over the fence!
+        { z0: 9550,  count: 4, dz: 130, lx0: -95,  lx1:  95 },
+        { z0: 10850, count: 4, dz: 130, lx0:  110, lx1: -40 },
+        { z0: 12180, count: 4, dz: 125, lx0:  90,  lx1:  90 }, // right over the fence!
+        { z0: 13780, count: 4, dz: 130, lx0:  120, lx1:  30 },
+        { z0: 15280, count: 4, dz: 130, lx0: -110, lx1: -25 },
+        { z0: 16800, count: 4, dz: 130, lx0:  95,  lx1:  0  },
+        { z0: 18480, count: 5, dz: 110, lx0: -50,  lx1:  0  }
       ];
       for (const dl of dogLines) {
         for (let i = 0; i < dl.count; i++) {
@@ -440,7 +461,7 @@
             type: 'hotdog',
             z: dl.z0 + i * dl.dz,
             laneX: dl.lx0 + (dl.lx1 - dl.lx0) * t,
-            elevY: (dl.z0 === 5220 && (i === 1 || i === 2)) ? 38 : 0,
+            elevY: ((dl.z0 === 7880 || dl.z0 === 12180) && (i === 1 || i === 2)) ? 38 : 0,
             collected: false,
             phase: i * 0.8 + dl.z0 * 0.01
           });
@@ -502,26 +523,25 @@
       player.elevVy = 0;
 
       if (mode === 'ski3d') {
-        // Start right at the summit smooth 90-degree 3D camera orbit -> immediately gliding down the steep slope!
+        // Start right at the summit smoothly gliding into the ski descent (no announcement text!)
         player.phase = 'transition';
         transitionTimer = TRANSITION_DUR;
         camYaw = Math.PI * 0.5;
-        smoothSteep = 0.44;
+        smoothSteep = 0.56;
         smoothCurve = 0;
         camRoll = 0;
         player.z = 0;
-        player.vz = 260;
+        player.vz = 320;
         player.onGround = true;
         player.jumpsLeft = 1;
-        spawnPopup(W / 2, H * 0.24, '🎥 SMOOTH 90° CAMERA SWING — STEEP 3D SKI RUN! ⛷️', '#f0abfc', true);
       } else if (mode === 'yeti') {
         player.phase = 'ski3d';
         camYaw = 0;
-        smoothSteep = 0.90;
+        smoothSteep = 0.96;
         smoothCurve = -0.25;
         camRoll = 0;
-        player.z = 5620;
-        player.vz = 560;
+        player.z = 12350;
+        player.vz = 680;
         player.onGround = true;
         player.jumpsLeft = 1;
         avalanche.triggeredAuto = true;
@@ -529,7 +549,7 @@
       } else {
         player.phase = 'lift';
         camYaw = Math.PI * 0.5;
-        smoothSteep = 0.44;
+        smoothSteep = 0.56;
         smoothCurve = 0;
         camRoll = 0;
         player.x = 120;
@@ -542,7 +562,7 @@
         const leadOffset = W < 600 ? W * 0.44 : 320;
         cameraX = Math.max(0, player.x - leadOffset);
         cameraY = player.y - H * 0.52;
-        spawnPopup(player.x + 25, player.y - 38, '🚡 SKI LIFT -> SMOOTH 90° 3D SKI RUN AT SUMMIT!', '#fde047', false);
+        spawnPopup(player.x + 25, player.y - 38, '🚡 DODGE SNOWBALLS & SNOW OWLS!', '#fde047', false);
       }
       updateUI();
     }
@@ -569,20 +589,20 @@
       return `rgb(${Math.max(8, Math.round(parseInt(h.slice(0,2),16)*f))},${Math.max(8, Math.round(parseInt(h.slice(2,4),16)*f))},${Math.max(8, Math.round(parseInt(h.slice(4,6),16)*f))})`;
     }
 
-    // ---------- TRUE 3D DOWNHILL CAMERA PROJECTION WITH SMOOTH 90° ORBIT! ----------
-    // camYaw smoothly sweeps from PI/2 (side view, downhill plunging right) -> 0 (behind pup looking steeply downhill!)
+    // ---------- STEEP OVERHEAD DOWNHILL CAMERA PROJECTION WITH SMOOTH 90° ORBIT! ----------
     function get3DCameraParams() {
       const isPort = W < H;
-      const sideBlend = Math.sin(camYaw); // 1.0 at 90 deg side profile -> 0.0 behind pup
+      const sideBlend = Math.sin(camYaw); // 1.0 at side profile -> 0.0 behind pup
       const steep = smoothSteep;
-      const focal = (isPort ? W * 1.12 : H * 1.38) * (1 + sideBlend * 0.16);
-      const camBack = 335 + sideBlend * 225;
-      const camHeight = (205 + steep * 55) * (1 - sideBlend * 0.56);
-      const pitch = (0.38 + steep * 0.15) * (1 - sideBlend * 0.68);
+      const focal = (isPort ? W * 1.12 : H * 1.42) * (1 + sideBlend * 0.16);
+      const camBack = 320 + sideBlend * 240;
+      // High overhead downward camera pitched sharply down the mountain face!
+      const camHeight = (270 + steep * 85) * (1 - sideBlend * 0.62);
+      const pitch = (0.50 + steep * 0.17) * (1 - sideBlend * 0.72);
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
       const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-      const centerY = H * 0.56 - sideBlend * H * 0.08;
-      const slopeTan = 0.24 + steep * 0.23; // Genuine steep alpine drop (~14° to ~26° downhill pitch!)
+      const centerY = H * 0.50 - sideBlend * H * 0.04;
+      const slopeTan = 0.36 + steep * 0.28; // Steep ~20° to ~33° real alpine drop!
       const skyHorizonY = centerY - Math.tan(pitch) * focal;
       const slopeVanishY = centerY - ((-slopeTan * cosP + sinP) / (cosP + slopeTan * sinP)) * focal;
       return { isPort, sideBlend, steep, focal, camBack, camHeight, pitch, cosP, sinP, cosY, sinY, centerY, slopeTan, skyHorizonY, slopeVanishY };
@@ -590,24 +610,24 @@
 
     function getHorizonY() {
       const c = get3DCameraParams();
-      return Math.max(H * 0.16, Math.min(H * 0.54, c.slopeVanishY));
+      return Math.max(H * 0.15, Math.min(H * 0.48, c.slopeVanishY));
     }
 
     function project3D(laneX, relZ, elevY = 0) {
       const c = get3DCameraParams();
-      // Scenic alpine S-curve bends the mountain run ahead into the distance (fades cleanly when side-viewing)
-      const curveShift = smoothCurve * Math.pow(Math.max(0, relZ) / 920, 1.8) * 185 * (1 - c.sideBlend * 0.85);
-      // Camera tracks the pup's lateral carving smoothly so the wide piste stays lush & centered
+      // Scenic alpine S-curve bends the mountain run ahead into the valley below
+      const curveShift = smoothCurve * Math.pow(Math.max(0, relZ) / 960, 1.8) * 190 * (1 - c.sideBlend * 0.85);
       const camFollowX = player.laneX * (0.42 * (1 - c.sideBlend) + 1.0 * c.sideBlend);
       const dx = laneX - camFollowX + curveShift;
       const dz = relZ;
-      // True downhill world height: further down the mountain drops lower!
-      const wy = -dz * c.slopeTan + elevY;
-      // Orbit camera horizontally around the pup by camYaw (PI/2 -> 0)
+      // True steep downhill world height + subtle convex drop-off curve into the valley!
+      const dropExtra = dz > 0 ? Math.pow(dz / 1400, 1.35) * 48 * c.steep * (1 - c.sideBlend) : 0;
+      const wy = -dz * c.slopeTan - dropExtra + elevY;
+      // Smoothly orbit camera around pup by camYaw (PI/2 -> 0)
       const rx = dx * c.cosY + dz * c.sinY;
       const rz = -dx * c.sinY + dz * c.cosY + c.camBack;
       const ry = wy - c.camHeight;
-      // Pitch camera steeply downward to look down the alpine face
+      // Pitch camera steeply downward to look down the plunging mountain slope
       const cz = rz * c.cosP - ry * c.sinP;
       const cy = ry * c.cosP + rz * c.sinP;
       if (cz <= 28) return { sx: W * 0.5, sy: H + 300, scale: 0, visible: false, cz };
@@ -809,8 +829,8 @@
       ctx.beginPath(); ctx.moveTo(LIFT_END_X - 24, sy - 115); ctx.lineTo(LIFT_END_X + 52, sy - 148); ctx.lineTo(LIFT_END_X + 126, sy - 115); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fef3c7'; drawRoundedRect(LIFT_END_X + 14, sy - 106, 114, 28, 6); ctx.stroke();
       ctx.fillStyle = '#78350f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('SUMMIT — 90° TURN!', LIFT_END_X + 71, sy - 94);
-      ctx.fillStyle = '#c026d3'; ctx.fillText('⛷️ 3D SKI RUN ▶', LIFT_END_X + 71, sy - 83);
+      ctx.fillText('ALPINE SUMMIT', LIFT_END_X + 71, sy - 94);
+      ctx.fillStyle = '#0369a1'; ctx.fillText('⛷️ SKI RUN ▶', LIFT_END_X + 71, sy - 83);
 
       ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.2;
       ctx.beginPath();
@@ -926,14 +946,67 @@
       ctx.translate(player.x, player.y + 30);
       ctx.scale(1, player.ducking ? 0.72 : 1.0);
       const bodyY = player.ducking ? -14.5 : -21.2, hBody = player.ducking ? 12.5 : 16.5, rearX = -22, headX = 22, headY = bodyY - 2;
+      const legCol = skin.longHair ? '#b45309' : skin.body;
+      const farLegCol = darkenHex(legCol, 0.78);
+      const kick = player.onGround ? Math.sin(timeElapsed * 5.5) * 0.14 : (player.jumpVy < 0 ? -0.35 : 0.25);
+
+      // 1. Happy Wagging Dachshund Tail behind rump!
+      ctx.save();
+      ctx.translate(rearX + 2, bodyY + 4);
+      ctx.rotate(-0.45 + Math.sin(timeElapsed * 14) * 0.22);
+      ctx.fillStyle = skin.longHair ? skin.belly : skin.body;
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -2.2); ctx.quadraticCurveTo(-8, -7, -12, -13);
+      ctx.quadraticCurveTo(-10, -4, -1, 2.5);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 2. Far-Side Stubby Dachshund Legs (back & front)
+      ctx.fillStyle = farLegCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      for (const [lx, ph] of [[rearX + 10, 1], [headX - 11, -1]]) {
+        ctx.save();
+        ctx.translate(lx, bodyY + hBody - 3);
+        ctx.rotate(kick * ph);
+        drawRoundedRect(-3.8, -1, 7.6, 10.5, 3.6); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Dachshund Body & Head Silhouette
       ctx.fillStyle = skin.body; ctx.strokeStyle = INK; ctx.lineWidth = 1.65;
       ctx.beginPath(); ctx.moveTo(rearX + 7, bodyY); ctx.lineTo(headX - 10, bodyY); ctx.bezierCurveTo(headX - 10, headY - 13.5, headX + 7, headY - 14, headX + 8.5, headY - 2.5); ctx.lineTo(headX + 17.5, headY - 2.5); ctx.quadraticCurveTo(headX + 21.2, headY - 2.2, headX + 20.5, headY + 2.5); ctx.quadraticCurveTo(headX + 19.5, headY + 6.8, headX + 14.5, headY + 6.8); ctx.lineTo(headX + 5.2, headY + 6.8); ctx.quadraticCurveTo(headX + 1.5, headY + 13, headX - 2, bodyY + hBody); ctx.lineTo(rearX + 7, bodyY + hBody); ctx.bezierCurveTo(rearX - 2.5, bodyY + hBody, rearX - 2.5, bodyY, rearX + 7, bodyY); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Subtle lighter underbelly & two-tone snout markings
+      if (skin.twoTone && !skin.frostOutfit) {
+        ctx.fillStyle = skin.snoutColor || skin.belly;
+        ctx.beginPath();
+        ctx.ellipse(headX + 11.5, headY + 3.2, 8.2, 3.6, 0.04, 0, Math.PI * 2);
+        ctx.fill();
+        drawRoundedRect(rearX + 6, bodyY + hBody - 4.5, (headX - rearX) - 12, 4.2, 2);
+      }
+
       if (skin.frostOutfit) {
         const pw = 25 / 4;
         for (let i = 0; i < 4; i++) { ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.3; drawRoundedRect(rearX + 5 + i * pw, bodyY - 2, pw + 1, hBody + 3, 4); ctx.stroke(); }
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(headX - 11, bodyY); ctx.quadraticCurveTo(headX - 4, bodyY + 8, headX + 4, bodyY + 9); ctx.lineTo(headX + 2, bodyY + 15); ctx.quadraticCurveTo(headX - 7, bodyY + 14, headX - 14, bodyY + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#e11d48'; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+        drawRoundedRect(headX - 9, bodyY + 1, 5.2, hBody - 1, 2.2); ctx.stroke();
       }
+
+      // 4. Near-Side Stubby Dachshund Legs (clearly visible resting/dangling on the chairlift & jumping!)
+      ctx.fillStyle = legCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      for (const [lx, ph] of [[rearX + 6, -1], [headX - 7, 1]]) {
+        ctx.save();
+        ctx.translate(lx, bodyY + hBody - 2.5);
+        ctx.rotate(kick * ph);
+        drawRoundedRect(-4, -1, 8, 11.2, 3.8); ctx.stroke();
+        // Cute rounded paw pad at bottom of leg
+        ctx.beginPath(); ctx.ellipse(1.2, 9.5, 4.4, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headX + 19.5, headY - 0.8, 3, 2.3, 0.14, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(headX + 3.8, headY - 3.6, 3.2, 3.9, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headX + 5.1, headY - 3.6, 2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
@@ -1106,30 +1179,43 @@
         const isLight = ((bandIdx % 2) + 2) % 2 === 0;
         const farFactor = Math.max(0, Math.min(1, zFar / 2200));
 
-        // Flanking off-piste snowy slopes (left & right mountainsides rising slightly along outer edges)
-        const bankOuter = TRAIL_HALF_W + 760;
-        const bankLift = 38;
+        // Flanking Steep Mountain Canyon Walls rising up & outward on BOTH sides — strong downhill chute depth!
+        const bankOuter = TRAIL_HALF_W + 460 * (1 - c.sideBlend * 0.65);
+        const bankLift = 168 * (1 - c.sideBlend * 0.92);
         const pOFL = project3D(-bankOuter, zFar, bankLift);
         const pONL = project3D(-bankOuter, zNear, bankLift);
         const pOFR = project3D( bankOuter, zFar, bankLift);
         const pONR = project3D( bankOuter, zNear, bankLift);
 
-        ctx.fillStyle = isLight ? '#d8ecfe' : '#c7e3fd';
+        // Shaded alpine snow-wall slopes (sunlit cool white-blue left wall, deeper glacial blue shadow right wall!)
+        ctx.fillStyle = isLight ? '#cde5fe' : '#b7dafc';
         if (pOFL.visible && pONL.visible) {
           ctx.beginPath();
           ctx.moveTo(pOFL.sx, pOFL.sy); ctx.lineTo(pFL.sx, pFL.sy);
-          ctx.lineTo(pNL.sx, pNL.sy + 1); ctx.lineTo(pONL.sx, pONL.sy + 1);
+          ctx.lineTo(pNL.sx, pNL.sy + 1.5); ctx.lineTo(pONL.sx, pONL.sy + 1.5);
           ctx.closePath(); ctx.fill();
+          // Subtle rocky ridge striation running down the steep canyon wall
+          ctx.strokeStyle = 'rgba(71, 85, 105, 0.14)'; ctx.lineWidth = Math.max(1, 2 * pNL.scale);
+          ctx.beginPath();
+          ctx.moveTo(pOFL.sx * 0.65 + pFL.sx * 0.35, pOFL.sy * 0.65 + pFL.sy * 0.35);
+          ctx.lineTo(pONL.sx * 0.65 + pNL.sx * 0.35, pONL.sy * 0.65 + pNL.sy * 0.35);
+          ctx.stroke();
         }
+        ctx.fillStyle = isLight ? '#bfdcfb' : '#a7d0fa';
         if (pOFR.visible && pONR.visible) {
           ctx.beginPath();
           ctx.moveTo(pFR.sx, pFR.sy); ctx.lineTo(pOFR.sx, pOFR.sy);
-          ctx.lineTo(pONR.sx, pONR.sy + 1); ctx.lineTo(pNR.sx, pNR.sy + 1);
+          ctx.lineTo(pONR.sx, pONR.sy + 1.5); ctx.lineTo(pNR.sx, pNR.sy + 1.5);
           ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.18)'; ctx.lineWidth = Math.max(1, 2 * pNR.scale);
+          ctx.beginPath();
+          ctx.moveTo(pOFR.sx * 0.65 + pFR.sx * 0.35, pOFR.sy * 0.65 + pFR.sy * 0.35);
+          ctx.lineTo(pONR.sx * 0.65 + pNR.sx * 0.35, pONR.sy * 0.65 + pNR.sy * 0.35);
+          ctx.stroke();
         }
 
-        // Groomed Bright Alpine Ski Piste Quad!
-        ctx.fillStyle = isLight ? (farFactor > 0.65 ? '#eff6ff' : '#ffffff') : (farFactor > 0.65 ? '#dbeafe' : '#edf6ff');
+        // Groomed Bright Alpine Ski Piste Quad with depth gradient shading!
+        ctx.fillStyle = isLight ? (farFactor > 0.62 ? '#e8f3ff' : '#ffffff') : (farFactor > 0.62 ? '#d4e8fd' : '#ebf5ff');
         ctx.beginPath();
         ctx.moveTo(pFL.sx, pFL.sy);
         ctx.lineTo(pFR.sx, pFR.sy);
@@ -1138,9 +1224,9 @@
         ctx.closePath();
         ctx.fill();
 
-        // Crisp Longitudinal Fall-Line Corduroy Grooming Grooves (rushes fast down the steep mountain!)
-        ctx.strokeStyle = isLight ? 'rgba(148, 197, 245, 0.24)' : 'rgba(125, 185, 242, 0.30)';
-        ctx.lineWidth = Math.max(1, 1.8 * pNL.scale);
+        // Crisp Longitudinal Fall-Line Corduroy Grooming Grooves + Occasional Downhill Snow Chevrons!
+        ctx.strokeStyle = isLight ? 'rgba(125, 185, 242, 0.28)' : 'rgba(96, 165, 250, 0.34)';
+        ctx.lineWidth = Math.max(1, 1.9 * pNL.scale);
         ctx.beginPath();
         for (let g = 1; g <= 7; g++) {
           const f = g / 8;
@@ -1148,6 +1234,20 @@
           ctx.lineTo(pNL.sx + (pNR.sx - pNL.sx) * f, pNL.sy + (pNR.sy - pNL.sy) * f);
         }
         ctx.stroke();
+
+        // Subtle Alpine Downhill Fall-Line V-Chevron stamped in the snow every 4 bands to reinforce downward rush!
+        if (((bandIdx % 4) + 4) % 4 === 0 && c.sideBlend < 0.25 && zFar > 40 && zFar < 1800) {
+          const pCL = project3D(-115, zNear, 0);
+          const pCR = project3D( 115, zNear, 0);
+          const pTip = project3D(0, zFar, 0);
+          if (pCL.visible && pCR.visible && pTip.visible) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.26)';
+            ctx.lineWidth = Math.max(1.5, 4.5 * pTip.scale);
+            ctx.beginPath();
+            ctx.moveTo(pCL.sx, pCL.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.lineTo(pCR.sx, pCR.sy);
+            ctx.stroke();
+          }
+        }
 
         // Bright Ski-Course Edge Powder Lines (Left & Right Groomed Borders)
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
@@ -2209,16 +2309,16 @@
         cameraX += (Math.max(0, player.x - leadOff) - cameraX) * Math.min(1, 8 * dt);
         cameraY += ((player.y - H * 0.52) - cameraY) * Math.min(1, 7 * dt);
 
-        // Reach Summit -> Begin Smooth Continuous 90-Degree 3D Camera Orbit (No Chop or White Flash!)
+        // Reach Summit -> Seamlessly Begin Smooth 90-Degree Camera Orbit (No Announcement!)
         if (player.x >= LIFT_END_X) {
           player.phase = 'transition';
           transitionTimer = TRANSITION_DUR;
           camYaw = Math.PI * 0.5;
-          smoothSteep = 0.44;
+          smoothSteep = 0.56;
           smoothCurve = 0;
           camRoll = 0;
           player.z = 0;
-          player.vz = 250;
+          player.vz = 320;
           player.laneX = 0;
           player.laneVx = 0;
           player.elevY = 0;
@@ -2227,14 +2327,12 @@
           player.jumpsLeft = 1;
           player.jumpBuffer = 0;
           liftSnowballs = []; liftOwls = [];
-          spawnPopup(W / 2, H * 0.24, '🎥 SMOOTH 90° CAMERA ORBIT — STEEP 3D SKI RUN! ⛷️', '#f0abfc', true);
         }
 
-      // ==================== SMOOTH CONTINUOUS 90° 3D CAMERA ORBIT TRANSITION ====================
+      // ==================== SMOOTH CONTINUOUS CAMERA ORBIT TRANSITION ====================
       } else if (player.phase === 'transition') {
         transitionTimer -= dt;
         const rawT = 1 - Math.max(0, transitionTimer / TRANSITION_DUR);
-        // Ultra-smooth quintic/cubic ease-in-out curve for zero choppiness!
         const eased = rawT < 0.5
           ? 4 * rawT * rawT * rawT
           : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
@@ -2244,21 +2342,20 @@
         smoothSteep += (sl.steep - smoothSteep) * Math.min(1, 5 * dt);
         smoothCurve += (sl.curve - smoothCurve) * Math.min(1, 5 * dt);
 
-        // Pup is ALREADY gliding smoothly forward down the summit drop-off while camera swings behind!
-        const targetVz = 230 + eased * 255;
+        // Pup glides smoothly forward down the summit drop-off while camera swings behind!
+        const targetVz = 310 + eased * 310;
         player.vz += (targetVz - player.vz) * Math.min(1, 5 * dt);
         player.z += player.vz * dt;
 
-        // Allow early steering once camera is mostly behind the pup so control feels instant!
-        if (rawT > 0.65) {
+        // Smooth weighty carving available as soon as camera aligns behind pup
+        if (rawT > 0.60) {
           let steerDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-          player.laneVx += (steerDir * 360 - player.laneVx) * Math.min(1, 10 * dt);
-          player.laneX = Math.max(-TRAIL_HALF_W + 28, Math.min(TRAIL_HALF_W - 28, player.laneX + player.laneVx * dt));
-          player.lean += (steerDir - player.lean) * Math.min(1, 9 * dt);
+          player.laneVx += (steerDir * 270 - player.laneVx) * Math.min(1, 7.2 * dt);
+          player.laneX = Math.max(-TRAIL_HALF_W + 30, Math.min(TRAIL_HALF_W - 30, player.laneX + player.laneVx * dt));
+          player.lean += (steerDir - player.lean) * Math.min(1, 8 * dt);
         }
 
-        // Leave carved twin ski tracks right from the summit crest!
-        if (!skiTracks3D.length || player.z - skiTracks3D[skiTracks3D.length - 1].z > 16) {
+        if (!skiTracks3D.length || player.z - skiTracks3D[skiTracks3D.length - 1].z > 18) {
           skiTracks3D.push({ z: player.z, laneX: player.laneX, gap: false });
           if (skiTracks3D.length > 65) skiTracks3D.shift();
         }
@@ -2266,32 +2363,31 @@
         if (transitionTimer <= 0) {
           camYaw = 0;
           player.phase = 'ski3d';
-          spawnPopup(W / 2, H * 0.24, '⛷️ STEER ◀ ▶ · JUMP · DUCK/PIZZA · DASH!', '#fde047', true);
         }
 
-      // ==================== PHASE 2: FAST STEEP 3D BEHIND-THE-PUP SKI RUN! ====================
+      // ==================== PHASE 2: FAST STEEP ALPINE DOWNHILL SKI RUN! ====================
       } else if (player.phase === 'ski3d') {
         camYaw = 0;
         const sl = get3DSlopeAt(player.z);
         smoothSteep += (sl.steep - smoothSteep) * Math.min(1, 3.2 * dt);
         smoothCurve += (sl.curve - smoothCurve) * Math.min(1, 2.8 * dt);
 
-        // Auto-trigger dramatic Avalanche on surrounding North Peak around z = 1950!
-        if (!avalanche.triggeredAuto && player.z > 1950) {
+        // Auto-trigger dramatic Avalanche on surrounding North Peak around z = 4200!
+        if (!avalanche.triggeredAuto && player.z > 4200) {
           avalanche.triggeredAuto = true;
           triggerAvalanche();
         }
 
-        // Responsive High-Speed Carving Left / Right across the wide snowy mountain piste!
+        // Smooth, Weighty Realistic Carving Left / Right (not too twitchy/fast!)
         let steerDir = 0;
         if (keys.left) steerDir -= 1;
         if (keys.right) steerDir += 1;
-        const steerSpeed = player.pizzaBraking ? 310 : (player.dashing ? 520 : 445);
-        player.laneVx += (steerDir * steerSpeed - player.laneVx) * Math.min(1, 12 * dt);
-        player.laneX = Math.max(-TRAIL_HALF_W + 28, Math.min(TRAIL_HALF_W - 28, player.laneX + player.laneVx * dt));
-        player.lean += (steerDir - player.lean) * Math.min(1, 11 * dt);
+        const steerSpeed = player.pizzaBraking ? 225 : (player.dashing ? 335 : 285);
+        player.laneVx += (steerDir * steerSpeed - player.laneVx) * Math.min(1, 7.2 * dt);
+        player.laneX = Math.max(-TRAIL_HALF_W + 30, Math.min(TRAIL_HALF_W - 30, player.laneX + player.laneVx * dt));
+        player.lean += (steerDir - player.lean) * Math.min(1, 8.5 * dt);
         // Subtle dynamic camera banking into carves for pro downhill ski feel!
-        camRoll += ((-player.lean * 0.032) - camRoll) * Math.min(1, 7 * dt);
+        camRoll += ((-player.lean * 0.030) - camRoll) * Math.min(1, 6.5 * dt);
 
         // Duck / Pizza Slow & Dash Speed Tuck!
         player.ducking = keys.down && player.onGround;
@@ -2301,16 +2397,16 @@
         if (player.dashing) player.stamina = Math.max(0, player.stamina - 35 * dt);
         else player.stamina = Math.min(100, player.stamina + 25 * dt);
 
-        // Fast Exhilarating Downhill Cruising Speed (accelerates naturally on steep black-diamond pitches!)
-        let targetVz = 405 + smoothSteep * 245; // Cruises ~510-635 units/s!
+        // Fast Exhilarating Downhill Cruising Speed (faster default ski speed + big boost on steep drops!)
+        let targetVz = 475 + smoothSteep * 285; // Cruises ~625-755 units/s!
         if (player.pizzaBraking) {
-          targetVz = Math.max(195, targetVz * 0.44);
+          targetVz = Math.max(230, targetVz * 0.42);
           if (Math.random() < 24 * dt) {
             const pt = project3D(player.laneX, 0, 0);
             spawnParticles(pt.sx + (Math.random() - 0.5) * 38, pt.sy, '#ffffff', 2, 85, 3.4, true);
           }
         } else if (player.dashing) {
-          targetVz = Math.min(840, targetVz * 1.42);
+          targetVz = Math.min(980, targetVz * 1.38);
         }
         // Crisp carving edge snow-spray when turning hard at speed!
         if (player.onGround && Math.abs(player.lean) > 0.35 && Math.random() < 20 * dt) {
@@ -2512,17 +2608,20 @@
         duckLabel.textContent = '⬇ DUCK';
         document.getElementById('slopeBadge').textContent = '🚡 Steep Chairlift (~13°)';
       } else if (player.phase === 'transition') {
-        phaseBadge.textContent = '🎥 ROTATING 90° TO 3D VIEW...';
-        phaseBadge.className = 'font-extrabold px-2 py-0.5 rounded-md bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400/50 truncate max-w-[46%] sm:max-w-none';
+        phaseBadge.textContent = '⛷️ SUMMIT DESCENT';
+        phaseBadge.className = 'font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 truncate max-w-[46%] sm:max-w-none';
+        duckLabel.textContent = '🍕 PIZZA';
+        document.getElementById('slopeBadge').textContent = get3DSlopeAt(player.z).label;
       } else {
-        phaseBadge.textContent = player.pizzaBraking ? '🍕 PIZZA BRAKE / DUCK' : (player.dashing ? '⚡ 3D SPEED TUCK!' : '⛷️ 3D BEHIND-PUP SKI');
+        phaseBadge.textContent = player.pizzaBraking ? '🍕 PIZZA BRAKE / DUCK' : (player.dashing ? '⚡ SPEED TUCK!' : '⛷️ ALPINE SKI RUN');
         phaseBadge.className = player.pizzaBraking
           ? 'font-extrabold px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-300 border border-amber-500/50 truncate max-w-[46%] sm:max-w-none'
           : (player.dashing
             ? 'font-extrabold px-2 py-0.5 rounded-md bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 truncate max-w-[46%] sm:max-w-none'
-            : 'font-extrabold px-2 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40 truncate max-w-[46%] sm:max-w-none');
+            : 'font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 truncate max-w-[46%] sm:max-w-none');
         duckLabel.textContent = '🍕 PIZZA';
-        document.getElementById('slopeBadge').textContent = get3DSlopeAt(player.z).label;
+        const elevFt = Math.max(4200, Math.round(11400 - (player.z / SKI3D_LENGTH) * 7200));
+        document.getElementById('slopeBadge').textContent = get3DSlopeAt(player.z).label + ' · ' + elevFt.toLocaleString() + ' ft ↓';
       }
     }
 
