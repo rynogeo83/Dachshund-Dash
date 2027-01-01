@@ -272,7 +272,7 @@
           </p>
         </div>
 
-        <div class="flex gap-2 mb-2.5">
+        <div class="flex gap-2 mb-2">
           <button id="btnKennelMenu" class="flex-1 bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 hover:brightness-105 text-red-950 font-extrabold py-2 px-3 rounded-2xl border-b-4 border-amber-700 text-sm shadow-lg">
             🐾 Kennel &amp; Crates (<span id="menuBankCount">0</span>🌭)
           </button>
@@ -283,6 +283,17 @@
             ▶ Resume
           </button>
         </div>
+
+        <button id="btnDevModeMenu" class="w-full mb-2 text-left bg-slate-900/90 hover:bg-slate-800 border-2 border-cyan-400/70 border-b-4 border-b-slate-950 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 shadow-lg transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg shrink-0">🛠️</span>
+            <div class="min-w-0">
+              <div id="devModeBtnTitle" class="text-xs font-extrabold text-cyan-200 truncate">Program Developer Mode</div>
+              <div id="devModeBtnSub" class="text-[10px] text-slate-300 truncate">Password test mode · All zones, crates, skins &amp; ∞ hearts</div>
+            </div>
+          </div>
+          <span id="devModeBtnBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-xl bg-slate-700 text-cyan-200 shrink-0">🔒 LOCKED</span>
+        </button>
 
         <button id="btnInfiniteMode" class="w-full mb-2.5 text-left bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-600 hover:brightness-110 border-2 border-cyan-200 border-b-4 border-b-teal-950 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-lg transition">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -431,6 +442,44 @@
           </button>
           <button id="btnLoadSaveCode" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2 rounded-xl border-b-4 border-emerald-700 text-xs">
             📥 Load Code
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRAM DEVELOPER MODE MODAL -->
+    <div id="devModalOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="modal-pop w-full max-w-sm bg-slate-900 text-white rounded-3xl p-5 shadow-2xl border-4 border-cyan-400">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-extrabold text-cyan-300">🛠️ Program Developer Mode</h3>
+          <button id="btnCloseDevModal" class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold px-2.5 py-1 rounded-xl text-xs">✕ Close</button>
+        </div>
+
+        <div id="devLockedPanel">
+          <p class="text-xs text-slate-300 mb-3">
+            Enter the developer password for full test access: <strong>all 24 zones</strong>, <strong>all crates free</strong>, <strong>all skins &amp; hats</strong>, and <strong>unlimited hearts (∞ ❤️)</strong>. Your real saved progress stays safely protected!
+          </p>
+          <label for="devPasswordInput" class="block text-[11px] font-bold text-cyan-200 mb-1">Developer Password:</label>
+          <input id="devPasswordInput" type="password" autocomplete="off" class="w-full rounded-xl border-2 border-cyan-500/70 bg-slate-800 px-3 py-2 text-sm font-mono text-white placeholder-slate-400 focus:border-cyan-300 focus:outline-none mb-2" placeholder="Enter password..." />
+          <div id="devErrorMsg" class="hidden text-xs font-bold rounded-xl px-2.5 py-1.5 mb-2 text-center bg-rose-950/90 text-rose-200 border border-rose-500"></div>
+          <button id="btnUnlockDevMode" class="w-full bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold py-2.5 rounded-2xl border-b-4 border-teal-700 text-sm shadow-lg">
+            🔓 Unlock Developer Mode
+          </button>
+        </div>
+
+        <div id="devActivePanel" class="hidden">
+          <div class="bg-emerald-950/80 border-2 border-emerald-400 rounded-2xl p-3 mb-3 text-center">
+            <div class="text-sm font-extrabold text-emerald-300">✅ FULL ACCESS TEST MODE ACTIVE</div>
+            <div class="text-[11px] text-emerald-100 mt-0.5">Real saved progress is safely locked &amp; untouched.</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold text-cyan-100 mb-4">
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2">🗺️ All 24 Zones</div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2">🎁 All Crates Free</div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2">🐶 All Skins &amp; Hats</div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2">❤️ Unlimited Hearts</div>
+          </div>
+          <button id="btnDisableDevMode" class="w-full bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-white font-extrabold py-2.5 rounded-2xl border-b-4 border-rose-900 text-sm shadow-lg">
+            🔒 Exit Developer Mode &amp; Restore Save
           </button>
         </div>
       </div>
@@ -1234,8 +1283,11 @@
         return defaults;
       }
     }
+    let devMode = false;
+    const DEV_MODE_PASSWORD = 'austin';
     let saveData = loadSaveData();
     function persistSave() {
+      if (devMode) return;
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
     }
     function getEquippedCoat() {
@@ -3552,6 +3604,7 @@
       document.getElementById('wardrobeOverlay').classList.add('hidden');
       document.getElementById('crateRevealOverlay').classList.add('hidden');
       document.getElementById('saveModalOverlay').classList.add('hidden');
+      document.getElementById('devModalOverlay').classList.add('hidden');
     }
 
     function loadZone(index) {
@@ -4020,19 +4073,29 @@
           spawnPopup(nextTonyCx, tony.y - 12, 'WOOF! 🐕', '#fb923c');
         }
 
-        // Catch check — if Tony catches you, instant Game Over! (Camouflage lets Unknown Long-Dog slip right past!)
+        // Catch check — if Tony catches you, instant Game Over! (Camouflage lets Unknown Long-Dog slip right past; Dev Mode bounces Tony back!)
         const tonyBox = { x: tony.x + 12, y: tony.y + 10, w: tony.w - 24, h: tony.h - 12 };
         if (player.camoTimer <= 0 && rectOverlap(player, tonyBox)) {
-          infiniteState.caughtByTony = true;
-          player.lives = 0;
-          sfx.playBossRoar();
-          sfx.playHurt();
-          addShake(11, 0.35);
-          spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 20, 180, 5);
-          spawnPopup(player.x + player.w / 2, player.y - 18, 'CAUGHT BY TONY! 🐕', '#ef4444');
-          updateHUD();
-          showResult(false);
-          return;
+          if (devMode) {
+            tony.x = player.x - 210;
+            tony.jumping = false;
+            tony.vy = 0;
+            player.invulnTimer = Math.max(player.invulnTimer, 1.1);
+            sfx.playPop();
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 12, 140, 4);
+            spawnPopup(player.x + player.w / 2, player.y - 18, '🛠️ DEV MODE (∞ ❤️)', '#38bdf8');
+          } else {
+            infiniteState.caughtByTony = true;
+            player.lives = 0;
+            sfx.playBossRoar();
+            sfx.playHurt();
+            addShake(11, 0.35);
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 20, 180, 5);
+            spawnPopup(player.x + player.w / 2, player.y - 18, 'CAUGHT BY TONY! 🐕', '#ef4444');
+            updateHUD();
+            showResult(false);
+            return;
+          }
         }
       }
 
@@ -4116,9 +4179,9 @@
       const boneText = infiniteState.active
         ? ('💥 ' + infiniteState.enemiesDefeated + ' KOs')
         : ('🦴 ' + player.bones + '/' + zone.bones.length);
-      const livesText = '❤️'.repeat(Math.max(0, player.lives)) || '💔';
+      const livesText = devMode ? '∞ ❤️ 🛠️' : ('❤️'.repeat(Math.max(0, player.lives)) || '💔');
       document.getElementById('hudHotDogs').textContent = hdText;
-      document.getElementById('hudBank').textContent = 'Bank: ' + saveData.hotDogBank + '🌭';
+      document.getElementById('hudBank').textContent = devMode ? ('Bank: ' + saveData.hotDogBank + '🌭 · 🛠️ DEV') : ('Bank: ' + saveData.hotDogBank + '🌭');
       document.getElementById('hudBones').textContent = boneText;
       document.getElementById('hudLives').textContent = livesText;
       const hudLivesMob = document.getElementById('hudLivesMobile');
@@ -4239,6 +4302,43 @@
         addShake(5, 0.2);
         spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#a3e635', 14, 150, 4);
         spawnPopup(player.x + player.w / 2, player.y - 10, 'SHIELD SAVED!', '#a3e635');
+        updateHUD();
+        return;
+      }
+      if (devMode) {
+        if (fromPit) {
+          let safeX = zone.spawn.x;
+          let safeY = zone.spawn.y;
+          for (const p of zone.platforms) {
+            if (p.w >= 110 && !p.isGiantUfo && p.x <= player.x && p.x + p.w > safeX) {
+              safeX = Math.max(p.x + 24, Math.min(player.x - 40, p.x + p.w - 70));
+              safeY = p.y - 64;
+            }
+          }
+          player.x = safeX;
+          player.y = safeY;
+          player.vx = 0;
+          player.vy = -100;
+          player.invulnTimer = Math.max(player.invulnTimer, 1.0);
+          if (zone.giantUfo && safeX < zone.giantUfo.endX) {
+            zone.giantUfo.state = 'waiting';
+            zone.giantUfo.plat.x = zone.giantUfo.homeX;
+            zone.giantUfo.plat.y = zone.giantUfo.homeY;
+            zone.giantUfo.phase = 0;
+          }
+          sfx.playPop();
+          spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 12, 130, 4);
+          spawnPopup(player.x + player.w / 2, player.y - 12, '🛠️ DEV SAFE RETURN!', '#38bdf8');
+          updateHUD();
+          return;
+        }
+        player.invulnTimer = 1.1;
+        player.vy = -210;
+        player.vx = -player.facing * 140;
+        sfx.playPop();
+        addShake(4, 0.14);
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 10, 130, 3.5);
+        spawnPopup(player.x + player.w / 2, player.y - 12, '🛠️ DEV MODE (∞ ❤️)', '#38bdf8');
         updateHUD();
         return;
       }
@@ -16419,15 +16519,41 @@
     }
 
     // ---------- Menus, Results, Kennel & Crates ----------
+    function updateDevModeButtonVisual() {
+      const btn = document.getElementById('btnDevModeMenu');
+      const title = document.getElementById('devModeBtnTitle');
+      const sub = document.getElementById('devModeBtnSub');
+      const badge = document.getElementById('devModeBtnBadge');
+      if (!btn) return;
+      if (devMode) {
+        btn.className = 'w-full mb-2 text-left bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-700 hover:brightness-110 border-2 border-emerald-300 border-b-4 border-b-slate-950 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 shadow-lg transition';
+        title.textContent = 'Program Developer Mode — ACTIVE';
+        title.className = 'text-xs font-extrabold text-yellow-200 truncate';
+        sub.textContent = 'All 24 zones, free crates, all skins & ∞ hearts (Tap to exit)';
+        sub.className = 'text-[10px] text-emerald-50 truncate';
+        badge.textContent = '∞ FULL ACCESS';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-xl bg-yellow-300 text-slate-950 shrink-0 shadow';
+      } else {
+        btn.className = 'w-full mb-2 text-left bg-slate-900/90 hover:bg-slate-800 border-2 border-cyan-400/70 border-b-4 border-b-slate-950 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 shadow-lg transition';
+        title.textContent = 'Program Developer Mode';
+        title.className = 'text-xs font-extrabold text-cyan-200 truncate';
+        sub.textContent = 'Password test mode · All zones, crates, skins & ∞ hearts';
+        sub.className = 'text-[10px] text-slate-300 truncate';
+        badge.textContent = '🔒 LOCKED';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-xl bg-slate-700 text-cyan-200 shrink-0';
+      }
+    }
+
     function renderZoneMenu() {
-      document.getElementById('menuBankCount').textContent = saveData.hotDogBank;
+      document.getElementById('menuBankCount').textContent = devMode ? '∞' : saveData.hotDogBank;
       document.getElementById('menuInfBest').textContent = formatSurvivalTime(saveData.bestInfiniteTime || 0);
       document.getElementById('btnQuickResume').classList.toggle('hidden', !zone || gameState === 'result');
+      updateDevModeButtonVisual();
       const list = document.getElementById('zoneList');
       list.innerHTML = '';
 
       ZONE_META.forEach((m, idx) => {
-        const unlocked = idx <= saveData.highestUnlockedZone;
+        const unlocked = devMode || idx <= saveData.highestUnlockedZone;
         const completed = saveData.completedZones.includes(idx);
         const btn = document.createElement('button');
         btn.className = unlocked
@@ -16553,8 +16679,8 @@
     }
 
     function rollHatCrate() {
-      if (saveData.hotDogBank < HAT_CRATE_COST) { sfx.playHurt(); return; }
-      saveData.hotDogBank -= HAT_CRATE_COST;
+      if (!devMode && saveData.hotDogBank < HAT_CRATE_COST) { sfx.playHurt(); return; }
+      if (!devMode) saveData.hotDogBank -= HAT_CRATE_COST;
       lastCrateType = 'hat';
 
       const r = Math.random() * 100;
@@ -16568,13 +16694,13 @@
 
       const pool = HATS.filter(h => !h.free && h.rarity === rarity);
       const chosen = pool[Math.floor(Math.random() * pool.length)] || HATS[1];
-      const isDuplicate = saveData.unlockedHats.includes(chosen.id);
+      const isDuplicate = !devMode && saveData.unlockedHats.includes(chosen.id);
       const meta = HAT_RARITY_META[chosen.rarity] || HAT_RARITY_META.common;
 
       if (isDuplicate) {
         saveData.hotDogBank += meta.refund;
       } else {
-        saveData.unlockedHats.push(chosen.id);
+        if (!saveData.unlockedHats.includes(chosen.id)) saveData.unlockedHats.push(chosen.id);
         saveData.equippedHat = chosen.id;
       }
       persistSave();
@@ -16584,7 +16710,7 @@
       card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
       const badge = document.getElementById('crateRarityBadge');
       badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
-      badge.textContent = isDuplicate ? meta.label + ' Hat (Duplicate +' + meta.refund + '🌭)' : meta.label + ' HAT — NEW!';
+      badge.textContent = devMode ? ('🛠️ DEV FREE · ' + meta.label + ' HAT') : (isDuplicate ? meta.label + ' Hat (Duplicate +' + meta.refund + '🌭)' : meta.label + ' HAT — NEW!');
       const sw = document.getElementById('crateRevealSwatch');
       sw.style.background = 'linear-gradient(135deg,#fef9c3,#e0f2fe,#fae8ff)';
       sw.innerHTML = '<div class="w-full h-full flex items-center justify-center text-4xl">' + chosen.icon + '</div>';
@@ -16592,9 +16718,9 @@
       document.getElementById('crateRevealPerk').textContent = isDuplicate ? 'Already in your Hat Rack!' : 'Equipped on your Dachshund!';
       document.getElementById('crateRevealDesc').textContent = '32 collectible hats available in the 30🌭 Hat Crate!';
       const btnAgain = document.getElementById('btnCrateAgain');
-      btnAgain.textContent = '🎩 Roll Again (' + HAT_CRATE_COST + '🌭)';
+      btnAgain.textContent = devMode ? '🎩 Roll Again (FREE)' : ('🎩 Roll Again (' + HAT_CRATE_COST + '🌭)');
       btnAgain.classList.remove('hidden');
-      const canAffordAgain = saveData.hotDogBank >= HAT_CRATE_COST;
+      const canAffordAgain = devMode || saveData.hotDogBank >= HAT_CRATE_COST;
       btnAgain.className = canAffordAgain
         ? 'flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 rounded-2xl border-b-4 border-amber-600 text-sm'
         : 'flex-1 bg-slate-400/40 text-slate-600 font-bold py-2.5 rounded-2xl border-b-4 border-slate-500/40 text-sm opacity-50 cursor-not-allowed';
@@ -16609,9 +16735,9 @@
       if (crateType === 'longhair') {
         const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
         const allOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
-        if (allOwned) { sfx.playPop(); return; }
-        if (saveData.hotDogBank < LONGHAIR_CRATE_COST) { sfx.playHurt(); return; }
-        saveData.hotDogBank -= LONGHAIR_CRATE_COST;
+        if (!devMode && allOwned) { sfx.playPop(); return; }
+        if (!devMode && saveData.hotDogBank < LONGHAIR_CRATE_COST) { sfx.playHurt(); return; }
+        if (!devMode) saveData.hotDogBank -= LONGHAIR_CRATE_COST;
         lastCrateType = 'longhair';
 
         for (const s of lhSkins) {
@@ -16626,7 +16752,7 @@
         card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
         const badge = document.getElementById('crateRarityBadge');
         badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
-        badge.textContent = '✨ ALL 4 LONG-HAIRED UNLOCKED!';
+        badge.textContent = devMode ? '🛠️ DEV FREE · ALL 4 LONG-HAIRED!' : '✨ ALL 4 LONG-HAIRED UNLOCKED!';
         const sw = document.getElementById('crateRevealSwatch');
         sw.style.background = '#0f172a';
         sw.innerHTML =
@@ -16649,9 +16775,9 @@
       if (crateType === 'food') {
         const fdSkins = COATS.filter(c => c.crateOnly === 'food');
         const allOwned = fdSkins.every(c => saveData.unlockedCoats.includes(c.id));
-        if (allOwned) { sfx.playPop(); return; }
-        if (saveData.hotDogBank < FOOD_CRATE_COST) { sfx.playHurt(); return; }
-        saveData.hotDogBank -= FOOD_CRATE_COST;
+        if (!devMode && allOwned) { sfx.playPop(); return; }
+        if (!devMode && saveData.hotDogBank < FOOD_CRATE_COST) { sfx.playHurt(); return; }
+        if (!devMode) saveData.hotDogBank -= FOOD_CRATE_COST;
         lastCrateType = 'food';
 
         for (const s of fdSkins) {
@@ -16666,7 +16792,7 @@
         card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
         const badge = document.getElementById('crateRarityBadge');
         badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
-        badge.textContent = '🍔 ALL 4 FOOD SKINS UNLOCKED!';
+        badge.textContent = devMode ? '🛠️ DEV FREE · ALL 4 FOOD SKINS!' : '🍔 ALL 4 FOOD SKINS UNLOCKED!';
         const sw = document.getElementById('crateRevealSwatch');
         sw.style.background = '#0f172a';
         sw.innerHTML =
@@ -16691,8 +16817,8 @@
         : (crateType === 'festive' ? FESTIVE_CRATE_COST
         : (crateType === 'dino' ? DINO_CRATE_COST
         : (crateType === 'yellow' ? YELLOW_CRATE_COST : CRATE_COST))));
-      if (saveData.hotDogBank < cost) { sfx.playHurt(); return; }
-      saveData.hotDogBank -= cost;
+      if (!devMode && saveData.hotDogBank < cost) { sfx.playHurt(); return; }
+      if (!devMode) saveData.hotDogBank -= cost;
       lastCrateType = crateType;
 
       const r = Math.random() * 100;
@@ -16720,13 +16846,13 @@
         ? COATS.filter(c => c.crateOnly === crateType && c.rarity === rarity)
         : COATS.filter(c => !c.crateOnly && c.rarity !== 'reward' && c.rarity === rarity);
       const chosen = pool[Math.floor(Math.random() * pool.length)] || COATS[0];
-      const isDuplicate = saveData.unlockedCoats.includes(chosen.id);
+      const isDuplicate = !devMode && saveData.unlockedCoats.includes(chosen.id);
       const meta = RARITY_META[chosen.rarity];
 
       if (isDuplicate) {
         saveData.hotDogBank += meta.refund;
       } else {
-        saveData.unlockedCoats.push(chosen.id);
+        if (!saveData.unlockedCoats.includes(chosen.id)) saveData.unlockedCoats.push(chosen.id);
         saveData.equippedCoat = chosen.id;
       }
       persistSave();
@@ -16737,7 +16863,7 @@
       card.className = 'modal-pop w-full max-w-xs bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-4 text-center ' + meta.borderClass;
       const badge = document.getElementById('crateRarityBadge');
       badge.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ' + meta.pillClass;
-      badge.textContent = isDuplicate ? meta.label + ' (Duplicate +' + meta.refund + '🌭)' : meta.label + ' — NEW!';
+      badge.textContent = devMode ? ('🛠️ DEV FREE · ' + meta.label) : (isDuplicate ? meta.label + ' (Duplicate +' + meta.refund + '🌭)' : meta.label + ' — NEW!');
       const sw = document.getElementById('crateRevealSwatch');
       sw.innerHTML = '';
       sw.style.background = chosen.swatch;
@@ -16745,9 +16871,9 @@
       document.getElementById('crateRevealPerk').textContent = chosen.perkName;
       document.getElementById('crateRevealDesc').textContent = chosen.perkDesc;
       const btnAgain = document.getElementById('btnCrateAgain');
-      btnAgain.textContent = '🎁 Open Again';
+      btnAgain.textContent = devMode ? '🎁 Open Again (FREE)' : '🎁 Open Again';
       btnAgain.classList.remove('hidden');
-      const canAffordAgain = saveData.hotDogBank >= cost;
+      const canAffordAgain = devMode || saveData.hotDogBank >= cost;
       btnAgain.className = canAffordAgain
         ? 'flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 rounded-2xl border-b-4 border-amber-600 text-sm'
         : 'flex-1 bg-slate-400/40 text-slate-600 font-bold py-2.5 rounded-2xl border-b-4 border-slate-500/40 text-sm opacity-50 cursor-not-allowed';
@@ -16761,8 +16887,8 @@
 
     function openWardrobe() {
       syncBoneMilestoneSkins(saveData, false);
-      document.getElementById('wardrobeBank').textContent = saveData.hotDogBank + ' 🌭';
-      document.getElementById('wardrobeBones').textContent = saveData.bonesFound.length + ' 🦴';
+      document.getElementById('wardrobeBank').textContent = devMode ? '∞ 🌭 (DEV FREE)' : (saveData.hotDogBank + ' 🌭');
+      document.getElementById('wardrobeBones').textContent = devMode ? 'ALL UNLOCKED 🛠️' : (saveData.bonesFound.length + ' 🦴');
       document.getElementById('wardrobeOverlay').classList.remove('hidden');
 
       const tabCoats = document.getElementById('tabCoats');
@@ -16793,7 +16919,7 @@
 
         for (const sec of sections) {
           const secCoats = COATS.filter(sec.filter);
-          const ownedCount = secCoats.filter(c => saveData.unlockedCoats.includes(c.id)).length;
+          const ownedCount = devMode ? secCoats.length : secCoats.filter(c => saveData.unlockedCoats.includes(c.id)).length;
           const isActive = activeCoatSection === sec.id;
           const tabBtn = document.createElement('button');
           tabBtn.className = isActive
@@ -16812,7 +16938,7 @@
 
         // Render ONLY the active section's Crate Banner!
         if (activeCoatSection === 'original') {
-          const canAffordStd = saveData.hotDogBank >= CRATE_COST;
+          const canAffordStd = devMode || saveData.hotDogBank >= CRATE_COST;
           const stdBtnClass = canAffordStd
             ? 'shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-700'
             : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -16823,7 +16949,7 @@
               '<div class="text-sm font-extrabold text-amber-950">🎁 Mystery Treat Box</div>' +
               '<div class="text-[10px] text-amber-900 font-semibold">48% Common · 28% Uncommon · 14% Rare · 7% Epic · 3% Legendary (Duplicates refund 🌭)</div>' +
             '</div>' +
-            '<button id="btnOpenStdCrate" class="' + stdBtnClass + '">Open ' + CRATE_COST + '🌭</button>';
+            '<button id="btnOpenStdCrate" class="' + stdBtnClass + '">' + (devMode ? '🛠️ Open FREE' : ('Open ' + CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(crateCard);
           crateCard.querySelector('#btnOpenStdCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('standard'); });
         } else if (activeCoatSection === 'rewards') {
@@ -16841,10 +16967,10 @@
               '<div class="text-sm font-extrabold text-amber-950">🦴 Golden Bone Milestone Skins</div>' +
               '<div class="text-[10px] text-amber-900 font-semibold">Collect Golden Bones across all 22 Zones to unlock these special skins automatically — your bones are <b>NEVER spent</b>!</div>' +
             '</div>' +
-            '<div class="shrink-0 bg-amber-400 text-amber-950 font-extrabold text-xs px-2.5 py-1.5 rounded-xl border border-amber-700">' + saveData.bonesFound.length + ' / 66 🦴</div>';
+            '<div class="shrink-0 bg-amber-400 text-amber-950 font-extrabold text-xs px-2.5 py-1.5 rounded-xl border border-amber-700">' + (devMode ? '🛠️ ALL FREE' : (saveData.bonesFound.length + ' / 66 🦴')) + '</div>';
           grid.appendChild(bnCard);
         } else if (activeCoatSection === 'funhouse') {
-          const canAffordFh = saveData.hotDogBank >= FUNHOUSE_CRATE_COST;
+          const canAffordFh = devMode || saveData.hotDogBank >= FUNHOUSE_CRATE_COST;
           const fhBtnClass = canAffordFh
             ? 'shrink-0 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-fuchsia-900'
             : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -16855,11 +16981,11 @@
               '<div class="text-sm font-extrabold text-fuchsia-950">🎪 Exclusive Funhouse Crate</div>' +
               '<div class="text-[10px] text-fuchsia-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Fun Sausage!</b></div>' +
             '</div>' +
-            '<button id="btnOpenFhCrate" class="' + fhBtnClass + '">Open ' + FUNHOUSE_CRATE_COST + '🌭</button>';
+            '<button id="btnOpenFhCrate" class="' + fhBtnClass + '">' + (devMode ? '🛠️ Open FREE' : ('Open ' + FUNHOUSE_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(fhCard);
           fhCard.querySelector('#btnOpenFhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('funhouse'); });
         } else if (activeCoatSection === 'space') {
-          const canAffordSp = saveData.hotDogBank >= SPACE_CRATE_COST;
+          const canAffordSp = devMode || saveData.hotDogBank >= SPACE_CRATE_COST;
           const spBtnClass = canAffordSp
             ? 'shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-indigo-950'
             : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -16870,11 +16996,11 @@
               '<div class="text-sm font-extrabold text-indigo-950">🚀 Exclusive Space Crate</div>' +
               '<div class="text-[10px] text-indigo-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% The Alien Wiener!</b></div>' +
             '</div>' +
-            '<button id="btnOpenSpCrate" class="' + spBtnClass + '">Open ' + SPACE_CRATE_COST + '🌭</button>';
+            '<button id="btnOpenSpCrate" class="' + spBtnClass + '">' + (devMode ? '🛠️ Open FREE' : ('Open ' + SPACE_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(spCard);
           spCard.querySelector('#btnOpenSpCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('space'); });
         } else if (activeCoatSection === 'festive') {
-          const canAffordFe = saveData.hotDogBank >= FESTIVE_CRATE_COST;
+          const canAffordFe = devMode || saveData.hotDogBank >= FESTIVE_CRATE_COST;
           const feBtnClass = canAffordFe
             ? 'shrink-0 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-rose-950'
             : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -16885,11 +17011,11 @@
               '<div class="text-sm font-extrabold text-rose-950">🎉 Exclusive Festive Crate</div>' +
               '<div class="text-[10px] text-rose-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% New Year Dachshund!</b></div>' +
             '</div>' +
-            '<button id="btnOpenFeCrate" class="' + feBtnClass + '">Open ' + FESTIVE_CRATE_COST + '🌭</button>';
+            '<button id="btnOpenFeCrate" class="' + feBtnClass + '">' + (devMode ? '🛠️ Open FREE' : ('Open ' + FESTIVE_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(feCard);
           feCard.querySelector('#btnOpenFeCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('festive'); });
         } else if (activeCoatSection === 'dino') {
-          const canAffordDn = saveData.hotDogBank >= DINO_CRATE_COST;
+          const canAffordDn = devMode || saveData.hotDogBank >= DINO_CRATE_COST;
           const dnBtnClass = canAffordDn
             ? 'shrink-0 bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-950'
             : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -16900,11 +17026,11 @@
               '<div class="text-sm font-extrabold text-emerald-950">🦖 Exclusive Dino Crate</div>' +
               '<div class="text-[10px] text-emerald-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% Savage Sausage Rex!</b></div>' +
             '</div>' +
-            '<button id="btnOpenDnCrate" class="' + dnBtnClass + '">Open ' + DINO_CRATE_COST + '🌭</button>';
+            '<button id="btnOpenDnCrate" class="' + dnBtnClass + '">' + (devMode ? '🛠️ Open FREE' : ('Open ' + DINO_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(dnCard);
           dnCard.querySelector('#btnOpenDnCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('dino'); });
         } else if (activeCoatSection === 'yellow') {
-          const canAffordYl = saveData.hotDogBank >= YELLOW_CRATE_COST;
+          const canAffordYl = devMode || saveData.hotDogBank >= YELLOW_CRATE_COST;
           const ylBtnClass = canAffordYl
             ? 'shrink-0 bg-yellow-500 hover:bg-yellow-400 text-amber-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-800'
             : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -16915,13 +17041,13 @@
               '<div class="text-sm font-extrabold text-amber-950">🟨 Exclusive Yellow Crate (The Yellow Rooms)</div>' +
               '<div class="text-[10px] text-amber-900 font-semibold">46% Common · 28% Uncommon · 14% Rare · 7.5% Epic · 3.5% Legendary · <b>1% Unknown Long-Dog!</b></div>' +
             '</div>' +
-            '<button id="btnOpenYlCrate" class="' + ylBtnClass + '">Open ' + YELLOW_CRATE_COST + '🌭</button>';
+            '<button id="btnOpenYlCrate" class="' + ylBtnClass + '">' + (devMode ? '🛠️ Open FREE' : ('Open ' + YELLOW_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(ylCard);
           ylCard.querySelector('#btnOpenYlCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('yellow'); });
         } else if (activeCoatSection === 'longhair') {
           const lhSkins = COATS.filter(c => c.crateOnly === 'longhair');
-          const allLhOwned = lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
-          const canAffordLh = !allLhOwned && saveData.hotDogBank >= LONGHAIR_CRATE_COST;
+          const allLhOwned = !devMode && lhSkins.every(c => saveData.unlockedCoats.includes(c.id));
+          const canAffordLh = devMode || (!allLhOwned && saveData.hotDogBank >= LONGHAIR_CRATE_COST);
           const lhBtnClass = allLhOwned
             ? 'shrink-0 bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-900 cursor-default'
             : (canAffordLh
@@ -16934,13 +17060,13 @@
               '<div class="text-sm font-extrabold text-amber-950">✨ Long-Haired Dachshund Crate</div>' +
               '<div class="text-[10px] text-amber-900 font-semibold">Unlocks <b>ALL 4</b> exclusive variants (Blonde, Black &amp; Brown, Brown, Dappled) · 3 Air Jumps + Slow Glide + unique powers!</div>' +
             '</div>' +
-            '<button id="btnOpenLhCrate" class="' + lhBtnClass + '">' + (allLhOwned ? '✓ All 4 Owned' : 'Unlock All ' + LONGHAIR_CRATE_COST + '🌭') + '</button>';
+            '<button id="btnOpenLhCrate" class="' + lhBtnClass + '">' + (devMode ? '🛠️ Open FREE' : (allLhOwned ? '✓ All 4 Owned' : 'Unlock All ' + LONGHAIR_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(lhCard);
           lhCard.querySelector('#btnOpenLhCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('longhair'); });
         } else if (activeCoatSection === 'food') {
           const fdSkins = COATS.filter(c => c.crateOnly === 'food');
-          const allFdOwned = fdSkins.every(c => saveData.unlockedCoats.includes(c.id));
-          const canAffordFd = !allFdOwned && saveData.hotDogBank >= FOOD_CRATE_COST;
+          const allFdOwned = !devMode && fdSkins.every(c => saveData.unlockedCoats.includes(c.id));
+          const canAffordFd = devMode || (!allFdOwned && saveData.hotDogBank >= FOOD_CRATE_COST);
           const fdBtnClass = allFdOwned
             ? 'shrink-0 bg-emerald-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-emerald-900 cursor-default'
             : (canAffordFd
@@ -16953,7 +17079,7 @@
               '<div class="text-sm font-extrabold text-orange-950">🍔 Exclusive Food Crate</div>' +
               '<div class="text-[10px] text-orange-900 font-semibold">Unlocks <b>ALL 4</b> exclusive food skins (Sub Sandwich, French Fry, Pickle, Taco) · +20% Speed + unique powers!</div>' +
             '</div>' +
-            '<button id="btnOpenFdCrate" class="' + fdBtnClass + '">' + (allFdOwned ? '✓ All 4 Owned' : 'Unlock All ' + FOOD_CRATE_COST + '🌭') + '</button>';
+            '<button id="btnOpenFdCrate" class="' + fdBtnClass + '">' + (devMode ? '🛠️ Open FREE' : (allFdOwned ? '✓ All 4 Owned' : 'Unlock All ' + FOOD_CRATE_COST + '🌭')) + '</button>';
           grid.appendChild(fdCard);
           fdCard.querySelector('#btnOpenFdCrate').addEventListener('click', () => { sfx.unlock(); rollCrate('food'); });
         }
@@ -16973,7 +17099,7 @@
               '<div class="flex-1 h-px bg-slate-300"></div>';
             grid.appendChild(hdr);
           }
-          const unlocked = saveData.unlockedCoats.includes(c.id);
+          const unlocked = devMode || saveData.unlockedCoats.includes(c.id);
           const equipped = saveData.equippedCoat === c.id;
           const crateChance = getCrateSkinChance(c);
           const chanceColor = c.crateOnly === 'space' ? 'text-indigo-700' : (c.crateOnly === 'festive' ? 'text-rose-700' : (c.crateOnly === 'dino' ? 'text-emerald-700' : (c.crateOnly === 'yellow' ? 'text-amber-800' : 'text-fuchsia-700')));
@@ -17057,8 +17183,8 @@
       } else {
         sectionBar.classList.add('hidden');
         const totalCollectibleHats = HATS.filter(h => !h.free).length;
-        const ownedHatsCount = HATS.filter(h => !h.free && saveData.unlockedHats.includes(h.id)).length;
-        const canAffordHat = saveData.hotDogBank >= HAT_CRATE_COST;
+        const ownedHatsCount = devMode ? totalCollectibleHats : HATS.filter(h => !h.free && saveData.unlockedHats.includes(h.id)).length;
+        const canAffordHat = devMode || saveData.hotDogBank >= HAT_CRATE_COST;
         const hatBtnClass = canAffordHat
           ? 'shrink-0 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-amber-700 shadow'
           : 'shrink-0 bg-slate-400/40 text-slate-600 font-extrabold text-xs px-3 py-2 rounded-xl border-b-2 border-slate-500/40 opacity-50 cursor-not-allowed';
@@ -17069,12 +17195,12 @@
             '<div class="text-sm font-extrabold text-purple-950">🎩 Mystery Hat Crate (' + ownedHatsCount + '/' + totalCollectibleHats + ' Owned)</div>' +
             '<div class="text-[10px] text-purple-900 font-semibold">44% Common · 28% Uncommon · 15% Rare · 8.5% Epic · 3.5% Legendary · <b>1% Cosmic Crown!</b> (Duplicates refund 🌭)</div>' +
           '</div>' +
-          '<button id="btnOpenHatCrate" class="' + hatBtnClass + '">Roll ' + HAT_CRATE_COST + '🌭</button>';
+          '<button id="btnOpenHatCrate" class="' + hatBtnClass + '">' + (devMode ? '🛠️ Roll FREE' : ('Roll ' + HAT_CRATE_COST + '🌭')) + '</button>';
         grid.appendChild(hatCrateCard);
         hatCrateCard.querySelector('#btnOpenHatCrate').addEventListener('click', () => { sfx.unlock(); rollHatCrate(); });
 
         for (const h of HATS) {
-          const unlocked = Boolean(h.free) || saveData.unlockedHats.includes(h.id);
+          const unlocked = devMode || Boolean(h.free) || saveData.unlockedHats.includes(h.id);
           const equipped = saveData.equippedHat === h.id;
           const meta = HAT_RARITY_META[h.rarity] || HAT_RARITY_META.common;
           const card = document.createElement('button');
@@ -17122,12 +17248,78 @@
         '<div>🗺️ Zones: <span class="text-emerald-700">' + (saveData.highestUnlockedZone + 1) + '/' + TOTAL_ZONES + '</span></div>' +
         '<div class="col-span-2">♾️ Infinite Best: <span class="text-cyan-700">' + formatSurvivalTime(saveData.bestInfiniteTime || 0) + '</span></div>';
       document.getElementById('saveCodeInput').value = encodeSaveCode();
-      document.getElementById('saveStatusMsg').classList.add('hidden');
+      if (devMode) {
+        showSaveStatus('🛠️ Developer Mode is ON — your real saved progress is safely untouched! Exit Dev Mode to backup or load.', false);
+      } else {
+        document.getElementById('saveStatusMsg').classList.add('hidden');
+      }
       document.getElementById('saveModalOverlay').classList.remove('hidden');
+    }
+
+    // ---------- Program Developer Mode Helpers ----------
+    function openDevModal() {
+      const lockedPanel = document.getElementById('devLockedPanel');
+      const activePanel = document.getElementById('devActivePanel');
+      const errEl = document.getElementById('devErrorMsg');
+      const pwdInput = document.getElementById('devPasswordInput');
+      errEl.classList.add('hidden');
+      if (devMode) {
+        lockedPanel.classList.add('hidden');
+        activePanel.classList.remove('hidden');
+      } else {
+        activePanel.classList.add('hidden');
+        lockedPanel.classList.remove('hidden');
+        pwdInput.value = '';
+      }
+      document.getElementById('devModalOverlay').classList.remove('hidden');
+      if (!devMode) setTimeout(() => pwdInput.focus(), 40);
+    }
+
+    function tryUnlockDevMode() {
+      const pwdInput = document.getElementById('devPasswordInput');
+      const errEl = document.getElementById('devErrorMsg');
+      const entered = (pwdInput.value || '').trim().toLowerCase();
+      if (entered === DEV_MODE_PASSWORD) {
+        devMode = true;
+        errEl.classList.add('hidden');
+        pwdInput.value = '';
+        document.getElementById('devModalOverlay').classList.add('hidden');
+        sfx.playWin();
+        renderZoneMenu();
+        updateHUD();
+        updateBallButtonVisual();
+        updateStandButtonVisual();
+      } else {
+        sfx.playHurt();
+        errEl.textContent = '❌ Incorrect password. Please try again.';
+        errEl.classList.remove('hidden');
+        pwdInput.select();
+      }
+    }
+
+    function disableDevMode() {
+      devMode = false;
+      zone = null;
+      infiniteState.active = false;
+      saveData = loadSaveData();
+      document.getElementById('devModalOverlay').classList.add('hidden');
+      sfx.playPop();
+      renderZoneMenu();
+      updateBallButtonVisual();
+      updateStandButtonVisual();
     }
 
     // ---------- UI Button Bindings ----------
     document.getElementById('btnMenu').addEventListener('click', () => { sfx.unlock(); openMenu(); });
+    document.getElementById('btnDevModeMenu').addEventListener('click', () => { sfx.unlock(); openDevModal(); });
+    document.getElementById('btnCloseDevModal').addEventListener('click', () => {
+      document.getElementById('devModalOverlay').classList.add('hidden');
+    });
+    document.getElementById('btnUnlockDevMode').addEventListener('click', () => { sfx.unlock(); tryUnlockDevMode(); });
+    document.getElementById('devPasswordInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); sfx.unlock(); tryUnlockDevMode(); }
+    });
+    document.getElementById('btnDisableDevMode').addEventListener('click', () => { sfx.unlock(); disableDevMode(); });
     document.getElementById('btnSaveMenu').addEventListener('click', () => { sfx.unlock(); openSaveModal(); });
     document.getElementById('btnCloseSaveModal').addEventListener('click', () => {
       document.getElementById('saveModalOverlay').classList.add('hidden');
@@ -17146,6 +17338,7 @@
       }
     });
     document.getElementById('btnLoadSaveCode').addEventListener('click', () => {
+      if (devMode) { showSaveStatus('Exit Developer Mode first before loading a Save Code.', true); return; }
       const raw = (document.getElementById('saveCodeInput').value || '').trim();
       if (!raw) { showSaveStatus('Please paste a Save Code first.', true); return; }
       try {
@@ -17213,7 +17406,7 @@
     let randomToastTimer = null;
     document.getElementById('btnRandomCoat').addEventListener('click', () => {
       sfx.unlock();
-      const owned = COATS.filter(c => saveData.unlockedCoats.includes(c.id));
+      const owned = devMode ? COATS : COATS.filter(c => saveData.unlockedCoats.includes(c.id));
       if (!owned.length) return;
       const pool = owned.length > 1 ? owned.filter(c => c.id !== saveData.equippedCoat) : owned;
       const chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -17254,7 +17447,7 @@
 
     // ---------- Keyboard & Touch Controls ----------
     function handleKey(e, down) {
-      if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+      if (document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT')) return;
       const code = e.code;
       const k = (e.key || '').toLowerCase();
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(code)) e.preventDefault();
