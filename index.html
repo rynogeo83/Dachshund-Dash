@@ -995,13 +995,13 @@
     const COATS = [
       // Standard Kennel & Mystery Treat Box Coats (Grouped cleanly by Rarity: Common -> Uncommon -> Rare -> Epic -> Legendary)
       { id: 'classic', name: 'Classic Red', rarity: 'common', cost: 0, perkName: 'Balanced Pup', perkDesc: 'Classic all-around dachshund hero!', body: '#b45309', head: '#92400e', belly: '#d97706', ear: '#78350f', swatch: 'linear-gradient(135deg,#b45309,#d97706)' },
-      { id: 'blackTan', name: 'Black & Tan', rarity: 'common', cost: 25, perkName: 'Swift Paws', perkDesc: '+18% run speed & faster stamina regen', body: '#1e293b', head: '#0f172a', belly: '#d97706', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 60%,#d97706 60%)' },
+      { id: 'blackTan', name: 'Black & Tan', rarity: 'common', cost: 25, perkName: 'Swift Paws', perkDesc: '+18% run speed & faster stamina regen', body: '#1e293b', head: '#0f172a', belly: '#d97706', ear: '#020617', twoTone: true, swatch: 'linear-gradient(135deg,#0f172a 60%,#d97706 60%)' },
       { id: 'brindle', name: 'Tiger Brindle', rarity: 'common', cost: 30, perkName: 'Stripe Sprint', perkDesc: '+10% run speed & +10% jump height!', body: '#9a3412', head: '#7c2d12', belly: '#fb923c', ear: '#431407', origStyle: 'brindle', swatch: 'repeating-linear-gradient(125deg,#9a3412,#9a3412 6px,#431407 6px,#431407 10px)' },
       { id: 'fawn', name: 'Honey Fawn', rarity: 'common', cost: 35, perkName: 'Springy Paws', perkDesc: '+10% higher jump & double-jump', body: '#eab308', head: '#ca8a04', belly: '#fef08a', ear: '#a16207', swatch: 'linear-gradient(135deg,#eab308,#fef08a)' },
-      { id: 'isabella', name: 'Blue & Tan', rarity: 'common', cost: 40, perkName: 'Blue Breeze', perkDesc: 'Faster stamina regen & cheaper Dashes!', body: '#64748b', head: '#475569', belly: '#f59e0b', ear: '#334155', swatch: 'linear-gradient(135deg,#64748b 60%,#f59e0b 60%)' },
-      { id: 'chocTan', name: 'Chocolate & Tan', rarity: 'uncommon', cost: 50, perkName: 'Extra Heart', perkDesc: 'Starts every level with 4 Lives!', body: '#5c3317', head: '#451a03', belly: '#d97706', ear: '#3b1506', swatch: 'linear-gradient(135deg,#5c3317 60%,#d97706 60%)' },
+      { id: 'isabella', name: 'Blue & Tan', rarity: 'common', cost: 40, perkName: 'Blue Breeze', perkDesc: 'Faster stamina regen & cheaper Dashes!', body: '#64748b', head: '#475569', belly: '#f59e0b', ear: '#334155', twoTone: true, swatch: 'linear-gradient(135deg,#64748b 60%,#f59e0b 60%)' },
+      { id: 'chocTan', name: 'Chocolate & Tan', rarity: 'uncommon', cost: 50, perkName: 'Extra Heart', perkDesc: 'Starts every level with 4 Lives!', body: '#5c3317', head: '#451a03', belly: '#d97706', ear: '#3b1506', twoTone: true, swatch: 'linear-gradient(135deg,#5c3317 60%,#d97706 60%)' },
       { id: 'dalmatian', name: 'Spotted Firepup', rarity: 'uncommon', cost: 60, perkName: 'Firehouse Sprint', perkDesc: '+14% run speed & ignores puddles!', body: '#f8fafc', head: '#f1f5f9', belly: '#e2e8f0', ear: '#0f172a', themeStyle: 'dalmatian', swatch: 'radial-gradient(circle at 28% 32%,#0f172a 16%,transparent 18%),radial-gradient(circle at 70% 62%,#0f172a 18%,transparent 20%),#ffffff' },
-      { id: 'tuxedo', name: 'Tuxedo Pup', rarity: 'uncommon', cost: 65, perkName: 'Dapper Dash', perkDesc: 'Cheaper, faster & longer Dashes + bowtie', body: '#111827', head: '#030712', belly: '#f8fafc', ear: '#030712', tuxedo: true, swatch: 'linear-gradient(135deg,#111827 55%,#f8fafc 55%)' },
+      { id: 'tuxedo', name: 'Tuxedo Pup', rarity: 'uncommon', cost: 65, perkName: 'Dapper Dash', perkDesc: 'Cheaper, faster & longer Dashes + bowtie', body: '#111827', head: '#030712', belly: '#f8fafc', ear: '#030712', tuxedo: true, twoTone: true, swatch: 'linear-gradient(135deg,#111827 55%,#f8fafc 55%)' },
       { id: 'redMerle', name: 'Red Piebald Pup', rarity: 'uncommon', cost: 70, perkName: 'Patch Bounce', perkDesc: '+12% jump height & ignores puddles!', body: '#fff7ed', head: '#c2410c', belly: '#fed7aa', ear: '#9a3412', piebald: true, origStyle: 'redMerle', swatch: 'radial-gradient(circle at 30% 35%,#c2410c 22%,transparent 24%),#fff7ed' },
       { id: 'cream', name: 'English Cream', rarity: 'uncommon', cost: 80, perkName: 'Fluffy Float', perkDesc: 'Hold Jump in mid-air to glide gently!', body: '#fef3c7', head: '#fde68a', belly: '#fffbeb', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef3c7,#fde68a)' },
       { id: 'detective', name: 'Detective Wiener', rarity: 'uncommon', cost: 90, perkName: 'Clue Sniffer', perkDesc: 'Snack Magnet & Auto-Digs hidden dirt!', body: '#a16207', head: '#854d0e', belly: '#fef3c7', ear: '#713f12', origStyle: 'detective', swatch: 'repeating-linear-gradient(45deg,#a16207,#a16207 6px,#713f12 6px,#713f12 10px)' },
@@ -1075,7 +1075,7 @@
 
       // EXCLUSIVE LONG-HAIRED DACHSHUND CRATE SKINS (All 4 unlock together for 1000🌭!)
       { id: 'lh_blonde', name: 'Blonde Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blonde', perkName: 'Golden Feather', perkDesc: '3 Air Jumps + Slow Glide + Free Shield & 2x Hot Dogs!', body: '#f5d061', head: '#eab308', belly: '#fef9c3', ear: '#d97706', swatch: 'linear-gradient(135deg,#fef08a,#f5d061,#d97706)' },
-      { id: 'lh_blackBrown', name: 'Black & Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'blackBrown', perkName: 'Silky Sprint', perkDesc: '3 Air Jumps + Slow Glide + +18% Speed, Flame Dash & Fast Stamina!', body: '#1e293b', head: '#0f172a', belly: '#b45309', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 55%,#b45309 55%,#d97706 100%)' },
+      { id: 'lh_blackBrown', name: 'Black & Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, twoTone: true, lhStyle: 'blackBrown', perkName: 'Silky Sprint', perkDesc: '3 Air Jumps + Slow Glide + +18% Speed, Flame Dash & Fast Stamina!', body: '#1e293b', head: '#0f172a', belly: '#b45309', ear: '#020617', swatch: 'linear-gradient(135deg,#0f172a 55%,#b45309 55%,#d97706 100%)' },
       { id: 'lh_brown', name: 'Brown Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, lhStyle: 'brown', perkName: 'Cozy Toughness', perkDesc: '3 Air Jumps + Slow Glide + 4 Hearts, Auto-Dig & Puddle-Proof!', body: '#7c2d12', head: '#5c1d0c', belly: '#c2410c', ear: '#431407', swatch: 'linear-gradient(135deg,#431407,#7c2d12,#c2410c)' },
       { id: 'lh_dappled', name: 'Dappled Long-Haired', rarity: 'longhair', crateOnly: 'longhair', cost: null, longHair: true, dapple: true, lhStyle: 'dappled', perkName: 'Dapple Charm', perkDesc: '3 Air Jumps + Slow Glide + Snack Magnet, Super Stretch & +2🌭 KO!', body: '#94a3b8', head: '#64748b', belly: '#f1f5f9', ear: '#334155', swatch: 'radial-gradient(circle at 28% 32%,#1e293b 16%,transparent 18%),radial-gradient(circle at 70% 62%,#334155 18%,transparent 20%),linear-gradient(135deg,#e2e8f0,#94a3b8)' },
 
@@ -14583,6 +14583,21 @@
       }
     }
 
+    function drawTwoToneFaceMark(hx, hy, throatEndY, fillColor) {
+      // Classic two-tone dachshund facial point: fills most of the snout, sweeps neatly under the eye, and ends smoothly on the throat
+      ctx.fillStyle = fillColor;
+      ctx.beginPath();
+      ctx.moveTo(hx + 23.0, hy - 1.3);
+      ctx.quadraticCurveTo(hx + 14.5, hy - 1.6, hx + 8.5, hy - 0.7);
+      ctx.quadraticCurveTo(hx + 4.2, hy + 0.7, hx - 0.6, hy + 1.6);
+      ctx.quadraticCurveTo(hx - 4.0, hy + 2.6, hx - 3.6, hy + 6.8);
+      ctx.quadraticCurveTo(hx - 3.2, throatEndY - 2.0, hx + 0.8, throatEndY);
+      ctx.lineTo(hx + 7.2, throatEndY);
+      ctx.lineTo(hx + 23.0, hy + 8.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     function drawPlayer() {
       const coat = getEquippedCoat();
       ctx.save();
@@ -14875,18 +14890,30 @@
 
         // EXACT UPDATED UNIFIED-BEZIER VECTOR DACHSHUND HEAD & NECK IN THE COCKPIT!
         const hx = -2, hy = -15.5;
+        const buildPlaneHeadPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(hx - 9.5, hy + 11);
+          ctx.bezierCurveTo(hx - 10, hy - 13.5, hx + 7, hy - 14, hx + 8.5, hy - 2.5);
+          ctx.lineTo(hx + 17.5, hy - 2.5);
+          ctx.quadraticCurveTo(hx + 21.2, hy - 2.2, hx + 20.5, hy + 2.5);
+          ctx.quadraticCurveTo(hx + 19.5, hy + 6.8, hx + 14.5, hy + 6.8);
+          ctx.lineTo(hx + 5.2, hy + 6.8);
+          ctx.quadraticCurveTo(hx + 3, hy + 10, hx + 1, hy + 11.5);
+          ctx.closePath();
+        };
         ctx.fillStyle = bodyColor;
+        buildPlaneHeadPath();
+        ctx.fill();
+        if (coat.twoTone) {
+          ctx.save();
+          buildPlaneHeadPath();
+          ctx.clip();
+          drawTwoToneFaceMark(hx, hy, hy + 12.2, coat.belly);
+          ctx.restore();
+        }
         ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(hx - 9.5, hy + 11);
-        ctx.bezierCurveTo(hx - 10, hy - 13.5, hx + 7, hy - 14, hx + 8.5, hy - 2.5);
-        ctx.lineTo(hx + 17.5, hy - 2.5);
-        ctx.quadraticCurveTo(hx + 21.2, hy - 2.2, hx + 20.5, hy + 2.5);
-        ctx.quadraticCurveTo(hx + 19.5, hy + 6.8, hx + 14.5, hy + 6.8);
-        ctx.lineTo(hx + 5.2, hy + 6.8);
-        ctx.quadraticCurveTo(hx + 3, hy + 10, hx + 1, hy + 11.5);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        buildPlaneHeadPath();
+        ctx.stroke();
 
         // Curved red collar peeking neatly at the cockpit edge
         ctx.fillStyle = coat.funHose ? '#facc15' : '#e11d48';
@@ -15060,23 +15087,27 @@
         drawRoundedRect(1, -12, 7.5, 12, 3.5); ctx.stroke();
 
         // Unified upright torso + dome head + flat-topped snout
+        const buildStandSilhouette = () => {
+          ctx.beginPath();
+          ctx.moveTo(-10, -10);
+          ctx.lineTo(-10, -34);
+          ctx.quadraticCurveTo(-11, -54, 2, -55);
+          ctx.quadraticCurveTo(10, -55, 11.5, -46);
+          ctx.lineTo(19, -46);
+          ctx.quadraticCurveTo(22.5, -46, 22, -41.5);
+          ctx.quadraticCurveTo(21, -37.5, 16, -37.5);
+          ctx.lineTo(9.5, -37.5);
+          ctx.quadraticCurveTo(11, -24, 9.5, -10);
+          ctx.quadraticCurveTo(0, -7, -10, -10);
+          ctx.closePath();
+        };
         ctx.fillStyle = bodyColor;
-        ctx.beginPath();
-        ctx.moveTo(-10, -10);
-        ctx.lineTo(-10, -34);
-        ctx.quadraticCurveTo(-11, -54, 2, -55);
-        ctx.quadraticCurveTo(10, -55, 11.5, -46);
-        ctx.lineTo(19, -46);
-        ctx.quadraticCurveTo(22.5, -46, 22, -41.5);
-        ctx.quadraticCurveTo(21, -37.5, 16, -37.5);
-        ctx.lineTo(9.5, -37.5);
-        ctx.quadraticCurveTo(11, -24, 9.5, -10);
-        ctx.quadraticCurveTo(0, -7, -10, -10);
-        ctx.closePath();
+        buildStandSilhouette();
         ctx.fill();
 
         // Clipped upright body costumes & coat details (Taco, Sub, Fry, Pickle, Bun Suit, Space, Festive, Dino & Map Rewards!)
         ctx.save();
+        buildStandSilhouette();
         ctx.clip();
         if (coat.rarity === 'reward') {
           ctx.save();
@@ -15240,8 +15271,24 @@
             }
           }
         }
+        if (coat.twoTone) {
+          // Two-colored dachshund snout under eye ending cleanly on throat (Stand Up pose)
+          ctx.fillStyle = coat.belly;
+          ctx.beginPath();
+          ctx.moveTo(23.5, -44.8);
+          ctx.quadraticCurveTo(16.0, -45.0, 10.8, -44.2);
+          ctx.quadraticCurveTo(6.6, -42.6, 2.2, -41.7);
+          ctx.quadraticCurveTo(-0.8, -40.8, 0.2, -37.2);
+          ctx.quadraticCurveTo(1.2, -34.2, 4.5, -33.2);
+          ctx.lineTo(12.0, -33.2);
+          ctx.lineTo(23.5, -36.5);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.restore();
-        ctx.strokeStyle = INK; ctx.lineWidth = 1.65; ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.65;
+        buildStandSilhouette();
+        ctx.stroke();
 
         // Orbiting Saturn/Black Hole rings in Stand Up
         if (coat.spaceStyle === 'saturn') {
@@ -15808,6 +15855,9 @@
           ctx.fillRect(-13, bodyY + hBody - 4.6, bodyLen - 9, 5);
         }
         ctx.restore();
+        if (coat.twoTone) {
+          drawTwoToneFaceMark(headX, headY, headY + 14.5, coat.belly);
+        }
         if (coat.longHair) {
           ctx.lineCap = 'round';
           ctx.strokeStyle = lightenCoat(coat.body, 0.36); ctx.lineWidth = 1.15;
