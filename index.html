@@ -215,6 +215,22 @@
       </div>
     </div>
 
+    <!-- Zone 6 Bonus: Ski Mountain HUD Overlay -->
+    <div id="skiHud" class="hidden absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900/90 border-2 border-sky-400 rounded-2xl px-3 py-1.5 shadow-xl pointer-events-none z-10">
+      <div class="flex justify-between items-center text-[10px] sm:text-xs font-bold mb-1 gap-2">
+        <span id="skiHudPhase" class="text-sky-300 truncate">🏔️ Board Ski Lift!</span>
+        <span id="skiHudSlope" class="text-amber-300 truncate">Snowy Lodge</span>
+        <span id="skiHudPct" class="font-mono text-emerald-300 shrink-0">0%</span>
+      </div>
+      <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+        <div class="absolute top-0 bottom-0 left-[33%] w-0.5 bg-amber-400 z-10"></div>
+        <div id="skiHudFill" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
+      </div>
+      <div id="skiAvyBanner" class="hidden mt-1 text-center text-[11px] font-extrabold text-sky-100 bg-indigo-700/90 border border-sky-300 rounded-xl py-0.5 px-2 shadow">
+        🏔️ AVALANCHE ON NORTH PEAK! ❄️
+      </div>
+    </div>
+
     <!-- TITLE / MAP SELECT OVERLAY -->
     <div id="menuOverlay" class="absolute inset-0 bg-gradient-to-br from-red-700/90 via-orange-600/90 to-amber-500/90 backdrop-blur-sm flex items-center justify-center p-3 z-30">
       <div class="modal-pop w-full max-w-md max-h-[94%] bg-gradient-to-b from-red-600 via-orange-500 to-amber-500 border-4 border-yellow-300 rounded-3xl p-4 shadow-2xl flex flex-col">
@@ -497,8 +513,8 @@
   </main>
 
   <!-- BOTTOM TOUCH CONTROLS BAR (Adapts cleanly to Portrait Phones, Landscape Phones, Tablets & Desktop!) -->
-  <footer class="game-footer shrink-0 bg-slate-900/95 border-t border-slate-700/80 px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2 z-20">
-    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+  <footer class="game-footer shrink-0 bg-slate-900/95 border-t border-slate-700/80 px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-3 z-20">
+    <div class="flex items-center gap-3 sm:gap-5 md:gap-6 shrink-0">
       <button id="btnLeft" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">◀</button>
       <button id="btnRight" class="ctrl-btn w-11 h-11 sm:w-14 sm:h-12 md:w-16 md:h-13 rounded-2xl bg-slate-700 text-white font-bold text-base sm:text-lg border-b-4 border-slate-950 shadow flex items-center justify-center">▶</button>
     </div>
@@ -521,6 +537,9 @@
       </button>
       <button id="btnCamo" class="hidden ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 text-amber-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow ring-2 ring-yellow-200">
         🟨 CAMO
+      </button>
+      <button id="btnDuck" class="hidden ctrl-btn px-2.5 sm:px-3 h-10 sm:h-12 rounded-2xl bg-sky-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
+        ⬇ DUCK
       </button>
       <button id="btnStand" class="ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-sky-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-sky-900 shadow">
         🛡️ STAND
@@ -3118,9 +3137,9 @@
     }
 
     const keys = {
-      left: false, right: false, down: false,
+      left: false, right: false, down: false, duck: false,
       jump: false, jumpJustPressed: false,
-      stretch: false, dashJustPressed: false,
+      stretch: false, dashJustPressed: false, dashHold: false,
       standHold: false, standToggle: false
     };
 
@@ -3620,6 +3639,8 @@
 
     function loadZone(index) {
       infiniteState.active = false;
+      skiBonus.active = false;
+      updateSkiControlButtons();
       currentZoneIndex = Math.max(0, Math.min(TOTAL_ZONES - 1, index));
       zone = buildZone(currentZoneIndex);
 
@@ -3860,6 +3881,8 @@
     }
 
     function startInfiniteMode() {
+      skiBonus.active = false;
+      updateSkiControlButtons();
       // Build biome rotation starting with Sunny Backyard, followed by shuffled remaining biomes
       const first = INFINITE_BIOMES[0];
       const rest = INFINITE_BIOMES.slice(1).sort(() => Math.random() - 0.5);
@@ -4203,7 +4226,7 @@
       const hdText = '🌭 ' + player.hotDogs;
       const boneText = infiniteState.active
         ? ('💥 ' + infiniteState.enemiesDefeated + ' KOs')
-        : ('🦴 ' + player.bones + '/' + zone.bones.length);
+        : (skiBonus.active ? ('💥 ' + skiBonus.enemiesDefeated + ' KOs') : ('🦴 ' + player.bones + '/' + zone.bones.length));
       const livesText = devMode ? '∞ ❤️ 🛠️' : ('❤️'.repeat(Math.max(0, player.lives)) || '💔');
       document.getElementById('hudHotDogs').textContent = hdText;
       document.getElementById('hudBank').textContent = devMode ? ('Bank: ' + saveData.hotDogBank + '🌭 · 🛠️ DEV') : ('Bank: ' + saveData.hotDogBank + '🌭');
@@ -4261,6 +4284,40 @@
       } else {
         infHud.classList.add('hidden');
       }
+
+      const skiHud = document.getElementById('skiHud');
+      if (skiHud) {
+        if (skiBonus.active) {
+          skiHud.classList.remove('hidden');
+          const pct = skiBonus.phase === 'approach'
+            ? 0
+            : (skiBonus.phase === 'lift'
+              ? Math.round(Math.max(0, (skiBonus.x - SKI_LIFT_START_X) / (SKI_LIFT_END_X - SKI_LIFT_START_X)) * 33)
+              : (skiBonus.phase === 'transition' ? 33 : Math.min(100, 33 + Math.round((skiBonus.z / SKI_3D_LENGTH) * 67))));
+          document.getElementById('skiHudFill').style.width = pct + '%';
+          document.getElementById('skiHudPct').textContent = pct + '%';
+          const phaseEl = document.getElementById('skiHudPhase');
+          const slopeEl = document.getElementById('skiHudSlope');
+          if (skiBonus.phase === 'approach') {
+            phaseEl.textContent = '🏔️ Walk Right to Board Lift ▶';
+            slopeEl.textContent = 'Snowy Lodge';
+          } else if (skiBonus.phase === 'lift') {
+            phaseEl.textContent = '🚡 Riding Ski Lift';
+            slopeEl.textContent = 'Dodge Snowballs & Owls!';
+          } else if (skiBonus.phase === 'transition') {
+            phaseEl.textContent = '⛷️ Summit Descent';
+            slopeEl.textContent = skiB_getSlopeAt(skiBonus.z).label;
+          } else {
+            phaseEl.textContent = skiBonus.pizzaBraking ? '🍕 Pizza Brake' : (skiBonus.ducking ? '⬇ Ducking!' : (skiBonus.dashing ? '⚡ Speed Tuck!' : '⛷️ Alpine Ski Run'));
+            const elevFt = Math.max(4200, Math.round(11400 - (skiBonus.z / SKI_3D_LENGTH) * 7200));
+            slopeEl.textContent = skiB_getSlopeAt(skiBonus.z).label + ' · ' + elevFt.toLocaleString() + ' ft ↓';
+          }
+          document.getElementById('skiAvyBanner').classList.toggle('hidden', skiBonus.avalanche.bannerTimer <= 0);
+        } else {
+          skiHud.classList.add('hidden');
+        }
+      }
+      updateSkiControlButtons();
     }
 
     function damagePlayer(fromPit = false) {
@@ -4435,6 +4492,10 @@
 
       if (gameState !== 'playing' || !zone) return;
       if (!document.getElementById('wardrobeOverlay').classList.contains('hidden')) return;
+      if (skiBonus.active) {
+        updateSkiBonus(dt);
+        return;
+      }
       if (infiniteState.active) {
         updateInfiniteMode(dt);
         if (gameState !== 'playing') return;
@@ -16895,6 +16956,2174 @@
       ctx.restore();
     }
 
+    // =========================================================================
+    //  ZONE 6 BONUS: SKI MOUNTAIN (Lodge Exit -> Ski Lift -> Steep 3D Downhill)
+    // =========================================================================
+    const SKI_LIFT_START_X = 420;
+    const SKI_LIFT_END_X = 2820;
+    const SKI_3D_LENGTH = 24000;
+    const SKI_BASE_LIFT_Y = 680;
+    const SKI_SUMMIT_Y = 120;
+    const SKI_TRAIL_HALF_W = 345;
+    const SKI_TRANSITION_DUR = 1.55;
+
+    const SKI_3D_GRADES = [
+      { z0: 0,     z1: 3200,  steep: 0.58, curve:  0.00, label: '🔵 Summit Drop-Off' },
+      { z0: 3200,  z1: 7200,  steep: 0.92, curve:  0.34, label: '⚫ Steep Powder Pitch!' },
+      { z0: 7200,  z1: 11200, steep: 0.62, curve: -0.28, label: '🔵 Pine Glade Bowl' },
+      { z0: 11200, z1: 16000, steep: 0.95, curve:  0.32, label: '⚫⚫ Black Diamond Chute!' },
+      { z0: 16000, z1: 21500, steep: 1.00, curve: -0.34, label: '⚫⚫ Steep Yeti Couloir!' },
+      { z0: 21500, z1: 24500, steep: 0.56, curve:  0.00, label: '🏡 Chalet Valley Runout' }
+    ];
+
+    const SKI_LEAD_KIDS = [
+      { coatCol: '#16a34a', stripeCol: '#fde047', pantsCol: '#1e293b', helmetCol: '#0f172a', goggleCol: '#22d3ee', skinCol: '#fed7aa', gear: 'skis', gearCol: '#ef4444' },
+      { coatCol: '#2563eb', stripeCol: '#f97316', pantsCol: '#334155', helmetCol: '#f8fafc', goggleCol: '#f97316', skinCol: '#f1c27d', gear: 'snowboard', gearCol: '#a855f7' }
+    ];
+    const SKI_TRAIL_KIDS = [
+      { coatCol: '#ec4899', stripeCol: '#fef08a', pantsCol: '#312e81', helmetCol: '#f8fafc', goggleCol: '#facc15', skinCol: '#fde68a', gear: 'snowboard', gearCol: '#06b6d4' },
+      { coatCol: '#f97316', stripeCol: '#38bdf8', pantsCol: '#1e293b', helmetCol: '#1e293b', goggleCol: '#ec4899', skinCol: '#fed7aa', gear: 'skis', gearCol: '#22c55e' }
+    ];
+
+    const skiBonus = {
+      active: false,
+      phase: 'approach', // 'approach' | 'lift' | 'transition' | 'ski3d'
+      x: 125, y: 0, vx: 0, facing: 1, jumpOffset: 0, jumpVy: 0, jumpsLeft: 2,
+      z: 0, vz: 440, laneX: 0, laneVx: 0, lean: 0,
+      elevY: 0, elevVy: 0, onGround: true, jumpBuffer: 0,
+      ducking: false, pizzaBraking: false, dashing: false,
+      earAngle: 0, runAnim: 0,
+      camX: 0, camY: 0, camYaw: Math.PI * 0.5, camRoll: 0,
+      smoothSteep: 0.58, smoothCurve: 0, transitionTimer: 0,
+      enemiesDefeated: 0,
+      liftThrowTimer: 1.65, liftThrowFrom: 'lead',
+      leadSkierWindup: 0, leadThrowerSlot: 0,
+      trailSkierWindup: 0, trailThrowerSlot: 1,
+      owlSpawnTimer: 2.6, stackedOwlsSpawned: false,
+      liftSnowballs: [], liftOwls: [], liftHotDogs: [],
+      objects3D: [], snowballs3D: [], skiTracks3D: [],
+      particles: [], popups: [], snowflakes: [],
+      avalanche: { active: false, triggeredAuto: false, progress: 0, bannerTimer: 0, clouds: [] }
+    };
+
+    function skiB_darkenHex(hex, f = 0.45) {
+      if (!hex || hex[0] !== '#' || hex.length < 7) return '#1e293b';
+      const h = hex.slice(1);
+      return `rgb(${Math.max(8, Math.round(parseInt(h.slice(0,2),16)*f))},${Math.max(8, Math.round(parseInt(h.slice(2,4),16)*f))},${Math.max(8, Math.round(parseInt(h.slice(4,6),16)*f))})`;
+    }
+
+    function skiB_getSlopeAt(z) {
+      for (let i = 0; i < SKI_3D_GRADES.length; i++) {
+        const g = SKI_3D_GRADES[i];
+        if (z < g.z1 || i === SKI_3D_GRADES.length - 1) {
+          let steep = g.steep, curve = g.curve;
+          if (i > 0 && z - g.z0 < 360) {
+            const t = (z - g.z0) / 360;
+            const mu = (1 - Math.cos(t * Math.PI)) * 0.5;
+            steep = SKI_3D_GRADES[i - 1].steep * (1 - mu) + g.steep * mu;
+            curve = SKI_3D_GRADES[i - 1].curve * (1 - mu) + g.curve * mu;
+          }
+          return { steep, curve, label: g.label };
+        }
+      }
+      return { steep: 0.5, curve: 0, label: '🏡 Finish' };
+    }
+
+    function skiB_getLiftGroundY(x) {
+      if (x <= SKI_LIFT_START_X) return SKI_BASE_LIFT_Y;
+      const t = Math.max(0, Math.min(1, (x - SKI_LIFT_START_X) / (SKI_LIFT_END_X - SKI_LIFT_START_X)));
+      return SKI_BASE_LIFT_Y + (SKI_SUMMIT_Y - SKI_BASE_LIFT_Y) * t + Math.sin(t * Math.PI * 3) * 10;
+    }
+
+    function skiB_getLiftCableY(x) {
+      const lx = Math.max(SKI_LIFT_START_X, x);
+      const t = Math.max(0, Math.min(1, (lx - SKI_LIFT_START_X) / (SKI_LIFT_END_X - SKI_LIFT_START_X)));
+      const baseCable = SKI_BASE_LIFT_Y - 125;
+      const topCable = SKI_SUMMIT_Y - 108;
+      const localT = ((lx - SKI_LIFT_START_X) % 480) / 480;
+      return baseCable + (topCable - baseCable) * t + Math.sin(localT * Math.PI) * 13;
+    }
+
+    function skiB_spawnParticles(x, y, color, count, speed = 120, size = 3.5, screenSpace = false) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = speed * (0.35 + Math.random() * 0.75);
+        skiBonus.particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 35,
+          life: 0.32 + Math.random() * 0.34, maxLife: 0.66, color, size: size * (0.7 + Math.random() * 0.5),
+          screenSpace
+        });
+      }
+    }
+
+    function skiB_spawnPopup(x, y, text, color = '#fde047', screenSpace = false) {
+      skiBonus.popups.push({ x, y, text, color, life: 1.35, maxLife: 1.35, screenSpace });
+    }
+
+    function skiB_triggerAvalanche() {
+      const av = skiBonus.avalanche;
+      av.active = true;
+      av.progress = 0;
+      av.bannerTimer = 4.2;
+      av.clouds = [];
+      for (let i = 0; i < 28; i++) {
+        av.clouds.push({
+          delay: i * 0.021, spread: (Math.random() - 0.5) * 44,
+          size: 13 + Math.random() * 20, speedMul: 0.85 + Math.random() * 0.35
+        });
+      }
+      addShake(4.5, 0.45);
+      sfx.playBossRoar();
+      skiB_spawnPopup(viewWidth / 2, viewHeight * 0.25, '⚠️ AVALANCHE ON NORTH PEAK!', '#e0f2fe', true);
+    }
+
+    function skiB_initSnowflakes() {
+      skiBonus.snowflakes = [];
+      const count = viewWidth < 600 ? 55 : 85;
+      for (let i = 0; i < count; i++) {
+        skiBonus.snowflakes.push({
+          x: Math.random() * viewWidth, y: Math.random() * viewHeight,
+          r: 1.2 + Math.random() * 2.4, vy: 30 + Math.random() * 48,
+          vx: -10 - Math.random() * 16, phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function updateSkiControlButtons() {
+      const btnDuck = document.getElementById('btnDuck');
+      const btnCrawl = document.getElementById('btnCrawl');
+      const btnStand = document.getElementById('btnStand');
+      const btnStretch = document.getElementById('btnStretch');
+      const btnDash = document.getElementById('btnDash');
+      if (!btnDuck || !btnCrawl || !btnStand || !btnStretch) return;
+
+      if (skiBonus.active) {
+        btnDuck.classList.remove('hidden');
+        btnStand.classList.add('hidden');
+        btnStretch.classList.add('hidden');
+        for (const sid of ['btnBall', 'btnUfo', 'btnFirework', 'btnDino', 'btnSalsa', 'btnCamo']) {
+          const el = document.getElementById(sid);
+          if (el) el.classList.add('hidden');
+        }
+        btnCrawl.innerHTML = '🍕<br>PIZZA';
+        btnCrawl.className = 'ctrl-btn px-2.5 sm:px-3 h-10 sm:h-12 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight';
+        if (btnDash) {
+          btnDash.textContent = '⚡ FAST';
+          btnDash.className = 'ctrl-btn px-2.5 sm:px-3 h-10 sm:h-12 rounded-2xl bg-orange-500 text-white font-extrabold text-[10px] sm:text-xs border-b-4 border-orange-800 shadow';
+        }
+      } else {
+        btnDuck.classList.add('hidden');
+        btnStand.classList.remove('hidden');
+        btnStretch.classList.remove('hidden');
+        btnCrawl.innerHTML = 'CRAWL<br>DIG';
+        btnCrawl.className = 'ctrl-btn px-2 sm:px-2.5 h-10 sm:h-12 rounded-2xl bg-amber-600 text-white font-bold text-[10px] sm:text-xs border-b-4 border-amber-900 shadow leading-tight';
+      }
+    }
+
+    function skiB_buildCourse() {
+      // Phase 1: Lift Hot Dogs (starts after boarding lift at SKI_LIFT_START_X)
+      skiBonus.liftHotDogs = [];
+      const liftClusters = [
+        { x: SKI_LIFT_START_X + 340,  count: 3, sp: 46, off: -20 },
+        { x: SKI_LIFT_START_X + 740,  count: 3, sp: 46, off: -64 },
+        { x: SKI_LIFT_START_X + 1160, count: 3, sp: 46, off: -20 },
+        { x: SKI_LIFT_START_X + 1600, count: 3, sp: 46, off: -66 },
+        { x: SKI_LIFT_START_X + 2020, count: 3, sp: 46, off: -22 }
+      ];
+      for (const lc of liftClusters) {
+        for (let i = 0; i < lc.count; i++) {
+          const hx = lc.x + i * lc.sp;
+          const arcBoost = lc.off < -40 ? Math.sin((i / (lc.count - 1)) * Math.PI) * -14 : 0;
+          skiBonus.liftHotDogs.push({ x: hx, y: skiB_getLiftCableY(hx) + 56 + lc.off + arcBoost, collected: false, phase: hx * 0.02 });
+        }
+      }
+
+      // Phase 2: Wide, Fast, Steep Full-Mountain 3D Downhill Course
+      skiBonus.objects3D = [];
+      skiBonus.snowballs3D = [];
+
+      for (let z = -240; z <= SKI_3D_LENGTH + 700; z += 165) {
+        const jL = ((Math.abs(z) * 17) % 62);
+        const jR = ((Math.abs(z) * 23) % 62);
+        skiBonus.objects3D.push({ type: 'borderTree', z, laneX: -(SKI_TRAIL_HALF_W + 48 + jL), scaleMul: 1.0 + ((Math.abs(z) % 3) * 0.16), deco: true });
+        skiBonus.objects3D.push({ type: 'borderTree', z: z + 72, laneX: (SKI_TRAIL_HALF_W + 48 + jR), scaleMul: 1.0 + (((Math.abs(z) + 1) % 3) * 0.16), deco: true });
+        if (Math.abs(z) % 330 < 165) {
+          skiBonus.objects3D.push({ type: 'borderTree', z: z + 28, laneX: -(SKI_TRAIL_HALF_W + 175 + jR), elevY: 36, scaleMul: 1.28, deco: true });
+          skiBonus.objects3D.push({ type: 'borderTree', z: z + 95, laneX: (SKI_TRAIL_HALF_W + 175 + jL), elevY: 36, scaleMul: 1.28, deco: true });
+        }
+        if (z >= 0 && z % 330 < 165) {
+          const poleCol = (Math.floor(z / 330) % 2 === 0) ? '#ef4444' : '#2563eb';
+          skiBonus.objects3D.push({ type: 'pole', z, laneX: -SKI_TRAIL_HALF_W + 6, col: poleCol, deco: true });
+          skiBonus.objects3D.push({ type: 'pole', z, laneX:  SKI_TRAIL_HALF_W - 6, col: poleCol, deco: true });
+        }
+      }
+
+      const course = [
+        // Section 1: Summit Drop-Off
+        { z: 950,   laneX: -150, type: 'tree' },
+        { z: 1020,  laneX:  285, type: 'tree' },
+        { z: 1080,  laneX: -285, type: 'tree' },
+        { z: 1480,  laneX: -20,  type: 'slowSkier', vz: 270, boarder: true,  coat: '#f59e0b' },
+        { z: 1660,  laneX:  255, type: 'fence', w: 165 },
+        { z: 1780,  laneX: -105, type: 'fence', w: 150 },
+        { z: 2140,  laneX: -280, type: 'tree' },
+        { z: 2200,  laneX:  90,  type: 'tree' },
+        { z: 2260,  laneX:  290, type: 'tree' },
+        { z: 2520,  laneX: -55,  type: 'chipmunk', vx: 125 },
+        { z: 2880,  laneX: -255, type: 'slowSkier', vz: 275, boarder: false, coat: '#38bdf8' },
+        { z: 2980,  laneX:  45,  type: 'slowSkier', vz: 280, boarder: false, coat: '#ec4899' },
+
+        // Section 2: Steep Powder Pitch — Extra Heart Protection (Green Shield Bubble!) around ~25% (z = 6050)
+        { z: 3420,  laneX: -285, type: 'tree' },
+        { z: 3480,  laneX:  180, type: 'tree' },
+        { z: 3560,  laneX:  290, type: 'tree' },
+        { z: 3780,  laneX: -15,  type: 'tree' },
+        { z: 4050,  laneX: -255, type: 'fence', w: 165 },
+        { z: 4140,  laneX:  115, type: 'slowSkier', vz: 290, boarder: true,  coat: '#06b6d4' },
+        { z: 4460,  laneX: -155, type: 'snowman' },
+        { z: 4540,  laneX:  275, type: 'snowman' },
+        { z: 4860,  laneX:  165, type: 'tree' },
+        { z: 4920,  laneX: -285, type: 'tree' },
+        { z: 5150,  laneX:  0,   type: 'lowArch', w: 205 },
+        { z: 5220,  laneX:  265, type: 'tree' },
+        { z: 5560,  laneX: -135, type: 'slowSkier', vz: 285, boarder: false, coat: '#ef4444' },
+        { z: 5640,  laneX:  255, type: 'slowSkier', vz: 285, boarder: true,  coat: '#a855f7' },
+        { z: 5840,  laneX:  110, type: 'bear', vx: -95 },
+        { z: 6050,  laneX: -75,  type: 'shield' },
+        { z: 6400,  laneX:  285, type: 'tree' },
+        { z: 6460,  laneX:  130, type: 'tree' },
+        { z: 6520,  laneX: -285, type: 'tree' },
+        { z: 6840,  laneX: -110, type: 'fence', w: 155 },
+        { z: 6900,  laneX:  255, type: 'fence', w: 165 },
+
+        // Section 3: Pine Glade Bowl + Big Air Ski Jump Ramp & +50 Hot Dog Bonus Coin!
+        { z: 7340,  laneX:  40,  type: 'tree' },
+        { z: 7420,  laneX: -285, type: 'tree' },
+        { z: 7520,  laneX: -155, type: 'tree' },
+        { z: 7580,  laneX:  285, type: 'tree' },
+        { z: 7750,  laneX: -45,  type: 'slowSkier', vz: 300, boarder: true,  coat: '#8b5cf6' },
+        { z: 8100,  laneX:  275, type: 'tree' },
+        { z: 8160,  laneX:  145, type: 'tree' },
+        { z: 8240,  laneX: -275, type: 'snowman' },
+        { z: 8580,  laneX: -135, type: 'moose', vx: 82 },
+        { z: 8940,  laneX:  125, type: 'slowSkier', vz: 295, boarder: false, coat: '#eab308' },
+        { z: 9020,  laneX: -255, type: 'slowSkier', vz: 295, boarder: true,  coat: '#14b8a6' },
+        { z: 9380,  laneX:  155, type: 'snowman' },
+        { z: 9440,  laneX: -285, type: 'tree' },
+        { z: 9740,  laneX: -165, type: 'tree' },
+        { z: 9820,  laneX:  285, type: 'tree' },
+        { z: 10140, laneX:  255, type: 'fence', w: 165 },
+        { z: 10180, laneX: -255, type: 'fence', w: 165 },
+
+        { z: 10700, laneX:  0,   type: 'jumpRamp', w: 155, lenZ: 240, rampH: 58 },
+        { z: 11520, laneX:  0,   type: 'bonusCoin50', elevY: 265 },
+
+        // Section 4: Black Diamond Chute
+        { z: 11420, laneX: -280, type: 'tree' },
+        { z: 11480, laneX:  280, type: 'tree' },
+        { z: 12120, laneX: -95,  type: 'slowSkier', vz: 310, boarder: false, coat: '#0ea5e9' },
+        { z: 12180, laneX:  255, type: 'slowSkier', vz: 305, boarder: true,  coat: '#f43f5e' },
+        { z: 12480, laneX:  15,  type: 'lowArch', w: 200 },
+        { z: 12520, laneX: -280, type: 'tree' },
+        { z: 12880, laneX:  165, type: 'tree' },
+        { z: 12940, laneX:  290, type: 'tree' },
+        { z: 12980, laneX: -165, type: 'tree' },
+        { z: 13260, laneX:  110, type: 'slowSkier', vz: 315, boarder: true,  coat: '#6366f1' },
+        { z: 13440, laneX: -255, type: 'fence', w: 165 },
+        { z: 13680, laneX: -115, type: 'slowSkier', vz: 300, boarder: false, coat: '#10b981' },
+        { z: 14120, laneX:  120, type: 'bear', vx: -102 },
+        { z: 14540, laneX: -285, type: 'tree' },
+        { z: 14600, laneX:  65,  type: 'tree' },
+        { z: 14660, laneX:  285, type: 'tree' },
+        { z: 15020, laneX: -155, type: 'snowman' },
+        { z: 15080, laneX:  275, type: 'snowman' },
+        { z: 15460, laneX:  90,  type: 'fence', w: 155 },
+        { z: 15520, laneX: -255, type: 'fence', w: 165 },
+        { z: 15780, laneX: -130, type: 'tree' },
+        { z: 15840, laneX:  285, type: 'tree' },
+
+        // Section 5: Final ~30% Steep Yeti Couloir
+        { z: 16250, laneX:  135, type: 'slowSkier', vz: 310, boarder: true,  coat: '#f97316' },
+        { z: 16320, laneX: -255, type: 'slowSkier', vz: 305, boarder: false, coat: '#eab308' },
+        { z: 16850, laneX: -85,  type: 'yeti', vz: -230, vx: 46, warned: false },
+        { z: 17460, laneX:  285, type: 'tree' },
+        { z: 17500, laneX:  145, type: 'tree' },
+        { z: 17560, laneX: -155, type: 'tree' },
+        { z: 17620, laneX: -285, type: 'tree' },
+        { z: 17950, laneX: -130, type: 'moose', vx: 85 },
+        { z: 18420, laneX:  55,  type: 'slowSkier', vz: 305, boarder: false, coat: '#ec4899' },
+        { z: 18480, laneX:  255, type: 'fence', w: 165 },
+        { z: 18850, laneX:  110, type: 'lowArch', w: 190 },
+        { z: 18920, laneX: -280, type: 'tree' },
+        { z: 19220, laneX: -150, type: 'tree' },
+        { z: 19280, laneX:  285, type: 'tree' },
+        { z: 19720, laneX:  80,  type: 'yeti', vz: -245, vx: -50, warned: false },
+        { z: 20320, laneX: -120, type: 'slowSkier', vz: 300, boarder: true,  coat: '#10b981' },
+        { z: 20380, laneX:  260, type: 'slowSkier', vz: 295, boarder: true,  coat: '#f59e0b' },
+        { z: 20740, laneX:  285, type: 'tree' },
+        { z: 20780, laneX: -285, type: 'tree' },
+        { z: 20860, laneX: -40,  type: 'tree' },
+        { z: 21220, laneX: -115, type: 'slowSkier', vz: 295, boarder: false, coat: '#38bdf8' },
+
+        // Section 6: Valley Chalet Runout
+        { z: 21750, laneX:  0,   type: 'fence', w: 160 },
+        { z: 21800, laneX: -255, type: 'fence', w: 165 },
+        { z: 22100, laneX:  285, type: 'tree' },
+        { z: 22160, laneX:  135, type: 'tree' },
+        { z: 22580, laneX: -55,  type: 'yeti', vz: -255, vx: 46, warned: false }
+      ];
+
+      course.forEach((c, idx) => {
+        skiBonus.objects3D.push({
+          type: c.type, z: c.z, laneX: c.laneX, baseLaneX: c.laneX,
+          w: c.w || (c.type === 'yeti' ? 84 : (c.type === 'moose' ? 76 : (c.type === 'bear' ? 70 : (c.type === 'tree' ? 54 : 50)))),
+          lenZ: c.lenZ || 0, rampH: c.rampH || 0, elevY: c.elevY || 0,
+          vx: c.vx || 0, vz: c.vz || 0, boarder: Boolean(c.boarder), coat: c.coat || '#f97316',
+          animPhase: idx * 1.3, throwCooldown: 1.05, windup: 0,
+          warned: false, launched: false, hit: false, defeated: false, collected: false
+        });
+      });
+
+      const dogLines = [
+        { z0: 680,   count: 4, dz: 145, lx0:  90,  lx1: -25 },
+        { z0: 1880,  count: 4, dz: 145, lx0: -135, lx1:  55 },
+        { z0: 3100,  count: 4, dz: 140, lx0: -60,  lx1:  10 },
+        { z0: 4580,  count: 4, dz: 145, lx0:  125, lx1:  40 },
+        { z0: 6180,  count: 4, dz: 145, lx0: -85,  lx1:  85 },
+        { z0: 7900,  count: 4, dz: 145, lx0:  110, lx1: -95 },
+        { z0: 9960,  count: 4, dz: 140, lx0:  0,   lx1:  0  },
+        { z0: 11880, count: 4, dz: 145, lx0: -95,  lx1:  95 },
+        { z0: 13450, count: 4, dz: 145, lx0:  110, lx1: -40 },
+        { z0: 15240, count: 4, dz: 140, lx0:  90,  lx1:  90 },
+        { z0: 17120, count: 4, dz: 145, lx0:  120, lx1:  30 },
+        { z0: 19020, count: 4, dz: 145, lx0: -110, lx1: -25 },
+        { z0: 21020, count: 4, dz: 145, lx0:  95,  lx1:  0  },
+        { z0: 23050, count: 5, dz: 130, lx0: -50,  lx1:  0  }
+      ];
+      for (const dl of dogLines) {
+        for (let i = 0; i < dl.count; i++) {
+          const t = dl.count > 1 ? i / (dl.count - 1) : 0;
+          skiBonus.objects3D.push({
+            type: 'hotdog', z: dl.z0 + i * dl.dz,
+            laneX: dl.lx0 + (dl.lx1 - dl.lx0) * t,
+            elevY: ((dl.z0 === 9960 || dl.z0 === 15240) && (i === 1 || i === 2)) ? 38 : 0,
+            collected: false, phase: i * 0.8 + dl.z0 * 0.01
+          });
+        }
+      }
+    }
+
+    function startSkiBonusZone() {
+      infiniteState.active = false;
+      currentZoneIndex = 5;
+      zone = {
+        id: 'bonus_ski',
+        name: 'Zone 6 BONUS: Ski Mountain',
+        shortName: 'Ski Mountain',
+        theme: 'snow',
+        isSkiBonus: true,
+        isBoss: false,
+        bones: [],
+        hotDogs: [],
+        powerUps: [],
+        enemies: [],
+        platforms: [],
+        dirtBlocks: [],
+        puddles: []
+      };
+
+      resetPlayerForRun({ x: 125, y: SKI_BASE_LIFT_Y - 30 });
+      // Frosty Lodge Pup (zone_snow) naturally has 4 hearts via resetPlayerForRun; guarantee >= 4 hearts if Frosty Lodge Pup!
+      if (getEquippedCoat().id === 'zone_snow') player.lives = Math.max(4, player.lives);
+
+      skiBonus.active = true;
+      skiBonus.phase = 'approach';
+      skiBonus.x = 125;
+      skiBonus.y = SKI_BASE_LIFT_Y - 30;
+      skiBonus.vx = 0;
+      skiBonus.facing = 1;
+      skiBonus.jumpOffset = 0;
+      skiBonus.jumpVy = 0;
+      skiBonus.jumpsLeft = 2;
+      skiBonus.z = 0;
+      skiBonus.vz = 320;
+      skiBonus.laneX = 0;
+      skiBonus.laneVx = 0;
+      skiBonus.lean = 0;
+      skiBonus.elevY = 0;
+      skiBonus.elevVy = 0;
+      skiBonus.onGround = true;
+      skiBonus.jumpBuffer = 0;
+      skiBonus.ducking = false;
+      skiBonus.pizzaBraking = false;
+      skiBonus.dashing = false;
+      skiBonus.earAngle = 0;
+      skiBonus.runAnim = 0;
+      skiBonus.camYaw = Math.PI * 0.5;
+      skiBonus.camRoll = 0;
+      skiBonus.smoothSteep = 0.58;
+      skiBonus.smoothCurve = 0;
+      skiBonus.transitionTimer = 0;
+      skiBonus.enemiesDefeated = 0;
+      skiBonus.liftThrowTimer = 1.65;
+      skiBonus.liftThrowFrom = 'lead';
+      skiBonus.leadSkierWindup = 0;
+      skiBonus.trailSkierWindup = 0;
+      skiBonus.owlSpawnTimer = 2.6;
+      skiBonus.stackedOwlsSpawned = false;
+      skiBonus.liftSnowballs = [];
+      skiBonus.liftOwls = [];
+      skiBonus.snowballs3D = [];
+      skiBonus.skiTracks3D = [];
+      skiBonus.particles = [];
+      skiBonus.popups = [];
+      skiBonus.avalanche = { active: false, triggeredAuto: false, progress: 0, bannerTimer: 0, clouds: [] };
+
+      skiB_buildCourse();
+      skiB_initSnowflakes();
+
+      skiBonus.camX = 0;
+      skiBonus.camY = skiBonus.y - viewHeight * 0.56;
+
+      gameState = 'playing';
+      hideAllOverlays();
+      updateSkiControlButtons();
+      updateHUD();
+      skiB_spawnPopup(skiBonus.x + 120, skiBonus.y - 45, '🚡 RUN RIGHT TO BOARD THE SKI LIFT! ▶', '#fde047', false);
+      canvas.focus();
+    }
+
+    function skiB_get3DCameraParams() {
+      const W = viewWidth, H = viewHeight;
+      const isPort = W < H;
+      const sideBlend = Math.sin(skiBonus.camYaw);
+      const steep = skiBonus.smoothSteep;
+      const focal = (isPort ? W * 1.12 : H * 1.42) * (1 + sideBlend * 0.16);
+      const camBack = 320 + sideBlend * 240;
+      const camHeight = (270 + steep * 85) * (1 - sideBlend * 0.62);
+      const pitch = (0.50 + steep * 0.17) * (1 - sideBlend * 0.72);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const cosY = Math.cos(skiBonus.camYaw), sinY = Math.sin(skiBonus.camYaw);
+      const centerY = H * 0.50 - sideBlend * H * 0.04;
+      const slopeTan = 0.36 + steep * 0.28;
+      const skyHorizonY = centerY - Math.tan(pitch) * focal;
+      const slopeVanishY = centerY - ((-slopeTan * cosP + sinP) / (cosP + slopeTan * sinP)) * focal;
+      return { W, H, isPort, sideBlend, steep, focal, camBack, camHeight, pitch, cosP, sinP, cosY, sinY, centerY, slopeTan, skyHorizonY, slopeVanishY };
+    }
+
+    function skiB_project3D(laneX, relZ, elevY = 0) {
+      const c = skiB_get3DCameraParams();
+      const curveShift = skiBonus.smoothCurve * Math.pow(Math.max(0, relZ) / 960, 1.8) * 190 * (1 - c.sideBlend * 0.85);
+      const camFollowX = skiBonus.laneX * (0.42 * (1 - c.sideBlend) + 1.0 * c.sideBlend);
+      const dx = laneX - camFollowX + curveShift;
+      const dz = relZ;
+      const dropExtra = dz > 0 ? Math.pow(dz / 1400, 1.35) * 48 * c.steep * (1 - c.sideBlend) : 0;
+      const wy = -dz * c.slopeTan - dropExtra + elevY;
+      const rx = dx * c.cosY + dz * c.sinY;
+      const rz = -dx * c.sinY + dz * c.cosY + c.camBack;
+      const ry = wy - c.camHeight;
+      const cz = rz * c.cosP - ry * c.sinP;
+      const cy = ry * c.cosP + rz * c.sinP;
+      if (cz <= 28) return { sx: c.W * 0.5, sy: c.H + 300, scale: 0, visible: false, cz };
+      const scale = c.focal / cz;
+      const sx = c.W * 0.5 + rx * scale;
+      const sy = c.centerY - cy * scale;
+      return { sx, sy, scale: scale * 0.68, rawScale: scale, visible: true, cz };
+    }
+
+    function skiB_takeHit(msg, col) {
+      if (player.invulnTimer > 0) return;
+      const is3D = skiBonus.phase === 'ski3d' || skiBonus.phase === 'transition';
+      const pt = is3D ? skiB_project3D(skiBonus.laneX, 0, skiBonus.elevY) : { sx: skiBonus.x, sy: skiBonus.y };
+      if (player.hasShield) {
+        player.hasShield = false;
+        player.invulnTimer = 1.25;
+        sfx.playPop();
+        addShake(4.5, 0.22);
+        skiB_spawnParticles(pt.sx, pt.sy - 18, '#a3e635', 16, 155, 4.5, is3D);
+        skiB_spawnPopup(pt.sx, pt.sy - 40, '🎾 SHIELD SAVED!', '#a3e635', is3D);
+        updateHUD();
+        return;
+      }
+      if (!devMode) player.lives = Math.max(0, player.lives - 1);
+      player.invulnTimer = 1.25;
+      sfx.playHurt();
+      addShake(6, 0.25);
+      skiB_spawnParticles(pt.sx, pt.sy - 18, col, 14, 150, 4.2, is3D);
+      skiB_spawnPopup(pt.sx, pt.sy - 40, msg, col, is3D);
+      updateHUD();
+      if (!devMode && player.lives <= 0) {
+        showResult(false);
+      }
+    }
+
+    function updateSkiBonus(dt) {
+      const W = viewWidth, H = viewHeight;
+      if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+      if (keys.jumpJustPressed) { skiBonus.jumpBuffer = 0.16; keys.jumpJustPressed = false; }
+      if (skiBonus.jumpBuffer > 0) skiBonus.jumpBuffer = Math.max(0, skiBonus.jumpBuffer - dt);
+      keys.dashJustPressed = false;
+
+      if (!skiBonus.snowflakes.length) skiB_initSnowflakes();
+      for (const sf of skiBonus.snowflakes) {
+        sf.x += (sf.vx + Math.sin(timeElapsed * 2 + sf.phase) * 10) * dt;
+        sf.y += sf.vy * dt;
+        if (sf.y > H + 10) { sf.y = -10; sf.x = Math.random() * W; }
+        if (sf.x < -10) sf.x = W + 10;
+      }
+
+      if (skiBonus.avalanche.active) {
+        skiBonus.avalanche.progress += dt * 0.145;
+        if (skiBonus.avalanche.bannerTimer > 0) skiBonus.avalanche.bannerTimer = Math.max(0, skiBonus.avalanche.bannerTimer - dt);
+        if (skiBonus.avalanche.progress >= 1.25) skiBonus.avalanche.active = false;
+      }
+
+      for (let i = skiBonus.particles.length - 1; i >= 0; i--) {
+        const pt = skiBonus.particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 320 * dt; pt.life -= dt;
+        if (pt.life <= 0) skiBonus.particles.splice(i, 1);
+      }
+      for (let i = skiBonus.popups.length - 1; i >= 0; i--) {
+        const pp = skiBonus.popups[i];
+        pp.y -= 34 * dt; pp.life -= dt;
+        if (pp.life <= 0) skiBonus.popups.splice(i, 1);
+      }
+
+      // ===== PHASE 0: OUTSIDE SNOWY MOUNTAIN LODGE -> WALK/RUN RIGHT TO BOARD SKI LIFT! =====
+      if (skiBonus.phase === 'approach') {
+        const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const spd = keys.dashHold ? 270 : 185;
+        skiBonus.vx += (dir * spd - skiBonus.vx) * Math.min(1, 12 * dt);
+        if (Math.abs(dir) > 0) { skiBonus.facing = dir; skiBonus.runAnim += dt * (keys.dashHold ? 16 : 11); }
+        skiBonus.x = Math.max(60, Math.min(SKI_LIFT_START_X + 10, skiBonus.x + skiBonus.vx * dt));
+        skiBonus.ducking = (keys.duck || keys.down) && skiBonus.jumpOffset >= -1;
+        player.stamina = Math.min(100, player.stamina + 25 * dt);
+
+        if (skiBonus.jumpBuffer > 0 && skiBonus.jumpsLeft > 0) {
+          skiBonus.jumpBuffer = 0;
+          skiBonus.jumpVy = -415;
+          skiBonus.jumpsLeft--;
+          sfx.playJump();
+          skiB_spawnParticles(skiBonus.x, skiBonus.y + 28, '#e0f2fe', 7, 90, 3, false);
+        }
+        if (skiBonus.jumpOffset < 0 || skiBonus.jumpVy < 0) {
+          skiBonus.jumpVy += 1120 * dt;
+          skiBonus.jumpOffset += skiBonus.jumpVy * dt;
+          if (skiBonus.jumpOffset >= 0) { skiBonus.jumpOffset = 0; skiBonus.jumpVy = 0; skiBonus.jumpsLeft = 2; }
+        }
+        skiBonus.onGround = skiBonus.jumpOffset === 0;
+        skiBonus.y = SKI_BASE_LIFT_Y - 30 + skiBonus.jumpOffset;
+        const targetEar = !skiBonus.onGround ? (skiBonus.jumpVy > 15 ? 0.95 : 0.2) : (Math.abs(skiBonus.vx) > 20 ? 0.22 : 0.08);
+        skiBonus.earAngle += (targetEar - skiBonus.earAngle) * Math.min(1, 12 * dt);
+
+        const leadOff = W < 600 ? W * 0.34 : 240;
+        skiBonus.camX += (Math.max(0, skiBonus.x - leadOff) - skiBonus.camX) * Math.min(1, 8 * dt);
+        skiBonus.camY += ((skiBonus.y - H * 0.56) - skiBonus.camY) * Math.min(1, 7 * dt);
+
+        // Board the Waiting Ski Lift Chair!
+        if (skiBonus.x >= SKI_LIFT_START_X - 35) {
+          skiBonus.phase = 'lift';
+          skiBonus.x = SKI_LIFT_START_X;
+          skiBonus.facing = 1;
+          skiBonus.vx = 128;
+          skiBonus.jumpOffset = 0;
+          skiBonus.jumpVy = 0;
+          skiBonus.jumpsLeft = 2;
+          sfx.playJump();
+          sfx.playPowerUp();
+          skiB_spawnParticles(SKI_LIFT_START_X, skiB_getLiftCableY(SKI_LIFT_START_X) + 46, '#fde047', 16, 140, 4, false);
+          skiB_spawnPopup(SKI_LIFT_START_X + 20, skiB_getLiftCableY(SKI_LIFT_START_X) + 12, '🚡 ALL ABOARD! DODGE SNOWBALLS & OWLS!', '#fde047', false);
+        }
+
+      // ===== PHASE 1: STEEP SKI LIFT RIDE (0% -> 33%) =====
+      } else if (skiBonus.phase === 'lift') {
+        skiBonus.vx = 128;
+        skiBonus.x += skiBonus.vx * dt;
+        skiBonus.facing = 1;
+        skiBonus.ducking = (keys.duck || keys.down) && skiBonus.jumpOffset >= -1;
+        player.stamina = Math.min(100, player.stamina + 25 * dt);
+
+        if (skiBonus.jumpBuffer > 0 && skiBonus.jumpsLeft > 0) {
+          skiBonus.jumpBuffer = 0;
+          skiBonus.jumpVy = -425;
+          skiBonus.jumpsLeft--;
+          if (skiBonus.jumpsLeft === 1) sfx.playJump(); else sfx.playDoubleJump();
+          skiB_spawnParticles(skiBonus.x, skiBonus.y + 28, '#e0f2fe', 7, 90, 3, false);
+        }
+        if (skiBonus.jumpOffset < 0 || skiBonus.jumpVy < 0) {
+          skiBonus.jumpVy += 1120 * dt;
+          skiBonus.jumpOffset += skiBonus.jumpVy * dt;
+          if (skiBonus.jumpOffset >= 0) { skiBonus.jumpOffset = 0; skiBonus.jumpVy = 0; skiBonus.jumpsLeft = 2; }
+        }
+        skiBonus.onGround = skiBonus.jumpOffset === 0;
+        const chairSeatY = skiB_getLiftCableY(skiBonus.x) + 56;
+        skiBonus.y = chairSeatY - 30 + skiBonus.jumpOffset;
+        const targetEar = !skiBonus.onGround ? (skiBonus.jumpVy > 15 ? 0.25 + Math.min(1, skiBonus.jumpVy / 210) * 1.15 : 0.16) : (0.14 + Math.sin(timeElapsed * 8) * 0.06);
+        skiBonus.earAngle += (targetEar - skiBonus.earAngle) * Math.min(1, 13 * dt);
+
+        const leadDist = W < 560 ? 195 : 265, trailDist = W < 560 ? 185 : 255;
+        const stackedOwlsActive = skiBonus.liftOwls.some(o => o.stacked && !o.defeated && o.x > skiBonus.x - 60);
+        if (stackedOwlsActive) {
+          skiBonus.leadSkierWindup = 0; skiBonus.trailSkierWindup = 0;
+          skiBonus.liftThrowTimer = Math.max(skiBonus.liftThrowTimer, 1.35);
+        }
+
+        const ARC_G = 340;
+        if (!stackedOwlsActive && skiBonus.leadSkierWindup > 0) {
+          skiBonus.leadSkierWindup -= dt;
+          if (skiBonus.leadSkierWindup <= 0) {
+            const lx = skiBonus.x + leadDist, sx = lx + (skiBonus.leadThrowerSlot === 0 ? -18 : 12), sy = skiB_getLiftCableY(lx) + 32, tf = 1.15;
+            const fpx = skiBonus.x + skiBonus.vx * tf, fsy = skiB_getLiftCableY(fpx) + 56 - (Math.random() < 0.55 ? 28 : 10);
+            skiBonus.liftSnowballs.push({ x: sx, y: sy, vx: (fpx - sx) / tf, vy: (fsy - sy - 0.5 * ARC_G * tf * tf) / tf, g: ARC_G, r: 7.5 });
+          }
+        }
+        if (!stackedOwlsActive && skiBonus.trailSkierWindup > 0) {
+          skiBonus.trailSkierWindup -= dt;
+          if (skiBonus.trailSkierWindup <= 0) {
+            const tx = skiBonus.x - trailDist, sx = tx + (skiBonus.trailThrowerSlot === 0 ? 18 : -12), sy = skiB_getLiftCableY(tx) + 32, tf = 1.18;
+            const fpx = skiBonus.x + skiBonus.vx * tf, fsy = skiB_getLiftCableY(fpx) + 56 - (Math.random() < 0.55 ? 28 : 10);
+            skiBonus.liftSnowballs.push({ x: sx, y: sy, vx: (fpx - sx) / tf, vy: (fsy - sy - 0.5 * ARC_G * tf * tf) / tf, g: ARC_G, r: 7.5 });
+          }
+        }
+        if (!stackedOwlsActive) skiBonus.liftThrowTimer -= dt;
+        if (!stackedOwlsActive && skiBonus.liftThrowTimer <= 0 && skiBonus.x > SKI_LIFT_START_X + 120 && skiBonus.x < SKI_LIFT_END_X - 240) {
+          skiBonus.liftThrowTimer = 2.25 + Math.random() * 0.72;
+          if (skiBonus.liftThrowFrom === 'lead') { skiBonus.leadSkierWindup = 0.58; skiBonus.leadThrowerSlot = Math.random() < 0.5 ? 0 : 1; skiBonus.liftThrowFrom = 'trail'; }
+          else { skiBonus.trailSkierWindup = 0.58; skiBonus.trailThrowerSlot = Math.random() < 0.5 ? 0 : 1; skiBonus.liftThrowFrom = 'lead'; }
+        }
+
+        if (!skiBonus.stackedOwlsSpawned && skiBonus.x > SKI_LIFT_START_X + 1060 && skiBonus.x < SKI_LIFT_END_X - 380) {
+          skiBonus.stackedOwlsSpawned = true;
+          skiBonus.leadSkierWindup = 0; skiBonus.trailSkierWindup = 0;
+          skiBonus.liftThrowTimer = Math.max(skiBonus.liftThrowTimer, 1.5);
+          skiBonus.owlSpawnTimer = 3.8;
+          const spX = skiBonus.x + Math.max(390, W * 0.68), tSY = skiB_getLiftCableY(skiBonus.x + 210) + 56;
+          skiBonus.liftOwls.push({ x: spX, y: tSY - 33, vx: -138, phase: 0, hit: false, defeated: false, stacked: true });
+          skiBonus.liftOwls.push({ x: spX + 6, y: tSY - 72, vx: -138, phase: 0.45, hit: false, defeated: false, stacked: true });
+          skiB_spawnPopup(skiBonus.x + 40, skiBonus.y - 44, '🦉🦉 DUCK! STACKED OWLS!', '#fde047', false);
+        }
+        skiBonus.owlSpawnTimer -= dt;
+        if (skiBonus.owlSpawnTimer <= 0 && skiBonus.x < SKI_LIFT_END_X - 290) {
+          skiBonus.owlSpawnTimer = 3.4 + Math.random() * 1.0;
+          const spX = skiBonus.x + Math.max(360, W * 0.65), tSY = skiB_getLiftCableY(skiBonus.x + 190) + 56;
+          skiBonus.liftOwls.push({ x: spX, y: tSY - (Math.random() < 0.5 ? 35 : 13), vx: -135, phase: Math.random() * 6, hit: false, defeated: false, stacked: false });
+        }
+
+        for (const hd of skiBonus.liftHotDogs) {
+          if (!hd.collected && Math.hypot(skiBonus.x - hd.x, (skiBonus.y + 15) - hd.y) < 32) {
+            hd.collected = true;
+            player.hotDogs++;
+            saveData.hotDogBank++;
+            sfx.playHotDog();
+            skiB_spawnParticles(hd.x, hd.y, '#fde047', 8, 100, 3, false);
+            skiB_spawnPopup(hd.x, hd.y - 12, '+1 🌭', '#fef08a', false);
+          }
+        }
+
+        const pTop = skiBonus.y + (skiBonus.ducking ? 12 : 3), pBot = skiBonus.y + 28, pLeft = skiBonus.x - 17, pRight = skiBonus.x + 17;
+        for (let i = skiBonus.liftSnowballs.length - 1; i >= 0; i--) {
+          const sb = skiBonus.liftSnowballs[i];
+          sb.vy += sb.g * dt; sb.x += sb.vx * dt; sb.y += sb.vy * dt;
+          if (player.invulnTimer <= 0 && sb.x + sb.r > pLeft && sb.x - sb.r < pRight && sb.y + sb.r > pTop && sb.y - sb.r < pBot) {
+            skiBonus.liftSnowballs.splice(i, 1);
+            skiB_takeHit('❄️ SNOWBALL HIT!', '#38bdf8');
+            if (gameState !== 'playing') return;
+            continue;
+          }
+          if (sb.x < skiBonus.camX - 220 || sb.x > skiBonus.camX + W + 240 || sb.y > skiB_getLiftGroundY(sb.x) + 12) skiBonus.liftSnowballs.splice(i, 1);
+        }
+        for (let i = skiBonus.liftOwls.length - 1; i >= 0; i--) {
+          const owl = skiBonus.liftOwls[i];
+          owl.x += owl.vx * dt; owl.y += Math.sin(timeElapsed * 5 + owl.phase) * (owl.stacked ? 6 : 18) * dt;
+          if (owl.x + 14 > pLeft && owl.x - 16 < pRight && owl.y + 10 > pTop && owl.y - 10 < pBot) {
+            if (!owl.stacked && !skiBonus.onGround && skiBonus.jumpVy > 0 && pBot <= owl.y + 4) {
+              skiBonus.enemiesDefeated++;
+              skiBonus.jumpVy = -300;
+              sfx.playSlam();
+              skiB_spawnParticles(owl.x, owl.y, '#fde047', 12, 145, 4, false);
+              skiB_spawnPopup(owl.x, owl.y - 14, '💥 OWL BONK!', '#fde047', false);
+              skiBonus.liftOwls.splice(i, 1); continue;
+            } else if (!owl.hit && player.invulnTimer <= 0) {
+              owl.hit = true;
+              skiB_takeHit(owl.stacked ? '🦉🦉 DUCK UNDER STACKED OWLS!' : '🦉 SNOW OWL!', '#fde047');
+              if (gameState !== 'playing') return;
+            }
+          }
+          if (owl.x < skiBonus.camX - 180) skiBonus.liftOwls.splice(i, 1);
+        }
+
+        const leadOff = W < 600 ? W * 0.44 : 320;
+        skiBonus.camX += (Math.max(0, skiBonus.x - leadOff) - skiBonus.camX) * Math.min(1, 8 * dt);
+        skiBonus.camY += ((skiBonus.y - H * 0.52) - skiBonus.camY) * Math.min(1, 7 * dt);
+
+        // Reach Summit -> Seamlessly Begin Smooth Camera Orbit Into Steep Downhill Ski Run!
+        if (skiBonus.x >= SKI_LIFT_END_X) {
+          skiBonus.phase = 'transition';
+          skiBonus.transitionTimer = SKI_TRANSITION_DUR;
+          skiBonus.camYaw = Math.PI * 0.5;
+          skiBonus.smoothSteep = 0.58;
+          skiBonus.smoothCurve = 0;
+          skiBonus.camRoll = 0;
+          skiBonus.z = 0;
+          skiBonus.vz = 320;
+          skiBonus.laneX = 0;
+          skiBonus.laneVx = 0;
+          skiBonus.elevY = 0;
+          skiBonus.elevVy = 0;
+          skiBonus.onGround = true;
+          skiBonus.jumpsLeft = 1;
+          skiBonus.jumpBuffer = 0;
+          skiBonus.liftSnowballs = [];
+          skiBonus.liftOwls = [];
+        }
+
+      // ===== PHASE 2: SEAMLESS CONTINUOUS 90° CAMERA ORBIT =====
+      } else if (skiBonus.phase === 'transition') {
+        skiBonus.transitionTimer -= dt;
+        const rawT = 1 - Math.max(0, skiBonus.transitionTimer / SKI_TRANSITION_DUR);
+        const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        skiBonus.camYaw = Math.PI * 0.5 * (1 - eased);
+
+        const sl = skiB_getSlopeAt(skiBonus.z);
+        skiBonus.smoothSteep += (sl.steep - skiBonus.smoothSteep) * Math.min(1, 5 * dt);
+        skiBonus.smoothCurve += (sl.curve - skiBonus.smoothCurve) * Math.min(1, 5 * dt);
+
+        const targetVz = 380 + eased * 540;
+        skiBonus.vz += (targetVz - skiBonus.vz) * Math.min(1, 5.5 * dt);
+        skiBonus.z += skiBonus.vz * dt;
+
+        if (rawT > 0.60) {
+          const steerDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+          skiBonus.laneVx += (steerDir * 305 - skiBonus.laneVx) * Math.min(1, 7.2 * dt);
+          skiBonus.laneX = Math.max(-SKI_TRAIL_HALF_W + 30, Math.min(SKI_TRAIL_HALF_W - 30, skiBonus.laneX + skiBonus.laneVx * dt));
+          skiBonus.lean += (steerDir - skiBonus.lean) * Math.min(1, 8 * dt);
+        }
+
+        if (!skiBonus.skiTracks3D.length || skiBonus.z - skiBonus.skiTracks3D[skiBonus.skiTracks3D.length - 1].z > 20) {
+          skiBonus.skiTracks3D.push({ z: skiBonus.z, laneX: skiBonus.laneX, gap: false });
+          if (skiBonus.skiTracks3D.length > 65) skiBonus.skiTracks3D.shift();
+        }
+        if (skiBonus.transitionTimer <= 0) {
+          skiBonus.camYaw = 0;
+          skiBonus.phase = 'ski3d';
+        }
+
+      // ===== PHASE 3: HIGH-SPEED STEEP ALPINE DOWNHILL SKI RUN! =====
+      } else if (skiBonus.phase === 'ski3d') {
+        skiBonus.camYaw = 0;
+        const sl = skiB_getSlopeAt(skiBonus.z);
+        skiBonus.smoothSteep += (sl.steep - skiBonus.smoothSteep) * Math.min(1, 3.2 * dt);
+        skiBonus.smoothCurve += (sl.curve - skiBonus.smoothCurve) * Math.min(1, 2.8 * dt);
+
+        if (!skiBonus.avalanche.triggeredAuto && skiBonus.z > 5200) {
+          skiBonus.avalanche.triggeredAuto = true;
+          skiB_triggerAvalanche();
+        }
+
+        const steerDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const steerSpeed = skiBonus.pizzaBraking ? 250 : (skiBonus.dashing ? 375 : 320);
+        skiBonus.laneVx += (steerDir * steerSpeed - skiBonus.laneVx) * Math.min(1, 7.5 * dt);
+        skiBonus.laneX = Math.max(-SKI_TRAIL_HALF_W + 30, Math.min(SKI_TRAIL_HALF_W - 30, skiBonus.laneX + skiBonus.laneVx * dt));
+        skiBonus.lean += (steerDir - skiBonus.lean) * Math.min(1, 8.5 * dt);
+        skiBonus.camRoll += ((-skiBonus.lean * 0.032) - skiBonus.camRoll) * Math.min(1, 6.5 * dt);
+
+        // Dedicated ⬇ DUCK button ducks without slowing; 🍕 PIZZA slows AND ducks!
+        skiBonus.pizzaBraking = keys.down && skiBonus.onGround;
+        skiBonus.ducking = (keys.duck || keys.down) && skiBonus.onGround;
+        const wantDash = keys.dashHold && player.stamina > 8;
+        skiBonus.dashing = wantDash && !skiBonus.pizzaBraking;
+        if (skiBonus.dashing) player.stamina = Math.max(0, player.stamina - 35 * dt);
+        else player.stamina = Math.min(100, player.stamina + 25 * dt);
+
+        let targetVz = 690 + skiBonus.smoothSteep * 370;
+        if (skiBonus.pizzaBraking) {
+          targetVz = Math.max(320, targetVz * 0.38);
+          if (Math.random() < 26 * dt) {
+            const pt = skiB_project3D(skiBonus.laneX, 0, 0);
+            skiB_spawnParticles(pt.sx + (Math.random() - 0.5) * 38, pt.sy, '#ffffff', 2, 95, 3.4, true);
+          }
+        } else if (skiBonus.dashing) {
+          targetVz = Math.min(1380, targetVz * 1.34);
+        }
+        if (skiBonus.onGround && Math.abs(skiBonus.lean) > 0.35 && Math.random() < 20 * dt) {
+          const pt = skiB_project3D(skiBonus.laneX, 0, 0);
+          skiB_spawnParticles(pt.sx - Math.sign(skiBonus.lean) * 18, pt.sy - 2, '#f0f9ff', 1, 95, 3.0, true);
+        }
+        skiBonus.vz += (targetVz - skiBonus.vz) * Math.min(1, 6.5 * dt);
+        skiBonus.z += skiBonus.vz * dt;
+
+        // Reliable single-only ski hop (no double jump on skis; instant jump on landing!)
+        if (skiBonus.jumpBuffer > 0 && skiBonus.onGround && skiBonus.jumpsLeft > 0) {
+          skiBonus.jumpBuffer = 0;
+          skiBonus.elevVy = 435;
+          skiBonus.onGround = false;
+          skiBonus.jumpsLeft = 0;
+          sfx.playJump();
+          const pt = skiB_project3D(skiBonus.laneX, 0, 0);
+          skiB_spawnParticles(pt.sx, pt.sy, '#ffffff', 10, 115, 3.4, true);
+        }
+        if (!skiBonus.onGround || skiBonus.elevVy > 0) {
+          skiBonus.elevVy -= 1240 * dt;
+          skiBonus.elevY += skiBonus.elevVy * dt;
+          if (skiBonus.elevY <= 0) {
+            skiBonus.elevY = 0; skiBonus.elevVy = 0;
+            skiBonus.onGround = true; skiBonus.jumpsLeft = 1;
+            if (skiBonus.jumpBuffer > 0) {
+              skiBonus.jumpBuffer = 0; skiBonus.elevVy = 435;
+              skiBonus.onGround = false; skiBonus.jumpsLeft = 0;
+              sfx.playJump();
+            }
+          }
+        }
+
+        const targetEar = !skiBonus.onGround ? (skiBonus.elevVy < -15 ? 1.0 : 0.28) : (skiBonus.dashing ? 0.65 : 0.22);
+        skiBonus.earAngle += (targetEar - skiBonus.earAngle) * Math.min(1, 12 * dt);
+
+        if (skiBonus.onGround) {
+          if (!skiBonus.skiTracks3D.length || skiBonus.z - skiBonus.skiTracks3D[skiBonus.skiTracks3D.length - 1].z > 18) {
+            skiBonus.skiTracks3D.push({ z: skiBonus.z, laneX: skiBonus.laneX, gap: false });
+            if (skiBonus.skiTracks3D.length > 65) skiBonus.skiTracks3D.shift();
+          }
+        } else if (skiBonus.skiTracks3D.length && !skiBonus.skiTracks3D[skiBonus.skiTracks3D.length - 1].gap) {
+          skiBonus.skiTracks3D.push({ gap: true });
+        }
+
+        for (const o of skiBonus.objects3D) {
+          if (o.deco || o.defeated || o.collected) continue;
+          const relZ = o.z - skiBonus.z;
+          const minUpdateZ = o.type === 'jumpRamp' ? -(o.lenZ + 120) : -120;
+          if (relZ > 2100 || relZ < minUpdateZ) continue;
+
+          if (o.type === 'slowSkier') {
+            o.z += o.vz * dt;
+            o.laneX = o.baseLaneX + Math.sin(timeElapsed * 2.4 + o.animPhase) * 48;
+          } else if (o.type === 'chipmunk' || o.type === 'bear' || o.type === 'moose') {
+            o.laneX += o.vx * dt;
+            if (o.laneX < -SKI_TRAIL_HALF_W + 24) { o.laneX = -SKI_TRAIL_HALF_W + 24; o.vx = Math.abs(o.vx); }
+            if (o.laneX >  SKI_TRAIL_HALF_W - 24) { o.laneX =  SKI_TRAIL_HALF_W - 24; o.vx = -Math.abs(o.vx); }
+          } else if (o.type === 'yeti') {
+            if (relZ < 1450 && !o.warned) {
+              o.warned = true;
+              addShake(6, 0.35);
+              sfx.playBossRoar();
+              skiB_spawnPopup(W / 2, H * 0.25, '👣 ABOMINABLE SNOWMAN CHARGING AT YOU! DODGE ◀ ▶!', '#38bdf8', true);
+            }
+            if (relZ < 1750) {
+              o.z += o.vz * dt;
+              if (relZ > 360) {
+                const track = Math.max(-75, Math.min(75, (skiBonus.laneX - o.laneX) * 0.52));
+                o.laneX += track * dt;
+              }
+              o.laneX = Math.max(-SKI_TRAIL_HALF_W + 55, Math.min(SKI_TRAIL_HALF_W - 55, o.laneX));
+            }
+          } else if (o.type === 'snowman' && relZ > 180 && relZ < 1350) {
+            if (o.windup > 0) {
+              o.windup -= dt;
+              if (o.windup <= 0) {
+                const tFlight = Math.max(0.65, relZ / 720);
+                skiBonus.snowballs3D.push({
+                  z: o.z - 18, laneX: o.laneX,
+                  vz: -260, vx: (skiBonus.laneX - o.laneX) / (tFlight * 1.45),
+                  elevY: 40, elevVy: 115
+                });
+              }
+            } else {
+              o.throwCooldown -= dt;
+              if (o.throwCooldown <= 0) { o.throwCooldown = 1.75; o.windup = 0.42; }
+            }
+          }
+
+          const latDist = Math.abs(skiBonus.laneX - o.laneX);
+          if (o.type === 'jumpRamp') {
+            if (latDist < o.w * 0.56 && skiBonus.z >= o.z - 20 && skiBonus.z <= o.z + o.lenZ + 35) {
+              const rampProg = Math.max(0, Math.min(1, (skiBonus.z - o.z) / o.lenZ));
+              const deckH = rampProg * o.rampH;
+              if (!o.launched && skiBonus.elevY < deckH + 16) {
+                skiBonus.elevY = Math.max(skiBonus.elevY, deckH);
+                skiBonus.elevVy = 0;
+                skiBonus.onGround = false;
+              }
+              if (rampProg >= 0.72 && !o.launched) {
+                o.launched = true;
+                skiBonus.elevY = Math.max(skiBonus.elevY, o.rampH);
+                skiBonus.elevVy = 820;
+                skiBonus.onGround = false;
+                skiBonus.jumpsLeft = 0;
+                sfx.playDash();
+                sfx.playJump();
+                const pt = skiB_project3D(skiBonus.laneX, 0, skiBonus.elevY);
+                addShake(5.0, 0.24);
+                skiB_spawnParticles(pt.sx, pt.sy, '#fde047', 22, 185, 4.6, true);
+                skiB_spawnParticles(pt.sx, pt.sy, '#ffffff', 16, 155, 4.2, true);
+                skiB_spawnPopup(W / 2, H * 0.24, '🚀 BIG AIR SKI JUMP!!', '#fde047', true);
+              }
+            }
+            continue;
+          }
+          if (o.type === 'bonusCoin50' && Math.abs(relZ) < 135 && latDist < 78 && Math.abs(skiBonus.elevY - o.elevY) < 110) {
+            o.collected = true;
+            player.hotDogs += 50;
+            saveData.hotDogBank += 50;
+            sfx.playBone();
+            sfx.playPowerUp();
+            const pt = skiB_project3D(o.laneX, 0, o.elevY);
+            addShake(5.5, 0.28);
+            skiB_spawnParticles(pt.sx, pt.sy, '#fde047', 30, 210, 5, true);
+            skiB_spawnParticles(pt.sx, pt.sy, '#f97316', 14, 165, 4, true);
+            skiB_spawnPopup(W / 2, H * 0.24, '🪙 +50 HOT DOG BONUS!! 🌭', '#fef08a', true);
+            continue;
+          }
+          if (o.type === 'hotdog' && Math.abs(relZ) < 62 && latDist < 44 && Math.abs(skiBonus.elevY - (o.elevY || 0)) < 46) {
+            o.collected = true;
+            player.hotDogs++;
+            saveData.hotDogBank++;
+            sfx.playHotDog();
+            const pt = skiB_project3D(o.laneX, 0, o.elevY || 0);
+            skiB_spawnParticles(pt.sx, pt.sy - 18, '#fde047', 8, 100, 3.2, true);
+            skiB_spawnPopup(pt.sx, pt.sy - 34, '+1 🌭', '#fef08a', true);
+            continue;
+          }
+          if (o.type === 'shield' && Math.abs(relZ) < 66 && latDist < 48) {
+            o.collected = true;
+            player.hasShield = true;
+            sfx.playPowerUp();
+            const pt = skiB_project3D(o.laneX, 0, 20);
+            skiB_spawnParticles(pt.sx, pt.sy - 20, '#a3e635', 18, 150, 4.2, true);
+            skiB_spawnPopup(pt.sx, pt.sy - 40, '🎾 GREEN SHIELD BUBBLE!', '#a3e635', true);
+            continue;
+          }
+
+          const hitHalfW = (o.w || 46) * 0.46 + 16;
+          if (relZ > -42 && relZ < 58 && latDist < hitHalfW) {
+            if (o.type === 'fence') {
+              if (skiBonus.elevY < 26 && !o.hit && player.invulnTimer <= 0) {
+                o.hit = true; skiBonus.vz = Math.max(240, skiBonus.vz * 0.62);
+                skiB_takeHit('🪵 HIT FENCE!', '#fb923c');
+                if (gameState !== 'playing') return;
+              }
+            } else if (o.type === 'lowArch') {
+              if (!skiBonus.ducking && !o.hit && player.invulnTimer <= 0) {
+                o.hit = true; skiBonus.vz = Math.max(240, skiBonus.vz * 0.66);
+                skiB_takeHit('⬇ DUCK UNDER GATE!', '#facc15');
+                if (gameState !== 'playing') return;
+              }
+            } else if (o.type === 'tree') {
+              if (!o.hit && player.invulnTimer <= 0) {
+                o.hit = true; skiBonus.vz = Math.max(220, skiBonus.vz * 0.56);
+                skiB_takeHit('🌲 BONKED TREE!', '#fb923c');
+                if (gameState !== 'playing') return;
+              }
+            } else if (o.type === 'yeti') {
+              if (!o.hit && player.invulnTimer <= 0) {
+                o.hit = true; skiBonus.vz = Math.max(230, skiBonus.vz * 0.58);
+                skiB_takeHit('👣 HIT BY ABOMINABLE SNOWMAN!', '#ef4444');
+                if (gameState !== 'playing') return;
+              }
+            } else {
+              const stompMinElev = o.type === 'chipmunk' ? 14 : 26;
+              if (!skiBonus.onGround && skiBonus.elevVy < 25 && skiBonus.elevY >= stompMinElev) {
+                o.defeated = true; skiBonus.enemiesDefeated++;
+                skiBonus.elevVy = 340; skiBonus.jumpsLeft = 0;
+                sfx.playSlam();
+                const pt = skiB_project3D(o.laneX, 0, skiBonus.elevY);
+                addShake(4.5, 0.16);
+                skiB_spawnParticles(pt.sx, pt.sy - 16, '#fde047', 14, 155, 4.5, true);
+                skiB_spawnPopup(pt.sx, pt.sy - 36, '💥 BONK! KO!', '#fde047', true);
+              } else if (!o.hit && player.invulnTimer <= 0) {
+                o.hit = true; skiBonus.vz = Math.max(240, skiBonus.vz * 0.66);
+                const label = o.type === 'slowSkier' ? (o.boarder ? 'BOARDER' : 'SKIER') : o.type.toUpperCase();
+                skiB_takeHit('BUMPED ' + label + '!', '#fb923c');
+                if (gameState !== 'playing') return;
+              }
+            }
+          }
+        }
+
+        for (let i = skiBonus.snowballs3D.length - 1; i >= 0; i--) {
+          const sb = skiBonus.snowballs3D[i];
+          sb.z += sb.vz * dt; sb.laneX += sb.vx * dt;
+          sb.elevVy -= 280 * dt; sb.elevY = Math.max(6, sb.elevY + sb.elevVy * dt);
+          const relZ = sb.z - skiBonus.z;
+          if (relZ > -28 && relZ < 36 && Math.abs(skiBonus.laneX - sb.laneX) < 28 && Math.abs(skiBonus.elevY + (skiBonus.ducking ? 10 : 22) - sb.elevY) < 24) {
+            skiBonus.snowballs3D.splice(i, 1);
+            if (player.invulnTimer <= 0) {
+              skiB_takeHit('❄️ SNOWBALL HIT!', '#38bdf8');
+              if (gameState !== 'playing') return;
+            }
+            continue;
+          }
+          if (relZ < -75) skiBonus.snowballs3D.splice(i, 1);
+        }
+
+        if (skiBonus.z >= SKI_3D_LENGTH) {
+          skiB_spawnParticles(W / 2, H * 0.5, '#fde047', 28, 200, 5, true);
+          showResult(true);
+          return;
+        }
+      }
+
+      updateHUD();
+    }
+
+    // ---------- Ski Mountain Bonus Renderers ----------
+    function skiB_drawEvergreenTree(x, baseY, sc = 1, col = '#15803d') {
+      ctx.save(); ctx.translate(x, baseY); ctx.scale(sc, sc);
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+      ctx.beginPath(); ctx.ellipse(0, 1, 14, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      const tg = ctx.createLinearGradient(-5, 0, 5, 0);
+      tg.addColorStop(0, '#78350f'); tg.addColorStop(0.55, '#451a03'); tg.addColorStop(1, '#290c0c');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.moveTo(-5.5, 1); ctx.lineTo(-3.8, -18); ctx.lineTo(3.8, -18); ctx.lineTo(5.5, 1); ctx.closePath(); ctx.fill();
+      const darkCol = col === '#14532d' ? '#052e16' : '#0f4c29';
+      const lightCol = col === '#14532d' ? '#166534' : '#15803d';
+      const tiers = [{ y: -11, w: 31, h: 25 }, { y: -26, w: 26, h: 24 }, { y: -40, w: 21, h: 22 }, { y: -53, w: 15, h: 20 }];
+      for (const t of tiers) {
+        const bg = ctx.createLinearGradient(-t.w, t.y - t.h, t.w, t.y);
+        bg.addColorStop(0, lightCol); bg.addColorStop(0.52, col); bg.addColorStop(1, darkCol);
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h); ctx.lineTo(-t.w * 0.58, t.y - t.h * 0.42); ctx.lineTo(-t.w * 0.44, t.y - t.h * 0.36);
+        ctx.lineTo(-t.w, t.y + 1);
+        ctx.quadraticCurveTo(-t.w * 0.55, t.y + 4, -t.w * 0.25, t.y - 1);
+        ctx.quadraticCurveTo(0, t.y + 4.5, t.w * 0.25, t.y - 1);
+        ctx.quadraticCurveTo(t.w * 0.55, t.y + 4, t.w, t.y + 1);
+        ctx.lineTo(t.w * 0.44, t.y - t.h * 0.36); ctx.lineTo(t.w * 0.58, t.y - t.h * 0.42);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h); ctx.lineTo(-t.w * 0.64, t.y - t.h * 0.30);
+        ctx.quadraticCurveTo(-t.w * 0.32, t.y - t.h * 0.16, 0, t.y - t.h * 0.28);
+        ctx.quadraticCurveTo(t.w * 0.32, t.y - t.h * 0.16, t.w * 0.64, t.y - t.h * 0.30);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h - 0.5); ctx.lineTo(-t.w * 0.60, t.y - t.h * 0.36);
+        ctx.quadraticCurveTo(-t.w * 0.26, t.y - t.h * 0.24, 0, t.y - t.h * 0.36);
+        ctx.quadraticCurveTo(t.w * 0.28, t.y - t.h * 0.26, t.w * 0.56, t.y - t.h * 0.39);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function skiB_drawMountain(peakX, peakY, spanW, spanH, isAvalanchePeak) {
+      const W = viewWidth;
+      const litGrad = ctx.createLinearGradient(peakX - spanW * 0.5, peakY, peakX, peakY + spanH);
+      litGrad.addColorStop(0, '#cbd5e1'); litGrad.addColorStop(0.55, '#94a3b8'); litGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = litGrad;
+      ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(peakX - spanW * 0.28, peakY + spanH * 0.44); ctx.lineTo(peakX - spanW * 0.58, peakY + spanH); ctx.lineTo(peakX + 16, peakY + spanH); ctx.lineTo(peakX + 6, peakY + spanH * 0.46); ctx.closePath(); ctx.fill();
+      const shadGrad = ctx.createLinearGradient(peakX, peakY, peakX + spanW * 0.55, peakY + spanH);
+      shadGrad.addColorStop(0, '#64748b'); shadGrad.addColorStop(0.5, '#475569'); shadGrad.addColorStop(1, '#334155');
+      ctx.fillStyle = shadGrad;
+      ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(peakX + 6, peakY + spanH * 0.46); ctx.lineTo(peakX + 16, peakY + spanH); ctx.lineTo(peakX + spanW * 0.60, peakY + spanH); ctx.lineTo(peakX + spanW * 0.32, peakY + spanH * 0.48); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(peakX - spanW * 0.28, peakY + spanH * 0.44); ctx.lineTo(peakX - spanW * 0.14, peakY + spanH * 0.35); ctx.lineTo(peakX - spanW * 0.04, peakY + spanH * 0.47); ctx.lineTo(peakX + 7, peakY + spanH * 0.42); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(peakX + 7, peakY + spanH * 0.42); ctx.lineTo(peakX + spanW * 0.15, peakY + spanH * 0.33); ctx.lineTo(peakX + spanW * 0.29, peakY + spanH * 0.46); ctx.closePath(); ctx.fill();
+
+      const av = skiBonus.avalanche;
+      if (isAvalanchePeak && av.active && peakX > -160 && peakX < W + 160) {
+        const p = av.progress;
+        ctx.save();
+        const chuteGrad = ctx.createLinearGradient(peakX, peakY + 20, peakX - spanW * 0.32 * p, peakY + spanH * 0.78 * p);
+        chuteGrad.addColorStop(0, 'rgba(255,255,255,0.22)'); chuteGrad.addColorStop(0.65, 'rgba(241,245,249,0.82)'); chuteGrad.addColorStop(1, 'rgba(255,255,255,0.97)');
+        ctx.fillStyle = chuteGrad;
+        ctx.beginPath(); ctx.moveTo(peakX - 4, peakY + 18); ctx.lineTo(peakX - 24 - spanW * 0.34 * p, peakY + 38 + spanH * 0.65 * p); ctx.lineTo(peakX + 26 - spanW * 0.12 * p, peakY + 38 + spanH * 0.65 * p); ctx.closePath(); ctx.fill();
+        for (const c of av.clouds) {
+          const cp = Math.max(0, Math.min(1, (p - c.delay) * c.speedMul * 1.45));
+          if (cp <= 0) continue;
+          const alpha = cp > 0.82 ? Math.max(0, (1 - cp) / 0.18) : 0.94;
+          const cx = peakX - 6 - spanW * 0.26 * cp + c.spread * (0.35 + cp * 0.9);
+          const cy = peakY + 20 + spanH * 0.60 * cp + Math.sin(cp * 12 + c.spread) * 4;
+          const rad = c.size * (0.52 + cp * 0.82);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function skiB_drawHotDog(x, y, phase, sc = 1) {
+      const bob = Math.sin(timeElapsed * 5.2 + phase) * 3.5 * sc;
+      ctx.save(); ctx.translate(x, y + bob); ctx.scale(sc, sc);
+      ctx.rotate(-0.14 + Math.sin(timeElapsed * 3.2 + phase) * 0.08);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
+      g.addColorStop(0, 'rgba(253, 224, 71, 0.55)'); g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+      drawRoundedRect(-11, -5.2, 22, 10.4, 5.2); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
+      drawRoundedRect(-13.5, -3.1, 27, 6.2, 3.1); ctx.stroke();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-4.5, -3, 0, 0); ctx.quadraticCurveTo(4.5, 3, 9, 0); ctx.stroke();
+      ctx.restore();
+    }
+
+    function skiB_drawLiftKid(localX, seatY, facing, cfg, isThrowing) {
+      ctx.save(); ctx.translate(localX, seatY); ctx.scale(facing, 1);
+      if (cfg.gear === 'snowboard') {
+        ctx.save(); ctx.translate(6, 22); ctx.rotate(0.22);
+        ctx.fillStyle = cfg.gearCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        drawRoundedRect(-20, -4, 42, 8.5, 4.2); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-6, -2.5, 14, 5);
+        ctx.restore();
+      } else {
+        ctx.save(); ctx.translate(6, 20); ctx.rotate(0.24);
+        ctx.fillStyle = cfg.gearCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-16, 2.5); ctx.lineTo(21, 2.5); ctx.quadraticCurveTo(27, 2.5, 29.5, -3); ctx.lineTo(27, -4); ctx.quadraticCurveTo(24.8, 0, 20, 0); ctx.lineTo(-16, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = cfg.pantsCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      drawRoundedRect(-7, -4, 15, 9, 4); ctx.stroke(); drawRoundedRect(1, 1, 9, 17, 4); ctx.stroke();
+      ctx.fillStyle = '#334155'; drawRoundedRect(0, 14, 13, 8, 3); ctx.stroke();
+      ctx.fillStyle = cfg.coatCol; drawRoundedRect(-10, -24, 19, 22, 6); ctx.stroke();
+      ctx.fillStyle = cfg.stripeCol; ctx.fillRect(-9, -14, 17, 4.5);
+      ctx.fillStyle = cfg.skinCol; ctx.beginPath(); ctx.arc(1, -33, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cfg.helmetCol;
+      ctx.beginPath(); ctx.arc(0, -34, 9.4, Math.PI * 0.88, Math.PI * 2.02); ctx.lineTo(8.5, -35.5); ctx.lineTo(-1, -35.5); ctx.lineTo(-3.5, -28.5); ctx.quadraticCurveTo(-8.5, -29, -8.8, -33.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-9, -36.5, 11, 3.4);
+      ctx.fillStyle = cfg.goggleCol; drawRoundedRect(1.5, -37.2, 8.8, 5.2, 2.4); ctx.stroke();
+      const armAng = isThrowing ? (-1.55 + Math.sin(timeElapsed * 22) * 0.22) : -0.15;
+      ctx.save(); ctx.translate(2, -18); ctx.rotate(armAng);
+      ctx.fillStyle = cfg.coatCol; drawRoundedRect(-2, -3, 13, 5.8, 2.8); ctx.stroke();
+      if (isThrowing) { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(15.5, -1, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function skiB_drawChairBench(cx, cableY, occupantType, windup = 0, throwSlot = 0) {
+      const seatY = cableY + 56, isDouble = occupantType !== 'player' && occupantType !== 'empty', halfW = isDouble ? 36 : 27;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(cx, cableY); ctx.lineTo(cx, seatY - 24); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cx, cableY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - halfW + 4, seatY - 24); ctx.lineTo(cx + halfW - 4, seatY - 24); ctx.moveTo(cx - halfW + 6, seatY - 24); ctx.lineTo(cx - halfW + 6, seatY + 4); ctx.moveTo(cx + halfW - 6, seatY - 24); ctx.lineTo(cx + halfW - 6, seatY + 4); ctx.stroke();
+      ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6;
+      drawRoundedRect(cx - halfW + 3, seatY - 19, (halfW - 3) * 2, 8.5, 3); ctx.stroke();
+      drawRoundedRect(cx - halfW, seatY, halfW * 2, 8.5, 3.5); ctx.stroke();
+      if (isDouble) {
+        const facing = occupantType === 'leadSkier' ? -1 : 1;
+        const kids = occupantType === 'leadSkier' ? SKI_LEAD_KIDS : SKI_TRAIL_KIDS;
+        skiB_drawLiftKid(cx + (facing === -1 ? 15 : -15), seatY - 1, facing, kids[1], windup > 0 && throwSlot === 1);
+        skiB_drawLiftKid(cx + (facing === -1 ? -14 : 14), seatY + 1, facing, kids[0], windup > 0 && throwSlot === 0);
+        if (windup > 0) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)'; drawRoundedRect(cx - 38, seatY - 72, 76, 18, 8);
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❄️ INCOMING!', cx, seatY - 60);
+        }
+      }
+    }
+
+    function skiB_drawSideDachshund() {
+      const coat = getEquippedCoat();
+      const frostOutfit = coat.id === 'zone_snow';
+      const bodyCol = coat.body || '#b45309';
+      const headCol = coat.head || bodyCol;
+      const bellyCol = coat.belly || '#d97706';
+      const earCol = coat.ear || skiB_darkenHex(bodyCol, 0.72);
+      const INK = skiB_darkenHex(bodyCol, 0.44);
+
+      ctx.save();
+      if (player.invulnTimer > 0 && Math.floor(timeElapsed * 16) % 2 === 0) ctx.globalAlpha = 0.48;
+      ctx.translate(skiBonus.x, skiBonus.y + 30);
+      ctx.scale(skiBonus.facing, skiBonus.ducking ? 0.72 : 1.0);
+      const bodyY = skiBonus.ducking ? -14.5 : -21.2, hBody = skiBonus.ducking ? 12.5 : 16.5, rearX = -22, headX = 22, headY = bodyY - 2;
+      const legCol = coat.longHair ? bellyCol : bodyCol;
+      const farLegCol = skiB_darkenHex(legCol, 0.78);
+      const stride = skiBonus.phase === 'approach' && Math.abs(skiBonus.vx) > 15
+        ? Math.sin(skiBonus.runAnim) * 0.48
+        : (skiBonus.onGround ? Math.sin(timeElapsed * 5.5) * 0.14 : (skiBonus.jumpVy < 0 ? -0.35 : 0.25));
+
+      // Shield bubble if active
+      if (player.hasShield) {
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.9)'; ctx.fillStyle = 'rgba(163, 230, 53, 0.16)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(2, -16, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      // 1. Happy Wagging Tail
+      ctx.save();
+      ctx.translate(rearX + 2, bodyY + 4);
+      ctx.rotate(-0.45 + Math.sin(timeElapsed * 14) * 0.22);
+      ctx.fillStyle = coat.longHair ? bellyCol : bodyCol;
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, -2.2); ctx.quadraticCurveTo(-8, -7, -12, -13); ctx.quadraticCurveTo(-10, -4, -1, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 2. Far-Side Stubby Dachshund Legs
+      ctx.fillStyle = farLegCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      for (const [lx, ph] of [[rearX + 10, 1], [headX - 11, -1]]) {
+        ctx.save(); ctx.translate(lx, bodyY + hBody - 3); ctx.rotate(stride * ph);
+        drawRoundedRect(-3.8, -1, 7.6, 10.5, 3.6); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Dachshund Body & Head Silhouette
+      ctx.fillStyle = bodyCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.65;
+      ctx.beginPath(); ctx.moveTo(rearX + 7, bodyY); ctx.lineTo(headX - 10, bodyY); ctx.bezierCurveTo(headX - 10, headY - 13.5, headX + 7, headY - 14, headX + 8.5, headY - 2.5); ctx.lineTo(headX + 17.5, headY - 2.5); ctx.quadraticCurveTo(headX + 21.2, headY - 2.2, headX + 20.5, headY + 2.5); ctx.quadraticCurveTo(headX + 19.5, headY + 6.8, headX + 14.5, headY + 6.8); ctx.lineTo(headX + 5.2, headY + 6.8); ctx.quadraticCurveTo(headX + 1.5, headY + 13, headX - 2, bodyY + hBody); ctx.lineTo(rearX + 7, bodyY + hBody); ctx.bezierCurveTo(rearX - 2.5, bodyY + hBody, rearX - 2.5, bodyY, rearX + 7, bodyY); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      if (!frostOutfit) {
+        ctx.fillStyle = bellyCol;
+        ctx.beginPath(); ctx.ellipse(headX + 11.5, headY + 3.2, 8.2, 3.6, 0.04, 0, Math.PI * 2); ctx.fill();
+        drawRoundedRect(rearX + 6, bodyY + hBody - 4.5, (headX - rearX) - 12, 4.2, 2);
+        ctx.fillStyle = '#e11d48'; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+        drawRoundedRect(headX - 9, bodyY + 1, 5.2, hBody - 1, 2.2); ctx.stroke();
+      } else {
+        const pw = 25 / 4;
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.3; drawRoundedRect(rearX + 5 + i * pw, bodyY - 2, pw + 1, hBody + 3, 4); ctx.stroke(); }
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(headX - 11, bodyY); ctx.quadraticCurveTo(headX - 4, bodyY + 8, headX + 4, bodyY + 9); ctx.lineTo(headX + 2, bodyY + 15); ctx.quadraticCurveTo(headX - 7, bodyY + 14, headX - 14, bodyY + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      // 4. Near-Side Stubby Dachshund Legs + Paws!
+      ctx.fillStyle = legCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      for (const [lx, ph] of [[rearX + 6, -1], [headX - 7, 1]]) {
+        ctx.save(); ctx.translate(lx, bodyY + hBody - 2.5); ctx.rotate(stride * ph);
+        drawRoundedRect(-4, -1, 8, 11.2, 3.8); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(1.2, 9.5, 4.4, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headX + 19.5, headY - 0.8, 3, 2.3, 0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(headX + 3.8, headY - 3.6, 3.2, 3.9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headX + 5.1, headY - 3.6, 2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(headX - 5.2, headY - 5.5); ctx.rotate(skiBonus.earAngle);
+      ctx.fillStyle = earCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0.5, -2.5); ctx.bezierCurveTo(-5.8, -0.5, -7.8, 9, -6.2, 13); ctx.bezierCurveTo(-4.8, 17, 2.2, 17, 3.4, 12); ctx.bezierCurveTo(4.2, 7.5, 3.2, 2, 2.4, -1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      if (frostOutfit) {
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(headX - 1, headY - 8.2, 8.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; drawRoundedRect(headX - 10.5, headY - 9.7, 19, 3.6, 1.8); ctx.stroke();
+        ctx.beginPath(); ctx.arc(headX - 1, headY - 17.7, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function skiB_drawSnowOwl(owl) {
+      ctx.save(); ctx.translate(owl.x, owl.y);
+      const wingY = Math.sin(timeElapsed * 15 + owl.phase) * 13;
+      ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-2, -4); ctx.quadraticCurveTo(6, -20 - wingY * 0.55, 22, -10 - wingY * 0.55); ctx.quadraticCurveTo(8, -2, -2, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(11, -2); ctx.lineTo(25, -4); ctx.lineTo(27, 2); ctx.lineTo(23, 6); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const bg = ctx.createRadialGradient(-2, -4, 3, 0, 2, 18);
+      bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.7, '#f1f5f9'); bg.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, 16.5, 11.5, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      for (const [bx, by] of [[2, -4], [7, -1], [4, 4], [-3, 5], [10, 3]]) {
+        ctx.beginPath(); ctx.ellipse(bx, by, 2.2, 1.1, 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(4, 10.5, 2.2, 0, Math.PI * 2); ctx.arc(8, 10, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-5, -2); ctx.quadraticCurveTo(9, -22 + wingY, 29, -8 + wingY);
+      ctx.lineTo(25, -3 + wingY * 0.85); ctx.lineTo(28, 1 + wingY * 0.78); ctx.lineTo(21, 3 + wingY * 0.65);
+      ctx.quadraticCurveTo(8, 7 + wingY * 0.35, -5, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(4, -5 + wingY * 0.45); ctx.lineTo(18, -6 + wingY * 0.72); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(-11.5, -3.5, 10.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(-13, -3.5, 7.5, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(-15.8, -4.5, 3.4, 0, Math.PI * 2); ctx.arc(-9.6, -4.5, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-16.4, -4.5, 1.7, 0, Math.PI * 2); ctx.arc(-10.2, -4.5, 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-17.1, -5.4, 0.8, 0, Math.PI * 2); ctx.arc(-10.9, -5.4, 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-19, -8); ctx.lineTo(-13, -6.5); ctx.lineTo(-7, -8); ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.moveTo(-19.5, -2.5); ctx.quadraticCurveTo(-15.5, 2.8, -12.5, -1.8); ctx.lineTo(-15.5, -3.8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function skiB_drawLiftScene() {
+      const W = viewWidth, H = viewHeight;
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, '#0369a1'); skyGrad.addColorStop(0.45, '#38bdf8'); skyGrad.addColorStop(0.85, '#bae6fd'); skyGrad.addColorStop(1, '#f0f9ff');
+      ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
+
+      const bgY = H - 460;
+      const sunX = W - Math.min(135, W * 0.18), sunY = Math.max(56, 70 + bgY * 0.2);
+      const sg = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 110);
+      sg.addColorStop(0, 'rgba(254,249,195,0.92)'); sg.addColorStop(1, 'rgba(254,240,138,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(sunX, sunY, 22, 0, Math.PI * 2); ctx.fill();
+
+      const midLoop = 740, midScroll = skiBonus.camX * 0.24, midBase = Math.floor(midScroll / midLoop);
+      for (let i = -1; i <= 2; i++) {
+        const mx = (midBase + i) * midLoop - midScroll;
+        skiB_drawMountain(mx + 145, 136 + bgY * 0.55, 310, 380, false);
+        skiB_drawMountain(mx + 505, 104 + bgY * 0.55, 365, 420, true);
+      }
+
+      ctx.save();
+      ctx.translate(-skiBonus.camX, -skiBonus.camY);
+
+      const startX = Math.max(-120, Math.floor((skiBonus.camX - 60) / 16) * 16);
+      const endX = Math.min(SKI_LIFT_END_X + 500, skiBonus.camX + W + 80);
+
+      for (let tx = Math.floor(Math.max(500, startX) / 135) * 135; tx <= Math.min(SKI_LIFT_END_X - 60, endX); tx += 135) {
+        skiB_drawEvergreenTree(tx, skiB_getLiftGroundY(tx) + 6, 0.9, '#166534');
+      }
+
+      // Snow mountain ground under lodge & lift
+      ctx.beginPath();
+      ctx.moveTo(startX, skiB_getLiftGroundY(startX));
+      for (let x = startX + 16; x <= endX; x += 16) ctx.lineTo(x, skiB_getLiftGroundY(x));
+      ctx.lineTo(endX, skiBonus.camY + H + 360); ctx.lineTo(startX, skiBonus.camY + H + 360); ctx.closePath();
+      ctx.fillStyle = '#e0f2fe'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(startX, skiB_getLiftGroundY(startX));
+      for (let x = startX + 16; x <= endX; x += 16) ctx.lineTo(x, skiB_getLiftGroundY(x));
+      ctx.stroke();
+
+      // ZONE 6 ENDPOINT: COZY SNOWY MOUNTAIN LODGE EXIT DECK (x = -10 .. 180)
+      const lodgeY = SKI_BASE_LIFT_Y;
+      // Stone chimney & curling cozy hearth smoke
+      ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+      ctx.fillRect(18, lodgeY - 178, 28, 68); ctx.strokeRect(18, lodgeY - 178, 28, 68);
+      for (let sm = 0; sm < 3; sm++) {
+        const sProg = ((timeElapsed * 0.5 + sm * 0.33) % 1);
+        ctx.fillStyle = `rgba(241, 245, 249, ${(0.55 * (1 - sProg)).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(32 + sProg * 18, lodgeY - 185 - sProg * 42, 7 + sProg * 8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Log cabin walls
+      ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+      drawRoundedRect(-10, lodgeY - 122, 175, 124, 4); ctx.stroke();
+      for (let ly = lodgeY - 110; ly < lodgeY - 8; ly += 16) {
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-10, ly); ctx.lineTo(165, ly); ctx.stroke();
+      }
+      // Glowing warm lodge windows + open wooden door!
+      ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+      drawRoundedRect(12, lodgeY - 92, 42, 34, 4); ctx.stroke();
+      ctx.fillStyle = '#451a03'; drawRoundedRect(88, lodgeY - 70, 42, 70, 5); ctx.stroke();
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(122, lodgeY - 34, 3.2, 0, Math.PI * 2); ctx.fill();
+      // Steep Snow-Capped Gabled Lodge Roof
+      ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-28, lodgeY - 118); ctx.lineTo(78, lodgeY - 178); ctx.lineTo(184, lodgeY - 118); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(-28, lodgeY - 118); ctx.lineTo(78, lodgeY - 182); ctx.lineTo(184, lodgeY - 118); ctx.lineTo(170, lodgeY - 112); ctx.lineTo(78, lodgeY - 166); ctx.lineTo(-14, lodgeY - 112); ctx.closePath(); ctx.fill();
+      // Wooden Lodge Sign
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8;
+      drawRoundedRect(18, lodgeY - 140, 120, 22, 6); ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🏔️ SNOWY LODGE EXIT', 78, lodgeY - 126);
+
+      // SKI LIFT BASE BOARDING STATION (at SKI_LIFT_START_X = 420)
+      const baseX = SKI_LIFT_START_X;
+      const baseCY = skiB_getLiftCableY(baseX);
+      ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+      ctx.fillRect(baseX - 18, baseCY - 8, 14, lodgeY - baseCY + 10); ctx.strokeRect(baseX - 18, baseCY - 8, 14, lodgeY - baseCY + 10);
+      ctx.fillStyle = '#b91c1c'; drawRoundedRect(baseX - 44, baseCY - 22, 76, 16, 4); ctx.stroke();
+      // Spinning Yellow Lift Bullwheel
+      ctx.save(); ctx.translate(baseX - 11, baseCY); ctx.rotate(timeElapsed * 2.2);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.moveTo(0, -18); ctx.lineTo(0, 18); ctx.stroke();
+      ctx.restore();
+      // Boarding Zone Signpost
+      ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+      drawRoundedRect(baseX - 88, lodgeY - 62, 118, 26, 6); ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🚡 BOARD SKI LIFT ▶', baseX - 29, lodgeY - 46);
+
+      // Lift Towers
+      for (let tx = SKI_LIFT_START_X + 480, tNum = 1; tx <= SKI_LIFT_END_X; tx += 480, tNum++) {
+        const gy = skiB_getLiftGroundY(tx), cy = skiB_getLiftCableY(tx);
+        ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        drawRoundedRect(tx - 15, gy - 12, 30, 18, 4); ctx.stroke();
+        ctx.fillStyle = '#475569'; ctx.fillRect(tx - 6, cy - 10, 12, gy - cy + 6); ctx.strokeRect(tx - 6, cy - 10, 12, gy - cy + 6);
+        ctx.fillStyle = '#fde047'; drawRoundedRect(tx - 10, cy + 16, 20, 15, 3); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(tNum), tx, cy + 27);
+        ctx.fillStyle = '#334155'; ctx.fillRect(tx - 28, cy - 12, 56, 8);
+      }
+
+      // Summit Station
+      const sy = SKI_SUMMIT_Y;
+      ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+      ctx.fillRect(SKI_LIFT_END_X - 8, sy - 118, 18, 122); ctx.fillRect(SKI_LIFT_END_X + 95, sy - 85, 14, 88);
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath(); ctx.moveTo(SKI_LIFT_END_X - 24, sy - 115); ctx.lineTo(SKI_LIFT_END_X + 52, sy - 148); ctx.lineTo(SKI_LIFT_END_X + 126, sy - 115); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef3c7'; drawRoundedRect(SKI_LIFT_END_X + 14, sy - 106, 114, 28, 6); ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('ALPINE SUMMIT', SKI_LIFT_END_X + 71, sy - 94);
+      ctx.fillStyle = '#0369a1'; ctx.fillText('⛷️ SKI RUN ▶', SKI_LIFT_END_X + 71, sy - 83);
+
+      // Steel Overhead Lift Cable
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(SKI_LIFT_START_X - 10, skiB_getLiftCableY(SKI_LIFT_START_X));
+      for (let cx = SKI_LIFT_START_X + 24; cx <= SKI_LIFT_END_X + 10; cx += 24) ctx.lineTo(cx, skiB_getLiftCableY(cx));
+      ctx.stroke();
+
+      // Chairs (Waiting empty chair during approach; active chairs during lift!)
+      const leadDist = W < 560 ? 195 : 265, trailDist = W < 560 ? 185 : 255;
+      if (skiBonus.phase === 'approach') {
+        skiB_drawChairBench(SKI_LIFT_START_X, skiB_getLiftCableY(SKI_LIFT_START_X), 'empty', 0, 0);
+        skiB_drawChairBench(SKI_LIFT_START_X + leadDist, skiB_getLiftCableY(SKI_LIFT_START_X + leadDist), 'leadSkier', 0, 0);
+      } else {
+        if (skiBonus.x - trailDist > SKI_LIFT_START_X) skiB_drawChairBench(skiBonus.x - trailDist, skiB_getLiftCableY(skiBonus.x - trailDist), 'trailSkier', skiBonus.trailSkierWindup, skiBonus.trailThrowerSlot);
+        skiB_drawChairBench(skiBonus.x, skiB_getLiftCableY(skiBonus.x), 'player', 0, 0);
+        if (skiBonus.x + leadDist < SKI_LIFT_END_X) skiB_drawChairBench(skiBonus.x + leadDist, skiB_getLiftCableY(skiBonus.x + leadDist), 'leadSkier', skiBonus.leadSkierWindup, skiBonus.leadThrowerSlot);
+      }
+
+      for (const hd of skiBonus.liftHotDogs) {
+        if (!hd.collected && hd.x > skiBonus.camX - 50 && hd.x < skiBonus.camX + W + 50) skiB_drawHotDog(hd.x, hd.y, hd.phase, 1);
+      }
+
+      skiB_drawSideDachshund();
+
+      for (const owl of skiBonus.liftOwls) skiB_drawSnowOwl(owl);
+      for (const sb of skiBonus.liftSnowballs) {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sb.x, sb.y, sb.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      for (const pt of skiBonus.particles) {
+        if (pt.screenSpace) continue;
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      for (const pp of skiBonus.popups) {
+        if (pp.screenSpace) continue;
+        ctx.globalAlpha = Math.max(0, Math.min(1, pp.life / 0.5));
+        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(15,23,42,0.9)'; ctx.lineWidth = 3.5; ctx.strokeText(pp.text, pp.x, pp.y);
+        ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function skiB_draw3DScene() {
+      const c = skiB_get3DCameraParams();
+      const W = c.W, H = c.H;
+      const crestY = Math.max(H * 0.22, Math.min(H * 0.62, c.slopeVanishY));
+      const skyBottomY = Math.max(H * 0.28, crestY + 40);
+
+      ctx.save();
+      if (Math.abs(skiBonus.camRoll) > 0.0005 && c.sideBlend < 0.2) {
+        ctx.translate(W * 0.5, H * 0.55); ctx.rotate(skiBonus.camRoll); ctx.translate(-W * 0.5, -H * 0.55);
+      }
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, skyBottomY);
+      skyGrad.addColorStop(0, '#075985'); skyGrad.addColorStop(0.42, '#0ea5e9'); skyGrad.addColorStop(0.78, '#bae6fd'); skyGrad.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = skyGrad; ctx.fillRect(-40, -40, W + 80, H + 80);
+
+      const yawPan = skiBonus.camYaw * W * 0.42;
+      const sunX = W * 0.82 - yawPan * 0.55, sunY = Math.max(36, crestY * 0.24);
+      const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 105);
+      sg.addColorStop(0, 'rgba(254, 249, 195, 0.95)'); sg.addColorStop(0.45, 'rgba(254, 240, 138, 0.35)'); sg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, 105, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(sunX, sunY, 19, 0, Math.PI * 2); ctx.fill();
+
+      const panX = -skiBonus.laneX * 0.14 - yawPan * 0.45;
+      const peakBaseY = crestY + 18;
+      skiB_drawMountain(W * 0.06 + panX, peakBaseY - 148, 300, 190, false);
+      skiB_drawMountain(W * 0.35 + panX, peakBaseY - 178, 360, 215, false);
+      skiB_drawMountain(W * 0.64 + panX, peakBaseY - 140, 290, 185, false);
+      skiB_drawMountain(W * 0.88 + panX, peakBaseY - 170, 355, 210, true);
+
+      const valleyGrad = ctx.createLinearGradient(0, crestY - 42, 0, crestY + 26);
+      valleyGrad.addColorStop(0, 'rgba(186, 230, 253, 0)'); valleyGrad.addColorStop(0.55, 'rgba(224, 242, 254, 0.72)'); valleyGrad.addColorStop(1, '#dbeafe');
+      ctx.fillStyle = valleyGrad; ctx.fillRect(-40, crestY - 42, W + 80, 72);
+
+      for (let tx = -40; tx <= W + 60; tx += 30) {
+        skiB_drawEvergreenTree(tx + panX * 1.15, crestY + 12, 0.30 + ((tx * 7) % 3) * 0.06, '#0f4c29');
+      }
+
+      const bandStep = 125;
+      const firstBand = Math.floor(skiBonus.z / bandStep) * bandStep;
+      const maxAhead = 2500;
+      const minBehind = c.sideBlend > 0.05 ? -500 : -260;
+
+      if (c.sideBlend < 0.15) {
+        const slopeFillGrad = ctx.createLinearGradient(0, crestY, 0, H);
+        slopeFillGrad.addColorStop(0, '#bfdbfe'); slopeFillGrad.addColorStop(0.28, '#e0f2fe'); slopeFillGrad.addColorStop(1, '#f8fafc');
+        ctx.fillStyle = slopeFillGrad; ctx.fillRect(-40, crestY + 4, W + 80, H - crestY + 60);
+      }
+
+      for (let bz = firstBand + maxAhead; bz >= firstBand + minBehind; bz -= bandStep) {
+        const zFar = bz - skiBonus.z;
+        const zNear = (bz - bandStep) - skiBonus.z;
+        const pFL = skiB_project3D(-SKI_TRAIL_HALF_W, zFar, 0);
+        const pFR = skiB_project3D( SKI_TRAIL_HALF_W, zFar, 0);
+        const pNL = skiB_project3D(-SKI_TRAIL_HALF_W, zNear, 0);
+        const pNR = skiB_project3D( SKI_TRAIL_HALF_W, zNear, 0);
+        if (!pFL.visible || !pFR.visible || !pNL.visible || !pNR.visible) continue;
+
+        const bandIdx = Math.floor(bz / bandStep);
+        const isLight = ((bandIdx % 2) + 2) % 2 === 0;
+        const farFactor = Math.max(0, Math.min(1, zFar / 2200));
+
+        const bankOuter = SKI_TRAIL_HALF_W + 460 * (1 - c.sideBlend * 0.65);
+        const bankLift = 168 * (1 - c.sideBlend * 0.92);
+        const pOFL = skiB_project3D(-bankOuter, zFar, bankLift);
+        const pONL = skiB_project3D(-bankOuter, zNear, bankLift);
+        const pOFR = skiB_project3D( bankOuter, zFar, bankLift);
+        const pONR = skiB_project3D( bankOuter, zNear, bankLift);
+
+        ctx.fillStyle = isLight ? '#cde5fe' : '#b7dafc';
+        if (pOFL.visible && pONL.visible) {
+          ctx.beginPath(); ctx.moveTo(pOFL.sx, pOFL.sy); ctx.lineTo(pFL.sx, pFL.sy); ctx.lineTo(pNL.sx, pNL.sy + 1.5); ctx.lineTo(pONL.sx, pONL.sy + 1.5); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(71, 85, 105, 0.14)'; ctx.lineWidth = Math.max(1, 2 * pNL.scale);
+          ctx.beginPath(); ctx.moveTo(pOFL.sx * 0.65 + pFL.sx * 0.35, pOFL.sy * 0.65 + pFL.sy * 0.35); ctx.lineTo(pONL.sx * 0.65 + pNL.sx * 0.35, pONL.sy * 0.65 + pNL.sy * 0.35); ctx.stroke();
+        }
+        ctx.fillStyle = isLight ? '#bfdcfb' : '#a7d0fa';
+        if (pOFR.visible && pONR.visible) {
+          ctx.beginPath(); ctx.moveTo(pFR.sx, pFR.sy); ctx.lineTo(pOFR.sx, pOFR.sy); ctx.lineTo(pONR.sx, pONR.sy + 1.5); ctx.lineTo(pNR.sx, pNR.sy + 1.5); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.18)'; ctx.lineWidth = Math.max(1, 2 * pNR.scale);
+          ctx.beginPath(); ctx.moveTo(pOFR.sx * 0.65 + pFR.sx * 0.35, pOFR.sy * 0.65 + pFR.sy * 0.35); ctx.lineTo(pONR.sx * 0.65 + pNR.sx * 0.35, pONR.sy * 0.65 + pNR.sy * 0.35); ctx.stroke();
+        }
+
+        ctx.fillStyle = isLight ? (farFactor > 0.62 ? '#e8f3ff' : '#ffffff') : (farFactor > 0.62 ? '#d4e8fd' : '#ebf5ff');
+        ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.lineTo(pNR.sx, pNR.sy + 1.5); ctx.lineTo(pNL.sx, pNL.sy + 1.5); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = isLight ? 'rgba(125, 185, 242, 0.28)' : 'rgba(96, 165, 250, 0.34)';
+        ctx.lineWidth = Math.max(1, 1.9 * pNL.scale);
+        ctx.beginPath();
+        for (let g = 1; g <= 7; g++) {
+          const f = g / 8;
+          ctx.moveTo(pFL.sx + (pFR.sx - pFL.sx) * f, pFL.sy + (pFR.sy - pFL.sy) * f);
+          ctx.lineTo(pNL.sx + (pNR.sx - pNL.sx) * f, pNL.sy + (pNR.sy - pNL.sy) * f);
+        }
+        ctx.stroke();
+
+        if (((bandIdx % 4) + 4) % 4 === 0 && c.sideBlend < 0.25 && zFar > 40 && zFar < 1800) {
+          const pCL = skiB_project3D(-115, zNear, 0), pCR = skiB_project3D(115, zNear, 0), pTip = skiB_project3D(0, zFar, 0);
+          if (pCL.visible && pCR.visible && pTip.visible) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.26)'; ctx.lineWidth = Math.max(1.5, 4.5 * pTip.scale);
+            ctx.beginPath(); ctx.moveTo(pCL.sx, pCL.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.lineTo(pCR.sx, pCR.sy); ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = Math.max(1.2, 2.8 * pNL.scale);
+        ctx.beginPath(); ctx.moveTo(pFL.sx, pFL.sy); ctx.lineTo(pNL.sx, pNL.sy); ctx.moveTo(pFR.sx, pFR.sy); ctx.lineTo(pNR.sx, pNR.sy); ctx.stroke();
+      }
+
+      if (skiBonus.skiTracks3D.length > 1) {
+        for (const offset of [-10, 10]) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.50)'; ctx.lineWidth = 3; ctx.beginPath();
+          let started = false;
+          for (const tr of skiBonus.skiTracks3D) {
+            const relZ = tr.z - skiBonus.z;
+            if (relZ < -180 || relZ > 800 || tr.gap) { started = false; continue; }
+            const pt = skiB_project3D(tr.laneX + offset, relZ, 0);
+            if (!pt.visible) { started = false; continue; }
+            if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; } else ctx.lineTo(pt.sx, pt.sy);
+          }
+          ctx.stroke();
+        }
+      }
+
+      const finishRelZ = SKI_3D_LENGTH - skiBonus.z;
+      if (finishRelZ > -80 && finishRelZ < 2450) {
+        const pL = skiB_project3D(-210, finishRelZ, 0), pR = skiB_project3D(210, finishRelZ, 0), pC = skiB_project3D(0, finishRelZ, 0);
+        if (pL.visible && pR.visible && pC.visible) {
+          const sc = pC.scale;
+          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = Math.max(1, 2 * sc);
+          ctx.fillRect(pL.sx - 9 * sc, pL.sy - 135 * sc, 18 * sc, 135 * sc); ctx.strokeRect(pL.sx - 9 * sc, pL.sy - 135 * sc, 18 * sc, 135 * sc);
+          ctx.fillRect(pR.sx - 9 * sc, pR.sy - 135 * sc, 18 * sc, 135 * sc); ctx.strokeRect(pR.sx - 9 * sc, pR.sy - 135 * sc, 18 * sc, 135 * sc);
+          ctx.fillStyle = '#b91c1c'; drawRoundedRect(pL.sx - 16 * sc, pC.sy - 152 * sc, (pR.sx - pL.sx) + 32 * sc, 36 * sc, 8 * sc); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; drawRoundedRect(pL.sx - 18 * sc, pC.sy - 158 * sc, (pR.sx - pL.sx) + 36 * sc, 10 * sc, 5 * sc);
+          if (sc > 0.18) {
+            ctx.fillStyle = '#fef08a'; ctx.font = `bold ${Math.max(8, Math.round(16 * sc))}px sans-serif`; ctx.textAlign = 'center';
+            ctx.fillText('🏁 ALPINE CHALET FINISH! 🏆', pC.sx, pC.sy - 129 * sc);
+          }
+        }
+      }
+
+      const renderList = [];
+      for (const o of skiBonus.objects3D) {
+        if (o.defeated || o.collected) continue;
+        const relZ = o.z - skiBonus.z;
+        const minRelZ = o.type === 'jumpRamp' ? -(o.lenZ + 180) : (c.sideBlend > 0.05 ? -380 : -140);
+        if (relZ < minRelZ || relZ > 2350) continue;
+        const pt = skiB_project3D(o.laneX, Math.max(relZ, o.type === 'jumpRamp' ? -120 : relZ), o.elevY || 0);
+        if (!pt.visible || pt.scale < 0.07) continue;
+        const sortCz = o.type === 'jumpRamp' ? pt.cz + 500 : pt.cz;
+        renderList.push({ kind: 'obj', relZ, cz: sortCz, obj: o, pt });
+      }
+      for (const sb of skiBonus.snowballs3D) {
+        const relZ = sb.z - skiBonus.z;
+        if (relZ < -100 || relZ > 2000) continue;
+        const pt = skiB_project3D(sb.laneX, relZ, sb.elevY);
+        if (!pt.visible) continue;
+        renderList.push({ kind: 'sb', relZ, cz: pt.cz, sb, pt });
+      }
+      const pupDepthPt = skiB_project3D(skiBonus.laneX, 0, skiBonus.elevY);
+      renderList.push({ kind: 'player', relZ: 0, cz: pupDepthPt.cz });
+      renderList.sort((a, b) => b.cz - a.cz);
+
+      for (const item of renderList) {
+        if (item.kind === 'player') {
+          skiB_drawPup3D();
+        } else if (item.kind === 'sb') {
+          const pt = item.pt, r = Math.max(2.5, 11 * pt.scale);
+          const gPt = skiB_project3D(item.sb.laneX, item.relZ, 0);
+          if (gPt.visible) { ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.beginPath(); ctx.ellipse(gPt.sx, gPt.sy, r * 1.05, r * 0.35, 0, 0, Math.PI * 2); ctx.fill(); }
+          const sbg = ctx.createRadialGradient(pt.sx - r * 0.3, pt.sy - r * 0.3, r * 0.1, pt.sx, pt.sy, r);
+          sbg.addColorStop(0, '#ffffff'); sbg.addColorStop(0.7, '#e0f2fe'); sbg.addColorStop(1, '#7dd3fc');
+          ctx.fillStyle = sbg; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(1, 1.8 * pt.scale);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          skiB_draw3DObject(item.obj, item.relZ, item.pt);
+        }
+      }
+
+      const speedRatio = Math.max(0, Math.min(1, (skiBonus.vz - 460) / 520));
+      if ((speedRatio > 0.15 || skiBonus.dashing) && c.sideBlend < 0.25) {
+        const lineCount = skiBonus.dashing ? 12 : Math.round(4 + speedRatio * 5);
+        ctx.strokeStyle = skiBonus.dashing ? 'rgba(224, 242, 254, 0.62)' : `rgba(255, 255, 255, ${(0.18 + speedRatio * 0.24).toFixed(2)})`;
+        ctx.lineWidth = skiBonus.dashing ? 2.2 : 1.5;
+        for (let i = 0; i < lineCount; i++) {
+          const ang = (i / lineCount) * Math.PI * 2 + Math.sin(timeElapsed * 14 + i) * 0.05;
+          const r1 = Math.min(W, H) * (skiBonus.dashing ? 0.35 : 0.42), r2 = Math.max(W, H) * 0.68;
+          ctx.beginPath(); ctx.moveTo(W * 0.5 + Math.cos(ang) * r1, H * 0.52 + Math.sin(ang) * r1); ctx.lineTo(W * 0.5 + Math.cos(ang) * r2, H * 0.52 + Math.sin(ang) * r2); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function skiB_draw3DObject(o, relZ, prePt = null) {
+      const pt = prePt || skiB_project3D(o.laneX, relZ, o.elevY || 0);
+      if (!pt.visible) return;
+      const sc = pt.scale * (o.scaleMul || 1);
+      if (sc < 0.07) return;
+
+      if (o.type === 'borderTree' || o.type === 'tree') {
+        const s = sc * (o.type === 'tree' ? 1.52 : 1.68);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.beginPath(); ctx.ellipse(pt.sx + 4 * s, pt.sy + 2, 28 * s, 6.5 * s, 0, 0, Math.PI * 2); ctx.fill();
+        skiB_drawEvergreenTree(pt.sx, pt.sy, s, o.type === 'tree' ? '#15803d' : '#14532d');
+        return;
+      }
+
+      if (o.type === 'pole') {
+        ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.beginPath(); ctx.ellipse(pt.sx, pt.sy + 1, 7 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = o.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(0.8, 1.2 * sc);
+        drawRoundedRect(pt.sx - 2.6 * sc, pt.sy - 44 * sc, 5.2 * sc, 44 * sc, 2 * sc); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(pt.sx - 2.4 * sc, pt.sy - 32 * sc, 4.8 * sc, 7 * sc);
+        const fl = Math.sin(timeElapsed * 10 + o.z * 0.04) * 3 * sc;
+        ctx.fillStyle = o.col; ctx.beginPath(); ctx.moveTo(pt.sx + 2.5 * sc, pt.sy - 43 * sc); ctx.lineTo(pt.sx + 18 * sc, pt.sy - 39 * sc + fl); ctx.lineTo(pt.sx + 2.5 * sc, pt.sy - 32 * sc); ctx.closePath(); ctx.fill();
+        return;
+      }
+
+      if (o.type === 'hotdog') {
+        const groundPt = skiB_project3D(o.laneX, relZ, 0);
+        if (groundPt.visible) { ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.beginPath(); ctx.ellipse(groundPt.sx, groundPt.sy + 2, 13 * sc, 3.8 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
+        skiB_drawHotDog(pt.sx, pt.sy - 20 * sc, o.phase, sc * 1.22);
+        return;
+      }
+
+      if (o.type === 'jumpRamp') {
+        const halfW = o.w * 0.5;
+        const pBL = skiB_project3D(o.laneX - halfW, relZ, 0), pBR = skiB_project3D(o.laneX + halfW, relZ, 0);
+        const pTL = skiB_project3D(o.laneX - halfW, relZ + o.lenZ, o.rampH), pTR = skiB_project3D(o.laneX + halfW, relZ + o.lenZ, o.rampH);
+        const pFL = skiB_project3D(o.laneX - halfW, relZ + o.lenZ, 0), pFR = skiB_project3D(o.laneX + halfW, relZ + o.lenZ, 0);
+        if (!pBL.visible || !pBR.visible || !pTL.visible || !pTR.visible) return;
+        ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#3b1506'; ctx.lineWidth = Math.max(1, 1.8 * sc);
+        if (pFL.visible) { ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTL.sx, pTL.sy); ctx.lineTo(pFL.sx, pFL.sy); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        if (pFR.visible) { ctx.beginPath(); ctx.moveTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pFR.sx, pFR.sy); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        const deckGrad = ctx.createLinearGradient(0, pTL.sy, 0, pBL.sy);
+        deckGrad.addColorStop(0, '#ffffff'); deckGrad.addColorStop(0.6, '#e0f2fe'); deckGrad.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = deckGrad; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(1, 2 * sc);
+        ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pTL.sx, pTL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(2, 5.5 * sc);
+        ctx.beginPath(); ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pTL.sx, pTL.sy); ctx.moveTo(pBR.sx, pBR.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(1.5, 4 * sc);
+        ctx.beginPath(); ctx.moveTo(pTL.sx, pTL.sy); ctx.lineTo(pTR.sx, pTR.sy); ctx.stroke();
+        const pulseIdx = Math.floor(timeElapsed * 5) % 3;
+        for (let k = 0; k < 3; k++) {
+          const f0 = 0.16 + k * 0.27, f1 = f0 + 0.17;
+          const cL = skiB_project3D(o.laneX - halfW * 0.56, relZ + o.lenZ * f0, o.rampH * f0);
+          const cR = skiB_project3D(o.laneX + halfW * 0.56, relZ + o.lenZ * f0, o.rampH * f0);
+          const cTip = skiB_project3D(o.laneX, relZ + o.lenZ * f1, o.rampH * f1);
+          if (cL.visible && cR.visible && cTip.visible) {
+            ctx.strokeStyle = k === pulseIdx ? '#facc15' : '#f97316';
+            ctx.lineWidth = Math.max(2, 5.5 * cTip.scale); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(cL.sx, cL.sy); ctx.lineTo(cTip.sx, cTip.sy); ctx.lineTo(cR.sx, cR.sy); ctx.stroke();
+          }
+        }
+        return;
+      }
+
+      if (o.type === 'bonusCoin50') {
+        const groundPt = skiB_project3D(o.laneX, relZ, 0);
+        if (groundPt.visible) { ctx.fillStyle = 'rgba(250, 204, 21, 0.22)'; ctx.beginPath(); ctx.ellipse(groundPt.sx, groundPt.sy + 2, 24 * sc, 6 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
+        const bob = Math.sin(timeElapsed * 4.8) * 7 * sc;
+        const spinX = Math.max(0.28, Math.abs(Math.cos(timeElapsed * 3.2)));
+        ctx.save(); ctx.translate(pt.sx, pt.sy + bob); ctx.scale(sc * 1.55, sc * 1.55);
+        const halo = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);
+        halo.addColorStop(0, 'rgba(254, 240, 138, 0.85)'); halo.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)'); halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.scale(spinX, 1);
+        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(3, 0, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const cg = ctx.createRadialGradient(-6, -7, 3, 0, 0, 23);
+        cg.addColorStop(0, '#fef9c3'); cg.addColorStop(0.45, '#facc15'); cg.addColorStop(0.85, '#d97706'); cg.addColorStop(1, '#92400e');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 17.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#78350f'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('50', 0, -4);
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1; drawRoundedRect(-9, 5, 18, 5, 2.5); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-6, 7.5); ctx.quadraticCurveTo(0, 5.5, 6, 7.5); ctx.stroke();
+        ctx.restore();
+        if (sc > 0.16) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)'; drawRoundedRect(-28, -38, 56, 14, 7);
+          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('+50 🌭 BONUS', 0, -28);
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (o.type === 'shield') {
+        const bob = Math.sin(timeElapsed * 4.5) * 6 * sc, pulse = 1 + Math.sin(timeElapsed * 7) * 0.08;
+        ctx.save(); ctx.translate(pt.sx, pt.sy - 28 * sc + bob); ctx.scale(sc * 1.32, sc * 1.32);
+        const sg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 20 * pulse);
+        sg.addColorStop(0, 'rgba(217, 249, 157, 0.72)'); sg.addColorStop(0.65, 'rgba(163, 230, 53, 0.25)'); sg.addColorStop(1, 'rgba(132, 204, 22, 0.06)');
+        ctx.fillStyle = sg; ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, 0, 18 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#bef264'; ctx.strokeStyle = '#365314'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-6, 0, 5.8, -0.75, 0.75); ctx.stroke();
+        ctx.beginPath(); ctx.arc(6, 0, 5.8, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (o.type === 'fence') {
+        const pL = skiB_project3D(o.laneX - o.w * 0.5, relZ, 0), pR = skiB_project3D(o.laneX + o.w * 0.5, relZ, 0);
+        if (!pL.visible || !pR.visible) return;
+        const leftX = Math.min(pL.sx, pR.sx), rightX = Math.max(pL.sx, pR.sx), fw = Math.max(12, rightX - leftX), fh = 36 * sc;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)'; ctx.fillRect(leftX, pt.sy - 2 * sc, fw, 6 * sc);
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.34)'; ctx.fillRect(leftX + 3 * sc, pt.sy - fh + 5 * sc, fw - 6 * sc, fh - 7 * sc);
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.85)'; ctx.lineWidth = Math.max(0.8, 1.4 * sc);
+        const meshCols = Math.max(4, Math.round(fw / (13 * sc)));
+        ctx.beginPath();
+        for (let m = 0; m < meshCols; m++) {
+          const mx0 = leftX + (fw * m) / meshCols, mx1 = leftX + (fw * (m + 1)) / meshCols;
+          ctx.moveTo(mx0, pt.sy - fh + 6 * sc); ctx.lineTo(mx1, pt.sy - 2 * sc); ctx.moveTo(mx1, pt.sy - fh + 6 * sc); ctx.lineTo(mx0, pt.sy - 2 * sc);
+        }
+        ctx.stroke();
+        for (const px of [leftX + 3 * sc, leftX + fw * 0.34, leftX + fw * 0.66, rightX - 3 * sc]) {
+          const pg = ctx.createLinearGradient(px - 4 * sc, 0, px + 4 * sc, 0);
+          pg.addColorStop(0, '#92400e'); pg.addColorStop(0.5, '#78350f'); pg.addColorStop(1, '#451a03');
+          ctx.fillStyle = pg; ctx.strokeStyle = '#290c0c'; ctx.lineWidth = Math.max(0.8, 1.5 * sc);
+          drawRoundedRect(px - 4 * sc, pt.sy - fh - 2 * sc, 8 * sc, fh + 4 * sc, 2 * sc); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; drawRoundedRect(px - 4.5 * sc, pt.sy - fh - 4 * sc, 9 * sc, 4 * sc, 2 * sc);
+        }
+        ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = Math.max(0.8, 1.5 * sc);
+        drawRoundedRect(leftX, pt.sy - fh + 3 * sc, fw, 9 * sc, 2.5 * sc); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        for (let sx = leftX + 8 * sc; sx < rightX - 10 * sc; sx += 22 * sc) ctx.fillRect(sx, pt.sy - fh + 4.5 * sc, 9 * sc, 6 * sc);
+        return;
+      }
+
+      if (o.type === 'lowArch') {
+        const pL = skiB_project3D(o.laneX - o.w * 0.5, relZ, 0), pR = skiB_project3D(o.laneX + o.w * 0.5, relZ, 0);
+        if (!pL.visible || !pR.visible) return;
+        const leftX = Math.min(pL.sx, pR.sx), rightX = Math.max(pL.sx, pR.sx), fw = Math.max(20, rightX - leftX);
+        const postH = 82 * sc, barTop = pt.sy - postH, barH = 38 * sc;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)'; ctx.fillRect(leftX - 4 * sc, pt.sy - 2 * sc, fw + 8 * sc, 7 * sc);
+        for (const px of [leftX, rightX]) {
+          const tg = ctx.createLinearGradient(px - 6 * sc, 0, px + 6 * sc, 0);
+          tg.addColorStop(0, '#92400e'); tg.addColorStop(0.5, '#78350f'); tg.addColorStop(1, '#3b1506');
+          ctx.fillStyle = tg; ctx.strokeStyle = '#290c0c'; ctx.lineWidth = Math.max(1, 1.8 * sc);
+          drawRoundedRect(px - 6 * sc, barTop, 12 * sc, postH + 2 * sc, 2 * sc); ctx.stroke();
+          ctx.fillStyle = '#334155'; ctx.fillRect(px - 7 * sc, barTop + barH - 4 * sc, 14 * sc, 7 * sc);
+        }
+        const bg = ctx.createLinearGradient(0, barTop, 0, barTop + barH);
+        bg.addColorStop(0, '#dc2626'); bg.addColorStop(0.55, '#b91c1c'); bg.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = bg; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = Math.max(1, 2 * sc);
+        drawRoundedRect(leftX - 10 * sc, barTop, fw + 20 * sc, barH, 6 * sc); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.fillRect(leftX - 8 * sc, barTop + barH - 6 * sc, fw + 16 * sc, 5 * sc);
+        ctx.fillStyle = '#ffffff'; drawRoundedRect(leftX - 12 * sc, barTop - 5 * sc, fw + 24 * sc, 10 * sc, 5 * sc);
+        ctx.fillStyle = '#bae6fd';
+        for (let ix = leftX; ix <= rightX; ix += 18 * sc) { ctx.beginPath(); ctx.moveTo(ix - 2 * sc, barTop + 3 * sc); ctx.lineTo(ix + 2 * sc, barTop + 3 * sc); ctx.lineTo(ix, barTop + 12 * sc); ctx.closePath(); ctx.fill(); }
+        if (sc > 0.22) {
+          ctx.fillStyle = '#fef9c3'; ctx.font = `bold ${Math.max(8, Math.round(13.5 * sc))}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText('⬇ LOW TIMBER — DUCK! ⬇', (leftX + rightX) * 0.5, barTop + barH * 0.64);
+        }
+        return;
+      }
+
+      ctx.save(); ctx.translate(pt.sx, pt.sy); ctx.scale(sc * 1.42, sc * 1.42);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)'; ctx.beginPath(); ctx.ellipse(2, 1.5, 25, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (o.type === 'slowSkier') {
+        const carve = Math.sin(timeElapsed * 4.5 + o.animPhase);
+        ctx.rotate(carve * 0.22);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath(); ctx.arc(-carve * 18, -2, 5.5, 0, Math.PI * 2); ctx.arc(-carve * 24, -5, 4, 0, Math.PI * 2); ctx.fill();
+        if (o.boarder) {
+          const sbGrad = ctx.createLinearGradient(-22, -6, 22, 0);
+          sbGrad.addColorStop(0, '#0f172a'); sbGrad.addColorStop(0.5, o.coat); sbGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = sbGrad; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+          drawRoundedRect(-22, -5.5, 44, 7.5, 3.8); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.fillRect(-7, -4.2, 14, 5);
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+          drawRoundedRect(-12, -10, 7, 7, 2); ctx.stroke(); drawRoundedRect(5, -10, 7, 7, 2); ctx.stroke();
+        } else {
+          for (const sx of [-11, 5]) {
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(sx, 2); ctx.lineTo(sx + 6, 2); ctx.lineTo(sx + 5, -16); ctx.quadraticCurveTo(sx + 3, -20, sx + 1, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = o.coat; ctx.fillRect(sx + 1.5, -14, 3, 12);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(sx + 0.5, -7, 5, 5);
+          }
+        }
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        drawRoundedRect(-12, -13, 9.5, 9, 3); ctx.stroke(); drawRoundedRect(2.5, -13, 9.5, 9, 3); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-11, -10, 7.5, 1.8); ctx.fillRect(3.5, -10, 7.5, 1.8);
+        const pGrad = ctx.createLinearGradient(-12, -26, 12, -10);
+        pGrad.addColorStop(0, '#334155'); pGrad.addColorStop(0.5, '#1e293b'); pGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = pGrad; drawRoundedRect(-12, -25, 10, 15, 4); ctx.stroke(); drawRoundedRect(2, -25, 10, 15, 4); ctx.stroke();
+        const jGrad = ctx.createLinearGradient(-16, -45, 16, -21);
+        jGrad.addColorStop(0, o.coat); jGrad.addColorStop(0.75, skiB_darkenHex(o.coat, 0.72)); jGrad.addColorStop(1, skiB_darkenHex(o.coat, 0.52));
+        ctx.fillStyle = jGrad; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        drawRoundedRect(-15.5, -44, 31, 23, 8); ctx.stroke();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)'; drawRoundedRect(-14.5, -43.5, 29, 7, 4);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-14.5, -34); ctx.lineTo(0, -30); ctx.lineTo(14.5, -34); ctx.lineTo(14.5, -30.5); ctx.lineTo(0, -26.5); ctx.lineTo(-14.5, -30.5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.3; drawRoundedRect(-7.5, -40, 15, 16, 4.5); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-5, -36, 10, 2.5);
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = o.coat; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(side * 14, -40); ctx.lineTo(side * 22, -31); ctx.lineTo(side * 19, -25); ctx.lineTo(side * 12, -33); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(side * 21, -27, 3.6, 0, Math.PI * 2); ctx.fill();
+          if (!o.boarder) {
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(side * 21, -27); ctx.lineTo(side * 29, -4); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(side * 28.5, -6, 3.5, 1.4, 0.2 * side, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        const hGrad = ctx.createRadialGradient(-3, -54, 2, 0, -51, 11);
+        hGrad.addColorStop(0, '#475569'); hGrad.addColorStop(0.6, '#1e293b'); hGrad.addColorStop(1, '#020617');
+        ctx.fillStyle = hGrad; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -51.5, 9.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-9.4, -53, 18.8, 3.6); ctx.fillStyle = '#f8fafc'; ctx.fillRect(-2.5, -53.4, 5, 4.4);
+      } else if (o.type === 'snowman') {
+        const drawSnowBall = (cx, cy, r) => {
+          const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.12, cx, cy, r);
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.68, '#f0f9ff'); g.addColorStop(1, '#93c5fd');
+          ctx.fillStyle = g; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        };
+        drawSnowBall(0, -14, 16); drawSnowBall(0, -32, 12.2);
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-11, -33); ctx.lineTo(-24, -40); ctx.moveTo(-20, -38); ctx.lineTo(-25, -45); ctx.stroke();
+        ctx.save(); ctx.translate(11, -33); ctx.rotate(o.windup > 0 ? -0.9 : 0.1);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, -7); ctx.moveTo(10, -5); ctx.lineTo(15, -12); ctx.stroke();
+        if (o.windup > 0) {
+          const sbg = ctx.createRadialGradient(14, -12, 1, 16, -10, 7);
+          sbg.addColorStop(0, '#ffffff'); sbg.addColorStop(1, '#7dd3fc');
+          ctx.fillStyle = sbg; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(16, -10, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, -34, 1.9, 0, Math.PI * 2); ctx.arc(0, -27, 2.1, 0, Math.PI * 2); ctx.arc(0, -18, 2.2, 0, Math.PI * 2); ctx.fill();
+        drawSnowBall(0, -47, 9.5);
+        const sw = Math.sin(timeElapsed * 8 + o.animPhase) * 3;
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.3; drawRoundedRect(-10.5, -40.5, 21, 5.5, 2.8); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(-6, -40, 3, 4.5); ctx.fillRect(3, -40, 3, 4.5);
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(5, -36); ctx.quadraticCurveTo(10 + sw * 0.5, -28, 12 + sw, -21); ctx.lineTo(7 + sw, -20); ctx.quadraticCurveTo(5 + sw * 0.5, -28, 1, -35); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-3.6, -49.5, 1.7, 0, Math.PI * 2); ctx.arc(3.6, -49.5, 1.7, 0, Math.PI * 2); ctx.fill();
+        for (const [mx, my] of [[-4.5, -43.5], [-2, -42.5], [0.5, -42.4], [3, -42.9], [5, -44]]) { ctx.beginPath(); ctx.arc(mx, my, 1.1, 0, Math.PI * 2); ctx.fill(); }
+        const cg = ctx.createLinearGradient(0, -47, 10, -44); cg.addColorStop(0, '#fb923c'); cg.addColorStop(1, '#c2410c');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-1.5, -47.8); ctx.lineTo(10.5, -45.2); ctx.lineTo(-1.5, -44.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(0, -55); ctx.rotate(-0.08);
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 1.4; drawRoundedRect(-13, -2, 26, 4.2, 2); ctx.stroke(); drawRoundedRect(-8.5, -15, 17, 13.5, 2.5); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(-8.2, -5.2, 16.4, 3.2);
+        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.ellipse(5, -4.5, 3.2, 1.6, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(3.5, -4, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (o.type === 'bear') {
+        const dir = o.vx >= 0 ? 1 : -1; ctx.scale(dir, 1);
+        const s = timeElapsed * 8.5 + o.animPhase, bob = Math.abs(Math.sin(s)) * 2.8; ctx.translate(0, -bob);
+        const furDark = '#3f1d0b', furMid = '#6b3113', furLit = '#9a4f22';
+        const legA = Math.sin(s) * 5, legB = -Math.sin(s) * 5;
+        ctx.fillStyle = furDark; ctx.strokeStyle = '#1c0a04'; ctx.lineWidth = 1.6;
+        drawRoundedRect(-21 + legB * 0.6, -18, 10, 19, 4.5); ctx.stroke(); drawRoundedRect(10 + legA * 0.6, -18, 10, 19, 4.5); ctx.stroke();
+        const bg = ctx.createLinearGradient(0, -44, 0, -10); bg.addColorStop(0, furLit); bg.addColorStop(0.5, furMid); bg.addColorStop(1, furDark);
+        ctx.fillStyle = bg; ctx.strokeStyle = '#1c0a04'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-26, -19); ctx.bezierCurveTo(-28, -32, -16, -37, -4, -37); ctx.bezierCurveTo(6, -44, 18, -43, 24, -33); ctx.bezierCurveTo(28, -26, 26, -14, 17, -12); ctx.lineTo(-17, -12); ctx.bezierCurveTo(-24, -12, -26, -15, -26, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#b4622b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-10, -32); ctx.lineTo(-5, -28); ctx.moveTo(2, -37); ctx.lineTo(8, -32); ctx.moveTo(11, -35); ctx.lineTo(15, -29); ctx.stroke();
+        ctx.fillStyle = furMid; ctx.strokeStyle = '#1c0a04'; ctx.lineWidth = 1.7;
+        for (const [lx, off] of [[-17, legA], [12, legB]]) {
+          drawRoundedRect(lx + off * 0.7, -19, 11, 20, 4.8); ctx.stroke();
+          ctx.fillStyle = '#e5e7eb'; ctx.fillRect(lx + off * 0.7 + 8.5, -2.5, 3, 2.2); ctx.fillStyle = furMid;
+        }
+        ctx.beginPath(); ctx.arc(-26, -24, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(21, -38, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const hg = ctx.createRadialGradient(25, -33, 2, 26, -29, 13); hg.addColorStop(0, furLit); hg.addColorStop(0.7, furMid); hg.addColorStop(1, furDark);
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(26, -29, 12.2, 10.8, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = furLit; ctx.beginPath(); ctx.arc(31, -37.5, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d6a46c'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(35.5, -26.8, 7.2, 5.2, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(41.2, -28.4, 3.1, 2.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(29, -32, 2.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(29.7, -32.7, 0.75, 0, Math.PI * 2); ctx.fill();
+      } else if (o.type === 'moose') {
+        const dir = o.vx >= 0 ? 1 : -1; ctx.scale(dir, 1);
+        const s = timeElapsed * 6.5 + o.animPhase, bob = Math.abs(Math.sin(s)) * 2.2; ctx.translate(0, -bob);
+        const strideA = Math.sin(s) * 6, strideB = -Math.sin(s) * 6;
+        ctx.strokeStyle = '#1c0b04'; ctx.lineWidth = 1.5;
+        for (const [bx, st] of [[-18, strideB], [11, strideA]]) {
+          ctx.fillStyle = '#2e1406'; ctx.beginPath(); ctx.moveTo(bx - 3, -27); ctx.lineTo(bx + 3, -27); ctx.lineTo(bx + 2 + st * 0.5, -13); ctx.lineTo(bx + 3 + st, -1); ctx.lineTo(bx - 2 + st, -1); ctx.lineTo(bx - 2.5 + st * 0.5, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        const mg = ctx.createLinearGradient(0, -52, 0, -22); mg.addColorStop(0, '#7c3a14'); mg.addColorStop(0.5, '#4a210a'); mg.addColorStop(1, '#261004');
+        ctx.fillStyle = mg; ctx.strokeStyle = '#170903'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-25, -31); ctx.bezierCurveTo(-24, -42, -10, -43, 2, -46); ctx.bezierCurveTo(12, -52, 22, -48, 24, -36); ctx.bezierCurveTo(25, -26, 16, -23, 6, -24); ctx.lineTo(-15, -25); ctx.bezierCurveTo(-23, -25, -26, -27, -25, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+        for (const [bx, st] of [[-15, strideA], [14, strideB]]) {
+          ctx.fillStyle = '#5c2b0e'; ctx.beginPath(); ctx.moveTo(bx - 3.6, -27); ctx.lineTo(bx + 3.6, -27); ctx.lineTo(bx + 2.5 + st * 0.5, -13); ctx.lineTo(bx + 3.2 + st, -2); ctx.lineTo(bx - 2.2 + st, -2); ctx.lineTo(bx - 2.8 + st * 0.5, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; drawRoundedRect(bx - 2.5 + st, -3.5, 6.5, 3.8, 1.2);
+        }
+        ctx.fillStyle = '#3b1806'; ctx.strokeStyle = '#170903'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(20, -37); ctx.quadraticCurveTo(26, -29, 22 + Math.sin(s) * 2, -25); ctx.quadraticCurveTo(17, -30, 17, -37); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5c2b0e'; ctx.beginPath(); ctx.moveTo(16, -45); ctx.lineTo(27, -49); ctx.lineTo(42, -41); ctx.quadraticCurveTo(45, -36, 40, -34); ctx.lineTo(24, -37); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7c3a14'; ctx.beginPath(); ctx.ellipse(22, -51, 3.5, 7, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(39.5, -38.5, 1.9, 0, Math.PI * 2); ctx.arc(29, -45, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(29.6, -45.6, 0.7, 0, Math.PI * 2); ctx.fill();
+        const ag = ctx.createLinearGradient(12, -74, 34, -49); ag.addColorStop(0, '#fef3c7'); ag.addColorStop(0.55, '#e5cfa8'); ag.addColorStop(1, '#a16207');
+        ctx.fillStyle = ag; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(25, -49); ctx.lineTo(15, -62); ctx.lineTo(19, -70); ctx.lineTo(23, -64); ctx.lineTo(28, -71); ctx.lineTo(31, -63); ctx.lineTo(28, -49); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(23, -49); ctx.quadraticCurveTo(10, -54, 4, -63); ctx.lineTo(8, -70); ctx.lineTo(11, -64); ctx.lineTo(15, -73); ctx.lineTo(18, -66); ctx.lineTo(23, -72); ctx.lineTo(25, -63); ctx.lineTo(31, -68); ctx.lineTo(27, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (o.type === 'chipmunk') {
+        const dir = o.vx >= 0 ? 1 : -1; ctx.scale(dir, 1);
+        const hop = Math.abs(Math.sin(timeElapsed * 15 + o.animPhase)) * 7.5; ctx.translate(0, -hop);
+        const tg = ctx.createLinearGradient(-18, -24, -6, -8); tg.addColorStop(0, '#f59e0b'); tg.addColorStop(0.5, '#92400e'); tg.addColorStop(1, '#451a03');
+        ctx.fillStyle = tg; ctx.strokeStyle = '#3b1506'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(-13, -15, 5.5, 11.5, -0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const cg = ctx.createLinearGradient(0, -18, 0, -2); cg.addColorStop(0, '#d97706'); cg.addColorStop(0.65, '#b45309'); cg.addColorStop(1, '#fde68a');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, -9.5, 13.5, 8.8, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#290c0c'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-10, -14); ctx.quadraticCurveTo(-1, -16, 8, -14); ctx.stroke();
+        ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.moveTo(-10, -11.5); ctx.quadraticCurveTo(-1, -13.2, 8, -11.5); ctx.stroke();
+        ctx.strokeStyle = '#290c0c'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-9, -9.5); ctx.quadraticCurveTo(-1, -11, 7, -9.5); ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(-6, -2, 3.6, 2.2, 0.3, 0, Math.PI * 2); ctx.ellipse(8, -2, 3.6, 2.2, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(9, -19.5, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(11.5, -13.5, 7.6, 6.6, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(13.5, -11.2, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(13, -15, 2.1, 0, Math.PI * 2); ctx.arc(18.8, -13.6, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(13.7, -15.6, 0.75, 0, Math.PI * 2); ctx.fill();
+      } else if (o.type === 'yeti') {
+        const s = timeElapsed * 9.5 + o.animPhase, stomp = Math.abs(Math.sin(s)) * 7, armSwing = Math.sin(s) * 0.38;
+        ctx.translate(0, -stomp);
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.78)';
+        const footSide = Math.sin(s) > 0 ? -18 : 18;
+        ctx.beginPath(); ctx.arc(footSide, 2, 11, 0, Math.PI * 2); ctx.arc(footSide * 1.4, -1, 7, 0, Math.PI * 2); ctx.fill();
+        for (const side of [-1, 1]) {
+          const ly = Math.sin(s) * 6 * side;
+          const lg = ctx.createLinearGradient(side * 16 - 10, -34, side * 16 + 10, -4);
+          lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.65, '#bae6fd'); lg.addColorStop(1, '#60a5fa');
+          ctx.fillStyle = lg; ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 2.2; drawRoundedRect(side * 16 - 10, -34 + ly, 20, 31, 9); ctx.stroke();
+          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.9; drawRoundedRect(side * 17 - 12, -8 + ly, 24, 10, 4.5); ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          for (let c = -1; c <= 1; c++) { ctx.beginPath(); ctx.moveTo(side * 17 + c * 6 - 2, 1 + ly); ctx.lineTo(side * 17 + c * 6 + 2, 1 + ly); ctx.lineTo(side * 17 + c * 6, 5.5 + ly); ctx.closePath(); ctx.fill(); }
+        }
+        const bg = ctx.createRadialGradient(-8, -76, 8, 0, -56, 52);
+        bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, '#e0f2fe'); bg.addColorStop(0.85, '#93c5fd'); bg.addColorStop(1, '#60a5fa');
+        ctx.fillStyle = bg; ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-30, -28); ctx.lineTo(-37, -45); ctx.lineTo(-42, -68); ctx.lineTo(-33, -89); ctx.quadraticCurveTo(0, -110, 33, -89); ctx.lineTo(42, -68); ctx.lineTo(37, -45); ctx.lineTo(30, -28); ctx.lineTo(18, -32); ctx.lineTo(0, -24); ctx.lineTo(-18, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const cg = ctx.createLinearGradient(0, -78, 0, -40); cg.addColorStop(0, '#38bdf8'); cg.addColorStop(1, '#0284c7');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.6;
+        drawRoundedRect(-20, -74, 19, 17, 7); ctx.stroke(); drawRoundedRect(1, -74, 19, 17, 7); ctx.stroke(); drawRoundedRect(-14, -55, 28, 16, 7); ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1;
+        for (const ix of [-34, -26, 26, 34]) { ctx.beginPath(); ctx.moveTo(ix - 3, -72); ctx.lineTo(ix + 3, -72); ctx.lineTo(ix, -60); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        for (const side of [-1, 1]) {
+          ctx.save(); ctx.translate(side * 35, -75); ctx.rotate(side * (-0.58 + armSwing));
+          const ag = ctx.createLinearGradient(-11, -8, 11, 40); ag.addColorStop(0, '#ffffff'); ag.addColorStop(0.7, '#bae6fd'); ag.addColorStop(1, '#60a5fa');
+          ctx.fillStyle = ag; ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 2.2; drawRoundedRect(-11, -8, 22, 46, 9); ctx.stroke();
+          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 40, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          for (let c = -1; c <= 1; c++) { ctx.beginPath(); ctx.moveTo(c * 5.5 - 2, 48); ctx.lineTo(c * 5.5 + 2, 48); ctx.lineTo(c * 5.5, 56); ctx.closePath(); ctx.fill(); }
+          ctx.restore();
+        }
+        ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2.1; drawRoundedRect(-19, -98, 38, 29, 10); ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-17, -94); ctx.quadraticCurveTo(-28, -104, -22, -114); ctx.quadraticCurveTo(-15, -104, -12, -95); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(17, -94); ctx.quadraticCurveTo(28, -104, 22, -114); ctx.quadraticCurveTo(15, -104, 12, -95); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(-18, -95); ctx.lineTo(-10, -113); ctx.lineTo(0, -102); ctx.lineTo(10, -114); ctx.lineTo(18, -95); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-21, -93); ctx.lineTo(0, -87); ctx.lineTo(21, -93); ctx.lineTo(19, -98); ctx.lineTo(0, -93); ctx.lineTo(-19, -98); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(-7.5, -86, 4.4, 3.4, 0.18, 0, Math.PI * 2); ctx.ellipse(7.5, -86, 4.4, 3.4, -0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(-7.5, -86, 1.9, 0, Math.PI * 2); ctx.arc(7.5, -86, 1.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#450a0a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; drawRoundedRect(-12, -79, 24, 11, 5); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(0, -70, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(-9, -79); ctx.lineTo(-6, -72.5); ctx.lineTo(-3, -79); ctx.moveTo(3, -79); ctx.lineTo(6, -72.5); ctx.lineTo(9, -79); ctx.moveTo(-6, -68); ctx.lineTo(-3.5, -73); ctx.lineTo(-1, -68); ctx.moveTo(1, -68); ctx.lineTo(3.5, -73); ctx.lineTo(6, -68); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function skiB_drawPup3D() {
+      const coat = getEquippedCoat();
+      const frostOutfit = coat.id === 'zone_snow';
+      const bodyCol = coat.body || '#b45309';
+      const headCol = coat.head || bodyCol;
+      const bellyCol = coat.belly || '#d97706';
+      const earCol = coat.ear || skiB_darkenHex(bodyCol, 0.72);
+      const INK = skiB_darkenHex(bodyCol, 0.44);
+      const c = skiB_get3DCameraParams();
+      const groundPt = skiB_project3D(skiBonus.laneX, 0, 0);
+      const pupPt = skiB_project3D(skiBonus.laneX, 0, skiBonus.elevY);
+      if (!pupPt.visible) return;
+      const sc = pupPt.scale * (c.W < 600 ? 1.12 : 1.24);
+
+      ctx.save();
+      if (player.invulnTimer > 0 && Math.floor(timeElapsed * 16) % 2 === 0) ctx.globalAlpha = 0.48;
+
+      const shScale = Math.max(0.42, 1 - skiBonus.elevY / 135);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath(); ctx.ellipse(groundPt.sx, groundPt.sy + 3, (30 + c.sideBlend * 14) * sc * shScale, 7.5 * sc * shScale, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (player.hasShield) {
+        const pulse = 1 + Math.sin(timeElapsed * 7) * 0.04;
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.94)'; ctx.fillStyle = 'rgba(163, 230, 53, 0.18)'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(pupPt.sx, pupPt.sy - 24 * sc, 40 * sc * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.translate(pupPt.sx, pupPt.sy);
+      ctx.scale(sc, sc);
+      const sB = c.sideBlend, bB = Math.cos(skiBonus.camYaw);
+      ctx.rotate(sB * Math.atan(c.slopeTan) + skiBonus.lean * 0.36 * bB);
+
+      const duckY = skiBonus.ducking ? 0.72 : (skiBonus.dashing ? 0.80 : 0.94);
+
+      if (sB > 0.55) {
+        for (const [syOff, alpha] of [[-5, 0.75], [0, 1]]) {
+          ctx.save(); ctx.globalAlpha *= alpha;
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(-30 * sB - 8 * bB, syOff + 2); ctx.lineTo(28 * sB + 8 * bB, syOff + 2);
+          ctx.quadraticCurveTo(36 * sB + 10 * bB, syOff + 2, 39 * sB + 10 * bB, syOff - 6);
+          ctx.lineTo(35 * sB + 8 * bB, syOff - 7);
+          ctx.quadraticCurveTo(32 * sB + 7 * bB, syOff - 1.5, 26 * sB + 6 * bB, syOff - 1.5);
+          ctx.lineTo(-30 * sB - 8 * bB, syOff - 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.fillRect(-20 * sB, syOff - 0.8, 42 * sB, 2.2);
+          ctx.restore();
+        }
+      } else {
+        const skiAngleL = skiBonus.pizzaBraking ? 0.40 : (skiBonus.lean * 0.22);
+        const skiAngleR = skiBonus.pizzaBraking ? -0.40 : (skiBonus.lean * 0.22);
+        const drawRearSki = (sx, ang) => {
+          ctx.save(); ctx.translate(sx, -1); ctx.rotate(ang);
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-6.2, 6); ctx.lineTo(6.2, 6); ctx.lineTo(3.8, -32); ctx.quadraticCurveTo(0, -39, -3.8, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(-2.4, 3); ctx.lineTo(2.4, 3); ctx.lineTo(1.5, -28); ctx.lineTo(-1.5, -28); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1e293b'; drawRoundedRect(-4, -9, 8, 9, 2);
+          ctx.restore();
+        };
+        const sep = skiBonus.pizzaBraking ? 18 : 12.5;
+        drawRearSki(-sep + sB * 6, skiAngleL);
+        drawRearSki( sep + sB * 6, skiAngleR);
+      }
+
+      if (skiBonus.onGround && (skiBonus.pizzaBraking || Math.abs(skiBonus.lean) > 0.45) && bB > 0.6) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        const spr = Math.sin(timeElapsed * 28) * 2.5;
+        if (skiBonus.pizzaBraking) {
+          ctx.beginPath(); ctx.arc(-26, -3 + spr, 7.5, 0, Math.PI * 2); ctx.arc(-20, 2, 5.5, 0, Math.PI * 2); ctx.arc(26, -3 - spr, 7.5, 0, Math.PI * 2); ctx.arc(20, 2, 5.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const side = -Math.sign(skiBonus.lean);
+          ctx.beginPath(); ctx.arc(side * 22, -2 + spr, 6.5, 0, Math.PI * 2); ctx.arc(side * 28, -5, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.scale(1, duckY);
+
+      const headOffX = 24 * sB, rearOffX = -22 * sB;
+      const bodyW = 35 * bB + 46 * sB, bodyH = 26 * bB + 17 * sB, bodyTopY = -38 * bB - 24 * sB;
+      const legCol = coat.longHair ? bellyCol : bodyCol;
+      ctx.fillStyle = legCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      if (sB > 0.4) {
+        drawRoundedRect(rearOffX + 4, -14, 9, 14, 4); ctx.stroke(); drawRoundedRect(headOffX - 11, -14, 9, 14, 4); ctx.stroke();
+      } else {
+        drawRoundedRect(-16.5, -15, 9.5, 15, 4.2); ctx.stroke(); drawRoundedRect(7.0, -15, 9.5, 15, 4.2); ctx.stroke();
+      }
+
+      const headY = -46 * bB - 26 * sB;
+      ctx.fillStyle = headCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(headOffX, headY, 13.5 * bB + 10.5 * sB, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      if (sB > 0.12) {
+        ctx.fillStyle = headCol; ctx.beginPath(); ctx.ellipse(headOffX + 12 * sB, headY + 1.5, 10 * sB, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(headOffX + 20 * sB, headY + 0.5, 2.8 * sB, 0, Math.PI * 2); ctx.fill();
+        if (sB > 0.35) {
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(headOffX + 4 * sB, headY - 3, 3 * sB, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(headOffX + 5 * sB, headY - 3, 1.8 * sB, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const earLift = skiBonus.earAngle * 0.65;
+      for (const side of (sB > 0.55 ? [-1] : [-1, 1])) {
+        ctx.save();
+        ctx.translate(sB > 0.55 ? (headOffX - 5) : (headOffX + side * 11.5 * bB), headY - 3);
+        ctx.rotate(sB > 0.55 ? skiBonus.earAngle : side * (-0.18 - earLift));
+        ctx.fillStyle = earCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.65;
+        ctx.beginPath(); ctx.moveTo(0, -2); ctx.bezierCurveTo(side * 9, 2, side * 11, 16, side * 5, 22); ctx.bezierCurveTo(side * 1, 24, -side * 3, 20, -side * 2, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      const torsoLeft = (rearOffX + headOffX) * 0.5 - bodyW * 0.5;
+      if (frostOutfit) {
+        const coatGrad = ctx.createLinearGradient(torsoLeft, bodyTopY, torsoLeft + bodyW, bodyTopY + bodyH);
+        coatGrad.addColorStop(0, '#ef4444'); coatGrad.addColorStop(0.55, '#dc2626'); coatGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = coatGrad; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.8; drawRoundedRect(torsoLeft, bodyTopY, bodyW, bodyH, 11); ctx.stroke();
+        ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(torsoLeft + 1, bodyTopY + bodyH * 0.35); ctx.lineTo(torsoLeft + bodyW - 1, bodyTopY + bodyH * 0.35); ctx.moveTo(torsoLeft + 2, bodyTopY + bodyH * 0.68); ctx.lineTo(torsoLeft + bodyW - 2, bodyTopY + bodyH * 0.68); ctx.stroke();
+        ctx.fillStyle = 'rgba(254, 202, 202, 0.34)'; drawRoundedRect(torsoLeft + 6, bodyTopY + 3, bodyW - 12, 4, 2);
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; drawRoundedRect(torsoLeft + 1, bodyTopY + bodyH - 3, bodyW - 2, 4.2, 2); ctx.stroke();
+        const sw = Math.sin(timeElapsed * 18) * 5;
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        drawRoundedRect(headOffX * 0.65 - 15 * bB - 8 * sB, headY + 4, 30 * bB + 16 * sB, 7.5, 3.8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(headOffX * 0.5 + 4, headY + 10); ctx.quadraticCurveTo(headOffX * 0.5 + 10 + sw * 0.5 - sB * 18, headY + 20, headOffX * 0.5 + 14 + sw - sB * 26, headY + 28); ctx.lineTo(headOffX * 0.5 + 7 + sw - sB * 24, headY + 30); ctx.quadraticCurveTo(headOffX * 0.5 + 4 + sw * 0.5 - sB * 16, headY + 22, headOffX * 0.5 - 1, headY + 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(headOffX, headY - 6, 12 * bB + 9.5 * sB, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; drawRoundedRect(headOffX - (13 * bB + 10.5 * sB), headY - 8.2, (26 * bB + 21 * sB), 4.6, 2.3); ctx.stroke();
+        ctx.beginPath(); ctx.arc(headOffX, headY - 20 * bB - 16 * sB, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        const bg = ctx.createLinearGradient(torsoLeft, bodyTopY, torsoLeft + bodyW, bodyTopY + bodyH);
+        bg.addColorStop(0, bodyCol); bg.addColorStop(1, skiB_darkenHex(bodyCol, 0.78));
+        ctx.fillStyle = bg; ctx.strokeStyle = INK; ctx.lineWidth = 1.9; drawRoundedRect(torsoLeft, bodyTopY, bodyW, bodyH, 12); ctx.stroke();
+        ctx.fillStyle = '#e11d48'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4; drawRoundedRect(headOffX * 0.65 - 14 * bB - 6 * sB, headY + 6, 28 * bB + 12 * sB, 5, 2.5); ctx.stroke();
+      }
+
+      const wag = Math.sin(timeElapsed * 17) * 0.55;
+      ctx.save(); ctx.translate(rearOffX, -17 * bB - 18 * sB); ctx.rotate(wag - sB * 0.65);
+      ctx.fillStyle = coat.longHair ? bellyCol : bodyCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-3.2, 0); ctx.quadraticCurveTo(-4, -12, 0, -19); ctx.quadraticCurveTo(4, -12, 3.2, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderSkiBonus() {
+      ctx.save();
+      if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * shakeIntensity * 2, (Math.random() - 0.5) * shakeIntensity * 2);
+
+      if (skiBonus.phase === 'approach' || skiBonus.phase === 'lift') {
+        skiB_drawLiftScene();
+      } else if (skiBonus.phase === 'transition') {
+        skiB_draw3DScene();
+        const rawT = 1 - Math.max(0, skiBonus.transitionTimer / SKI_TRANSITION_DUR);
+        if (rawT < 0.16) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, 1 - rawT / 0.16); skiB_drawLiftScene(); ctx.restore();
+        }
+      } else {
+        skiB_draw3DScene();
+      }
+
+      for (const pt of skiBonus.particles) {
+        if (!pt.screenSpace) continue;
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      for (const pp of skiBonus.popups) {
+        if (!pp.screenSpace) continue;
+        ctx.globalAlpha = Math.max(0, Math.min(1, pp.life / 0.5));
+        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(15,23,42,0.9)'; ctx.lineWidth = 3.5; ctx.strokeText(pp.text, pp.x, pp.y);
+        ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+      for (const sf of skiBonus.snowflakes) { ctx.beginPath(); ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+
     function render() {
       // Auto-sync canvas pixel dimensions if mobile address bar or rotation resized the stage (prevents ANY stretching!)
       const stageRect = canvas.parentElement.getBoundingClientRect();
@@ -16909,6 +19138,12 @@
       if (!zone) {
         ctx.fillStyle = '#ea580c';
         ctx.fillRect(0, 0, viewWidth, viewHeight);
+        ctx.restore();
+        return;
+      }
+
+      if (skiBonus.active) {
+        renderSkiBonus();
         ctx.restore();
         return;
       }
@@ -17056,6 +19291,33 @@
           btn.addEventListener('click', () => { sfx.unlock(); loadZone(idx); });
         }
         list.appendChild(btn);
+
+        // Insert Zone 6 BONUS: Ski Mountain right after Zone 6 (Snowy Mountain Lodge, idx === 5)!
+        if (idx === 5) {
+          const skiUnlocked = devMode || saveData.completedZones.includes(5) || saveData.highestUnlockedZone >= 6;
+          const skiCompleted = saveData.completedZones.includes('bonus_ski');
+          const sBtn = document.createElement('button');
+          sBtn.id = 'btnZoneSkiBonus';
+          sBtn.className = skiUnlocked
+            ? 'w-full text-left bg-gradient-to-r from-sky-500 via-cyan-500 to-indigo-600 border-b-4 border-indigo-950 ring-2 ring-amber-300/80 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow hover:brightness-110 transition'
+            : 'w-full text-left bg-slate-900/75 border border-slate-700 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 opacity-65 cursor-not-allowed';
+          sBtn.innerHTML =
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<div class="text-2xl shrink-0">' + (skiUnlocked ? '⛷️' : '🔒') + '</div>' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="px-1.5 py-0.2 rounded-md bg-amber-300 text-slate-950 font-extrabold text-[9px] uppercase shrink-0">BONUS</span>' +
+                  '<span class="text-xs sm:text-sm font-bold text-white truncate">Zone 6 Bonus: Ski Mountain' + (skiCompleted ? ' ✅' : '') + '</span>' +
+                '</div>' +
+                '<div class="text-[11px] text-white/90 truncate">' + (skiUnlocked ? 'Board the ski lift from Snowy Lodge, dodge owls & ski downhill!' : 'Beat Zone 6: Snowy Mountain Lodge to unlock!') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="text-xs font-extrabold px-2 py-1 rounded-xl bg-black/25 text-yellow-200 shrink-0">' + (skiUnlocked ? 'PLAY ▶' : 'LOCKED') + '</span>';
+          if (skiUnlocked) {
+            sBtn.addEventListener('click', () => { sfx.unlock(); startSkiBonusZone(); });
+          }
+          list.appendChild(sBtn);
+        }
       });
     }
 
@@ -17114,6 +19376,36 @@
         return;
       }
 
+      if (skiBonus.active) {
+        const heartBonus = won ? getHeartCompletionBonus(player.lives, false) : 0;
+        if (heartBonus > 0) {
+          player.hotDogs += heartBonus;
+          saveData.hotDogBank += heartBonus;
+          updateHUD();
+        }
+        document.getElementById('resLabel1').textContent = 'Hot Dogs';
+        document.getElementById('resLabel2').textContent = 'Stomped';
+        document.getElementById('resultEmoji').textContent = won ? '🏆⛷️' : '💔';
+        document.getElementById('resultTitle').textContent = won ? 'Ski Mountain Complete!' : 'Out of Hearts!';
+        document.getElementById('resultDesc').textContent = won
+          ? ('Awesome alpine run! ' + '❤️'.repeat(Math.max(0, player.lives)) + ' Heart Bonus: +' + heartBonus + ' 🌭!')
+          : 'Hit the slopes again — watch out for those owls, trees & Yetis!';
+        document.getElementById('resHotDogs').textContent = player.hotDogs + ' 🌭';
+        document.getElementById('resBones').textContent = skiBonus.enemiesDefeated + ' 💥';
+        document.getElementById('resBank').textContent = saveData.hotDogBank + ' 🌭';
+        if (won) {
+          sfx.playWin();
+          if (!saveData.completedZones.includes('bonus_ski')) saveData.completedZones.push('bonus_ski');
+          if (saveData.highestUnlockedZone < 6) saveData.highestUnlockedZone = 6;
+          persistSave();
+          btnNext.classList.remove('hidden');
+          btnNext.textContent = 'Next: ' + ZONE_META[6].shortName + ' (Zone 7) ➔';
+        } else {
+          btnNext.classList.add('hidden');
+        }
+        return;
+      }
+
       const isBossZone = Boolean(zone.isBoss || zone.boss);
       const heartBonus = won ? getHeartCompletionBonus(player.lives, isBossZone) : 0;
       if (heartBonus > 0) {
@@ -17153,7 +19445,10 @@
         persistSave();
       }
 
-      if (won && currentZoneIndex + 1 < TOTAL_ZONES) {
+      if (won && currentZoneIndex === 5 && !skiBonus.active) {
+        btnNext.classList.remove('hidden');
+        btnNext.textContent = 'Next: Ski Mountain (BONUS) ⛷️➔';
+      } else if (won && currentZoneIndex + 1 < TOTAL_ZONES) {
         btnNext.classList.remove('hidden');
         btnNext.textContent = 'Next: ' + ZONE_META[currentZoneIndex + 1].shortName + ' ➔';
       } else {
@@ -17922,10 +20217,16 @@
       rollCrate(lastCrateType);
     });
     document.getElementById('btnInfiniteMode').addEventListener('click', () => { sfx.unlock(); startInfiniteMode(); });
-    document.getElementById('btnNextZone').addEventListener('click', () => { sfx.unlock(); loadZone(currentZoneIndex + 1); });
+    document.getElementById('btnNextZone').addEventListener('click', () => {
+      sfx.unlock();
+      if (skiBonus.active) loadZone(6);
+      else if (currentZoneIndex === 5) startSkiBonusZone();
+      else loadZone(currentZoneIndex + 1);
+    });
     document.getElementById('btnReplayZone').addEventListener('click', () => {
       sfx.unlock();
       if (infiniteState.active) startInfiniteMode();
+      else if (skiBonus.active) startSkiBonusZone();
       else loadZone(currentZoneIndex);
     });
     document.getElementById('btnResultMenu').addEventListener('click', () => { sfx.unlock(); openMenu(); });
@@ -17941,6 +20242,7 @@
       if (code === 'ArrowLeft' || code === 'KeyA' || k === 'a') keys.left = down;
       if (code === 'ArrowRight' || code === 'KeyD' || k === 'd') keys.right = down;
       if (code === 'ArrowDown' || code === 'KeyS' || k === 's') keys.down = down;
+      if (code === 'KeyC' || k === 'c') keys.duck = down;
       if (code === 'ArrowUp' || code === 'KeyW' || k === 'w') {
         if (down && !keys.jump) keys.jumpJustPressed = true;
         keys.jump = down;
@@ -17948,6 +20250,7 @@
       if (code === 'KeyE' || k === 'e') keys.stretch = down;
       if (code === 'Space' || k === ' ') {
         if (down) keys.dashJustPressed = true;
+        keys.dashHold = down;
       }
       if (code === 'KeyQ' || k === 'q') keys.standHold = down;
       if (down && !e.repeat && (code === 'ShiftLeft' || code === 'ShiftRight' || k === 'shift')) {
@@ -17964,7 +20267,7 @@
     window.addEventListener('keydown', e => handleKey(e, true));
     window.addEventListener('keyup', e => handleKey(e, false));
     window.addEventListener('blur', () => {
-      keys.left = keys.right = keys.down = keys.jump = keys.stretch = keys.standHold = false;
+      keys.left = keys.right = keys.down = keys.duck = keys.jump = keys.stretch = keys.standHold = keys.dashHold = false;
     });
 
     function bindHoldButton(id, onDown, onUp) {
@@ -17982,8 +20285,9 @@
     bindHoldButton('btnLeft', () => { keys.left = true; }, () => { keys.left = false; });
     bindHoldButton('btnRight', () => { keys.right = true; }, () => { keys.right = false; });
     bindHoldButton('btnCrawl', () => { keys.down = true; }, () => { keys.down = false; });
+    bindHoldButton('btnDuck', () => { keys.duck = true; }, () => { keys.duck = false; });
     bindHoldButton('btnStretch', () => { keys.stretch = true; }, () => { keys.stretch = false; });
-    bindHoldButton('btnDash', () => { keys.dashJustPressed = true; });
+    bindHoldButton('btnDash', () => { keys.dashJustPressed = true; keys.dashHold = true; }, () => { keys.dashHold = false; });
     bindHoldButton('btnJump', () => { keys.jump = true; keys.jumpJustPressed = true; }, () => { keys.jump = false; });
     bindHoldButton('btnStand', () => { if (player.standCooldown <= 0) keys.standToggle = !keys.standToggle; else keys.standToggle = false; });
     bindHoldButton('btnBall', () => { toggleCircusBall(); });
